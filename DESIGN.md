@@ -108,11 +108,31 @@ Benannte Regeln können ihre Treffer in einen Knoten fassen (`Declaration`, `Typ
 - **Ausdrücke und Bedingungen** mit Präzedenz (`or` < `and` < `not` < Vergleich < `+ -` < `* /` < unäres Minus): Pfade mit Filtern (`PathExpr`, `PathFilter`), `ParamRef`, `Literal` (auch typisiert wie `abap.char'X'`), `CallExpr` mit `NamedArg` (`p: wert`, `p => wert`), `CaseExpr`, `CastExpr`, `ComparisonExpr` (auch `is [not] null|initial`, `between`, `like`, `in`), `LogicalExpr`, `NotExpr`.
 - Konstrukte ohne eigene Struktur bleiben Wörter und Klammergruppen (`Group`), damit gültige, seltene Syntax keine Fehler erzeugt. Gemeldet werden ungleiche Klammern, fehlerhafte Annotationen, kaputte Ausdrücke an bekannten Stellen und in DDLS, DDLX, DCL und SRVD Quelltext vor einer Definition.
 
-### 3.6 Grenzen
+### 3.6 Typisierte Sicht für Regeln
+
+`abap::ast` und `cds::ast` legen typisierte Hüllen über den Baum (Trait `AstNode` mit `cast` und `syntax`); sie kopieren nichts und führen über `syntax()` zurück zum Knoten. `Parse::source_file()` liefert die Wurzel.
+
+| ABAP | Zugriff |
+|---|---|
+| `SourceFile` | `statements()` in Quelltextreihenfolge, Teile von Kettensätzen einzeln; `blocks()`, `comments()` |
+| `Statement` | `kind`, `chain`, `head` (gemeinsamer Kettenkopf), `tokens` und `keywords` wie ausgeschrieben, `name`, `comments`, `pragmas` (auch die des Kopfs), `pseudo_comments`, äußerste `conditions`, `period`, `block` (den es öffnet, fortsetzt oder schließt), `enclosing_block`, `has_error` |
+| `Block`, `Clause` | `opener`, `closer`, `body`, `body_statements`, `clauses`, `name`, `parent_block` |
+| `Condition` | `kind`, `operator` (`AND`, `=`, `IS INITIAL`), `operands` |
+| `Declaration` | `name`, `is_begin`, `is_end` (`BEGIN OF`/`END OF`) |
+
+| CDS | Zugriff |
+|---|---|
+| `SourceFile` | `definitions`, Kopf-`annotations`, `statements` außerhalb einer Definition |
+| `Definition` | `kind`, `name`, `alias`, `is_root`, `source`, `elements`, `statements`, `associations` |
+| `Element` | `annotations`, `is_key`, `expression`, `alias`, `name`, `type_ref` |
+| `Annotation` | `name` (`EndUserText.label`), `value`, `is_post` |
+| `Association` | `is_composition`, `target`, `name`, `cardinality`, `condition` |
+| `Stmt` | `words`, `block`, `statements`, `alias` |
+
+### 3.7 Grenzen
 
 - Die Rekursion ist in beiden Parsern auf 200 Ebenen begrenzt; tiefere Klammerungen werden zu Fehlern statt zu einem Stapelüberlauf.
 - Sprachversion: Der Parser kennt die Syntax von S/4HANA (bis SAP_BASIS 8.16); Konstrukte, die in der konfigurierten Version nicht erlaubt sind, meldet eine Regel, nicht der Parser.
-- Der Baum ist untypisiert (`SyntaxNode` mit `SyntaxKind`); Regeln greifen über Knotenarten und Kinder zu.
 
 ## 4. Semantische Analyse (`kirigami_semantic`)
 

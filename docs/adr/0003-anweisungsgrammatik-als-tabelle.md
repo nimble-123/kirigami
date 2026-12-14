@@ -3,7 +3,7 @@
 - Status: akzeptiert
 
 ## Kontext
-ABAP hat mehrere hundert Anweisungen mit je eigenen Zusätzen, keine reservierten Wörter und Kettensätze, in denen derselbe Kopf mit mehreren Teilen kombiniert wird. Der Parser muss jede Anweisung in ihre Teile zerlegen, nie abbrechen und mit dem Korpus wachsen (NFR-04, Risiko „ABAP-Grammatik“ in ARCHITECTURE Kap. 11).
+ABAP hat mehrere hundert Anweisungen mit je eigenen Zusätzen, keine reservierten Wörter und Kettensätze, in denen derselbe Kopf mit mehreren Teilen kombiniert wird. Der Parser muss jede Anweisung in ihre Teile zerlegen, nie abbrechen und mit dem Korpus wachsen (FR-05, NFR-02, Risiko „ABAP-Grammatik“ in ARCHITECTURE Kap. 11).
 
 ## Entscheidung
 - Die Struktur jeder Anweisung steht als Zeile in einer Tabelle (`crates/kirigami_parser/src/abap/grammar/rules.rs`): Knotenart und Grammatik in einer kleinen PEG-Notation (Schlüsselwörter, Satzzeichen, benannte Regeln, Folge, Alternative, Option, Wiederholung, Vorausschau).
