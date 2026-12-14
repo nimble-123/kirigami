@@ -63,7 +63,7 @@ Jede Anforderung bekommt eine ID (FR-xx) und wird später als Requirement mit Sz
 | NFR-06 | Verlässlichkeit | Professioneller Linter: belastbar, aussagekräftige Befunde, stabil (kein Absturz bei beliebiger Eingabe), deterministisch und idempotent (gleiche Eingabe, gleiche Befunde, in gleicher Reihenfolge). | Q4 |
 | NFR-07 | Wartbarkeit der Regeln | Jede Regel ist eine eigene Datei; eine Linter-Engine führt die registrierten Regeln aus. Regeln lassen sich einzeln hinzufügen, austauschen und pflegen, ohne die Engine anzufassen. | Q4 |
 | NFR-08 | Testbarkeit | Tests mit Fixtures und einem Korpus echten ABAP-Codes (stellt Nils bereit). Jede Regel hat eigene Fixtures. Korpus: (a) moderne Entwicklung (RAP-Business-Objekte und Umfeld), (b) Legacy-Pakete mit Dynpros; je etwa 20.000 bis 50.000 Zeilen. | Q4, Q6 |
-| NFR-02 | Plattformen / Distribution | Wie origami: crates.io, Release-Binaries über GitHub, Versionierung mit release-please, GitHub-Workflows. **[OFFEN]** Homebrew-Tap? | Q2 |
+| NFR-02 | Plattformen / Distribution | Wie origami: crates.io, Release-Binaries über GitHub, Versionierung mit release-please, GitHub-Workflows. Homebrew über den Tap `nimble-123/tap`. Repo-Secrets `CARGO_REGISTRY_TOKEN`, `HOMEBREW_TAP_TOKEN` und `RELEASE_PLEASE_TOKEN` sind hinterlegt. | Q2 |
 | NFR-05 | Implementierung | Idiomatisches Rust nach gängigen Best Practices; keine Anlehnung an abaplints Code-Struktur. | Q2 |
 | NFR-03 | Erweiterbarkeit (eigene Regeln) | **[OFFEN]** | Q15 |
 | NFR-04 | Lizenz / Open Source | **[OFFEN]** | Q16 |
