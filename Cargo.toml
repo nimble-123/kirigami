@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/abap_syntax",
+    "crates/kirigami_cli",
+]
+
+[workspace.package]
+version = "0.0.0" # x-release-please-version
+edition = "2024"
+license = "MIT"
+rust-version = "1.100"
+repository = "https://github.com/nimble-123/kirigami"
+readme = "README.md"
+keywords = ["abap", "cds", "linter", "sap", "rap"]
+categories = ["development-tools", "command-line-utilities"]
+
+[workspace.dependencies]
+
+clap = { version = "4.6", features = ["derive"] }
+assert_cmd = "2.2"
+proptest = "1.12"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "unwind"

@@ -14,7 +14,7 @@ kirigami/
 │   ├── kirigami_rules/
 │   │   └── src/rules/<regel_id>.rs
 │   ├── kirigami_engine/
-│   ├── kirigami_cli/          # Binary kirigami, veröffentlicht als Crate kirigami
+│   ├── kirigami_cli/          # Binary kirigami, veröffentlicht als Crate abap-kirigami
 │   ├── kirigami_lsp/
 │   └── kirigami_mcp/
 ├── editors/vscode/            # VS Code Extension
@@ -27,12 +27,31 @@ kirigami/
 
 Zentrale Bibliotheken: `rowan` (Syntaxbaum), `rayon` (Parallelität), `serde` und `toml` (Konfiguration), `ignore` (Dateiauswahl mit gitignore-Mustern), `annotate-snippets` (Terminal-Ausgabe), `serde-sarif` (SARIF), `lsp-server` und `lsp-types` (Language Server), `rmcp` (MCP), `insta` (Snapshot-Tests), `cargo-fuzz`.
 
-## 2. Lexer (`abap-syntax`)
+## 2. Syntax-Basis (`abap-syntax`)
 
-- Ein Lexer je Sprache (ABAP, CDS, BDEF) über einer gemeinsamen Token-Darstellung: Art, Bereich (Byte-Offsets) und Zugehörigkeit zu Leerraum oder Kommentar.
-- ABAP-Besonderheiten: Kommentarzeile mit `*` in Spalte 1, Zeilenendkommentar mit `"`, Pseudo-Kommentare `"#EC`, Pragmas `##`, String-Templates `|…{ }…|` mit eingebetteten Ausdrücken, Literale mit `'` und `` ` ``, Kettensätze mit `:` und `,`.
-- Schlüsselwörter werden nicht im Lexer erkannt, weil ABAP keine reservierten Wörter hat; darüber entscheidet der Parser im Kontext.
-- Der Lexer verliert kein Zeichen: die Verkettung aller Tokens ergibt die Quelle.
+Das Crate hat keine Abhängigkeiten und kennt keine Schlüsselwörter: ABAP hat keine reservierten Wörter, darüber entscheidet der Parser im Kontext.
+
+| Modul | Inhalt |
+|---|---|
+| `source` | `SourceText::decode` prüft UTF-8, entfernt ein BOM und normalisiert Zeilenenden auf LF; `encode` stellt BOM, Zeilenende und Schlussnewline der Eingabe wieder her. `LineIndex` bildet Byte-Offsets auf Zeile und Spalte ab (Spalten in UTF-16-Einheiten, wie LSP und SARIF sie erwarten). Eingaben über 4 GiB werden abgelehnt, damit alle Offsets in `u32` passen. |
+| `span` | `Span { start, end }`: Byte-Bereich im normalisierten Text |
+| `token` | `Token<K> { kind, span }`, `Lexed<K> { tokens, errors }`, Trait `TokenKind` (Trivia, Kommentarform, Zeilenumbruch), `LexError`, `CommentSyntax`, `Placement` |
+| `abap` | `TokenKind` und `lex` für ABAP |
+| `cds` | `TokenKind`, `Dialect` (DDLS, DDLX, DCL, BDEF, SRVD) und `lex` für die CDS-Familie |
+| `pragma` | Pragmas `##NAME[…]` in Name und Parameter zerlegen, Codes aus Pseudo-Kommentaren `"#EC …` lesen |
+| `diagnostic` | `Severity` und `Diagnostic { code, severity, message, span }`; die Codes selbst gehören den Werkzeugen |
+
+### 2.1 Lexer
+
+- **Verlustfrei:** Leerraum, Zeilenumbrüche und Kommentare sind ebenfalls Tokens (Trivia). Die Tokens überdecken die Quelle lückenlos und ohne Überlappung; ihre Verkettung ergibt die Quelle. Ob zwei Tokens aneinanderkleben, folgt daraus, ob zwischen ihnen Trivia steht (`Lexed::is_glued`); ob ein Kommentar hinter Code steht, liefert `Lexed::placement`.
+- **Fehlertolerant:** `lex` scheitert nie. Probleme landen in `Lexed::errors`, und der Lexer setzt sinnvoll fort:
+  - Literal `'…'` oder `` `…` `` ohne Abschluss: das Token endet am Zeilenende.
+  - String-Template ohne `|` bzw. eingebetteter Ausdruck ohne `}`: das Template endet am Zeilenende und gilt als geschlossen; gemeldet wird es einmal.
+  - CDS-Blockkommentar ohne `*/`: der Kommentar reicht bis zum Ende.
+  - AMDP-Methode, `EXEC SQL` oder Makro ohne Abschluss: der Rumpf wird als normales ABAP gelesen.
+- **ABAP:** Kommentarzeile mit `*` in Spalte 1, Zeilenendkommentar `"`, ABAP Doc `"!`, Pseudo-Kommentar `"#EC`, Pragma `##`, String-Templates `|…{ }…|` mit eingebetteten Ausdrücken (Kopf, Mitte, Ende), Literale mit `'` und `` ` ``, Satzzeichen von Kettensätzen `:` und `,`. Getrennt wird nur an Leerraum, Satzzeichen und den Selektoren `->`, `=>`, `~` zwischen zwei Zeichen; alles andere ist ein Wort (`/NS/NAME`, `%cid`, `<fs>`, `ls_struc-comp`, `END-OF-DEFINITION`). Den Komponentenselektor `-` trennt der Parser. Die Rümpfe von AMDP-Methoden, `EXEC SQL` und Makrodefinitionen sind je ein opakes Token.
+- **CDS-Familie:** ein Lexer für alle fünf Sprachen; `--` ist nur in DDLS, DDLX und DCL ein Kommentar. Bezeichner mit Namensraum (`/DMO/I_Travel`), `$projection`, `#ENUM` und `@<` sind je ein Token.
+- **Tests:** Beispieltests je Sprache und Eigenschaftstests (`proptest`) über beliebige und ABAP-ähnliche Eingaben: kein Absturz, lückenlose Überdeckung, Tokens auf Zeichengrenzen, deterministisch.
 
 ## 3. Parser und Syntaxbaum (`kirigami_parser`)
 
