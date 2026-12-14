@@ -238,3 +238,40 @@ fn agent_format_names_the_next_step() {
          0 errors, 1 warning in 1 file\n"
     );
 }
+
+#[test]
+fn import_writes_a_kirigami_toml_and_keeps_existing_files() {
+    let dir = project(&[(
+        "abaplint.json",
+        r#"{"rules": {"line_length": {"length": 100}, "keyword_case": true}}"#,
+    )]);
+    let out = kirigami()
+        .arg("import")
+        .current_dir(dir.path())
+        .assert()
+        .code(0);
+    let stderr = String::from_utf8(out.get_output().stderr.clone()).unwrap();
+    assert!(
+        stderr.contains("warning: not imported: 1 rules"),
+        "{stderr}"
+    );
+    let toml = std::fs::read_to_string(dir.path().join("kirigami.toml")).unwrap();
+    assert!(
+        toml.contains("[rules.line_length]\nseverity = \"error\"\nlength = 100\n"),
+        "{toml}"
+    );
+    // the result is a valid configuration
+    std::fs::write(dir.path().join("zr.prog.abap"), CLEAN).unwrap();
+    kirigami().current_dir(dir.path()).assert().code(0);
+    // an existing file is kept without --force
+    kirigami()
+        .arg("import")
+        .current_dir(dir.path())
+        .assert()
+        .code(2);
+    kirigami()
+        .args(["import", "--force"])
+        .current_dir(dir.path())
+        .assert()
+        .code(0);
+}

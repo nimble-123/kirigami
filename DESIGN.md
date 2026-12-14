@@ -221,7 +221,7 @@ enabled = false
 - **Auflösung:** Abschnitt des Profils, darüber die Schlüssel aus der Datei. Ein Abschnitt in der Datei schaltet die Regel ein, `enabled = false` aus. `severity` überschreibt den Standard der Regel, `exclude` (gitignore-Muster) schließt Dateien für diese Regel aus; die übrigen Schlüssel sind Optionen der Regel.
 - **Fehler:** unbekannte Schlüssel, Profile, Versionen, Schweregrade und Optionen sind Fehler mit Ort (`rules.line_length: unknown field …`); bei unbekannten Regel-IDs mit Hinweis auf die nächstliegende ID.
 - **Abhängigkeiten:** Ordner werden gelesen; Git-Repositories werden erkannt, aber noch nicht geladen (Warnung, die Abhängigkeit wird übergangen).
-- `kirigami import abaplint.json` bildet `rules`, `syntax.version`, `global.exclude` und `dependencies` ab und kommentiert, was sich nicht übertragen lässt.
+- **Import (Modul `import`):** `import(json)` übersetzt eine `abaplint.json` (Kommentare und Kommas vor `}`/`]` erlaubt, wie bei abaplint). Weil abaplint nur die genannten Regeln ausführt, erweitert das Ergebnis `recommended` und schaltet dessen Regeln aus, die die Datei nicht einschaltet; mit `global.applyUnspecifiedRules` erweitert es `all`. Je Regel: Schweregrad (Standard `error` wie bei abaplint), Optionen von camelCase in snake_case, sofern die kirigami-Regel sie kennt und der Wert passt (Standardwerte werden nicht geschrieben), `exclude` aus abaplints regulären Ausdrücken in gitignore-Muster, soweit es einfache Pfade sind (`/src/legacy/` → `/src/legacy/**`, `zcl_a\.clas` → `*zcl_a.clas*`). `syntax.version` (`Cloud` → `cloud = true`, Versionen vor v750 → `v750`), `global.exclude` und `dependencies` (`url` → `git`, sonst `folder` → `path`) werden übernommen. Alles andere steht als Kommentar `# not imported: …` in der Datei und kommt als Warnung zurück; Regeln, die kirigami noch nicht hat, stehen gesammelt am Ende. Das Ergebnis wird vor der Rückgabe geladen.
 
 ## 9. Ausgabe
 
@@ -242,7 +242,7 @@ enabled = false
 |---|---|
 | `kirigami [check] [pfade…]` | Prüft; Standard ist das aktuelle Verzeichnis |
 | `kirigami fix [pfade…]` | Wendet sichere Fixes an, schreibt die Dateien und gibt die verbleibenden Befunde aus; auf stderr `fixed N findings in M files`. `--diff` schreibt nichts und gibt einen Unified Diff aus (Exit-Code 1, wenn sich etwas ändern würde); mit `--stdin-filepath` geht der korrigierte Quelltext nach stdout |
-| `kirigami import <abaplint.json>` | Erzeugt `kirigami.toml` |
+| `kirigami import [abaplint.json]` | Erzeugt `kirigami.toml` neben der Eingabe (`--output <datei>`, `-` für stdout); eine vorhandene Datei wird nur mit `--force` überschrieben; Warnungen auf stderr |
 | `kirigami rules [regel]` | Listet Regeln mit Gruppe, Schweregrad und Profilen bzw. zeigt Doku, Beispiele, Optionen und Standardkonfiguration einer Regel |
 | `kirigami --lsp` / `--mcp` | Startet Language Server bzw. MCP-Server über stdio |
 

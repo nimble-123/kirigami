@@ -18,6 +18,7 @@ kirigami --format sarif > kirigami.sarif
 kirigami --format agent         # kompakt mit nächstem Schritt, für KI-Agenten
 kirigami fix                    # sichere Fixes anwenden
 kirigami fix --diff             # nur zeigen, was sich ändern würde
+kirigami import abaplint.json   # kirigami.toml aus einer vorhandenen abaplint.json
 kirigami rules                  # alle Regeln mit Gruppe, Schweregrad und Profilen
 kirigami rules line_length      # Doku und Standardkonfiguration einer Regel
 ```
