@@ -1,0 +1,31 @@
+# Releases
+
+Ein Release entsteht aus den Conventional Commits auf `main` (siehe [CONTRIBUTING.md](../CONTRIBUTING.md)).
+
+1. **release-please** (`.github/workflows/release-please.yml`) hält einen Release-PR offen. Er hebt die Version in `Cargo.toml` (alle Stellen mit `x-release-please-version`), in `Cargo.lock` und in `.release-please-manifest.json` und schreibt `CHANGELOG.md`.
+2. Der Merge dieses PRs setzt den Tag `vX.Y.Z` und legt das GitHub-Release an. Er ist die Freigabe: danach wird veröffentlicht, und eine Version auf crates.io lässt sich nicht zurücknehmen.
+3. Der Tag startet `.github/workflows/release.yml`:
+
+| Job | Ergebnis |
+|---|---|
+| `version` | Der Tag stimmt mit `Cargo.toml` und, sobald es sie gibt, `editors/vscode/package.json` überein |
+| `build` | Binary `kirigami-<version>-<ziel>` mit `.sha256` für macOS (x86_64, arm64), Windows (x86_64, arm64), Linux (x86_64, arm64 mit glibc 2.17; x86_64 musl); reproduzierbare Build-Einstellungen, ohne Build-Cache |
+| `smoke` | Jedes Binary startet auf seiner Plattform und meldet die Version des Tags; Linux-Binaries brauchen höchstens glibc 2.17 |
+| `vsix` | VS Code Extension je Plattform mit eingebautem Binary; läuft, sobald `editors/vscode` und `tools/publish` existieren |
+| `sbom` | CycloneDX-SBOM des Binarys |
+| `release` | Provenance-Attestierung (`gh attestation verify DATEI --repo nimble-123/kirigami`) und Upload aller Assets |
+| `homebrew` | `Formula/kirigami.rb` im Tap `nimble-123/homebrew-tap` (`brew install nimble-123/tap/kirigami`), erzeugt von `scripts/homebrew-formula.sh` |
+| `crates` | Alle veröffentlichbaren Crates in Abhängigkeitsreihenfolge auf crates.io; bereits veröffentlichte werden übersprungen, sodass ein erneuter Lauf nach einem Teilerfolg funktioniert |
+| `vscode-publish` | VS Code Marketplace und Open VSX per Trusted Publishing (OIDC, Umgebung `vscode-marketplace`) |
+
+## Secrets
+
+| Secret | Wofür | Fehlt es |
+|---|---|---|
+| `RELEASE_PLEASE_TOKEN` | release-please; mit dem Standard-Token würde der Tag den Release-Workflow nicht starten | Release-PR entsteht, der Tag startet aber keinen Workflow |
+| `CARGO_REGISTRY_TOKEN` | Veröffentlichung auf crates.io | Nur Probelauf (`cargo publish --dry-run`) |
+| `HOMEBREW_TAP_TOKEN` | Schreibzugriff auf `nimble-123/homebrew-tap` | Formel wird nicht aktualisiert |
+| `APPLE_CERT_P12`, `APPLE_CERT_PASSWORD`, `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` | Signieren und Notarisieren der macOS-Binaries | Binaries bleiben unsigniert |
+| `WINDOWS_CERT_PFX`, `WINDOWS_CERT_PASSWORD` | Signieren der Windows-Binaries | Binaries bleiben unsigniert |
+
+Veröffentlichte Pakete: `abap-kirigami` (Binary `kirigami`) und `abap-syntax`. Der Name `kirigami` ist auf crates.io vergeben.

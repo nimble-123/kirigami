@@ -28,6 +28,7 @@ cargo xtask corpus lex     # Lexer über den Korpus: verlustfrei, fehlerfrei, Ze
 | [docs/rules/](docs/rules/) | Regelkatalog (abaplint als Vorlage) |
 | [AGENTS.md](AGENTS.md) | Regeln für KI-Agenten |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ablauf, PR-Titel, Labels |
+| [docs/releasing.md](docs/releasing.md) | Release-Ablauf, Kanäle und Secrets |
 | [SECURITY.md](SECURITY.md) | Sicherheitslücken melden |
 
 ## Arbeitsweise

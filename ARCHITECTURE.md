@@ -140,7 +140,7 @@ Liest eine `abaplint.json`, ordnet Regeln und Optionen den kirigami-Regeln zu, �
 | VS Code Extension (`.vsix`, enthält oder lädt das Binary) | VS Code Marketplace und GitHub Releases |
 | GitHub Action | `action.yml` im Repo |
 
-Releases erzeugt release-please aus Conventional Commits. Die Workflows nutzen die Repo-Secrets `RELEASE_PLEASE_TOKEN`, `CARGO_REGISTRY_TOKEN` und `HOMEBREW_TAP_TOKEN`.
+Releases erzeugt release-please aus Conventional Commits. Die Workflows nutzen die Repo-Secrets `RELEASE_PLEASE_TOKEN`, `CARGO_REGISTRY_TOKEN` und `HOMEBREW_TAP_TOKEN`. Ablauf, Zielplattformen und Secrets: [docs/releasing.md](docs/releasing.md).
 
 ## 8. Querschnittliche Konzepte
 
