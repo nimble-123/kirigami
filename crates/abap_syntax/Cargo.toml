@@ -1,0 +1,19 @@
+[package]
+name = "abap-syntax"
+description = "Lossless, error-tolerant lexers and syntax primitives for ABAP and the CDS family (DDLS, DDLX, DCL, BDEF, SRVD), shared by kirigami and origami"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories = ["development-tools", "parser-implementations"]
+
+[dependencies]
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

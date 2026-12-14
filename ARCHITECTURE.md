@@ -29,7 +29,7 @@ kirigami ist ein Linter für ABAP und die CDS-Familie, geschrieben in Rust. Er p
 ## 2. Randbedingungen
 
 ### 2.1 Technisch
-- Rust (Edition 2024), Cargo-Workspace; MSRV wie origami.
+- Rust (Edition 2024), Cargo-Workspace; MSRV 1.100 wie origami, festgehalten in `rust-toolchain.toml`.
 - Plattformen: macOS, Linux, Windows.
 - Eingabe ausschließlich im abapGit-Format; kein Zugriff auf SAP-Systeme.
 - Syntax-Grundlagen werden mit origami geteilt ([ADR-0001](docs/adr/0001-gemeinsame-syntax-basis-mit-origami.md)).
@@ -100,7 +100,7 @@ Jede Schicht nutzt nur Schichten unter sich.
 | `kirigami_semantic` | Objekt-Registry über alle Dateien und Abhängigkeiten, Symbole, Typen, Objektbezüge |
 | `kirigami_rules` | Alle Regeln, eine Datei pro Regel, mit Metadaten und optionalem Fix |
 | `kirigami_engine` | Konfiguration und Profile, Dateiauswahl, Ausführung der Regeln, Unterdrückung, Fixes, Reporter |
-| `kirigami_cli` | Binary `kirigami`: Befehle, Terminal-Ausgabe, Exit-Codes |
+| `kirigami_cli` | Binary `kirigami` (Paket `abap-kirigami`, weil der Name `kirigami` auf crates.io vergeben ist): Befehle, Terminal-Ausgabe, Exit-Codes |
 | `kirigami_lsp` | Language Server für die VS Code Extension |
 | `kirigami_mcp` | MCP-Server für Agenten |
 
@@ -134,7 +134,7 @@ Liest eine `abaplint.json`, ordnet Regeln und Optionen den kirigami-Regeln zu, �
 
 | Artefakt | Kanal |
 |---|---|
-| Crates | crates.io (`cargo install kirigami`) |
+| Crates | crates.io (`cargo install abap-kirigami`) |
 | Binaries macOS, Linux, Windows mit `.sha256` | GitHub Releases |
 | Homebrew-Formel | Tap `nimble-123/tap` |
 | VS Code Extension (`.vsix`, enthält oder lädt das Binary) | VS Code Marketplace und GitHub Releases |

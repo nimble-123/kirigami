@@ -2,7 +2,17 @@
 
 Ein Linter für ABAP, geschrieben in Rust. Das Geschwisterprojekt zu [origami](https://github.com/nimble-123/origami): origami faltet den Code in Form, kirigami schneidet die Problemstellen heraus.
 
-> Status: Spezifikation steht, Code folgt.
+> Status: Fundament. Der Workspace enthält die Syntax-Basis `abap-syntax` mit verlustfreien Lexern für ABAP und die CDS-Familie und ein Gerüst des Binarys `kirigami`.
+
+## Entwicklung
+
+Rust in der Version aus `rust-toolchain.toml` (rustup installiert sie automatisch).
+
+```sh
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all
+```
 
 ## Dokumente
 
