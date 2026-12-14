@@ -1,0 +1,51 @@
+name: Abweichung zu abaplint
+description: kirigami und abaplint liefern auf demselben Code mit äquivalentem Profil unterschiedliche Befunde.
+labels: ["type:bug", "parity"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ziel von kirigami ist, inhaltlich dieselben Befunde wie abaplint zu liefern (PRD G1).
+        Entferne Vertrauliches aus dem Code.
+  - type: input
+    id: rule
+    attributes:
+      label: Regel-ID
+      placeholder: "line_length"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versionen
+      description: kirigami- und abaplint-Version.
+      placeholder: "kirigami 0.1.0, abaplint 2.120.146"
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Eingabe
+      description: Der kleinste Code, der die Abweichung zeigt.
+      render: abap
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Konfiguration
+      description: Die relevanten Teile von `abaplint.json` und `kirigami.toml`.
+    validations:
+      required: true
+  - type: textarea
+    id: abaplint
+    attributes:
+      label: Befunde von abaplint
+    validations:
+      required: true
+  - type: textarea
+    id: kirigami
+    attributes:
+      label: Befunde von kirigami
+    validations:
+      required: true

@@ -14,7 +14,9 @@ Ein Linter für ABAP, geschrieben in Rust. Das Geschwisterprojekt zu [origami](h
 | [docs/adr/](docs/adr/) | Architekturentscheidungen (ADRs), referenziert aus arc42 Kap. 9 |
 | [docs/diagrams/](docs/diagrams/) | Diagramme, alle mit dem diagram-design Skill erstellt |
 | [docs/rules/](docs/rules/) | Regelkatalog (abaplint als Vorlage) |
-| [AGENTS.md](AGENTS.md) | Hinweise für KI-Agenten |
+| [AGENTS.md](AGENTS.md) | Regeln für KI-Agenten |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Ablauf, PR-Titel, Labels |
+| [SECURITY.md](SECURITY.md) | Sicherheitslücken melden |
 
 ## Arbeitsweise
 

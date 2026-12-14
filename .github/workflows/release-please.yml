@@ -1,0 +1,48 @@
+name: release-please
+
+# Hält einen Release-PR offen, der die Version hebt und CHANGELOG.md aus den
+# Conventional Commits pflegt. Sein Merge setzt den Tag vX.Y.Z und erstellt das
+# GitHub-Release; der Tag startet den Release-Workflow (Binaries, crates.io,
+# Homebrew, VS Code).
+#
+# RELEASE_PLEASE_TOKEN: Token mit Schreibrechten für Inhalte und Pull Requests.
+# Mit dem Standard-Token würde der Tag keine weiteren Workflows starten.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # Der Release-PR hebt die Workspace-Version in Cargo.toml; Cargo.lock
+      # muss mitziehen, sonst scheitert `cargo build --locked` beim Release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.rp.outputs.pr
+        with:
+          ref: ${{ fromJSON(steps.rp.outputs.pr).headBranchName }}
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+      - name: Cargo.lock im Release-PR aktualisieren
+        if: steps.rp.outputs.pr && hashFiles('Cargo.lock') != ''
+        run: |
+          cargo update --workspace
+          if ! git diff --quiet Cargo.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "chore: update Cargo.lock for the release"
+            git push
+          fi
