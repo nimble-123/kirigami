@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Interne Links in allen Markdown-Dateien (offline, ohne Netzwerk).
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --no-progress './**/*.md'
+          fail: true
+
+  # Rust-Prüfungen auf allen Plattformen. Solange es keinen Cargo-Workspace
+  # gibt, laufen die Schritte nicht und der Job gilt als bestanden; so
+  # existieren die Check-Namen schon für Branch-Regeln.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: ws
+        shell: bash
+        run: if [ -f Cargo.toml ]; then echo "rust=true" >> "$GITHUB_OUTPUT"; else echo "rust=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.ws.outputs.rust == 'true'
+      - run: cargo fmt --all --check
+        if: steps.ws.outputs.rust == 'true'
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+        if: steps.ws.outputs.rust == 'true'
+      - run: cargo test --workspace
+        if: steps.ws.outputs.rust == 'true'

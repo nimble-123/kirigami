@@ -1,0 +1,38 @@
+name: Regel
+description: Eine neue Regel umsetzen oder eine bestehende ändern.
+labels: ["type:rule", "area:rules"]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Regel-ID
+      description: Wie in abaplint, falls es die Regel dort gibt (siehe docs/rules/abaplint-catalog.md).
+      placeholder: "prefer_inline"
+    validations:
+      required: true
+  - type: dropdown
+    id: group
+    attributes:
+      label: Gruppe
+      options: ["Syntax", "Styleguide", "Naming", "Whitespace", "Performance", "Security", "Upport/Downport", "Sonstige"]
+    validations:
+      required: true
+  - type: textarea
+    id: bad
+    attributes:
+      label: Schlechtes Beispiel
+      render: abap
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: Gutes Beispiel
+      render: abap
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Optionen und Fix
+      description: Konfigurierbare Optionen, Standardwerte, gibt es einen sicheren Fix?

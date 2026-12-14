@@ -1,0 +1,52 @@
+name: PR title
+
+# PRs werden per Squash gemergt; ihr Titel wird zum Commit auf main und
+# speist release-please. Er muss ein Conventional Commit sein (CONTRIBUTING.md).
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            test
+            docs
+            build
+            ci
+            chore
+          scopes: |
+            syntax
+            parser
+            semantic
+            rules
+            engine
+            cli
+            lsp
+            mcp
+            vscode
+            action
+            xtask
+            prd
+            arch
+            design
+            adr
+            agents
+            release
+            deps
+            deps-dev
+            main
+          requireScope: false

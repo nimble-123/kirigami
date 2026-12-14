@@ -1,0 +1,30 @@
+# Wöchentliche Updates, ein gruppierter PR je Ökosystem. Titel sind Conventional
+# Commits (siehe .github/workflows/pr-title.yml); "deps" ist ein erlaubter Scope.
+# GitHub Actions bleiben auf vollen Commit-SHAs gepinnt.
+version: 2
+
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      cargo:
+        patterns: ["*"]
+
+  # "/" deckt .github/workflows und eine spätere action.yml ab.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Sobald es sie gibt, kommen dazu: npm für /editors/vscode und cargo für /fuzz.

@@ -1,0 +1,22 @@
+name: Funktion
+description: Eine neue Funktion außerhalb einzelner Regeln (CLI, Konfiguration, Ausgabe, Editor, Agenten, CI).
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Was ist heute nicht möglich oder umständlich?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Vorschlag
+      description: Wie soll es aussehen? Bezug zu Anforderungen im PRD (z. B. FR-30), falls vorhanden.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen
