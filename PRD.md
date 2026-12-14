@@ -14,7 +14,13 @@ kirigami löst dasselbe Problem wie [abaplint](https://github.com/abaplint/abapl
 Das Vorbild ist das Geschwisterprojekt [origami](https://github.com/nimble-123/origami): origami ist die Rust-Alternative zu ABAP Cleaner, deckt dessen Regeln ab (teils im eigenen Stil) und geht darüber hinaus, etwa mit CDS-Formatierung. kirigami soll im gleichen Sinne zu abaplint stehen. *(Q1)*
 
 ## 2. Zielgruppen und Personas
-**[OFFEN Q2]** Wer nutzt den Linter (Entwickler:innen lokal, CI-Pipeline, Code-Review, Teamleitung/Qualitätssicherung)?
+| Gruppe | Nutzung |
+|---|---|
+| ABAP-Entwickler:innen | In VS Code: Befunde und Quickfixes beim Tippen, `kirigami` und `kirigami fix` im Terminal |
+| CI-Pipelines | GitHub Action, SARIF für Code Scanning, Exit-Code als Qualitätstor |
+| KI-Agenten, die ABAP schreiben | MCP-Server und kompakte Agenten-Ausgabe |
+| Teams, die von abaplint umsteigen | Import der vorhandenen `abaplint.json` |
+*(Q14)*
 
 ## 3. Ziele und Nicht-Ziele
 ### Ziele
@@ -34,7 +40,12 @@ Das Vorbild ist das Geschwisterprojekt [origami](https://github.com/nimble-123/o
 - **[OFFEN Q4]** weitere Nicht-Ziele
 
 ## 4. Erfolgskriterien
-**[OFFEN Q5]** Messbare Kriterien, z. B. Analysezeit pro 1.000 Zeilen, Abdeckung der ABAP-Syntax, Anzahl Regeln, Fehlalarmquote.
+Die erste Version ist erfolgreich, wenn:
+- abaplint (gepinnte Version) und kirigami auf dem öffentlichen Korpus mit dem Clean-Profil für die MVP-Regeln dieselben Befunde liefern. Abweichungen sind einzeln dokumentiert und begründet.
+- die Performance-Ziele aus NFR-01 erreicht sind.
+- kirigami auf Korpus und beim Fuzzing nie abstürzt.
+- Nils' privater Korpus vollständig durchläuft, ohne Parserfehler auf gültigem Code.
+*(Q14)*
 
 ## 5. Funktionale Anforderungen
 Jede Anforderung hat eine stabile ID (FR-xx), auf die Issues und Tests verweisen.
