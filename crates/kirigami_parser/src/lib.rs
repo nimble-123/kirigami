@@ -1,17 +1,21 @@
-//! An error-tolerant parser with a lossless syntax tree for ABAP, built on
-//! [`rowan`].
+//! Error-tolerant parsers with a lossless syntax tree for ABAP and the CDS
+//! family, built on [`rowan`].
 //!
-//! [`abap::parse`] parses an ABAP source into statements, chained statements
-//! and blocks; every statement is split into keywords, names and expressions
-//! by the grammar of its statement kind.
+//! - [`abap::parse`] parses an ABAP source into statements, chained
+//!   statements and blocks; every statement is split into keywords, names
+//!   and expressions by the grammar of its statement kind.
+//! - [`cds::parse`] parses a source of the CDS family (DDLS, DDLX, DCL, BDEF,
+//!   SRVD) into annotations, definitions, elements, statements and
+//!   expressions.
 //!
-//! The parser never fails. The tree always covers the whole source exactly
+//! Both parsers never fail. The tree always covers the whole source exactly
 //! once, including whitespace, comments and pragmas, so `tree.to_string()`
 //! gives back the (normalized) source. Problems are reported as
 //! [`SyntaxError`]s next to the tree, and the parts that could not be parsed
 //! are kept in error nodes.
 
 pub mod abap;
+pub mod cds;
 mod event;
 
 use abap_syntax::Span;

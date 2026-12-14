@@ -55,7 +55,7 @@ Das Crate hat keine Abhängigkeiten und kennt keine Schlüsselwörter: ABAP hat 
 
 ## 3. Parser und Syntaxbaum (`kirigami_parser`)
 
-Der Parser baut aus den Tokens von `abap-syntax` einen `rowan`-Baum (Green/Red Tree): verlustfrei, unveränderlich, mit günstigen Teilbäumen für inkrementelles Neuparsen im Editor. `parse` scheitert nie; Fehler stehen als `SyntaxError { message, span }` neben dem Baum.
+Zwei Parser, `abap` und `cds`, bauen aus den Tokens von `abap-syntax` je einen `rowan`-Baum (Green/Red Tree): verlustfrei, unveränderlich, mit günstigen Teilbäumen für inkrementelles Neuparsen im Editor. Beide scheitern nie; Fehler stehen als `SyntaxError { message, span }` neben dem Baum.
 
 | Modul | Inhalt |
 |---|---|
@@ -64,14 +64,15 @@ Der Parser baut aus den Tokens von `abap-syntax` einen `rowan`-Baum (Green/Red T
 | `abap::grammar` | Grammatiktabelle der Anweisungen in PEG-Notation, Übersetzer und Interpreter ([ADR-0003](docs/adr/0003-anweisungsgrammatik-als-tabelle.md)) |
 | `abap::expr`, `abap::sql` | Handgeschriebene Parser für Operanden, Ausdrücke, Konstruktoren, Templates, Bedingungen und Open SQL |
 | `abap::blocks` | Verschachtelung der Anweisungen zu Blöcken |
+| `cds` | `SyntaxKind` und rekursiver Abstieg für DDLS, DDLX, DCL, BDEF und SRVD |
 
-### 3.1 Ablauf
+### 3.1 ABAP: Ablauf
 
 1. **Anweisungen:** Die signifikanten Tokens (ohne Trivia, Pragmas und opake Rümpfe) werden an Punkten getrennt. Ein Doppelpunkt macht einen Kettensatz: Jeder Teil zwischen Kommas wird zusammen mit dem Kopf geparst, als wäre er ausgeschrieben. Im Baum ist das ein `ChainStmt` mit `ChainHead`, `Colon`, je einem Anweisungsknoten pro Teil, `Comma` und `Period`; Knoten, die den Doppelpunkt überspannen, werden in Kopf und Teil getrennt. Namen aus `DEFINE` machen ihre Aufrufe zu `MacroCallStmt`.
 2. **Grammatik:** Eine Anweisung wird gegen die Grammatiken geprüft, die mit ihrem ersten Wort beginnen können, danach gegen die allgemeinen (Zuweisung, Methodenaufruf). Der erste vollständige Treffer entscheidet Art und Struktur. Passt keine, behält die Anweisung die Art des Kandidaten, der am weitesten kam, und ein `Error`-Knoten nimmt den Rest auf (`DATA statement: unexpected …`).
 3. **Blöcke:** Öffnende, mittlere und schließende Anweisungen (`IF`/`ELSEIF`/`ENDIF`, `METHOD`/`ENDMETHOD`, `TRY`/`CATCH`/`ENDTRY`, `CASE`/`WHEN`, `CLASS … DEFINITION`/Sektionen/`ENDCLASS`, …) werden zu `…Block`-Knoten mit `Body` und Klauseln verschachtelt. `SELECT` öffnet nur als Schleife einen Block. Fehlt ein Ende, wird der Block am Dateiende oder am äußeren Ende geschlossen (`missing ENDIF`); ein Ende ohne Anfang bleibt eine Anweisung mit Fehler.
 
-### 3.2 Grammatik-Notation
+### 3.2 ABAP: Grammatik-Notation
 
 | Notation | Bedeutung |
 |---|---|
@@ -91,13 +92,25 @@ Benannte Regeln können ihre Treffer in einen Knoten fassen (`Declaration`, `Typ
 - Pragmas und Pseudo-Kommentare stehen als Tokens an ihrer Stelle; opake Rümpfe (AMDP, `EXEC SQL`, Makrodefinitionen) als ein `Opaque`-Token.
 - Wörter, die der Lexer zusammenhält (`ls_struc-comp`, `a+5(2)`), trennt der Parser in Tokens mit `Dash` bzw. `Operator`.
 
-### 3.4 Modi
+### 3.4 ABAP: Modi
 
 `parse_with(src, Mode)` kennt zwei Modi: `Program` für Programme, Klassen, Interfaces, Funktionsgruppen und Includes, `FlowLogic` für die Ablauflogik von Dynpros (`*.screen_NNNN.abap`) mit eigener Grammatik (`PROCESS`, `MODULE`, `FIELD`, `CHAIN`, `LOOP`, `CALL SUBSCREEN`).
 
-### 3.5 Grenzen
+### 3.5 CDS-Familie
 
-- Die Rekursion ist auf 200 Ebenen begrenzt; tiefere Klammerungen werden zu Fehlern statt zu einem Stapelüberlauf.
+`cds::parse(src, Dialect)` ist ein handgeschriebener rekursiver Abstieg für alle fünf Sprachen:
+
+- **Annotationen** `@Name.pfad: wert` und `@<…` hinter einem Element, überall erlaubt; Werte sind Literale, Enum-Werte, `#(Element)`, Pfade, Arrays und Objekte (`Annotation`, `AnnotationName`, `AnnotationArray`, `AnnotationObject`, `AnnotationProperty`).
+- **Definitionen** `define …`, `extend …`, `annotate …`: Die Wörter vor dem Namen bestimmen die Art (`ViewEntityDef`, `ViewDef`, `CustomEntityDef`, `AbstractEntityDef`, `TableFunctionDef`, `HierarchyDef`, `ExtendDef`, `AnnotateDef`, `RoleDef`, `BehaviorDef`, `ServiceDef`, `OtherDef`), dann folgen `Name`, Kopf, `Block` und bei Views die Klauseln nach dem Block (`WhereClause`, `GroupByClause`, `HavingClause`, `UnionClause`).
+- **Kopf einer DDLS:** `ParamList`, `SelectSource` (`as select [distinct] from`), `ProjectionSource` (`as projection on`), `DataSource` mit Parameterbindung und `Alias`, `JoinClause`, `AssociationDef` mit `Cardinality`, `OnClause` und `DefaultFilter`.
+- **Elemente** im Block von DDLS und DDLX (`Element`): Annotationen, `key`/`virtual`, ein Ausdruck mit `Alias`, dahinter `TypeRef`, `RedirectedTo`, `localized` oder eine Assoziation; getrennt durch `,` oder `;`.
+- **Anweisungen** in BDEF, SRVD und DCL (`Stmt`): Wörter und Klammergruppen bis `;` oder bis einschließlich eines verschachtelten Blocks; `where`-Bedingungen werden als Ausdruck geparst, `as`/`alias` als `Alias`.
+- **Ausdrücke und Bedingungen** mit Präzedenz (`or` < `and` < `not` < Vergleich < `+ -` < `* /` < unäres Minus): Pfade mit Filtern (`PathExpr`, `PathFilter`), `ParamRef`, `Literal` (auch typisiert wie `abap.char'X'`), `CallExpr` mit `NamedArg` (`p: wert`, `p => wert`), `CaseExpr`, `CastExpr`, `ComparisonExpr` (auch `is [not] null|initial`, `between`, `like`, `in`), `LogicalExpr`, `NotExpr`.
+- Konstrukte ohne eigene Struktur bleiben Wörter und Klammergruppen (`Group`), damit gültige, seltene Syntax keine Fehler erzeugt. Gemeldet werden ungleiche Klammern, fehlerhafte Annotationen, kaputte Ausdrücke an bekannten Stellen und in DDLS, DDLX, DCL und SRVD Quelltext vor einer Definition.
+
+### 3.6 Grenzen
+
+- Die Rekursion ist in beiden Parsern auf 200 Ebenen begrenzt; tiefere Klammerungen werden zu Fehlern statt zu einem Stapelüberlauf.
 - Sprachversion: Der Parser kennt die Syntax von S/4HANA (bis SAP_BASIS 8.16); Konstrukte, die in der konfigurierten Version nicht erlaubt sind, meldet eine Regel, nicht der Parser.
 - Der Baum ist untypisiert (`SyntaxNode` mit `SyntaxKind`); Regeln greifen über Knotenarten und Kinder zu.
 
@@ -196,8 +209,8 @@ Wichtige Optionen: `--format`, `--config`, `--stdin-filepath`, `--threads`. Exit
 Kundencode wird nie eingecheckt. Alles im Repo ist öffentlicher Code mit klarer Lizenz oder selbst geschrieben.
 
 1. **Fixtures je Regel** unter `tests/fixtures/<regel_id>/`: Positiv- und Negativbeispiele, erwartete Befunde und Fixes als `insta`-Snapshots. abaplint steht unter MIT; seine Testfälle dürfen mit Quellenangabe übernommen werden.
-2. **Parser-Tests:** erwartete Bäume (`debug_tree`) für Anweisungen, Kettensätze, Blöcke und Fehler; Eigenschaftstests (`proptest`), dass der Baum beliebige und ABAP-ähnliche Eingaben verlustfrei wiedergibt; ein Test, dass jede Anweisungsart eine übersetzbare Grammatik hat.
-3. **Öffentlicher Korpus:** `corpus/manifest.toml` mit gepinnten Commits und SPDX-Lizenz je Repo; `cargo xtask corpus fetch` lädt ihn nach `corpus/repos/`, das nie eingecheckt wird. `cargo xtask corpus lex` lext jede ABAP- und CDS-Datei, scheitert an jeder Lücke in der Token-Überdeckung und an jedem Lexer-Fehler und gibt Dateien, Zeilen und Zeit getrennt nach modernem und klassischem Code aus; `cargo xtask corpus parse` parst jede ABAP-Datei (Ablauflogik im Modus `FlowLogic`) und scheitert an jedem Baum, der seine Quelle nicht wiedergibt, und an jedem Syntaxfehler; `--list` zeigt alle Fehler statt einer Zusammenfassung. Die CI ruft beide in jedem PR auf. Auswahl und Kandidaten: [docs/testing/corpus.md](docs/testing/corpus.md).
+2. **Parser-Tests:** erwartete Bäume (`debug_tree`) und Knotenarten für ABAP-Anweisungen, Kettensätze, Blöcke, CDS-Definitionen, Annotationen, Elemente und Fehler; Eigenschaftstests (`proptest`), dass der Baum beliebige und ABAP-ähnliche Eingaben verlustfrei wiedergibt; ein Test, dass jede Anweisungsart eine übersetzbare Grammatik hat.
+3. **Öffentlicher Korpus:** `corpus/manifest.toml` mit gepinnten Commits und SPDX-Lizenz je Repo; `cargo xtask corpus fetch` lädt ihn nach `corpus/repos/`, das nie eingecheckt wird. `cargo xtask corpus lex` lext jede ABAP- und CDS-Datei, scheitert an jeder Lücke in der Token-Überdeckung und an jedem Lexer-Fehler und gibt Dateien, Zeilen und Zeit getrennt nach modernem und klassischem Code aus; `cargo xtask corpus parse` parst jede ABAP- und CDS-Datei (Ablauflogik im Modus `FlowLogic`) und scheitert an jedem Baum, der seine Quelle nicht wiedergibt, und an jedem Syntaxfehler; `--list` zeigt alle Fehler statt einer Zusammenfassung. Die CI ruft beide in jedem PR auf. Auswahl und Kandidaten: [docs/testing/corpus.md](docs/testing/corpus.md).
 4. **Paritätstest:** `cargo xtask parity` lässt eine gepinnte abaplint-Version und kirigami mit äquivalentem Profil über den Korpus laufen und vergleicht die normalisierten Befunde. Repos mit eigener `abaplint.json` testen zugleich `kirigami import`. Bekannte, begründete Abweichungen stehen in `corpus/parity-exceptions.toml`.
 5. **Privater Korpus:** `cargo xtask parity --path <ordner>` und `cargo xtask bench --path <ordner>` laufen lokal auf Kundencode; festgehalten werden nur anonyme Kennzahlen.
 6. **Fuzzing** mit `cargo-fuzz` in einem eigenen Workspace `fuzz/`: das Ziel `lex` prüft die Lexer auf Abstürze und lückenlose Überdeckung, das Ziel `parse` den Parser auf Abstürze, Verlustfreiheit und Fehlerbereiche innerhalb der Quelle. Jeder PR fuzzt eine Minute, `fuzz.yml` jede Nacht eine Stunde mit dem Korpus als Saat und meldet Funde als Issue.
