@@ -102,7 +102,8 @@ runs:
         INPUT_SARIF: ${{ inputs.sarif }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
       run: |
-        set -uo pipefail
+        # kirigami exits with 1 on errors; the step decides with fail-on
+        set +e -uo pipefail
         read -r -d '' -a paths <<< "$INPUT_PATHS" || true
         args=(check "${paths[@]}")
         [ -n "$INPUT_CONFIG" ] && args+=(--config "$INPUT_CONFIG")
