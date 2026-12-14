@@ -6,7 +6,7 @@ use abap_syntax::{DecodeError, LineIndex, Position, Severity, SourceText, Span};
 use kirigami_parser::abap::ast::{AstNode, Statement};
 use kirigami_parser::{abap, cds};
 use kirigami_rules::{Context, File, Finding, Fix, Rule, Source};
-use kirigami_semantic::{FileName, Language, Registry, RegistryBuilder, abapgit};
+use kirigami_semantic::{FileInfo, FileName, Language, Registry, RegistryBuilder, abapgit};
 use rayon::prelude::*;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
@@ -130,16 +130,24 @@ pub fn check(config: &Config, mut inputs: Vec<Input>) -> Report {
     inputs.dedup_by(|a, b| a.path == b.path && a.dependency == b.dependency);
     let parsed: Vec<Parsed> = inputs.into_par_iter().map(parse).collect();
 
+    let infos: Vec<FileInfo> = parsed
+        .par_iter()
+        .map(|p| match (&p.error, &p.tree) {
+            (None, Tree::Abap(parse)) => FileInfo::of_abap(&parse.source_file()),
+            (None, Tree::Xml) => FileInfo::of_xml(p.text.text()),
+            _ => FileInfo::default(),
+        })
+        .collect();
     let mut builder = RegistryBuilder::default();
-    for (id, p) in parsed.iter().enumerate() {
+    for ((id, p), info) in parsed.iter().enumerate().zip(infos) {
         if let Some(name) = &p.name {
-            builder.add(id, name.clone(), p.input.dependency);
+            builder.add_with_info(id, name.clone(), p.input.dependency, info);
         }
     }
     let registry = builder.build();
     let dispatch = Dispatch::new(&config.rules);
 
-    let per_file: Vec<(ReportFile, Vec<Diagnostic>)> = parsed
+    let per_file: Vec<Checked> = parsed
         .par_iter()
         .enumerate()
         .filter(|(_, p)| !p.input.dependency)
@@ -147,12 +155,39 @@ pub fn check(config: &Config, mut inputs: Vec<Input>) -> Report {
         .collect();
 
     let mut report = Report::default();
-    for (index, (file, mut diagnostics)) in per_file.into_iter().enumerate() {
+    let mut index_of = std::collections::HashMap::new();
+    let mut foreign = Vec::new();
+    for (index, checked) in per_file.into_iter().enumerate() {
+        let mut diagnostics = checked.diagnostics;
         for d in &mut diagnostics {
             d.file = index;
         }
-        report.files.push(file);
+        index_of.insert(checked.id, index);
+        report.files.push(checked.file);
         report.diagnostics.extend(diagnostics);
+        foreign.extend(checked.foreign);
+    }
+    // findings in other files than the checked one, such as a missing method
+    // in the implementation part of a class; files of dependencies have none
+    for (target, finding) in foreign {
+        let Some(&index) = index_of.get(&target) else {
+            continue;
+        };
+        let text = &report.files[index].text;
+        let lines = LineIndex::new(text);
+        let len = text.len() as u32;
+        let start = finding.span.start.min(len);
+        let span = Span::new(start, finding.span.end.clamp(start, len));
+        report.diagnostics.push(Diagnostic {
+            rule: finding.rule,
+            severity: severity_of(&config.rules, finding.rule),
+            file: index,
+            span,
+            start: lines.position(span.start),
+            end: lines.position(span.end),
+            message: finding.message,
+            fix: finding.fix,
+        });
     }
     report.diagnostics.sort_by(|a, b| {
         (a.file, a.span.start, a.rule, &a.message, a.span.end).cmp(&(
@@ -242,13 +277,27 @@ impl Runner<'_, '_> {
     }
 }
 
+fn severity_of(rules: &[ActiveRule], id: &str) -> Severity {
+    rules
+        .iter()
+        .find(|r| r.entry.meta.id == id)
+        .map_or(Severity::Error, |r| r.severity)
+}
+
+struct Checked {
+    id: usize,
+    file: ReportFile,
+    diagnostics: Vec<Diagnostic>,
+    foreign: Vec<(usize, Finding)>,
+}
+
 fn check_file(
     config: &Config,
     dispatch: &Dispatch,
     registry: &Registry,
     id: usize,
     p: &Parsed,
-) -> (ReportFile, Vec<Diagnostic>) {
+) -> Checked {
     let text = p.text.text();
     let lines = LineIndex::new(text);
     let source = match (&p.error, &p.tree) {
@@ -309,7 +358,15 @@ fn check_file(
     }
 
     let failed = std::mem::take(&mut runner.failed);
-    let mut findings = runner.cx.into_findings();
+    let (foreign, mut findings): (Vec<Finding>, Vec<Finding>) = runner
+        .cx
+        .into_findings()
+        .into_iter()
+        .partition(|f| f.file.is_some());
+    let foreign = foreign
+        .into_iter()
+        .filter_map(|f| f.file.map(|target| (target, f)))
+        .collect();
     if let Source::Abap(parse) = source {
         findings.retain(|f| {
             let meta = rules
@@ -322,6 +379,7 @@ fn check_file(
     for (i, why) in failed {
         findings.push(Finding {
             rule: INTERNAL_ERROR,
+            file: None,
             span: Span::empty(0),
             message: format!(
                 "rule `{}` failed on this file and was skipped: {why}",
@@ -334,10 +392,7 @@ fn check_file(
     let diagnostics = findings
         .into_iter()
         .map(|f| {
-            let severity = rules
-                .iter()
-                .find(|r| r.entry.meta.id == f.rule)
-                .map_or(Severity::Error, |r| r.severity);
+            let severity = severity_of(rules, f.rule);
             Diagnostic {
                 rule: f.rule,
                 severity,
@@ -355,5 +410,10 @@ fn check_file(
         rel: p.input.rel.clone(),
         text: text.to_string(),
     };
-    (file, diagnostics)
+    Checked {
+        id,
+        file,
+        diagnostics,
+        foreign,
+    }
 }

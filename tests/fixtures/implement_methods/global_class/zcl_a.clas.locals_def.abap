@@ -1,0 +1,5 @@
+CLASS lcl_helper DEFINITION.
+  PUBLIC SECTION.
+    METHODS help.
+    METHODS assist.
+ENDCLASS.

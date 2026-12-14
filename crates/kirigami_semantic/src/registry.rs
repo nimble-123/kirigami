@@ -1,6 +1,7 @@
 //! The object registry.
 
 use crate::abapgit::FileName;
+use crate::info::FileInfo;
 use std::collections::HashMap;
 
 /// Index of a file in the run, as the engine numbers them.
@@ -25,6 +26,7 @@ pub struct Registry {
     objects: Vec<Object>,
     by_key: HashMap<(String, String), ObjectId>,
     file_object: HashMap<FileId, ObjectId>,
+    infos: HashMap<FileId, FileInfo>,
 }
 
 impl Registry {
@@ -47,12 +49,29 @@ impl Registry {
     pub fn object_of(&self, file: FileId) -> Option<ObjectId> {
         self.file_object.get(&file).copied()
     }
+
+    /// What a file declares; empty for files without declarations.
+    pub fn info(&self, file: FileId) -> &FileInfo {
+        static EMPTY: std::sync::OnceLock<FileInfo> = std::sync::OnceLock::new();
+        self.infos
+            .get(&file)
+            .unwrap_or_else(|| EMPTY.get_or_init(FileInfo::default))
+    }
+
+    /// The files of an object with what they declare.
+    pub fn files_of(&self, object: ObjectId) -> impl Iterator<Item = (FileId, &FileInfo)> + '_ {
+        self.objects[object]
+            .files
+            .iter()
+            .map(move |f| (*f, self.info(*f)))
+    }
 }
 
 /// Collects files and builds the [`Registry`].
 #[derive(Debug, Default)]
 pub struct RegistryBuilder {
     files: Vec<(FileId, FileName, bool)>,
+    infos: HashMap<FileId, FileInfo>,
 }
 
 impl RegistryBuilder {
@@ -60,6 +79,20 @@ impl RegistryBuilder {
     /// provide knowledge and are not linted.
     pub fn add(&mut self, file: FileId, name: FileName, dependency: bool) {
         self.files.push((file, name, dependency));
+    }
+
+    /// Adds a file with what it declares.
+    pub fn add_with_info(
+        &mut self,
+        file: FileId,
+        name: FileName,
+        dependency: bool,
+        info: FileInfo,
+    ) {
+        if info != FileInfo::default() {
+            self.infos.insert(file, info);
+        }
+        self.add(file, name, dependency);
     }
 
     pub fn build(mut self) -> Registry {
@@ -72,7 +105,10 @@ impl RegistryBuilder {
                 b.0,
             ))
         });
-        let mut reg = Registry::default();
+        let mut reg = Registry {
+            infos: std::mem::take(&mut self.infos),
+            ..Registry::default()
+        };
         for (file, name, dependency) in self.files {
             let key = (name.object_type.clone(), name.object_name.clone());
             let id = *reg.by_key.entry(key).or_insert_with(|| {

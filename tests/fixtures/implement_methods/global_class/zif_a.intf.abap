@@ -1,0 +1,8 @@
+INTERFACE zif_a PUBLIC.
+  INTERFACES zif_b.
+  METHODS run.
+  METHODS optional DEFAULT IGNORE.
+  METHODS also_optional DEFAULT FAIL.
+  METHODS via_alias.
+  ALIASES go FOR zif_b~go.
+ENDINTERFACE.
