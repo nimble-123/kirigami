@@ -11,6 +11,7 @@ dependencies = [
  "clap",
  "kirigami-engine",
  "kirigami-lsp",
+ "kirigami-mcp",
  "kirigami-rules",
  "rayon",
  "serde_json",
@@ -501,6 +502,15 @@ dependencies = [
  "lsp-server",
  "lsp-types",
  "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "kirigami-mcp"
+version = "0.0.0"
+dependencies = [
+ "kirigami-engine",
  "serde_json",
  "tempfile",
 ]

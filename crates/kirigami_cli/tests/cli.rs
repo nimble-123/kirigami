@@ -275,3 +275,34 @@ fn import_writes_a_kirigami_toml_and_keeps_existing_files() {
         .assert()
         .code(0);
 }
+
+#[test]
+fn mcp_answers_over_stdio() {
+    let dir = project(&[("src/zr.prog.abap", BROKEN)]);
+    let input = concat!(
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}"#,
+        "\n",
+        r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
+        "\n",
+        r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"check","arguments":{}}}"#,
+        "\n",
+    );
+    let out = kirigami()
+        .arg("--mcp")
+        .current_dir(dir.path())
+        .write_stdin(input)
+        .assert()
+        .success();
+    let stdout = String::from_utf8(out.get_output().stdout.clone()).unwrap();
+    let lines: Vec<serde_json::Value> = stdout
+        .lines()
+        .map(|l| serde_json::from_str(l).expect("JSON per line"))
+        .collect();
+    assert_eq!(lines.len(), 2);
+    assert_eq!(lines[0]["result"]["serverInfo"]["name"], "kirigami");
+    let text = lines[1]["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(
+        text.contains("src/zr.prog.abap:2:14: error parser_error"),
+        "{text}"
+    );
+}

@@ -7,6 +7,7 @@ members = [
     "crates/kirigami_rules",
     "crates/kirigami_engine",
     "crates/kirigami_lsp",
+    "crates/kirigami_mcp",
     "crates/kirigami_cli",
     "xtask",
 ]
@@ -28,6 +29,7 @@ kirigami-parser = { path = "crates/kirigami_parser", version = "0.0.0" } # x-rel
 kirigami-semantic = { path = "crates/kirigami_semantic", version = "0.0.0" } # x-release-please-version
 kirigami-rules = { path = "crates/kirigami_rules", version = "0.0.0" } # x-release-please-version
 kirigami-engine = { path = "crates/kirigami_engine", version = "0.0.0" } # x-release-please-version
+kirigami-mcp = { path = "crates/kirigami_mcp", version = "0.0.0" } # x-release-please-version
 kirigami-lsp = { path = "crates/kirigami_lsp", version = "0.0.0" } # x-release-please-version
 
 clap = { version = "4.6", features = ["derive"] }

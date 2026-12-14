@@ -1,7 +1,7 @@
 //! The `kirigami` binary.
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use kirigami_engine::{Config, FixedFile, Format, Input, Profile, Report, collect, render};
+use kirigami_engine::{Config, FixedFile, Format, Input, Report, collect, render};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -21,6 +21,9 @@ struct Cli {
     /// Run the language server on stdin and stdout.
     #[arg(long, exclusive = true)]
     lsp: bool,
+    /// Run the MCP server for AI agents on stdin and stdout.
+    #[arg(long, exclusive = true)]
+    mcp: bool,
     #[command(flatten)]
     check: CheckArgs,
 }
@@ -113,6 +116,15 @@ fn main() -> ExitCode {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("kirigami: error: language server: {e}");
+                ExitCode::from(2)
+            }
+        };
+    }
+    if cli.mcp {
+        return match kirigami_mcp::run() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("kirigami: error: MCP server: {e}");
                 ExitCode::from(2)
             }
         };
@@ -331,80 +343,10 @@ fn unified_diff(file: &FixedFile) -> String {
 }
 
 fn rules(args: RulesArgs) -> Result<ExitCode, String> {
-    let mut out = String::new();
-    let in_profile = |profile: Profile, id: &str| profile.rules().contains_key(id);
-    match args.rule {
-        None => {
-            out.push_str("rule                          group        severity  profiles\n");
-            for e in kirigami_rules::all() {
-                let profiles: Vec<&str> = Profile::ALL
-                    .iter()
-                    .filter(|p| in_profile(**p, e.meta.id))
-                    .map(|p| p.as_str())
-                    .collect();
-                out.push_str(&format!(
-                    "{:<29} {:<12} {:<9} {}\n",
-                    e.meta.id,
-                    e.meta.group.as_str(),
-                    e.meta.severity.as_str(),
-                    profiles.join(", ")
-                ));
-            }
-        }
-        Some(id) => {
-            let e = kirigami_rules::find(&id)
-                .ok_or_else(|| format!("unknown rule `{id}`; `kirigami rules` lists all rules"))?;
-            let m = e.meta;
-            out.push_str(&format!("{}: {}\n\n{}\n\n", m.id, m.title, m.description));
-            out.push_str(&format!("group:    {}\n", m.group.as_str()));
-            out.push_str(&format!("severity: {}\n", m.severity.as_str()));
-            let tags: Vec<&str> = m.tags.iter().map(|t| t.as_str()).collect();
-            out.push_str(&format!("tags:     {}\n", tags.join(", ")));
-            let profiles: Vec<&str> = Profile::ALL
-                .iter()
-                .filter(|p| in_profile(**p, m.id))
-                .map(|p| p.as_str())
-                .collect();
-            out.push_str(&format!("profiles: {}\n", profiles.join(", ")));
-            if let Some(p) = m.pragma {
-                out.push_str(&format!("pragma:   ##{p}\n"));
-            }
-            if let Some(p) = m.pseudo_comment {
-                out.push_str(&format!("pseudo comment: \"#EC {p}\n"));
-            }
-            if !m.bad_example.is_empty() {
-                out.push_str(&format!("\nbad:\n{}\n", indent(m.bad_example)));
-            }
-            if !m.good_example.is_empty() {
-                out.push_str(&format!("\ngood:\n{}\n", indent(m.good_example)));
-            }
-            if !m.options.is_empty() {
-                out.push_str("\noptions:\n");
-                for o in m.options {
-                    out.push_str(&format!("  {}: {}\n", o.name, o.description));
-                }
-            }
-            let mut section = toml::Table::new();
-            section.insert("severity".into(), m.severity.as_str().into());
-            section.extend(e.defaults());
-            let mut rules = toml::Table::new();
-            rules.insert(m.id.into(), section.into());
-            let mut doc = toml::Table::new();
-            doc.insert("rules".into(), rules.into());
-            out.push_str(&format!(
-                "\ndefault configuration:\n{}",
-                indent(&toml::to_string(&doc).unwrap_or_default())
-            ));
-            out.push('\n');
-        }
-    }
-    let _ = std::io::stdout().lock().write_all(out.as_bytes());
+    let out = match args.rule {
+        None => kirigami_engine::docs::rule_table(),
+        Some(id) => kirigami_engine::docs::rule_doc(&id)?,
+    };
+    write_stdout(out.as_bytes());
     Ok(ExitCode::SUCCESS)
-}
-
-fn indent(text: &str) -> String {
-    text.lines()
-        .map(|l| format!("    {l}"))
-        .collect::<Vec<_>>()
-        .join("\n")
 }
