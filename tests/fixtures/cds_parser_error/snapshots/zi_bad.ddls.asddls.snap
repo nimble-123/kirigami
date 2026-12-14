@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/cds_parser_error/zi_bad.ddls.asddls
+---
+1:1-1:42 cds_parser_error CDS parser error: unexpected `as`: expected `,` or `}` (line 4, column 8)

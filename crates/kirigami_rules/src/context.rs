@@ -1,0 +1,159 @@
+//! What a rule sees of a file, and what it reports.
+
+use crate::settings::Settings;
+use abap_syntax::{DecodeError, LineIndex, Span};
+use kirigami_parser::{abap, cds};
+use kirigami_semantic::{FileId, FileName, Registry};
+
+/// The parsed content of a file.
+#[derive(Debug, Clone, Copy)]
+pub enum Source<'a> {
+    Abap(&'a abap::Parse),
+    Cds(&'a cds::Parse, cds::Dialect),
+    /// Object metadata (`*.xml`); not parsed.
+    Xml,
+    /// The bytes are no valid UTF-8 text.
+    Unreadable(&'a DecodeError),
+}
+
+/// A file of the run.
+#[derive(Debug, Clone, Copy)]
+pub struct File<'a> {
+    pub id: FileId,
+    /// The path as the engine reports it, with `/` as separator.
+    pub path: &'a str,
+    /// What the abapGit file name says, if it is one.
+    pub name: Option<&'a FileName>,
+    /// The normalized text (LF line breaks, no BOM); empty if unreadable.
+    pub text: &'a str,
+    pub lines: &'a LineIndex<'a>,
+    pub source: Source<'a>,
+}
+
+/// A text change: replace `span` with `replacement`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TextEdit {
+    pub span: Span,
+    pub replacement: String,
+}
+
+impl TextEdit {
+    pub fn replace(span: Span, replacement: impl Into<String>) -> TextEdit {
+        TextEdit {
+            span,
+            replacement: replacement.into(),
+        }
+    }
+
+    pub fn insert(offset: u32, text: impl Into<String>) -> TextEdit {
+        TextEdit::replace(Span::empty(offset), text)
+    }
+
+    pub fn delete(span: Span) -> TextEdit {
+        TextEdit::replace(span, "")
+    }
+}
+
+/// A fix for a finding: edits of the same file that do not overlap.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Fix {
+    /// What the fix does, for quickfix menus: "Replace EQ with =".
+    pub title: String,
+    pub edits: Vec<TextEdit>,
+    /// Whether `kirigami fix` may apply it without review.
+    pub safe: bool,
+}
+
+impl Fix {
+    /// A safe fix.
+    pub fn safe(title: impl Into<String>, edits: Vec<TextEdit>) -> Fix {
+        Fix {
+            title: title.into(),
+            edits,
+            safe: true,
+        }
+    }
+}
+
+/// What a rule reports: where, what, and optionally how to fix it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Finding {
+    pub rule: &'static str,
+    pub span: Span,
+    pub message: String,
+    pub fix: Option<Fix>,
+}
+
+/// The context of a rule while it checks one file.
+#[derive(Debug)]
+pub struct Context<'a> {
+    pub file: File<'a>,
+    pub registry: &'a Registry,
+    pub settings: &'a Settings,
+    rule: &'static str,
+    findings: Vec<Finding>,
+}
+
+impl<'a> Context<'a> {
+    pub fn new(file: File<'a>, registry: &'a Registry, settings: &'a Settings) -> Context<'a> {
+        Context {
+            file,
+            registry,
+            settings,
+            rule: "",
+            findings: Vec::new(),
+        }
+    }
+
+    /// Sets the rule whose findings follow; called by the engine.
+    pub fn set_rule(&mut self, id: &'static str) {
+        self.rule = id;
+    }
+
+    /// The text of the file.
+    pub fn text(&self) -> &'a str {
+        self.file.text
+    }
+
+    /// Reports a finding of the current rule.
+    pub fn report(&mut self, span: Span, message: impl Into<String>) {
+        self.push(span, message.into(), None);
+    }
+
+    /// Reports a finding with a fix.
+    pub fn report_with_fix(&mut self, span: Span, message: impl Into<String>, fix: Fix) {
+        self.push(span, message.into(), Some(fix));
+    }
+
+    fn push(&mut self, span: Span, message: String, fix: Option<Fix>) {
+        let len = self.file.text.len() as u32;
+        let start = span.start.min(len);
+        let span = Span::new(start, span.end.clamp(start, len));
+        self.findings.push(Finding {
+            rule: self.rule,
+            span,
+            message,
+            fix,
+        });
+    }
+
+    /// The number of findings reported so far.
+    pub fn len(&self) -> usize {
+        self.findings.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.findings.is_empty()
+    }
+
+    /// Drops the findings from `len` on; the engine uses it when a rule
+    /// fails half-way.
+    pub fn truncate(&mut self, len: usize) {
+        self.findings.truncate(len);
+    }
+
+    /// The findings, in the order they were reported.
+    pub fn into_findings(self) -> Vec<Finding> {
+        self.findings
+    }
+}

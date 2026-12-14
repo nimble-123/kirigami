@@ -1,0 +1,17 @@
+[package]
+name = "kirigami-semantic"
+description = "Object registry of the kirigami linter: abapGit objects, classes, interfaces and their methods across files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories = ["development-tools"]
+
+[dependencies]
+abap-syntax.workspace = true
+
+[lints]
+workspace = true

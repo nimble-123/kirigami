@@ -1,0 +1,6 @@
+# Profil `recommended`: Regeln, die Fehler und klare Probleme finden, mit den
+# Standardoptionen von abaplint. Gilt ohne `kirigami.toml`.
+# Nicht aufgeführte Regeln sind aus.
+
+[rules.cds_parser_error]
+[rules.parser_error]

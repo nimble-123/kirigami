@@ -14,6 +14,7 @@ kirigami/
 │   ├── kirigami_rules/
 │   │   └── src/rules/<regel_id>.rs
 │   ├── kirigami_engine/
+│   │   └── profiles/          # eingebaute Profile recommended, clean
 │   ├── kirigami_cli/          # Binary kirigami, veröffentlicht als Crate abap-kirigami
 │   ├── kirigami_lsp/
 │   └── kirigami_mcp/
@@ -25,7 +26,7 @@ kirigami/
 └── action.yml                 # GitHub Action
 ```
 
-Zentrale Bibliotheken: `rowan` (Syntaxbaum), `rayon` (Parallelität), `serde` und `toml` (Konfiguration), `ignore` (Dateiauswahl mit gitignore-Mustern), `annotate-snippets` (Terminal-Ausgabe), `serde-sarif` (SARIF), `lsp-server` und `lsp-types` (Language Server), `rmcp` (MCP), `insta` (Snapshot-Tests), `cargo-fuzz`.
+Zentrale Bibliotheken: `rowan` (Syntaxbaum), `rayon` (Parallelität), `serde` und `toml` (Konfiguration), `ignore` (Dateiauswahl mit gitignore-Mustern), `annotate-snippets` (Terminal-Ausgabe), `serde_json` (JSON und SARIF), `lsp-server` und `lsp-types` (Language Server), `rmcp` (MCP), `insta` (Snapshot-Tests), `cargo-fuzz`.
 
 ## 2. Syntax-Basis (`abap-syntax`)
 
@@ -136,7 +137,8 @@ Benannte Regeln können ihre Treffer in einen Knoten fassen (`Declaration`, `Typ
 
 ## 4. Semantische Analyse (`kirigami_semantic`)
 
-- **Registry:** alle Objekte aus Quellen und Abhängigkeiten mit Typ, Name und Schnittstelle (Klassen, Interfaces, Funktionsgruppen, Dictionary-Objekte, CDS-Entitäten, Behavior-Definitionen).
+- **abapGit-Dateinamen:** `abapgit::classify` liest aus `<name>.<typ>[.<teil>].<endung>` Objekttyp (`CLAS`), Objektname (Großbuchstaben, `#` wird `/`), Teil (`locals_imp`, `testclasses`, `screen_0100`, Include einer Funktionsgruppe) und Sprache (ABAP, Ablauflogik, CDS-Dialekt, XML). Eine Datei ohne Typ (`report.abap`, `zi_a.asddls`) gilt als Programm bzw. als das CDS-Objekt ihrer Endung, damit sich auch Einzeldateien prüfen lassen.
+- **Registry:** alle Objekte aus Quellen und Abhängigkeiten mit Typ, Name und ihren Dateien (Hauptdatei zuerst). Ein Objekt des Projekts verdeckt ein gleichnamiges Objekt einer Abhängigkeit.
 - **Symbole:** je Objekt Gültigkeitsbereiche (Klasse, Methode, Form, Funktionsbaustein) mit Variablen, Typen, Konstanten und Feldsymbolen.
 - **Typen:** Auflösung eingebauter und Dictionary-Typen sowie von Referenzen auf Klassen und Interfaces, soweit die Registry sie kennt.
 - **Unbekanntes:** ist ein Objekt weder in den Quellen noch in den Abhängigkeiten, gilt es als unbekannt; Regeln behandeln das ohne Abhängigkeiten tolerant (keine Meldung).
@@ -144,33 +146,51 @@ Benannte Regeln können ihre Treffer in einen Knoten fassen (`Declaration`, `Typ
 
 ## 5. Regeln (`kirigami_rules`)
 
-Eine Datei pro Regel (ADR-0002). Jede Regel besteht aus:
+Eine Datei pro Regel unter `src/rules/<regel_id>.rs` (ADR-0002). Ein Build-Script liest das Verzeichnis und erzeugt je Datei ein Modul und einen Eintrag in der Regelliste; `kirigami_rules::all()` liefert alle Regeln sortiert nach ID. Eine Regel ist eine Struktur, die ihre Optionen hält:
 
-- **Metadaten:** ID (wie in abaplint, z. B. `line_length`), Titel, Kategorie, Standard-Schweregrad, Tags (`single_file`, `quickfix`, `styleguide`, …), zugehöriges Pragma bzw. Pseudo-Kommentar, Kurzbeschreibung mit gutem und schlechtem Beispiel.
-- **Optionen:** eine `serde`-Struktur mit Standardwerten; daraus entstehen Konfigurationsschema und Doku.
-- **Interessen:** die Knotentypen, für die die Regel aufgerufen werden will, oder `file` bzw. `project` für Regeln, die eine ganze Datei oder die Registry betrachten.
-- **Prüfung:** erhält Knoten, Datei-Kontext und lesenden Zugriff auf die Registry und meldet Befunde über einen Sammler.
-- **Fix (optional):** liefert Textänderungen zum Befund.
+```rust
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LineLength { pub length: usize, pub max_issues_per_file: usize }
 
-Ein Makro registriert die Regel in einer statischen Liste (`linkme` bzw. ein Build-Script, das `src/rules/` einliest). Eine neue Regel braucht nur ihre Datei und ihre Fixtures.
+impl Rule for LineLength {
+    fn meta(&self) -> &'static Meta { &META }
+    fn interests(&self) -> Interests { Interests { abap: true, ..Interests::NONE } }
+    fn check_abap(&self, file: &ast::SourceFile, cx: &mut Context<'_>) { … }
+}
+
+declare_rule!(LineLength);
+```
+
+- **Metadaten (`Meta`):** ID wie in abaplint, Titel, Gruppe (`Group`, wie im [Regelkatalog](docs/rules/abaplint-catalog.md): Syntax, Styleguide, Naming, Whitespace, …), Tags (`single_file`, `quickfix`, `styleguide`, `whitespace`), Standard-Schweregrad, Beschreibung, schlechtes und gutes Beispiel, Pragma und Pseudo-Kommentar zur Unterdrückung, Beschreibung der Optionen.
+- **Optionen:** die Felder der Struktur, `serde` mit Standardwerten; Schlüssel in `snake_case`. Unbekannte Optionen sind ein Fehler. `RuleEntry::defaults` liefert die Standardwerte für Doku und `kirigami rules`.
+- **Interessen (`Interests`):** ABAP-Knotenarten (`check_node`), jede ABAP-Anweisung mit Kettenteilen einzeln (`check_statement`), jede ABAP-Datei einmal (`check_abap`), jede CDS-Quelle (`check_cds`) oder jede Datei, auch unlesbare und Metadaten (`check_file`).
+- **Kontext (`Context`):** die Datei (Pfad, abapGit-Name, normalisierter Text, Zeilenindex, geparster Baum oder Lesefehler), die Registry, die Einstellungen des Laufs (Sprachversion, ABAP Cloud). Befunde meldet die Regel über `cx.report(span, meldung)` bzw. `cx.report_with_fix`.
+- **Fix (optional):** Titel für Quickfix-Menüs, Textänderungen und ob er ohne Prüfung angewendet werden darf (`safe`).
+- **Hilfen (`util`):** Bereiche von Knoten, Tokens und Anweisungen wie abaplint sie meldet (Anweisung eines Kettensatzes ab dem Kettenkopf), Schlüsselwörter suchen.
+
+Eine neue Regel braucht nur ihre Datei, ihren Eintrag in den Profilen und ihre Fixtures.
 
 ## 6. Engine (`kirigami_engine`)
 
-- **Dateiauswahl:** `ignore` mit `.gitignore` und den globalen Ausschlussmustern; Zuordnung der Datei zum Objekttyp über die abapGit-Dateinamen (`zcl_foo.clas.abap`, `zi_bar.ddls.asddls`, …).
-- **Ausführung:** Parsen parallel je Datei, dann Aufbau der Registry, dann je Datei parallel ein Baumdurchlauf, bei dem für jeden Knoten nur die angemeldeten Regeln laufen. Projektregeln laufen danach einmal.
-- **Unterdrückung:** Befunde werden gegen Pragmas und Pseudo-Kommentare der betroffenen Anweisung und gegen Ausschlussmuster der Regel geprüft.
-- **Fehler in Regeln:** eine Regel, die intern scheitert, erzeugt einen Befund `internal_error` für diese Datei; andere Regeln laufen weiter.
-- **Determinismus:** Befunde werden nach Datei, Position und Regel-ID sortiert, unabhängig von der Reihenfolge der Threads.
+- **Dateiauswahl (`discover`):** `ignore` mit `.gitignore` (auch außerhalb eines Git-Repos) und den globalen Ausschlussmustern, versteckte Dateien werden übersprungen; behalten werden Dateien mit abapGit-Namen für ABAP, CDS und Metadaten. Eine auf der Kommandozeile genannte Datei wird immer geprüft. Ordner aus `[dependencies]` werden mitgelesen und als Abhängigkeit markiert. Pfade werden mit `/` und ohne führendes `./` gemeldet; Ausschlussmuster gelten relativ zur Wurzel der Konfiguration.
+- **Eingabe ohne Dateisystem:** `check(&config, Vec<Input>)` nimmt Pfad und Bytes; so prüfen stdin, LSP und MCP einzelne Dateien.
+- **Ausführung:** Lesen und Parsen parallel je Datei (`rayon`), dann Aufbau der Registry, dann je Datei parallel: Regeln für die ganze Datei, danach ein Baumdurchlauf, bei dem für jeden Knoten nur die angemeldeten Regeln laufen (Tabelle Knotenart → Regeln). Dateien von Abhängigkeiten werden nicht geprüft.
+- **Unterdrückung (`suppress`):** Ein Befund entfällt, wenn die Anweisung, in der er beginnt, das Pragma (`##NAME`) oder den Pseudo-Kommentar (`"#EC CODE`) aus den Metadaten der Regel trägt; bei Kettensätzen zählen auch die Pragmas des Kopfs. Ausschlussmuster einer Regel schalten sie für passende Dateien ab.
+- **Fehler in Regeln:** jeder Aufruf läuft unter `catch_unwind`. Scheitert eine Regel, verwirft die Engine ihre Befunde für diese Datei, ruft sie dort nicht mehr auf und meldet `internal_error` mit der Ursache; andere Regeln und Dateien laufen weiter.
+- **Determinismus:** Eingaben werden nach Pfad sortiert und entdoppelt, Befunde nach Datei, Position, Regel-ID und Meldung, unabhängig von der Reihenfolge der Threads.
 
 ## 7. Befunde und Fixes
 
 ```text
-Diagnostic { rule, severity, file, range, message, fix: Option<Fix> }
-Fix        { edits: Vec<TextEdit>, safe: bool }
-TextEdit   { range, replacement }
+Finding    { rule, span, message, fix: Option<Fix> }                    # Regel → Engine
+Diagnostic { rule, severity, file, span, start, end, message, fix }    # Engine → Reporter
+Fix        { title, edits: Vec<TextEdit>, safe: bool }
+TextEdit   { span, replacement }
 ```
 
-- `range` sind Byte-Offsets; Zeile und Spalte (UTF-16 für LSP) berechnet der Reporter über den Zeilenindex.
+- `span` sind Byte-Offsets im normalisierten Text; `start` und `end` sind Zeile und Spalte (1-basiert, Spalten in UTF-16-Einheiten für LSP und SARIF), berechnet über den Zeilenindex der Datei.
+- Den Schweregrad setzt die Engine aus der Konfiguration, nicht die Regel.
 - `kirigami fix` wendet nur sichere Fixes an, verwirft überlappende, parst das Ergebnis erneut und schreibt eine Datei nur, wenn sie danach ohne Parserfehler bleibt. Es wiederholt das, bis keine Fixes mehr anfallen (höchstens eine feste Anzahl Runden), sodass ein zweiter Lauf nichts mehr ändert.
 
 ## 8. Konfiguration
@@ -178,16 +198,16 @@ TextEdit   { range, replacement }
 ```toml
 # kirigami.toml
 extends = "clean"                  # recommended | clean | all
-version = "v816"                   # Sprachversion
+version = "v816"                   # v750 … v758, v816 (Standard)
 cloud = false                      # ABAP Cloud
 exclude = ["src/generated/**"]
 
 [dependencies]
-sap = { git = "https://github.com/abaplint/deps", rev = "…" }
 local = { path = "../deps" }
+sap = { git = "https://github.com/abaplint/deps", rev = "…" }
 
 [rules.line_length]
-severity = "warning"
+severity = "warning"               # error | warning | info
 length = 120
 exclude = ["src/legacy/**"]
 
@@ -195,20 +215,23 @@ exclude = ["src/legacy/**"]
 enabled = false
 ```
 
-- Auflösung: eingebautes Profil, dann Überschreibungen aus der Datei. Unbekannte Schlüssel sind ein Fehler mit Hinweis auf die nächstliegende Regel-ID.
-- Ein JSON-Schema wird aus den Optionen der Regeln erzeugt und für Editor-Unterstützung veröffentlicht.
+- **Suche:** `--config`, sonst `kirigami.toml` im ersten geprüften Ordner und seinen Eltern; ihr Ordner ist die Wurzel. Ohne Datei gilt `recommended` mit dem Arbeitsverzeichnis als Wurzel.
+- **Profile** liegen als TOML in `crates/kirigami_engine/profiles/` (`recommended.toml`, `clean.toml`) im selben Format wie `[rules.…]`; `all` ist jede Regel mit Standardoptionen. Nicht aufgeführte Regeln sind aus (wie `applyUnspecifiedRules: false` bei abaplint). `recommended` enthält Regeln, die Fehler und klare Probleme finden; `clean` die Regeln und Optionen des Profils [abaplint-clean-code „clean“](https://github.com/mbtools/abaplint-clean-code/blob/master/configs/clean/abaplint.json), soweit kirigami sie kennt.
+- **Auflösung:** Abschnitt des Profils, darüber die Schlüssel aus der Datei. Ein Abschnitt in der Datei schaltet die Regel ein, `enabled = false` aus. `severity` überschreibt den Standard der Regel, `exclude` (gitignore-Muster) schließt Dateien für diese Regel aus; die übrigen Schlüssel sind Optionen der Regel.
+- **Fehler:** unbekannte Schlüssel, Profile, Versionen, Schweregrade und Optionen sind Fehler mit Ort (`rules.line_length: unknown field …`); bei unbekannten Regel-IDs mit Hinweis auf die nächstliegende ID.
+- **Abhängigkeiten:** Ordner werden gelesen; Git-Repositories werden erkannt, aber noch nicht geladen (Warnung, die Abhängigkeit wird übergangen).
 - `kirigami import abaplint.json` bildet `rules`, `syntax.version`, `global.exclude` und `dependencies` ab und kommentiert, was sich nicht übertragen lässt.
 
 ## 9. Ausgabe
 
-Ein `Reporter`-Trait mit den Implementierungen:
+`report::render(format, report, config, color)`:
 
-| Reporter | Zweck |
+| Format | Zweck |
 |---|---|
-| `pretty` (Standard im Terminal) | Codeausschnitt mit Markierung, Regel-ID, Meldung, Hinweis auf Fix |
+| `pretty` (Standard) | Codeausschnitt mit Markierung über `annotate-snippets` wie bei rustc, Regel-ID, Meldung, Hinweis auf einen Fix; am Ende eine Zusammenfassung (`2 errors, 1 warning in 14 files`). Farbe bei Terminal ohne `NO_COLOR` oder mit `--color always`. |
 | `compact` | Eine Zeile je Befund: `datei:zeile:spalte: schweregrad regel meldung` |
-| `json` | Stabiles, versioniertes Schema |
-| `sarif` | SARIF 2.1.0 für Code Scanning |
+| `json` | Stabiles Schema mit Version (`version: 1`): `tool`, `summary` (Dateien, Fehler, Warnungen, Hinweise), `diagnostics` mit `rule`, `severity`, `path`, `message`, `range` (Zeile, Spalte, Offset) und `fix` |
+| `sarif` | SARIF 2.1.0 mit `serde_json` geschrieben: Regeln der Konfiguration mit Titel, Beschreibung und Standard-Level, Ergebnisse mit Pfad relativ zur Wurzel (`%SRCROOT%`) und Fixes; Spalten in UTF-16-Einheiten |
 | `github` | Workflow-Kommandos für Annotationen in der Action |
 | `agent` | Kompakt, mit nächstem Schritt, für MCP und Agenten |
 
@@ -219,19 +242,20 @@ Ein `Reporter`-Trait mit den Implementierungen:
 | `kirigami [check] [pfade…]` | Prüft; Standard ist das aktuelle Verzeichnis |
 | `kirigami fix [pfade…]` | Wendet sichere Fixes an |
 | `kirigami import <abaplint.json>` | Erzeugt `kirigami.toml` |
-| `kirigami rules [regel]` | Listet Regeln bzw. zeigt Doku und Optionen |
+| `kirigami rules [regel]` | Listet Regeln mit Gruppe, Schweregrad und Profilen bzw. zeigt Doku, Beispiele, Optionen und Standardkonfiguration einer Regel |
 | `kirigami --lsp` / `--mcp` | Startet Language Server bzw. MCP-Server über stdio |
 
-Wichtige Optionen: `--format`, `--config`, `--stdin-filepath`, `--threads`. Exit-Codes: `0` keine Fehler, `1` Befunde mit Schweregrad Fehler, `2` Konfigurations- oder Aufruffehler.
+Optionen von `check`: `--format pretty|compact|json|sarif`, `--config <datei>`, `--stdin-filepath <pfad>` (Quelle von stdin, gemeldet unter diesem Pfad), `--threads <n>`, `--color auto|always|never`. Exit-Codes: `0` keine Fehler, `1` Befunde mit Schweregrad Fehler, `2` Konfigurations- oder Aufruffehler.
 
 ## 11. Tests
 
 Kundencode wird nie eingecheckt. Alles im Repo ist öffentlicher Code mit klarer Lizenz oder selbst geschrieben.
 
-1. **Fixtures je Regel** unter `tests/fixtures/<regel_id>/`: Positiv- und Negativbeispiele, erwartete Befunde und Fixes als `insta`-Snapshots. abaplint steht unter MIT; seine Testfälle dürfen mit Quellenangabe übernommen werden.
-2. **Parser-Tests:** erwartete Bäume (`debug_tree`) und Knotenarten für ABAP-Anweisungen, Kettensätze, Blöcke, CDS-Definitionen, Annotationen, Elemente und Fehler; Eigenschaftstests (`proptest`), dass der Baum beliebige und ABAP-ähnliche Eingaben verlustfrei wiedergibt; ein Test, dass jede Anweisungsart eine übersetzbare Grammatik hat.
-3. **Öffentlicher Korpus:** `corpus/manifest.toml` mit gepinnten Commits und SPDX-Lizenz je Repo; `cargo xtask corpus fetch` lädt ihn nach `corpus/repos/`, das nie eingecheckt wird. `cargo xtask corpus lex` lext jede ABAP- und CDS-Datei, scheitert an jeder Lücke in der Token-Überdeckung und an jedem Lexer-Fehler und gibt Dateien, Zeilen und Zeit getrennt nach modernem und klassischem Code aus; `cargo xtask corpus parse` parst jede ABAP- und CDS-Datei (Ablauflogik im Modus `FlowLogic`) und scheitert an jedem Baum, der seine Quelle nicht wiedergibt, und an jedem Syntaxfehler; `--list` zeigt alle Fehler statt einer Zusammenfassung. Die CI ruft beide in jedem PR auf. Auswahl und Kandidaten: [docs/testing/corpus.md](docs/testing/corpus.md).
-4. **Paritätstest:** `cargo xtask parity` lässt eine gepinnte abaplint-Version und kirigami mit äquivalentem Profil über den Korpus laufen und vergleicht die normalisierten Befunde. Repos mit eigener `abaplint.json` testen zugleich `kirigami import`. Bekannte, begründete Abweichungen stehen in `corpus/parity-exceptions.toml`.
-5. **Privater Korpus:** `cargo xtask parity --path <ordner>` und `cargo xtask bench --path <ordner>` laufen lokal auf Kundencode; festgehalten werden nur anonyme Kennzahlen.
-6. **Fuzzing** mit `cargo-fuzz` in einem eigenen Workspace `fuzz/`: das Ziel `lex` prüft die Lexer auf Abstürze und lückenlose Überdeckung, das Ziel `parse` den Parser auf Abstürze, Verlustfreiheit und Fehlerbereiche innerhalb der Quelle. Jeder PR fuzzt eine Minute, `fuzz.yml` jede Nacht eine Stunde mit dem Korpus als Saat und meldet Funde als Issue.
-7. **Benchmarks** über den Korpus in CI, zunächst ohne Schwelle (NFR-01).
+1. **Fixtures je Regel** unter `tests/fixtures/<regel_id>/`: Positiv- und Negativbeispiele als Dateien mit abapGit-Namen, optional eine `kirigami.toml` mit Optionen. Der Test `fixtures` in `kirigami_engine` prüft jede Datei nur mit dieser Regel und vergleicht Befunde (Bereich, Regel, Meldung) und Fixes (als Zeilen-Diff) mit dem `insta`-Snapshot in `snapshots/`; ein zweiter Test verlangt Fixtures für jede Regel. abaplint steht unter MIT; seine Testfälle dürfen mit Quellenangabe übernommen werden.
+2. **Engine- und CLI-Tests:** Profile und Konfigurationsfehler, Schweregrade, Ausschlüsse, Determinismus, `internal_error` bei scheiternden Regeln, Unterdrückung; Exit-Codes, Formate, Konfigurationssuche, stdin.
+3. **Parser-Tests:** erwartete Bäume (`debug_tree`) und Knotenarten für ABAP-Anweisungen, Kettensätze, Blöcke, CDS-Definitionen, Annotationen, Elemente und Fehler; Eigenschaftstests (`proptest`), dass der Baum beliebige und ABAP-ähnliche Eingaben verlustfrei wiedergibt; ein Test, dass jede Anweisungsart eine übersetzbare Grammatik hat.
+4. **Öffentlicher Korpus:** `corpus/manifest.toml` mit gepinnten Commits und SPDX-Lizenz je Repo; `cargo xtask corpus fetch` lädt ihn nach `corpus/repos/`, das nie eingecheckt wird. `cargo xtask corpus lex` lext jede ABAP- und CDS-Datei, scheitert an jeder Lücke in der Token-Überdeckung und an jedem Lexer-Fehler und gibt Dateien, Zeilen und Zeit getrennt nach modernem und klassischem Code aus; `cargo xtask corpus parse` parst jede ABAP- und CDS-Datei (Ablauflogik im Modus `FlowLogic`) und scheitert an jedem Baum, der seine Quelle nicht wiedergibt, und an jedem Syntaxfehler; `--list` zeigt alle Fehler statt einer Zusammenfassung. Die CI ruft beide in jedem PR auf. Auswahl und Kandidaten: [docs/testing/corpus.md](docs/testing/corpus.md).
+5. **Paritätstest:** `cargo xtask parity` lässt eine gepinnte abaplint-Version und kirigami mit äquivalentem Profil über den Korpus laufen und vergleicht die normalisierten Befunde. Repos mit eigener `abaplint.json` testen zugleich `kirigami import`. Bekannte, begründete Abweichungen stehen in `corpus/parity-exceptions.toml`.
+6. **Privater Korpus:** `cargo xtask parity --path <ordner>` und `cargo xtask bench --path <ordner>` laufen lokal auf Kundencode; festgehalten werden nur anonyme Kennzahlen.
+7. **Fuzzing** mit `cargo-fuzz` in einem eigenen Workspace `fuzz/`: das Ziel `lex` prüft die Lexer auf Abstürze und lückenlose Überdeckung, das Ziel `parse` den Parser auf Abstürze, Verlustfreiheit und Fehlerbereiche innerhalb der Quelle. Jeder PR fuzzt eine Minute, `fuzz.yml` jede Nacht eine Stunde mit dem Korpus als Saat und meldet Funde als Issue.
+8. **Benchmarks** über den Korpus in CI, zunächst ohne Schwelle (NFR-01).

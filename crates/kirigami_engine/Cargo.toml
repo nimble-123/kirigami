@@ -1,0 +1,30 @@
+[package]
+name = "kirigami-engine"
+description = "The engine of the kirigami linter: configuration, profiles, file selection, rule runs, suppression and reporters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories = ["development-tools"]
+
+[dependencies]
+abap-syntax.workspace = true
+kirigami-parser.workspace = true
+kirigami-semantic.workspace = true
+kirigami-rules.workspace = true
+serde.workspace = true
+toml.workspace = true
+rayon.workspace = true
+ignore.workspace = true
+serde_json.workspace = true
+annotate-snippets.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,6 @@
+# Profil `clean`: entspricht dem Profil „clean“ von abaplint-clean-code
+# (https://github.com/mbtools/abaplint-clean-code/blob/master/configs/clean/abaplint.json)
+# für die Regeln, die kirigami kennt; Optionen wie dort.
+# Nicht aufgeführte Regeln sind aus.
+
+[rules.parser_error]

@@ -1,0 +1,2 @@
+# Fixtures bleiben Byte für Byte erhalten (Zeilenenden, BOM, ungültiges UTF-8).
+tests/fixtures/** -text
