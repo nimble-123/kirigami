@@ -68,7 +68,7 @@ Die drei bis fünf wichtigsten Qualitätsziele (Details in Kap. 10). **[OFFEN]**
 ## 9. Architekturentscheidungen
 | ADR | Titel | Status |
 |---|---|---|
-| [ADR-0001](docs/adr/0001-gemeinsame-syntax-basis-mit-origami.md) | Gemeinsame Syntax-Basis mit origami | vorgeschlagen |
+| [ADR-0001](docs/adr/0001-gemeinsame-syntax-basis-mit-origami.md) | Gemeinsame Syntax-Basis mit origami | akzeptiert |
 
 ## 10. Qualitätsanforderungen
 ### 10.1 Qualitätsbaum
