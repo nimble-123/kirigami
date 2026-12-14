@@ -1,0 +1,21 @@
+[package]
+name = "kirigami-parser"
+description = "Error-tolerant parser with a lossless syntax tree (rowan) for ABAP, used by the kirigami linter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories = ["development-tools", "parser-implementations"]
+
+[dependencies]
+abap-syntax.workspace = true
+rowan.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

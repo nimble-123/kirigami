@@ -4,6 +4,8 @@
 //! `corpus/repos/<name>/`. `lex` lexes every ABAP and CDS file and fails if a
 //! file is not covered losslessly by its tokens or produces a lexer error; it
 //! prints file, line and time totals, separately for modern and classic code.
+//! `parse` parses every file, fails if a tree does not give back its source
+//! or if there is a syntax error, and prints the same totals.
 
 use crate::root;
 use abap_syntax::cds::Dialect;
@@ -75,13 +77,16 @@ pub fn fetch() -> Result<(), String> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Lang {
     Abap,
+    FlowLogic,
     Cds(Dialect),
 }
 
 fn lang_of(name: &str) -> Option<Lang> {
     let name = name.to_ascii_lowercase();
     let ext = |e: &str| name.ends_with(e);
-    Some(if ext(".abap") {
+    Some(if ext(".abap") && name.contains(".screen_") {
+        Lang::FlowLogic
+    } else if ext(".abap") {
         Lang::Abap
     } else if ext(".asddls") {
         Lang::Cds(Dialect::Ddls)
@@ -236,7 +241,7 @@ pub fn lex() -> Result<(), String> {
             let text = src.text();
             let start = Instant::now();
             let found = match lang {
-                Lang::Abap => problems(text, &abap::lex(&src)),
+                Lang::Abap | Lang::FlowLogic => problems(text, &abap::lex(&src)),
                 Lang::Cds(d) => problems(text, &cds::lex(&src, d)),
             };
             let time = start.elapsed();
@@ -254,5 +259,101 @@ pub fn lex() -> Result<(), String> {
             eprintln!("{f}");
         }
         Err(format!("{} problems in the corpus", failures.len()))
+    }
+}
+
+/// Parses one file; returns the syntax errors as `line:column: message`, and
+/// a problem if the tree does not reproduce the source.
+fn parse_file(src: &SourceText, lang: Lang) -> (Vec<(u32, u32, String)>, Option<String>) {
+    let text = src.text();
+    let (tree_text, errors) = match lang {
+        Lang::Abap | Lang::FlowLogic => {
+            let mode = if lang == Lang::FlowLogic {
+                kirigami_parser::abap::Mode::FlowLogic
+            } else {
+                kirigami_parser::abap::Mode::Program
+            };
+            let p = kirigami_parser::abap::parse_with(src, mode);
+            (p.syntax().to_string(), p.errors().to_vec())
+        }
+        Lang::Cds(_) => return (Vec::new(), None),
+    };
+    let index = abap_syntax::LineIndex::new(text);
+    let errors = errors
+        .into_iter()
+        .map(|e| {
+            let p = index.position(e.span.start);
+            (p.line, p.column, e.message)
+        })
+        .collect();
+    let lossless = (tree_text != text).then(|| "tree does not reproduce the source".to_string());
+    (errors, lossless)
+}
+
+pub fn parse(list: bool) -> Result<(), String> {
+    let mut modern = Totals::default();
+    let mut classic = Totals::default();
+    let mut failures = Vec::new();
+    let mut errors: Vec<(String, String)> = Vec::new();
+    for r in manifest()?.repo {
+        let list_files = files(&r);
+        if list_files.is_empty() {
+            return Err(format!(
+                "no files for {}; run `cargo xtask corpus fetch`",
+                r.name
+            ));
+        }
+        for (rel, path, lang) in list_files {
+            let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            let src = match SourceText::decode(&bytes) {
+                Ok(src) => src,
+                Err(e) => {
+                    failures.push(format!("{}/{rel}: {e}", r.name));
+                    continue;
+                }
+            };
+            let start = Instant::now();
+            let (errs, lossless) = parse_file(&src, lang);
+            let time = start.elapsed();
+            if let Some(p) = lossless {
+                failures.push(format!("{}/{rel}: {p}", r.name));
+            }
+            for (line, col, msg) in errs {
+                errors.push((msg, format!("{}/{rel}:{line}:{col}", r.name)));
+            }
+            let totals = if r.modern { &mut modern } else { &mut classic };
+            totals.add(src.text().lines().count(), src.text().len(), time);
+        }
+    }
+    modern.print("modern");
+    classic.print("classic");
+    if list {
+        for (msg, at) in &errors {
+            println!("{at}: {msg}");
+        }
+    } else if !errors.is_empty() {
+        let mut groups: std::collections::BTreeMap<&str, (usize, &str)> = Default::default();
+        for (msg, at) in &errors {
+            let e = groups.entry(msg.as_str()).or_insert((0, at.as_str()));
+            e.0 += 1;
+        }
+        let mut groups: Vec<_> = groups.into_iter().collect();
+        groups.sort_by(|a, b| b.1.0.cmp(&a.1.0).then(a.0.cmp(b.0)));
+        println!("syntax errors by message (count, first location):");
+        for (msg, (n, at)) in groups.iter().take(60) {
+            println!("{n:>6}  {msg}  ({at})");
+        }
+    }
+    for f in &failures {
+        eprintln!("{f}");
+    }
+    if failures.is_empty() && errors.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "{} syntax errors, {} other problems in the corpus",
+            errors.len(),
+            failures.len()
+        ))
     }
 }
