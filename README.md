@@ -20,6 +20,7 @@ kirigami fix                    # sichere Fixes anwenden
 kirigami fix --diff             # nur zeigen, was sich ändern würde
 kirigami import abaplint.json   # kirigami.toml aus einer vorhandenen abaplint.json
 kirigami --lsp                  # Language Server über stdio (für Editoren)
+kirigami --mcp                  # MCP-Server über stdio (für KI-Agenten)
 kirigami rules                  # alle Regeln mit Gruppe, Schweregrad und Profilen
 kirigami rules line_length      # Doku und Standardkonfiguration einer Regel
 ```
@@ -37,6 +38,14 @@ severity = "warning"
 ## Editor
 
 Die VS Code Extension ([editors/vscode](editors/vscode/README.md)) bringt das Binary mit und zeigt Befunde beim Tippen, Quickfixes und „Fix all“ (`source.fixAll.kirigami`).
+
+## KI-Agenten
+
+`kirigami --mcp` ist ein MCP-Server mit den Werkzeugen `check`, `fix`, `rules` und `rule`, etwa für Claude Code:
+
+```sh
+claude mcp add kirigami -- kirigami --mcp
+```
 
 ## Entwicklung
 

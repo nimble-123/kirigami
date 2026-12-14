@@ -27,7 +27,7 @@ kirigami/
 └── action.yml                 # GitHub Action
 ```
 
-Zentrale Bibliotheken: `rowan` (Syntaxbaum), `rayon` (Parallelität), `serde` und `toml` (Konfiguration), `ignore` (Dateiauswahl mit gitignore-Mustern), `annotate-snippets` (Terminal-Ausgabe), `serde_json` (JSON und SARIF), `lsp-server` und `lsp-types` (Language Server), `rmcp` (MCP), `insta` (Snapshot-Tests), `cargo-fuzz`.
+Zentrale Bibliotheken: `rowan` (Syntaxbaum), `rayon` (Parallelität), `serde` und `toml` (Konfiguration), `ignore` (Dateiauswahl mit gitignore-Mustern), `annotate-snippets` (Terminal-Ausgabe), `serde_json` (JSON und SARIF), `lsp-server` und `lsp-types` (Language Server), `serde_json` mit eigenem stdio-Transport (MCP), `insta` (Snapshot-Tests), `cargo-fuzz`.
 
 ## 2. Syntax-Basis (`abap-syntax`)
 
@@ -246,7 +246,7 @@ enabled = false
 | `kirigami fix [pfade…]` | Wendet sichere Fixes an, schreibt die Dateien und gibt die verbleibenden Befunde aus; auf stderr `fixed N findings in M files`. `--diff` schreibt nichts und gibt einen Unified Diff aus (Exit-Code 1, wenn sich etwas ändern würde); mit `--stdin-filepath` geht der korrigierte Quelltext nach stdout |
 | `kirigami import [abaplint.json]` | Erzeugt `kirigami.toml` neben der Eingabe (`--output <datei>`, `-` für stdout); eine vorhandene Datei wird nur mit `--force` überschrieben; Warnungen auf stderr |
 | `kirigami rules [regel]` | Listet Regeln mit Gruppe, Schweregrad und Profilen bzw. zeigt Doku, Beispiele, Optionen und Standardkonfiguration einer Regel |
-| `kirigami --lsp` / `--mcp` | Startet Language Server bzw. MCP-Server über stdio |
+| `kirigami --lsp` / `--mcp` | Startet Language Server (Kap. 12) bzw. MCP-Server (Kap. 14) über stdio |
 
 Optionen von `check` und `fix`: `--format pretty|compact|json|sarif|github|agent`, `--config <datei>`, `--stdin-filepath <pfad>` (Quelle von stdin, gemeldet unter diesem Pfad), `--threads <n>`, `--color auto|always|never`. Exit-Codes: `0` keine Fehler, `1` Befunde mit Schweregrad Fehler, `2` Konfigurations- oder Aufruffehler.
 
@@ -282,3 +282,18 @@ TypeScript mit `vscode-languageclient`, mit esbuild zu `dist/extension.js` gebü
 - **Einstellungen:** `kirigami.path`, `kirigami.trace.server`. **Befehle:** „kirigami: Restart Server“, „kirigami: Show Output“. Eine Änderung von `kirigami.path` startet den Server neu.
 - **Icon:** `images/icon.png`, 256 px aus `docs/assets/logo-tile.svg`.
 - **Build und Release:** `npm run check` (TypeScript), `npm run build` (esbuild). Die CI baut ein VSIX für `linux-x64` mit dem Binary des Commits und prüft, dass es auf `initialize` antwortet. Der Release-Workflow baut je Plattform ein VSIX mit dem passenden Binary und veröffentlicht es im Marketplace und auf Open VSX; release-please hält die Version in `package.json` gleich mit `Cargo.toml`.
+
+## 14. MCP-Server (`kirigami_mcp`)
+
+`kirigami --mcp` startet `kirigami_mcp::run`: Model Context Protocol über stdio, JSON-RPC 2.0 mit einer Nachricht je Zeile. Das Protokoll braucht hier nur `initialize`, `ping`, `tools/list` und `tools/call`; es ist direkt mit `serde_json` umgesetzt, synchron und ohne Async-Laufzeit. Protokollversionen: `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05`; verlangt der Client eine andere, antwortet der Server mit der neuesten.
+
+| Werkzeug | Eingabe | Ergebnis |
+|---|---|---|
+| `check` | `paths` (Dateien und Ordner, Standard das Arbeitsverzeichnis) oder `source` mit `filename` im abapGit-Format; `format` `agent` (Standard) oder `json` | Befunde im Format `agent` bzw. JSON |
+| `fix` | wie `check` | mit `source`: der korrigierte Quelltext; mit `paths`: die Dateien werden geschrieben; dazu die verbleibenden Befunde |
+| `rules` | – | Regelliste wie `kirigami rules` |
+| `rule` | `id` | Doku einer Regel wie `kirigami rules <id>` (Modul `docs` der Engine) |
+
+- Die Konfiguration ist die `kirigami.toml` ab dem ersten Pfad bzw. dem Ordner von `filename`, sonst `recommended`; Git-Abhängigkeiten werden aufgelöst, Warnungen stehen vor dem Ergebnis.
+- Fehler eines Werkzeugs (unbekannte Regel, fehlender `filename`, Konfigurationsfehler) kommen als Ergebnis mit `isError: true`, Protokollfehler als JSON-RPC-Fehler (`-32700`, `-32601`, `-32602`).
+- Die Werkzeuge tragen Annotationen (`readOnlyHint`, `idempotentHint`); `fix` ist das einzige, das schreibt.

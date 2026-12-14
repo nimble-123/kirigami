@@ -12,6 +12,7 @@
 pub mod config;
 pub mod deps;
 pub mod discover;
+pub mod docs;
 pub mod fix;
 pub mod import;
 pub mod report;
