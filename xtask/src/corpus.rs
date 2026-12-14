@@ -5,11 +5,14 @@
 //! file is not covered losslessly by its tokens or produces a lexer error; it
 //! prints file, line and time totals, separately for modern and classic code.
 //! `parse` parses every file, fails if a tree does not give back its source
-//! or if there is a syntax error, and prints the same totals.
+//! or if there is a syntax error, and prints the same totals. `lint` runs
+//! each repository through the engine with profile `all`, fails on an
+//! `internal_error` and prints findings and time per rule.
 
 use crate::root;
 use abap_syntax::cds::Dialect;
 use abap_syntax::{Lexed, SourceText, TokenKind, abap, cds};
+use kirigami_engine::{Config, INTERNAL_ERROR, Input, Report, check};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -358,5 +361,127 @@ pub fn parse(list: bool) -> Result<(), String> {
             errors.len(),
             failures.len()
         ))
+    }
+}
+
+/// Every file of a repository the engine reads: sources and abapGit
+/// metadata, as engine inputs relative to the repository.
+fn inputs(r: &Repo) -> Result<Vec<Input>, String> {
+    let base = root().join("corpus/repos").join(&r.name);
+    let mut out = Vec::new();
+    let mut stack = vec![base.clone()];
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.file_name().is_some_and(|n| n == ".git") {
+                continue;
+            }
+            if path.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            let Ok(rel) = path.strip_prefix(&base) else {
+                continue;
+            };
+            let rel = rel.to_string_lossy().replace('\\', "/");
+            let name = rel.to_ascii_lowercase();
+            let known = name.ends_with(".xml") || lang_of(&name).is_some();
+            if known
+                && r.include.iter().any(|g| glob(g, &rel))
+                && !r.exclude.iter().any(|g| glob(g, &rel))
+            {
+                let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+                out.push(Input::new(rel, bytes));
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// A configuration with profile `all`, reduced to the rules `keep` accepts.
+fn config_all(keep: impl Fn(&str) -> bool) -> Result<Config, String> {
+    let mut config = Config::from_toml("extends = \"all\"\n", root()).map_err(|e| e.to_string())?;
+    config.rules.retain(|r| keep(r.entry.meta.id));
+    Ok(config)
+}
+
+/// Runs every repository through the engine with the given configuration;
+/// returns the reports and the best time of three runs, against noise.
+fn lint_all(repos: &[(String, Vec<Input>)], config: &Config) -> (Vec<Report>, Duration) {
+    let mut best = Duration::MAX;
+    let mut reports = Vec::new();
+    for _ in 0..3 {
+        let inputs: Vec<_> = repos.iter().map(|(_, i)| i.clone()).collect();
+        let start = Instant::now();
+        reports = inputs.into_iter().map(|i| check(config, i)).collect();
+        best = best.min(start.elapsed());
+    }
+    (reports, best)
+}
+
+pub fn lint() -> Result<(), String> {
+    let mut repos = Vec::new();
+    let mut lines = 0;
+    for r in manifest()?.repo {
+        let inputs = inputs(&r)?;
+        if inputs.is_empty() {
+            return Err(format!(
+                "no files for {}; run `cargo xtask corpus fetch`",
+                r.name
+            ));
+        }
+        lines += inputs
+            .iter()
+            .filter(|i| !i.rel.ends_with(".xml"))
+            .map(|i| i.bytes.iter().filter(|&&b| b == b'\n').count())
+            .sum::<usize>();
+        repos.push((r.name, inputs));
+    }
+    let files: usize = repos.iter().map(|(_, i)| i.len()).sum();
+
+    // parsing and the registry alone, to tell rule time from engine time
+    let (_, base) = lint_all(&repos, &config_all(|_| false)?);
+    let all = config_all(|_| true)?;
+    let (reports, total) = lint_all(&repos, &all);
+    println!(
+        "profile all: {files} files, {lines} lines, {} rules in {:.0} ms ({:.0} ms without rules), {:.0} lines/s",
+        all.rules.len(),
+        total.as_secs_f64() * 1e3,
+        base.as_secs_f64() * 1e3,
+        lines as f64 / total.as_secs_f64()
+    );
+
+    let mut counts: std::collections::BTreeMap<&str, usize> = Default::default();
+    let mut internal = Vec::new();
+    for ((name, _), report) in repos.iter().zip(&reports) {
+        for d in &report.diagnostics {
+            *counts.entry(d.rule).or_default() += 1;
+            if d.rule == INTERNAL_ERROR {
+                let file = &report.files[d.file].path;
+                internal.push(format!("{name}/{file}: {}", d.message));
+            }
+        }
+    }
+    println!("{:<28} {:>9} {:>10}", "rule", "findings", "time (ms)");
+    for rule in &all.rules {
+        let id = rule.entry.meta.id;
+        let (_, alone) = lint_all(&repos, &config_all(|r| r == id)?);
+        let own = alone.saturating_sub(base);
+        println!(
+            "{id:<28} {:>9} {:>10.1}",
+            counts.get(id).copied().unwrap_or(0),
+            own.as_secs_f64() * 1e3
+        );
+    }
+    for i in &internal {
+        eprintln!("{i}");
+    }
+    if internal.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("{} internal errors in the corpus", internal.len()))
     }
 }

@@ -48,8 +48,8 @@ jobs:
       - run: cargo deny check
 
   # Der öffentliche Korpus (corpus/manifest.toml): jede Datei verlustfrei und
-  # ohne Lexer- und Parser-Fehler; die Zeiten stehen im Log (NFR-01, noch
-  # ohne Schwelle).
+  # ohne Lexer- und Parser-Fehler, mit Profil `all` ohne internal_error; die
+  # Zeiten und Befunde je Regel stehen im Log (NFR-01, noch ohne Schwelle).
   corpus:
     runs-on: ubuntu-latest
     steps:
@@ -58,6 +58,7 @@ jobs:
       - run: cargo xtask corpus fetch
       - run: cargo run --release --locked -p xtask -- corpus lex
       - run: cargo run --release --locked -p xtask -- corpus parse
+      - run: cargo run --release --locked -p xtask -- corpus lint
 
   # Compiler-Kanäle, mit denen Nutzer bauen könnten, neben der festen
   # Toolchain des test-Jobs. Beta ist eine Vorwarnung, keine Schranke.

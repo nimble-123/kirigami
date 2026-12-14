@@ -39,6 +39,8 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
 cargo xtask corpus fetch   # öffentlichen Korpus nach corpus/repos/ laden
 cargo xtask corpus lex     # Lexer über den Korpus: verlustfrei, fehlerfrei, Zeit
+cargo xtask corpus parse   # Parser über den Korpus: verlustfrei, ohne Syntaxfehler, Zeit
+cargo xtask corpus lint    # alle Regeln über den Korpus: kein internal_error, Befunde und Zeit je Regel
 ```
 
 ## Dokumente

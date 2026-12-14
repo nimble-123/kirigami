@@ -156,7 +156,9 @@ impl ObsoleteStatement {
         let text = cx.text();
         let first = first_token(stmt);
         let first_text = first.as_ref().map_or("", |t| t.text()).to_string();
-        let tokens = stmt.tokens();
+        // most statements need no token list; build it on first use
+        let tokens_cell = std::cell::OnceCell::new();
+        let tokens = || tokens_cell.get_or_init(|| stmt.tokens());
         let version = cx.settings.version;
 
         let obsolete = match kind {
@@ -172,7 +174,7 @@ impl ObsoleteStatement {
             K::MoveStmt => {
                 self.move_
                     && first_text.eq_ignore_ascii_case("MOVE")
-                    && !tokens.get(1).is_some_and(|t| is_word(t, "EXACT"))
+                    && !tokens().get(1).is_some_and(|t| is_word(t, "EXACT"))
             }
             _ => false,
         };
@@ -305,7 +307,7 @@ impl ObsoleteStatement {
         if self.with_header_line
             && kind == K::DataStmt
             && concat_upper(stmt).contains("WITH HEADER LINE")
-            && let Some(t) = tokens.iter().find(|t| is_word(t, "WITH"))
+            && let Some(t) = tokens().iter().find(|t| is_word(t, "WITH"))
         {
             cx.report(token_span(t), "WITH HEADER LINE is obsolete");
         }
@@ -340,14 +342,14 @@ impl ObsoleteStatement {
         }
 
         if self.sort_by_fs && kind == K::SortStmt {
-            let after_by = tokens
+            let after_by = tokens()
                 .iter()
                 .position(|t| is_word(t, "BY"))
-                .and_then(|i| tokens.get(i + 1));
+                .and_then(|i| tokens().get(i + 1));
             let next_is_field_symbol = after_by.is_some_and(|t| {
                 t.text().starts_with('<')
                     && t.text().ends_with('>')
-                    && tokens.len() == tokens.iter().position(|x| x == t).unwrap_or(0) + 1
+                    && tokens().len() == tokens().iter().position(|x| x == t).unwrap_or(0) + 1
             });
             if next_is_field_symbol {
                 cx.report(span, "Statement \"SORT itab BY <fs>\" is obsolete");
@@ -363,16 +365,16 @@ impl ObsoleteStatement {
 
         if self.occurences
             && kind == K::ReplaceStmt
-            && tokens.iter().any(|t| is_word(t, "OCCURENCES"))
+            && tokens().iter().any(|t| is_word(t, "OCCURENCES"))
         {
             cx.report(span, "Use \"OCCURRENCES\"");
         }
 
-        if self.loop_extract && kind == K::LoopStmt && tokens.len() == 1 {
+        if self.loop_extract && kind == K::LoopStmt && tokens().len() == 1 {
             cx.report(span, "LOOP extract");
         }
 
-        if self.sort_extract && kind == K::SortStmt && tokens.len() == 1 {
+        if self.sort_extract && kind == K::SortStmt && tokens().len() == 1 {
             cx.report(span, "SORT extract");
         }
 
@@ -408,7 +410,10 @@ impl ObsoleteStatement {
                 if direct_word(node, "REGEX").is_some() {
                     cx.report(span, "REGEX obsolete, use PCRE");
                 }
-            } else {
+            } else if contains_ignore_case(span.text(text), b"regex")
+                || contains_ignore_case(span.text(text), b"posix")
+            {
+                // cheap filter first: most statements have no regex at all
                 self.check_regex_calls(stmt, span, cx);
             }
         }
@@ -597,3 +602,11 @@ fn with_period(stmt: &Statement, span: Span) -> Span {
 }
 
 declare_rule!(ObsoleteStatement);
+
+/// Whether `haystack` contains the lowercase ASCII `needle`, ignoring case.
+fn contains_ignore_case(haystack: &str, needle: &[u8]) -> bool {
+    haystack
+        .as_bytes()
+        .windows(needle.len())
+        .any(|w| w.eq_ignore_ascii_case(needle))
+}
