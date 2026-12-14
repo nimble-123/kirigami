@@ -1,6 +1,6 @@
 # Technisches Design: kirigami
 
-Ergänzt [ARCHITECTURE.md](ARCHITECTURE.md) um Details auf Code-Ebene. Änderungsspezifische Designs liegen in `openspec/changes/<name>/design.md`; dieses Dokument beschreibt den Gesamtstand.
+Ergänzt [ARCHITECTURE.md](ARCHITECTURE.md) um Details auf Code-Ebene und beschreibt den Ist-Zustand, ohne Historie.
 
 > Status: Gerüst. Inhalte folgen aus der Grilling-Session.
 

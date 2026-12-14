@@ -23,7 +23,7 @@ Das Vorbild ist das Geschwisterprojekt [origami](https://github.com/nimble-123/o
 - **G3 Moderne Ausgabe:** Struktur und Darstellung der Befunde im Terminal werden neu gedacht, nach aktuellen Best Practices für Rust-CLIs. *(Q2)*
 - **G4 Einfacher Umstieg:** Ein Import-Befehl übersetzt eine vorhandene `abaplint.json` in eine `kirigami.toml`. *(Q2)*
 - **G5 Gleiche Lieferkette wie origami:** VS Code Extension, Versionierung mit release-please, GitHub-Workflows, Veröffentlichung auf crates.io. *(Q2)*
-- **G6 Agentic-Development-tauglich:** kirigami wird weitgehend mit KI-Agenten entwickelt. Spezifikation (OpenSpec), Tests und Projektstruktur müssen so klar sein, dass Agenten zuverlässig daran arbeiten können. *(Q2)*
+- **G6 Agentic-Development-tauglich:** kirigami wird weitgehend mit KI-Agenten entwickelt. Spezifikation (PRD, ARCHITECTURE, DESIGN), Issues, Tests und Projektstruktur müssen so klar sein, dass Agenten zuverlässig daran arbeiten können. *(Q2)*
 ### Nicht-Ziele
 - abaplint abzulösen. kirigami ist eine Alternative. *(Q1)*
 - abaplints Implementierung nachzubauen. abaplint ist nur Ideengeber für Prüfungen und Regeln; umgesetzt wird nach Rust Best Practices. *(Q2)*
@@ -37,7 +37,7 @@ Das Vorbild ist das Geschwisterprojekt [origami](https://github.com/nimble-123/o
 **[OFFEN Q5]** Messbare Kriterien, z. B. Analysezeit pro 1.000 Zeilen, Abdeckung der ABAP-Syntax, Anzahl Regeln, Fehlalarmquote.
 
 ## 5. Funktionale Anforderungen
-Jede Anforderung bekommt eine ID (FR-xx) und wird später als Requirement mit Szenarien in `openspec/specs/` übertragen.
+Jede Anforderung hat eine stabile ID (FR-xx), auf die Issues und Tests verweisen.
 
 | ID | Anforderung | Priorität | Quelle |
 |---|---|---|---|

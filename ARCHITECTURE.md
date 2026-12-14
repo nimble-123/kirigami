@@ -19,7 +19,7 @@ Die drei bis fünf wichtigsten Qualitätsziele (Details in Kap. 10). **[OFFEN]**
 - Implementierungssprache: Rust.
 - **[OFFEN]** Minimale Rust-Version (MSRV), Zielplattformen.
 ### 2.2 Organisatorische Randbedingungen
-- Spezifikationsgetriebene Arbeitsweise mit OpenSpec.
+- Spezifikationsgetriebene Arbeitsweise: PRD, ARCHITECTURE und DESIGN als gepflegte Quelle der Wahrheit, Arbeit über GitHub Issues und Meilensteine.
 - Lizenz: MIT.
 ### 2.3 Konventionen
 - Architekturentscheidungen als ADR in `docs/adr/`.
