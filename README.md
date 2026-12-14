@@ -7,7 +7,7 @@
 
 Ein Linter für ABAP, geschrieben in Rust. Das Geschwisterprojekt zu [origami](https://github.com/nimble-123/origami): origami faltet den Code in Form, kirigami schneidet die Problemstellen heraus.
 
-> Status: Engine und erste Regeln. `kirigami` prüft abapGit-Repos mit Profilen und `kirigami.toml` und gibt Befunde im Terminal, als JSON oder SARIF aus. Die Regeln stehen in [docs/rules/](docs/rules/README.md).
+> Status: Engine, erste Regeln und Integrationen. `kirigami` prüft abapGit-Repos mit Profilen und `kirigami.toml`, gibt Befunde im Terminal, als JSON, SARIF, GitHub-Annotationen oder für Agenten aus, korrigiert mit `kirigami fix` und übernimmt eine `abaplint.json` mit `kirigami import`. Dazu Language Server mit VS Code Extension, MCP-Server und GitHub Action. Die Regeln stehen in [docs/rules/](docs/rules/README.md).
 
 ## Nutzung
 
