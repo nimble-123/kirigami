@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/parser_error/zr_binary.prog.abap
+---
+1:1-1:1 parser_error Cannot read the file: input is not valid UTF-8 (byte offset 17)

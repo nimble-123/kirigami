@@ -1,0 +1,4 @@
+managed implementation in class zbp_a unique;
+define behavior for ZI_A
+{
+  create;

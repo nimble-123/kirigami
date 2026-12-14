@@ -3,6 +3,9 @@ resolver = "3"
 members = [
     "crates/abap_syntax",
     "crates/kirigami_parser",
+    "crates/kirigami_semantic",
+    "crates/kirigami_rules",
+    "crates/kirigami_engine",
     "crates/kirigami_cli",
     "xtask",
 ]
@@ -21,13 +24,22 @@ categories = ["development-tools", "command-line-utilities"]
 [workspace.dependencies]
 abap-syntax = { path = "crates/abap_syntax", version = "0.0.0" } # x-release-please-version
 kirigami-parser = { path = "crates/kirigami_parser", version = "0.0.0" } # x-release-please-version
+kirigami-semantic = { path = "crates/kirigami_semantic", version = "0.0.0" } # x-release-please-version
+kirigami-rules = { path = "crates/kirigami_rules", version = "0.0.0" } # x-release-please-version
+kirigami-engine = { path = "crates/kirigami_engine", version = "0.0.0" } # x-release-please-version
 
 clap = { version = "4.6", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 toml = "1.2"
 assert_cmd = "2.2"
+tempfile = "3"
 proptest = "1.12"
 rowan = "0.17"
+rayon = "1.12"
+ignore = "0.4"
+serde_json = "1.0"
+annotate-snippets = "0.12"
+insta = { version = "1.49", features = ["glob"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

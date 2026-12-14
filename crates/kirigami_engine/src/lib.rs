@@ -1,0 +1,21 @@
+//! The engine of kirigami: configuration and profiles, file selection,
+//! the rule run with suppression, and the reporters.
+//!
+//! ```
+//! use kirigami_engine::{Config, Input, check};
+//!
+//! let config = Config::from_toml("extends = \"all\"", ".").unwrap();
+//! let report = check(&config, vec![Input::new("zreport.prog.abap", "DATA foo TYPE.\n")]);
+//! assert_eq!(report.diagnostics[0].rule, "parser_error");
+//! ```
+
+pub mod config;
+pub mod discover;
+pub mod report;
+mod run;
+mod suppress;
+
+pub use config::{ActiveRule, CONFIG_FILE, Config, ConfigError, Dependency, Profile};
+pub use discover::{DiscoverError, collect};
+pub use report::{Format, render, summary};
+pub use run::{Diagnostic, INTERNAL_ERROR, Input, Report, ReportFile, check};

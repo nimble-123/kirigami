@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/parser_error/zr_errors.prog.abap
+---
+2:14-2:14 parser_error DATA statement: incomplete statement
+4:1-4:12 parser_error missing ENDIF

@@ -1,0 +1,21 @@
+[package]
+name = "kirigami-rules"
+description = "The lint rules of kirigami, one file per rule, in the spirit of abaplint"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories = ["development-tools"]
+
+[dependencies]
+abap-syntax.workspace = true
+kirigami-parser.workspace = true
+kirigami-semantic.workspace = true
+serde.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true
