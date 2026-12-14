@@ -1,6 +1,6 @@
 [package]
 name = "kirigami-parser"
-description = "Error-tolerant parser with a lossless syntax tree (rowan) for ABAP, used by the kirigami linter"
+description = "Error-tolerant parser with a lossless syntax tree (rowan) for ABAP and the CDS family, used by the kirigami linter"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

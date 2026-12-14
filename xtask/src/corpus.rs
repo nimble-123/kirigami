@@ -276,7 +276,10 @@ fn parse_file(src: &SourceText, lang: Lang) -> (Vec<(u32, u32, String)>, Option<
             let p = kirigami_parser::abap::parse_with(src, mode);
             (p.syntax().to_string(), p.errors().to_vec())
         }
-        Lang::Cds(_) => return (Vec::new(), None),
+        Lang::Cds(d) => {
+            let p = kirigami_parser::cds::parse(src, d);
+            (p.syntax().to_string(), p.errors().to_vec())
+        }
     };
     let index = abap_syntax::LineIndex::new(text);
     let errors = errors
