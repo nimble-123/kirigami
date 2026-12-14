@@ -1,0 +1,9 @@
+{
+  "name": "kirigami-publish-tools",
+  "private": true,
+  "description": "Locked versions of the tools that publish the VS Code extension (release.yml, job vscode-publish).",
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "ovsx": "1.5.0"
+  }
+}

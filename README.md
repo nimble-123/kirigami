@@ -34,6 +34,10 @@ length = 100
 severity = "warning"
 ```
 
+## Editor
+
+Die VS Code Extension ([editors/vscode](editors/vscode/README.md)) bringt das Binary mit und zeigt Befunde beim Tippen, Quickfixes und „Fix all“ (`source.fixAll.kirigami`).
+
 ## Entwicklung
 
 Rust in der Version aus `rust-toolchain.toml` (rustup installiert sie automatisch).

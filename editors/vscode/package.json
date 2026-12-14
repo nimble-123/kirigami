@@ -1,0 +1,112 @@
+{
+  "name": "kirigami",
+  "displayName": "kirigami",
+  "description": "Fast linter for ABAP and the CDS family, in the spirit of abaplint",
+  "version": "0.0.0",
+  "publisher": "nimble-123",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nimble-123/kirigami"
+  },
+  "bugs": {
+    "url": "https://github.com/nimble-123/kirigami/issues"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "keywords": [
+    "abap",
+    "cds",
+    "rap",
+    "sap",
+    "abapgit",
+    "linter"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/*.abap",
+    "workspaceContains:**/kirigami.toml"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "abap",
+        "aliases": [
+          "ABAP",
+          "abap"
+        ],
+        "extensions": [
+          ".abap"
+        ]
+      },
+      {
+        "id": "abap-cds",
+        "aliases": [
+          "ABAP CDS",
+          "abap-cds"
+        ],
+        "extensions": [
+          ".asddls",
+          ".asddlxs",
+          ".asdcls",
+          ".asbdef",
+          ".srvdsrv"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "kirigami.restartServer",
+        "title": "Restart Server",
+        "category": "kirigami"
+      },
+      {
+        "command": "kirigami.showOutput",
+        "title": "Show Output",
+        "category": "kirigami"
+      }
+    ],
+    "configuration": {
+      "title": "kirigami",
+      "properties": {
+        "kirigami.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path to a `kirigami` binary. Empty: the binary shipped with the extension, else `kirigami` from `PATH`."
+        },
+        "kirigami.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the communication between VS Code and the kirigami language server."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "check": "tsc --noEmit",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/vscode": "1.91.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

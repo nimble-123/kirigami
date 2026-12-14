@@ -38,4 +38,29 @@ updates:
       cargo-fuzz:
         patterns: ["*"]
 
-  # Sobald es sie gibt, kommt npm für /editors/vscode dazu.
+  - package-ecosystem: npm
+    directory: /editors/vscode
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      vscode:
+        patterns: ["*"]
+    ignore:
+      # Die Mindestversion von VS Code (engines.vscode) bestimmt die Typen.
+      - dependency-name: "@types/vscode"
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /tools/publish
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      publish-tools:
+        patterns: ["*"]
