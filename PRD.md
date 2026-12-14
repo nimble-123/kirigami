@@ -66,7 +66,7 @@ Jede Anforderung bekommt eine ID (FR-xx) und wird später als Requirement mit Sz
 | NFR-02 | Plattformen / Distribution | Wie origami: crates.io, Release-Binaries über GitHub, Versionierung mit release-please, GitHub-Workflows. Homebrew über den Tap `nimble-123/tap`. Repo-Secrets `CARGO_REGISTRY_TOKEN`, `HOMEBREW_TAP_TOKEN` und `RELEASE_PLEASE_TOKEN` sind hinterlegt. | Q2 |
 | NFR-05 | Implementierung | Idiomatisches Rust nach gängigen Best Practices; keine Anlehnung an abaplints Code-Struktur. | Q2 |
 | NFR-03 | Erweiterbarkeit (eigene Regeln) | **[OFFEN]** | Q15 |
-| NFR-04 | Lizenz / Open Source | **[OFFEN]** | Q16 |
+| NFR-04 | Lizenz / Open Source | MIT. Repo zunächst privat. | Q11 |
 
 ## 7. Abgrenzung (Out of Scope)
 **[OFFEN]**

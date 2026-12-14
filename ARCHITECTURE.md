@@ -20,7 +20,7 @@ Die drei bis fünf wichtigsten Qualitätsziele (Details in Kap. 10). **[OFFEN]**
 - **[OFFEN]** Minimale Rust-Version (MSRV), Zielplattformen.
 ### 2.2 Organisatorische Randbedingungen
 - Spezifikationsgetriebene Arbeitsweise mit OpenSpec.
-- **[OFFEN]** Lizenz.
+- Lizenz: MIT.
 ### 2.3 Konventionen
 - Architekturentscheidungen als ADR in `docs/adr/`.
 - Diagramme ausschließlich mit dem diagram-design Skill.

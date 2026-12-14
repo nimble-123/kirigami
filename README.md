@@ -23,3 +23,7 @@ Ein Linter für ABAP, geschrieben in Rust. Das Geschwisterprojekt zu [origami](h
 2. Jede Änderung beginnt als OpenSpec-Change (`openspec/changes/<name>/` mit `proposal.md`, `design.md`, `tasks.md`, Delta-Specs).
 3. Architekturentscheidungen landen als ADR in `docs/adr/` und werden in ARCHITECTURE.md Kap. 9 verlinkt.
 4. Diagramme werden ausschließlich mit dem diagram-design Skill erzeugt und unter `docs/diagrams/` abgelegt.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE).
