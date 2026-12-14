@@ -63,6 +63,7 @@ Jede Anforderung hat eine stabile ID (FR-xx), auf die Issues und Tests verweisen
 | FR-08 | Vollständiger, fehlertoleranter Syntaxbaum für jede ABAP-Anweisung als Grundlage aller Regeln. | Muss | Q4 |
 | FR-04 | Konfiguration in einer eigenen `kirigami.toml` (analog zu `origami.toml`). | Muss | Q2 |
 | FR-04a | Import-Befehl: liest eine `abaplint.json` und erzeugt eine gleichwertige `kirigami.toml`. | Muss | Q2 |
+| FR-04b | Eingebaute Profile, wählbar mit `extends` in der `kirigami.toml` und einzeln überschreibbar: `recommended` (wenige, unstrittige Regeln), `clean` (entspricht dem abaplint-clean-code-Profil), `all` (alle Regeln). Ohne `kirigami.toml` gilt `recommended`. | Muss (MVP) | Q17 |
 | FR-05 | Ausgabe im Terminal: moderne, farbige Darstellung mit Codeausschnitt und Markierung (Stil rustc/clippy) sowie kompakte Einzeiler-Variante. | Muss (MVP) | Q8 |
 | FR-05a | Maschinenlesbare Ausgabe: JSON und SARIF. | Muss (MVP) | Q8 |
 | FR-05b | GitHub Action mit Annotationen. Checkstyle/JUnit für GitLab und Azure später. | Muss (MVP) / Später | Q8 |
