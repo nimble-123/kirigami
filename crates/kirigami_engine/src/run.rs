@@ -135,37 +135,130 @@ pub(crate) fn syntax_errors(path: &str, text: &SourceText) -> usize {
     }
 }
 
-/// Checks files with the configuration. Never fails: problems in a file are
-/// findings, and a rule that fails yields an `internal_error` finding.
-pub fn check(config: &Config, mut inputs: Vec<Input>) -> Report {
-    inputs.sort_by(|a, b| (a.dependency, &a.path).cmp(&(b.dependency, &b.path)));
-    inputs.dedup_by(|a, b| a.path == b.path && a.dependency == b.dependency);
-    let parsed: Vec<Parsed> = inputs.into_par_iter().map(parse).collect();
+/// A parsed file with what it declares.
+struct Entry {
+    parsed: Parsed,
+    info: FileInfo,
+}
 
-    let infos: Vec<FileInfo> = parsed
-        .par_iter()
-        .map(|p| match (&p.error, &p.tree) {
-            (None, Tree::Abap(parse)) => FileInfo::of_abap(&parse.source_file()),
-            (None, Tree::Xml) => FileInfo::of_xml(p.text.text()),
-            _ => FileInfo::default(),
-        })
-        .collect();
-    let mut builder = RegistryBuilder::default();
-    for ((id, p), info) in parsed.iter().enumerate().zip(infos) {
-        if let Some(name) = &p.name {
-            builder.add_with_info(id, name.clone(), p.input.dependency, info);
+fn entry(input: Input) -> Entry {
+    let parsed = parse(input);
+    let info = match (&parsed.error, &parsed.tree) {
+        (None, Tree::Abap(parse)) => FileInfo::of_abap(&parse.source_file()),
+        (None, Tree::Xml) => FileInfo::of_xml(parsed.text.text()),
+        _ => FileInfo::default(),
+    };
+    Entry { parsed, info }
+}
+
+/// Parsed files that stay in memory between runs, for the editor: an
+/// update parses only the changed file (ARCHITECTURE 6.2).
+#[derive(Default)]
+pub struct Workspace {
+    /// Sorted by (dependency, path), unique.
+    entries: Vec<Entry>,
+}
+
+impl std::fmt::Debug for Workspace {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Workspace")
+            .field("files", &self.entries.len())
+            .finish()
+    }
+}
+
+fn key(input: &Input) -> (bool, &str) {
+    (input.dependency, input.path.as_str())
+}
+
+impl Workspace {
+    /// Parses the inputs in parallel.
+    pub fn new(mut inputs: Vec<Input>) -> Workspace {
+        inputs.sort_by(|a, b| key(a).cmp(&key(b)));
+        inputs.dedup_by(|a, b| key(a) == key(b));
+        Workspace {
+            entries: inputs.into_par_iter().map(entry).collect(),
         }
     }
-    let registry = builder.build();
-    let dispatch = Dispatch::new(&config.rules);
 
-    let per_file: Vec<Checked> = parsed
-        .par_iter()
-        .enumerate()
-        .filter(|(_, p)| !p.input.dependency)
-        .map(|(id, p)| check_file(config, &dispatch, &registry, id, p))
-        .collect();
+    /// Adds or replaces a file.
+    pub fn update(&mut self, input: Input) {
+        let e = entry(input);
+        match self
+            .entries
+            .binary_search_by(|x| key(&x.parsed.input).cmp(&key(&e.parsed.input)))
+        {
+            Ok(i) => self.entries[i] = e,
+            Err(i) => self.entries.insert(i, e),
+        }
+    }
 
+    /// Removes a file of the project.
+    pub fn remove(&mut self, path: &str) {
+        self.entries
+            .retain(|e| e.parsed.input.dependency || e.parsed.input.path != path);
+    }
+
+    /// The file of the project with this path.
+    pub fn get(&self, path: &str) -> Option<&Input> {
+        self.entries
+            .iter()
+            .map(|e| &e.parsed.input)
+            .find(|i| !i.dependency && i.path == path)
+    }
+
+    /// The paths of the project's files of the same abapGit object as
+    /// `path` (the file itself included), sorted.
+    pub fn object_files(&self, path: &str) -> Vec<String> {
+        let name = abapgit::classify(path);
+        self.entries
+            .iter()
+            .map(|e| &e.parsed)
+            .filter(|p| !p.input.dependency)
+            .filter(|p| {
+                p.input.path == path
+                    || match (&p.name, &name) {
+                        (Some(a), Some(b)) => {
+                            a.object_type == b.object_type && a.object_name == b.object_name
+                        }
+                        _ => false,
+                    }
+            })
+            .map(|p| p.input.path.clone())
+            .collect()
+    }
+
+    /// Checks all files of the project, or only those named in `only`;
+    /// the registry always knows every file.
+    pub fn check(&self, config: &Config, only: Option<&[String]>) -> Report {
+        let mut builder = RegistryBuilder::default();
+        for (id, e) in self.entries.iter().enumerate() {
+            if let Some(name) = &e.parsed.name {
+                builder.add_with_info(id, name.clone(), e.parsed.input.dependency, e.info.clone());
+            }
+        }
+        let registry = builder.build();
+        let dispatch = Dispatch::new(&config.rules);
+        let wanted =
+            |p: &Parsed| !p.input.dependency && only.is_none_or(|o| o.contains(&p.input.path));
+        let per_file: Vec<Checked> = self
+            .entries
+            .par_iter()
+            .enumerate()
+            .filter(|(_, e)| wanted(&e.parsed))
+            .map(|(id, e)| check_file(config, &dispatch, &registry, id, &e.parsed))
+            .collect();
+        assemble(config, per_file)
+    }
+}
+
+/// Checks files with the configuration. Never fails: problems in a file are
+/// findings, and a rule that fails yields an `internal_error` finding.
+pub fn check(config: &Config, inputs: Vec<Input>) -> Report {
+    Workspace::new(inputs).check(config, None)
+}
+
+fn assemble(config: &Config, per_file: Vec<Checked>) -> Report {
     let mut report = Report::default();
     let mut index_of = std::collections::HashMap::new();
     let mut foreign = Vec::new();
@@ -180,7 +273,8 @@ pub fn check(config: &Config, mut inputs: Vec<Input>) -> Report {
         foreign.extend(checked.foreign);
     }
     // findings in other files than the checked one, such as a missing method
-    // in the implementation part of a class; files of dependencies have none
+    // in the implementation part of a class; files of dependencies and files
+    // that are not checked have none
     for (target, finding) in foreign {
         let Some(&index) = index_of.get(&target) else {
             continue;

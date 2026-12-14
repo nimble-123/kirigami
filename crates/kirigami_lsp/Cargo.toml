@@ -1,0 +1,25 @@
+[package]
+name = "kirigami-lsp"
+description = "The language server of the kirigami linter for ABAP and the CDS family"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories = ["development-tools"]
+
+[dependencies]
+abap-syntax.workspace = true
+kirigami-engine.workspace = true
+lsp-server.workspace = true
+lsp-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

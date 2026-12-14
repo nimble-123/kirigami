@@ -122,7 +122,7 @@ Dazu kommen außerhalb des Rust-Workspaces die VS Code Extension (`editors/vscod
 6. **Ausgeben:** Reporter für Terminal, JSON oder SARIF; Exit-Code nach höchstem Schweregrad.
 
 ### 6.2 Eine Datei im Editor
-Die Extension startet `kirigami` als Language Server. Beim Öffnen und Ändern einer Datei wird nur diese neu geparst und geprüft; die Registry der übrigen Objekte bleibt im Speicher und wird inkrementell aktualisiert. Quickfixes kommen als Code Actions aus den Fixes der Regeln.
+Die Extension startet `kirigami --lsp` als Language Server. Beim Öffnen und Ändern einer Datei wird nur diese neu geparst und zuerst allein geprüft, danach mit den übrigen Dateien ihres Objekts; die geparsten Dateien des Workspace bleiben im Speicher, die Registry entsteht je Prüfung aus ihren Dateiinfos. Quickfixes kommen als Code Actions aus den Fixes der Regeln, „Fix all“ aus `kirigami fix`.
 
 ### 6.3 `kirigami fix`
 Wie der Lint-Lauf, danach werden die Fixes der gefundenen Befunde angewendet, sich überlappende Fixes verworfen und das Ergebnis erneut geparst. Ein Fix, nach dem die Datei nicht mehr fehlerfrei parst, wird nicht geschrieben.
