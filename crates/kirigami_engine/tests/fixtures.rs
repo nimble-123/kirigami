@@ -2,7 +2,9 @@
 //! is checked with only that rule enabled, and the findings are compared
 //! with the snapshot in `tests/fixtures/<rule_id>/snapshots/`. An optional
 //! `kirigami.toml` in the folder sets the options of the rule; a file
-//! `<fixture>.toml` next to a fixture replaces it for that fixture.
+//! `<fixture>.toml` next to a fixture replaces it for that fixture. A
+//! sub-folder (other than `snapshots`) is one project: its files are
+//! checked together, for rules that look across files.
 
 use kirigami_engine::{Config, Input, check};
 use std::fmt::Write as _;
@@ -44,6 +46,9 @@ fn config_for(id: &str, dir: &Path, file: &Path) -> Config {
 fn render(report: &kirigami_engine::Report) -> String {
     let mut out = String::new();
     for d in &report.diagnostics {
+        if report.files.len() > 1 {
+            let _ = write!(out, "{} ", report.files[d.file].path);
+        }
         let _ = writeln!(
             out,
             "{}:{}-{}:{} {} {}",
@@ -130,7 +135,51 @@ fn fixtures_match_snapshots() {
             .filter(|p| p.is_file() && p.extension().is_some_and(|e| e != "toml"))
             .collect();
         files.sort();
-        assert!(!files.is_empty(), "no fixture files for {id}");
+        let mut projects: Vec<PathBuf> = std::fs::read_dir(&dir)
+            .expect("fixture folder is readable")
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| p.is_dir() && p.file_name().is_some_and(|n| n != "snapshots"))
+            .collect();
+        projects.sort();
+        assert!(
+            !files.is_empty() || !projects.is_empty(),
+            "no fixtures for {id}"
+        );
+        for project in projects {
+            let name = project
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or_default()
+                .to_string();
+            let config = config_for(&id, &dir, &project);
+            let mut inputs = Vec::new();
+            let mut stack = vec![project.clone()];
+            while let Some(d) = stack.pop() {
+                for e in std::fs::read_dir(&d)
+                    .expect("readable")
+                    .filter_map(Result::ok)
+                {
+                    let p = e.path();
+                    if p.is_dir() {
+                        stack.push(p);
+                    } else if p.extension().is_some_and(|e| e != "toml") {
+                        let rel = p
+                            .strip_prefix(&project)
+                            .expect("inside the project")
+                            .to_string_lossy()
+                            .replace('\\', "/");
+                        inputs.push(Input::new(rel, std::fs::read(&p).expect("readable")));
+                    }
+                }
+            }
+            let report = check(&config, inputs);
+            let mut settings = insta::Settings::clone_current();
+            settings.set_snapshot_path(dir.join("snapshots"));
+            settings.set_prepend_module_to_snapshot(false);
+            settings.set_omit_expression(true);
+            settings.bind(|| insta::assert_snapshot!(name.clone(), render(&report)));
+        }
         for file in files {
             let name = file
                 .file_name()

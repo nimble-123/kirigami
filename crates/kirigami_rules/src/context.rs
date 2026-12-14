@@ -79,6 +79,9 @@ impl Fix {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Finding {
     pub rule: &'static str,
+    /// The file the finding is in, if not the checked one (for example the
+    /// implementation of a class whose definition is checked).
+    pub file: Option<FileId>,
     pub span: Span,
     pub message: String,
     pub fix: Option<Fix>,
@@ -125,12 +128,35 @@ impl<'a> Context<'a> {
         self.push(span, message.into(), Some(fix));
     }
 
+    /// Reports a finding of the current rule in another file of the run;
+    /// `span` and the edits of `fix` refer to that file's text.
+    pub fn report_in(
+        &mut self,
+        file: FileId,
+        span: Span,
+        message: impl Into<String>,
+        fix: Option<Fix>,
+    ) {
+        if file == self.file.id {
+            self.push(span, message.into(), fix);
+            return;
+        }
+        self.findings.push(Finding {
+            rule: self.rule,
+            file: Some(file),
+            span,
+            message: message.into(),
+            fix,
+        });
+    }
+
     fn push(&mut self, span: Span, message: String, fix: Option<Fix>) {
         let len = self.file.text.len() as u32;
         let start = span.start.min(len);
         let span = Span::new(start, span.end.clamp(start, len));
         self.findings.push(Finding {
             rule: self.rule,
+            file: None,
             span,
             message,
             fix,
