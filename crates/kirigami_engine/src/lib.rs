@@ -23,4 +23,10 @@ pub use discover::{DiscoverError, collect};
 pub use fix::{FixOutcome, FixedFile, apply_edits, fix};
 pub use import::{ImportError, Imported, import};
 pub use report::{Format, render, summary};
-pub use run::{Diagnostic, INTERNAL_ERROR, Input, Report, ReportFile, check};
+pub use run::{Diagnostic, INTERNAL_ERROR, Input, Report, ReportFile, Workspace, check};
+
+/// Whether a file name is an abapGit name kirigami reads (ABAP, CDS or
+/// metadata).
+pub fn abapgit_name(name: &str) -> bool {
+    kirigami_semantic::abapgit::classify(name).is_some()
+}

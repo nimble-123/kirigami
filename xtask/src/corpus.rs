@@ -476,6 +476,7 @@ pub fn lint() -> Result<(), String> {
             own.as_secs_f64() * 1e3
         );
     }
+    editor_latency(&repos, &all);
     for i in &internal {
         eprintln!("{i}");
     }
@@ -528,5 +529,38 @@ pub fn fix() -> Result<(), String> {
         Ok(())
     } else {
         Err(format!("{} files are not idempotent", problems.len()))
+    }
+}
+
+/// The editor case (NFR-01, QS-2): in the largest repository, the 20
+/// largest files are changed one by one; each change parses the file again
+/// and checks it against the registry of all files, as the language server
+/// does before it checks the other files of the object.
+fn editor_latency(repos: &[(String, Vec<Input>)], config: &Config) {
+    let Some((name, inputs)) = repos.iter().max_by_key(|(_, i)| i.len()) else {
+        return;
+    };
+    let mut workspace = kirigami_engine::Workspace::new(inputs.clone());
+    let mut largest: Vec<&Input> = inputs.iter().filter(|i| !i.rel.ends_with(".xml")).collect();
+    largest.sort_by_key(|i| std::cmp::Reverse(i.bytes.len()));
+    let mut times: Vec<Duration> = largest
+        .iter()
+        .take(20)
+        .map(|input| {
+            let start = Instant::now();
+            workspace.update((*input).clone());
+            let _ = workspace.check(config, Some(std::slice::from_ref(&input.path)));
+            start.elapsed()
+        })
+        .collect();
+    times.sort();
+    if let (Some(median), Some(max)) = (times.get(times.len() / 2), times.last()) {
+        println!(
+            "editor ({name}, {} files, 20 largest changed, largest {} KiB): median {:.1} ms, max {:.1} ms",
+            inputs.len(),
+            largest.first().map_or(0, |i| i.bytes.len() / 1024),
+            median.as_secs_f64() * 1e3,
+            max.as_secs_f64() * 1e3
+        );
     }
 }

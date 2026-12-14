@@ -18,6 +18,9 @@ use std::process::ExitCode;
 struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
+    /// Run the language server on stdin and stdout.
+    #[arg(long, exclusive = true)]
+    lsp: bool,
     #[command(flatten)]
     check: CheckArgs,
 }
@@ -105,6 +108,15 @@ struct RulesArgs {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    if cli.lsp {
+        return match kirigami_lsp::run() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("kirigami: error: language server: {e}");
+                ExitCode::from(2)
+            }
+        };
+    }
     let result = match cli.command {
         Some(Command::Check(args)) => check(args),
         Some(Command::Fix(args)) => fix(args),

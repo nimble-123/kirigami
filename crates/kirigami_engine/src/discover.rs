@@ -128,3 +128,37 @@ fn rel_of(abs: &Path, root: &Path) -> String {
         Err(_) => abs.to_string_lossy().replace('\\', "/"),
     }
 }
+
+/// An input for a file that is not read from disk, such as an editor
+/// buffer: reported under `path`, relative to the root of the configuration
+/// for exclusion patterns.
+pub fn input_for(config: &Config, path: &Path, bytes: Vec<u8>) -> Input {
+    let root = std::path::absolute(&config.root).unwrap_or_else(|_| config.root.clone());
+    let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+    Input {
+        path: display(path),
+        rel: rel_of(&abs, &root),
+        bytes,
+        dependency: false,
+    }
+}
+
+/// Whether the global exclusion patterns of the configuration exclude a
+/// file or one of its folders below the root.
+pub fn excluded(config: &Config, path: &Path) -> bool {
+    let root = std::path::absolute(&config.root).unwrap_or_else(|_| config.root.clone());
+    let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+    let Ok(rel) = abs.strip_prefix(&root) else {
+        return false;
+    };
+    let mut dir = PathBuf::new();
+    let parts: Vec<_> = rel.components().collect();
+    for (i, part) in parts.iter().enumerate() {
+        dir.push(part);
+        let s = dir.to_string_lossy().replace('\\', "/");
+        if config.excludes(&s, i + 1 < parts.len()) {
+            return true;
+        }
+    }
+    false
+}
