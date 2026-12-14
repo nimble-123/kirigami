@@ -104,7 +104,7 @@ Jede Schicht nutzt nur Schichten unter sich.
 | `kirigami_lsp` | Language Server für die VS Code Extension |
 | `kirigami_mcp` | MCP-Server für Agenten |
 
-Dazu kommen außerhalb des Rust-Workspaces die VS Code Extension (`editors/vscode`) und die GitHub Action (`action.yml`).
+Dazu kommen außerhalb des Rust-Workspaces die VS Code Extension (`editors/vscode`, startet `kirigami --lsp`), die gesperrten Veröffentlichungswerkzeuge für sie (`tools/publish`) und die GitHub Action (`action.yml`).
 
 ## 6. Laufzeitsicht
 

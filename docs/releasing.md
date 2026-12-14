@@ -8,10 +8,10 @@ Ein Release entsteht aus den Conventional Commits auf `main` (siehe [CONTRIBUTIN
 
 | Job | Ergebnis |
 |---|---|
-| `version` | Der Tag stimmt mit `Cargo.toml` und, sobald es sie gibt, `editors/vscode/package.json` überein |
+| `version` | Der Tag stimmt mit `Cargo.toml` und `editors/vscode/package.json` überein (release-please hebt beide) |
 | `build` | Binary `kirigami-<version>-<ziel>` mit `.sha256` für macOS (x86_64, arm64), Windows (x86_64, arm64), Linux (x86_64, arm64 mit glibc 2.17; x86_64 musl); reproduzierbare Build-Einstellungen, ohne Build-Cache |
 | `smoke` | Jedes Binary startet auf seiner Plattform und meldet die Version des Tags; Linux-Binaries brauchen höchstens glibc 2.17 |
-| `vsix` | VS Code Extension je Plattform mit eingebautem Binary; läuft, sobald `editors/vscode` und `tools/publish` existieren |
+| `vsix` | VS Code Extension (`editors/vscode`) je Plattform mit eingebautem Binary; die Veröffentlichungswerkzeuge stehen gesperrt in `tools/publish` |
 | `sbom` | CycloneDX-SBOM des Binarys |
 | `release` | Provenance-Attestierung (`gh attestation verify DATEI --repo nimble-123/kirigami`) und Upload aller Assets |
 | `homebrew` | `Formula/kirigami.rb` im Tap `nimble-123/homebrew-tap` (`brew install nimble-123/tap/kirigami`), erzeugt von `scripts/homebrew-formula.sh` |

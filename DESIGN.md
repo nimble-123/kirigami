@@ -19,6 +19,7 @@ kirigami/
 │   ├── kirigami_lsp/
 │   └── kirigami_mcp/
 ├── editors/vscode/            # VS Code Extension
+├── tools/publish/             # gesperrte Werkzeuge zum Veröffentlichen der Extension
 ├── tests/fixtures/<regel_id>/ # Fixtures je Regel
 ├── corpus/manifest.toml       # Öffentlicher Korpus, Quellen nie eingecheckt
 ├── fuzz/
@@ -271,3 +272,13 @@ Kundencode wird nie eingecheckt. Alles im Repo ist öffentlicher Code mit klarer
 - **Befunde:** Nach einer Änderung wird zuerst nur die Datei gegen die Registry aller Dateien geprüft und veröffentlicht, danach die Dateien ihres abapGit-Objekts gemeinsam (eine Klassendefinition meldet fehlende Methoden in `locals_imp`). Global ausgeschlossene Dateien bekommen keine Befunde. Ein Befund trägt die Regel-ID als `code` und `source = "kirigami"`; Zeilen und Spalten sind 0-basiert in UTF-16-Einheiten.
 - **Code Actions:** Jeder Fix eines Befunds im angefragten Bereich wird ein `quickfix` (sichere Fixes bevorzugt). `source.fixAll.kirigami` wendet `fix` auf die Datei an und ersetzt sie als Ganzes, im Zeilenende des Puffers.
 - **URIs:** nur `file:`; Pfade werden prozentkodiert, Windows-Laufwerke als `/c:/…`.
+
+## 13. VS Code Extension (`editors/vscode`)
+
+TypeScript mit `vscode-languageclient`, mit esbuild zu `dist/extension.js` gebündelt; das VSIX enthält keine `node_modules`.
+
+- **Start:** beim Öffnen eines Workspace mit `.abap`-Dateien oder `kirigami.toml`. Die Extension startet `kirigami --lsp` über stdio: `kirigami.path`, sonst das mitgelieferte `bin/kirigami[.exe]`, sonst `kirigami` aus dem `PATH`. Startet der Server nicht, erklärt eine Fehlermeldung die Einstellung.
+- **Sprachen:** `abap` (`.abap`) und `abap-cds` (`.asddls`, `.asddlxs`, `.asdcls`, `.asbdef`, `.srvdsrv`); geprüft werden Dateien dieser Sprachen und die XML-Metadaten. Ein Dateiwächter meldet Änderungen an Quellen, Metadaten, `kirigami.toml` und `.gitignore` an den Server.
+- **Einstellungen:** `kirigami.path`, `kirigami.trace.server`. **Befehle:** „kirigami: Restart Server“, „kirigami: Show Output“. Eine Änderung von `kirigami.path` startet den Server neu.
+- **Icon:** `images/icon.png`, 256 px aus `docs/assets/logo-tile.svg`.
+- **Build und Release:** `npm run check` (TypeScript), `npm run build` (esbuild). Die CI baut ein VSIX für `linux-x64` mit dem Binary des Commits und prüft, dass es auf `initialize` antwortet. Der Release-Workflow baut je Plattform ein VSIX mit dem passenden Binary und veröffentlicht es im Marketplace und auf Open VSX; release-please hält die Version in `package.json` gleich mit `Cargo.toml`.

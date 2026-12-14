@@ -35,8 +35,10 @@ pub const FIX_ALL: &str = "source.fixAll.kirigami";
 /// Runs the server on stdin and stdout until the client exits.
 pub fn run() -> Result<(), String> {
     let (connection, io) = Connection::stdio();
-    serve(connection)?;
-    io.join().map_err(|e| e.to_string())
+    let served = serve(connection);
+    // the writer thread flushes what is still queued, also after an error
+    let joined = io.join().map_err(|e| e.to_string());
+    served.and(joined)
 }
 
 /// Runs the server on a connection until the client exits.
