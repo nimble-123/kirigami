@@ -44,4 +44,15 @@ Vorschlag zur Umsetzung nach Rust Best Practices:
 **[OFFEN]** Befehle, Exit-Codes.
 
 ## 11. Tests
-**[OFFEN]** Unit-, Snapshot- und Korpus-Tests, Benchmarks.
+Grundsatz (Q11): Kundencode wird nie eingecheckt und nie veröffentlicht. Alles im Repo ist öffentlicher Code mit klarer Lizenz oder selbst geschrieben.
+
+### 11.1 Wie abaplint testet (Vorbild)
+- Rund 800 Unit-Test-Dateien in `packages/core/test` (ABAP, CDS, BDEF, DDL, Regeln) mit kurzen, eingebetteten ABAP-Schnipseln je Fall.
+- Ein Regressionslauf (`.github/regression/run.js`) prüft etwa 70 öffentliche ABAP-Repos (abapGit, abap2UI5, abap2xlsx, open-abap, ABAP-Logger, SAP/abap-file-formats u. a.) jeweils mit deren eigener `abaplint.json`, vorher und nachher, und kommentiert die Unterschiede im PR.
+
+### 11.2 Ebenen in kirigami
+1. **Regel-Fixtures:** pro Regel kleine, selbst geschriebene Positiv- und Negativbeispiele mit Snapshot der erwarteten Befunde. abaplint steht unter MIT; seine Testfälle dürfen als Inspiration oder mit Quellenangabe übernommen werden.
+2. **Öffentlicher Korpus:** ein Manifest mit gepinnten Commits und SPDX-Lizenz je Repo, wie `corpus/manifest.toml` in origami (`cargo xtask corpus fetch`, nie eingecheckt). Start mit den 8 origami-Repos (u. a. abapGit, SAP-samples/abap-platform-refscen-flight, abap-cheat-sheets, open-abap, abap2xlsx), ergänzt um Repos aus abaplints Regressionsliste.
+3. **Paritätstest gegen abaplint (G1):** über denselben öffentlichen Korpus laufen eine gepinnte abaplint-Version und kirigami mit äquivalentem Profil; die Befunde werden normalisiert und verglichen. Viele Repos der abaplint-Liste bringen eine eigene `abaplint.json` mit, das testet zugleich den Import-Befehl (FR-04a).
+4. **Privater Korpus:** Nils' Kundencode (RAP und Legacy, je 20.000 bis 50.000 Zeilen) bleibt lokal. Ein Befehl wie `cargo xtask corpus --path <ordner>` führt Parität und Benchmarks darauf aus; Ergebnisse werden nur als anonymisierte Kennzahlen festgehalten.
+5. **Fuzzing und Stabilität:** wie origami (`fuzz/`), damit der Parser bei beliebiger Eingabe nicht abstürzt (NFR-06).
