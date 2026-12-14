@@ -1,9 +1,7 @@
 //! The `kirigami` binary.
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use kirigami_engine::{
-    Config, Dependency, FixedFile, Format, Input, Profile, Report, collect, render,
-};
+use kirigami_engine::{Config, FixedFile, Format, Input, Profile, Report, collect, render};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -154,14 +152,10 @@ fn prepare(args: &CheckArgs) -> Result<(Config, Vec<Input>), String> {
             .build_global()
             .map_err(|e| e.to_string())?;
     }
-    let config = load_config(args)?;
-    for dep in &config.dependencies {
-        if let Dependency::Git { name, .. } = dep {
-            eprintln!(
-                "kirigami: warning: dependency `{name}`: Git repositories are not supported yet, \
-                 the dependency is ignored"
-            );
-        }
+    let mut config = load_config(args)?;
+    let cache = kirigami_engine::deps::default_cache_dir();
+    for w in kirigami_engine::deps::resolve(&mut config, &cache) {
+        eprintln!("kirigami: warning: {w}");
     }
     let mut inputs = Vec::new();
     if let Some(path) = &args.stdin_filepath {

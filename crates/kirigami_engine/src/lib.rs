@@ -10,6 +10,7 @@
 //! ```
 
 pub mod config;
+pub mod deps;
 pub mod discover;
 pub mod fix;
 pub mod import;
