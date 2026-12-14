@@ -3,11 +3,16 @@
 //!
 //! - [`abapgit::classify`] reads object type, name and part from an abapGit
 //!   file name.
-//! - [`Registry`] groups the files of a project into objects. It is built
-//!   once per run and only read afterwards, by all rule threads in parallel.
+//! - [`FileInfo::of_abap`] collects what an ABAP file declares: class
+//!   definitions and implementations, interfaces, methods, aliases.
+//! - [`Registry`] groups the files of a project into objects and keeps what
+//!   they declare. It is built once per run and only read afterwards, by all
+//!   rule threads in parallel.
 
 pub mod abapgit;
+pub mod info;
 mod registry;
 
 pub use abapgit::{FileName, Language};
+pub use info::FileInfo;
 pub use registry::{FileId, Object, ObjectId, Registry, RegistryBuilder};

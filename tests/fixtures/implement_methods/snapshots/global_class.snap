@@ -1,0 +1,13 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_a.clas.abap 9:7-9:12 implement_methods Implement method "stop" from interface "zif_b"
+  fix (safe): Add METHOD zif_b~stop
+    +  METHOD zif_b~stop.
+    +    RETURN. " todo, implement method
+    +  ENDMETHOD.
+zcl_a.clas.locals_imp.abap 1:7-1:17 implement_methods Implement method "assist"
+  fix (safe): Add METHOD assist
+    +  METHOD assist.
+    +    RETURN. " todo, implement method
+    +  ENDMETHOD.

@@ -1,0 +1,301 @@
+//! What an ABAP file declares: class definitions and implementations and
+//! interfaces, with their methods, implemented interfaces and aliases.
+
+use abap_syntax::Span;
+use kirigami_parser::abap::ast::{AstNode, Block, SourceFile, Statement};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::span_of;
+
+/// A name as written, with where it is written.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Ident {
+    pub name: String,
+    pub span: Span,
+}
+
+impl Ident {
+    fn of_token(t: &SyntaxToken) -> Ident {
+        Ident {
+            name: t.text().to_string(),
+            span: span_of(t.text_range()),
+        }
+    }
+
+    fn of_node(n: &SyntaxNode) -> Ident {
+        // trivia and pragmas the parser attaches to the name are no part
+        // of it (`METHOD run ##NEEDED.`)
+        let tokens: Vec<_> = n
+            .descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .filter(|t| !t.kind().is_trivia() && t.kind() != K::Pragma)
+            .collect();
+        let range = match (tokens.first(), tokens.last()) {
+            (Some(a), Some(b)) => a.text_range().cover(b.text_range()),
+            _ => kirigami_parser::abap::ast::trimmed_range(n),
+        };
+        Ident {
+            name: tokens.iter().map(|t| t.text()).collect(),
+            span: span_of(range),
+        }
+    }
+
+    /// Whether the name equals `other`, ignoring case.
+    pub fn is(&self, other: &str) -> bool {
+        self.name.eq_ignore_ascii_case(other)
+    }
+}
+
+/// `METHODS` or `CLASS-METHODS` in a class or interface definition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MethodDef {
+    pub name: Ident,
+    pub is_abstract: bool,
+    pub redefinition: bool,
+    pub default_ignore: bool,
+    pub default_fail: bool,
+}
+
+/// `INTERFACES` in a class definition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Implementing {
+    pub name: Ident,
+    /// `PARTIALLY IMPLEMENTED`
+    pub partial: bool,
+    /// `ALL METHODS ABSTRACT`
+    pub all_abstract: bool,
+    /// `ABSTRACT METHODS m1 m2`, in upper case.
+    pub abstract_methods: Vec<String>,
+}
+
+/// `ALIASES name FOR component`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Alias {
+    pub name: String,
+    pub component: String,
+}
+
+/// `CLASS … DEFINITION` with its sections.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct ClassDef {
+    pub name: Ident,
+    pub is_abstract: bool,
+    pub for_testing: bool,
+    pub superclass: Option<String>,
+    pub interfaces: Vec<Implementing>,
+    pub methods: Vec<MethodDef>,
+    pub aliases: Vec<Alias>,
+}
+
+/// `CLASS … IMPLEMENTATION` with the methods it implements.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct ClassImpl {
+    pub name: Ident,
+    /// Where `CLASS … IMPLEMENTATION.` ends, for inserting methods.
+    pub header_end: u32,
+    pub methods: Vec<Ident>,
+}
+
+/// `INTERFACE … ` with its components.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct InterfaceDef {
+    pub name: Ident,
+    pub interfaces: Vec<String>,
+    pub methods: Vec<MethodDef>,
+    pub aliases: Vec<Alias>,
+}
+
+/// What a file declares.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct FileInfo {
+    pub classes: Vec<ClassDef>,
+    pub implementations: Vec<ClassImpl>,
+    pub interfaces: Vec<InterfaceDef>,
+    /// The metadata of a program says it is an include (`<SUBC>I</SUBC>`).
+    pub program_include: bool,
+}
+
+impl FileInfo {
+    pub fn class(&self, name: &str) -> Option<&ClassDef> {
+        self.classes.iter().find(|c| c.name.is(name))
+    }
+
+    pub fn implementation(&self, name: &str) -> Option<&ClassImpl> {
+        self.implementations.iter().find(|c| c.name.is(name))
+    }
+
+    pub fn interface(&self, name: &str) -> Option<&InterfaceDef> {
+        self.interfaces.iter().find(|c| c.name.is(name))
+    }
+
+    /// What object metadata (`*.xml`) says.
+    pub fn of_xml(text: &str) -> FileInfo {
+        FileInfo {
+            program_include: text.contains("<SUBC>I</SUBC>"),
+            ..FileInfo::default()
+        }
+    }
+
+    /// What an ABAP source declares.
+    pub fn of_abap(file: &SourceFile) -> FileInfo {
+        let mut info = FileInfo::default();
+        for block in file.blocks() {
+            match block.kind() {
+                K::ClassDefinitionBlock => info.classes.extend(class_def(&block)),
+                K::ClassImplementationBlock => info.implementations.extend(class_impl(&block)),
+                K::InterfaceBlock => info.interfaces.extend(interface_def(&block)),
+                _ => {}
+            }
+        }
+        info
+    }
+}
+
+fn first_ident(stmt: &Statement) -> Option<Ident> {
+    stmt.syntax()
+        .children_with_tokens()
+        .filter_map(|e| e.into_token())
+        .find(|t| t.kind() == K::Ident)
+        .map(|t| Ident::of_token(&t))
+}
+
+fn name_node(stmt: &Statement) -> Option<Ident> {
+    stmt.syntax()
+        .children()
+        .find(|n| matches!(n.kind(), K::Name | K::TypeName))
+        .map(|n| Ident::of_node(&n))
+}
+
+fn words(stmt: &Statement) -> Vec<String> {
+    stmt.tokens()
+        .iter()
+        .map(|t| t.text().to_ascii_uppercase())
+        .collect()
+}
+
+fn has_seq(words: &[String], seq: &[&str]) -> bool {
+    words
+        .windows(seq.len())
+        .any(|w| w.iter().zip(seq).all(|(a, b)| a == b))
+}
+
+/// The statements inside a block, nested ones included.
+fn inner_statements(block: &Block) -> impl Iterator<Item = Statement> + use<> {
+    block
+        .syntax()
+        .descendants()
+        .skip(1)
+        .filter_map(Statement::cast)
+}
+
+fn method_def(stmt: &Statement) -> Option<MethodDef> {
+    let w = words(stmt);
+    Some(MethodDef {
+        name: name_node(stmt)?,
+        is_abstract: w.iter().any(|x| x == "ABSTRACT"),
+        redefinition: w.iter().any(|x| x == "REDEFINITION"),
+        default_ignore: has_seq(&w, &["DEFAULT", "IGNORE"]),
+        default_fail: has_seq(&w, &["DEFAULT", "FAIL"]),
+    })
+}
+
+fn alias(stmt: &Statement) -> Option<Alias> {
+    Some(Alias {
+        name: first_ident(stmt)?.name,
+        component: stmt
+            .syntax()
+            .children()
+            .find(|n| n.kind() == K::Name)
+            .map(|n| Ident::of_node(&n).name)?,
+    })
+}
+
+fn implementing(stmt: &Statement) -> Option<Implementing> {
+    let w = words(stmt);
+    let mut abstract_methods = Vec::new();
+    if let Some(i) = w
+        .windows(2)
+        .position(|p| p[0] == "ABSTRACT" && p[1] == "METHODS")
+    {
+        for t in stmt.tokens().iter().skip(i + 2) {
+            if t.kind() != K::Ident {
+                break;
+            }
+            abstract_methods.push(t.text().to_ascii_uppercase());
+        }
+    }
+    Some(Implementing {
+        name: name_node(stmt)?,
+        partial: has_seq(&w, &["PARTIALLY", "IMPLEMENTED"]),
+        all_abstract: has_seq(&w, &["ALL", "METHODS", "ABSTRACT"]),
+        abstract_methods,
+    })
+}
+
+fn class_def(block: &Block) -> Option<ClassDef> {
+    let opener = block.opener()?;
+    let w = words(&opener);
+    let superclass = opener
+        .syntax()
+        .children()
+        .find(|n| n.kind() == K::TypeName)
+        .filter(|_| has_seq(&w, &["INHERITING", "FROM"]))
+        .map(|n| Ident::of_node(&n).name);
+    let mut def = ClassDef {
+        name: first_ident(&opener)?,
+        is_abstract: opener
+            .syntax()
+            .children_with_tokens()
+            .filter_map(|e| e.into_token())
+            .any(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("ABSTRACT")),
+        for_testing: has_seq(&w, &["FOR", "TESTING"]),
+        superclass,
+        interfaces: Vec::new(),
+        methods: Vec::new(),
+        aliases: Vec::new(),
+    };
+    for stmt in inner_statements(block) {
+        match stmt.kind() {
+            K::MethodsStmt | K::ClassMethodsStmt => def.methods.extend(method_def(&stmt)),
+            K::InterfacesStmt => def.interfaces.extend(implementing(&stmt)),
+            K::AliasesStmt => def.aliases.extend(alias(&stmt)),
+            _ => {}
+        }
+    }
+    Some(def)
+}
+
+fn class_impl(block: &Block) -> Option<ClassImpl> {
+    let opener = block.opener()?;
+    let header_end = opener
+        .period()
+        .map(|p| u32::from(p.text_range().end()))
+        .unwrap_or_else(|| span_of(kirigami_parser::abap::ast::trimmed_range(opener.syntax())).end);
+    let methods = inner_statements(block)
+        .filter(|s| s.kind() == K::MethodStmt)
+        .filter_map(|s| name_node(&s))
+        .collect();
+    Some(ClassImpl {
+        name: first_ident(&opener)?,
+        header_end,
+        methods,
+    })
+}
+
+fn interface_def(block: &Block) -> Option<InterfaceDef> {
+    let opener = block.opener()?;
+    let mut def = InterfaceDef {
+        name: first_ident(&opener)?,
+        interfaces: Vec::new(),
+        methods: Vec::new(),
+        aliases: Vec::new(),
+    };
+    for stmt in inner_statements(block) {
+        match stmt.kind() {
+            K::MethodsStmt | K::ClassMethodsStmt => def.methods.extend(method_def(&stmt)),
+            K::InterfacesStmt => def.interfaces.extend(name_node(&stmt).map(|n| n.name)),
+            K::AliasesStmt => def.aliases.extend(alias(&stmt)),
+            _ => {}
+        }
+    }
+    Some(def)
+}

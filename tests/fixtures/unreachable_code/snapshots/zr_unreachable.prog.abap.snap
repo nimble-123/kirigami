@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unreachable_code/zr_unreachable.prog.abap
+---
+4:3-4:23 unreachable_code Unreachable code
+30:3-30:17 unreachable_code Unreachable code

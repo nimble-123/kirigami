@@ -491,6 +491,7 @@ name = "kirigami-semantic"
 version = "0.0.0"
 dependencies = [
  "abap-syntax",
+ "kirigami-parser",
 ]
 
 [[package]]

@@ -5,6 +5,8 @@
 
 [rules.begin_end_names]
 
+[rules.implement_methods]
+
 [rules.line_length]
 length = 120
 
@@ -22,3 +24,5 @@ bad_operators = ["EQ", "NE", "GE", "GT", "LT", "LE"]
 
 [rules.sequential_blank]
 lines = 3
+
+[rules.unreachable_code]

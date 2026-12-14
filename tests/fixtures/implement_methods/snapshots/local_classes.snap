@@ -1,0 +1,16 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+7:7-7:18 implement_methods Implement method "create"
+  fix (safe): Add METHOD create
+    +  METHOD create.
+    +    RETURN. " todo, implement method
+    +  ENDMETHOD.
+7:7-7:18 implement_methods Implement method "stop"
+  fix (safe): Add METHOD stop
+    +  METHOD stop.
+    +    RETURN. " todo, implement method
+    +  ENDMETHOD.
+17:10-17:14 implement_methods Do not implement abstract method "hook"
+23:13-23:17 implement_methods Abstract methods can only be defined in abstract classes, hook
+28:7-28:18 implement_methods Class implementation for "lcl_no_impl" not found
