@@ -27,6 +27,7 @@
 //! produce errors. Errors are reported for unbalanced brackets, malformed
 //! annotations and broken expressions in known places.
 
+pub mod ast;
 mod kind;
 mod parser;
 
@@ -56,6 +57,11 @@ impl Parse {
 
     pub fn green(&self) -> &GreenNode {
         &self.green
+    }
+
+    /// The typed view of the root node.
+    pub fn source_file(&self) -> ast::SourceFile {
+        ast::SourceFile::from_root(self.syntax())
     }
 
     /// Syntax errors, sorted by position.

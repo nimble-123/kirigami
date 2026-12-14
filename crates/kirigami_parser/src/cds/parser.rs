@@ -508,25 +508,30 @@ impl<'a> Parser<'a> {
             self.group();
             any = true;
         }
+        let mut connector = false;
         while self.is_any_word(0, &["of", "many", "one", "exactly", "zero", "or", "to"]) {
-            // `of T` after `composition` ends the cardinality.
-            let target_follows = self.kind(1) == Some(L::Ident)
-                && !self.is_any_word(1, &["many", "one", "exactly", "zero", "to", "parent"]);
+            // `to T`, `to parent T`, `of T` end the cardinality; the
+            // connector itself stays outside of it.
             let w = self.word(0).unwrap_or_default().to_ascii_lowercase();
+            let target_follows = self.kind(1) == Some(L::Ident)
+                && !self.is_any_word(1, &["many", "one", "exactly", "zero", "to"]);
+            if (w == "of" || w == "to") && target_follows {
+                connector = true;
+                break;
+            }
             self.keyword();
             any = true;
-            if (w == "of" || w == "to") && target_follows {
-                break;
-            }
-            if w == "to" && self.is_word(0, "parent") {
-                self.keyword();
-                break;
-            }
         }
         if any {
             self.complete(card, K::Cardinality);
         } else {
             self.events.push(Event::Finish);
+        }
+        if connector {
+            self.keyword();
+            if self.is_word(0, "parent") && self.kind(1) == Some(L::Ident) {
+                self.keyword();
+            }
         }
         if self.kind(0) == Some(L::Ident) {
             self.data_source();

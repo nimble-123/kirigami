@@ -16,6 +16,7 @@
 //!    nodes. Unbalanced blocks are closed with an error, without discarding
 //!    the rest of the tree.
 
+pub mod ast;
 mod blocks;
 mod expr;
 mod grammar;
@@ -51,6 +52,11 @@ impl Parse {
 
     pub fn green(&self) -> &GreenNode {
         &self.green
+    }
+
+    /// The typed view of the root node.
+    pub fn source_file(&self) -> ast::SourceFile {
+        ast::SourceFile::from_root(self.syntax())
     }
 
     /// Syntax errors, sorted by position.
