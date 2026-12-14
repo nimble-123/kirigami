@@ -46,6 +46,8 @@ Jede Anforderung bekommt eine ID (FR-xx) und wird später als Requirement mit Sz
 | FR-02a | Objekttypen: alle, die im abapGit-Format vorkommen, inklusive Nachrichtenklassen, Dynpros, Dictionary-Objekte. | Muss | Q10 |
 | FR-02b | CDS-Familie (DDLS, DDLX, DCL, BDEF, SRVD) sowie RAP-Artefakte (Behavior-Definitionen, Events usw.) werden geprüft. | Muss (MVP) | Q10 |
 | FR-03 | **[OFFEN]** Regelwerk: welche Regelkategorien zuerst? | | Q8 |
+| FR-10 | Unterdrückung im Code: kirigami versteht alle Pragmas (`##…`) und Pseudo-Kommentare (`"#EC …`), die abaplint versteht. Kein eigenes Unterdrückungsformat. | Muss (MVP) | Q12 |
+| FR-11 | Ausschluss ganzer Dateien über Muster im gitignore-Stil in `kirigami.toml`, global und je Regel. `.gitignore` wird standardmäßig beachtet. | Muss (MVP) | Q12 |
 | FR-08 | Vollständiger, fehlertoleranter Syntaxbaum für jede ABAP-Anweisung als Grundlage aller Regeln. | Muss | Q4 |
 | FR-04 | Konfiguration in einer eigenen `kirigami.toml` (analog zu `origami.toml`). | Muss | Q2 |
 | FR-04a | Import-Befehl: liest eine `abaplint.json` und erzeugt eine gleichwertige `kirigami.toml`. | Muss | Q2 |

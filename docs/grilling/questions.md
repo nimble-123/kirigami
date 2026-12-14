@@ -10,6 +10,7 @@ Eine Frage nach der anderen. Jede Antwort wird hier protokolliert und dann in PR
 | Q4a | Analysetiefe? | Vollständiger Syntaxbaum, professioneller Linter (belastbar, stabil, idempotent). Eine Datei pro Regel, Engine führt Regeln aus. Erste Version lintet echten Code. Tests mit Fixtures und echtem ABAP-Korpus von Nils. | FR-08, NFR-06..08, DESIGN 6 |
 | Q5a | Was prüft die erste Version? | Aus jedem Bereich (Syntax, Stil, Clean ABAP, Semantik) etwas, um Grundfunktion und Performance zu bestätigen, dann großer Test, dann schrittweise mehr Regeln. Gruppierung von abaplint übernehmen. Referenzprofil: abaplint-clean-code „clean“. | PRD 8, docs/rules |
 | Q6a | Test-Korpus? | Zwei Arten: moderne Business-Objekte (RAP) und Legacy mit Dynpros, je 20.000 bis 50.000 Zeilen. MVP-Auswahl ohne Widerspruch übernommen. | NFR-08 |
+| Q12a | Unterdrückung? | Pragmas und Pseudo-Kommentare wie abaplint, kein eigenes Format. Zusätzlich Dateiausschluss mit gitignore-Mustern. | FR-10, FR-11 |
 | Q2 | Wer nutzt ihn, und in welcher Situation (lokal, CI, Review, Editor)? | | PRD 2 |
 | Q3 | Was sind die drei wichtigsten Ziele? | | PRD 3 |
 | Q4 | Was soll er ausdrücklich nicht können? | | PRD 3 |
