@@ -481,6 +481,7 @@ dependencies = [
  "abap-syntax",
  "kirigami-parser",
  "kirigami-semantic",
+ "rowan",
  "serde",
  "toml",
 ]

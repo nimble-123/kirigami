@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/method_length/zcl_len.clas.abap
+---
+9:3-9:16 method_length Empty METHOD
+19:3-19:15 method_length Reduce METHOD length to max 5 statements, currently 7

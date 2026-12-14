@@ -1,0 +1,6 @@
+REPORT zr.
+FORM empty.
+ENDFORM.
+FORM ok.
+  WRITE 'x'.
+ENDFORM.

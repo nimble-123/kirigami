@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/bdef_parser_error/zi_bad.bdef.asbdef
+---
+1:1-1:46 bdef_parser_error BDEF parser error: missing `}` (line 5, column 1)

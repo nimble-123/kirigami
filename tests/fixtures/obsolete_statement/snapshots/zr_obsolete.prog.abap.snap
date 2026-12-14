@@ -1,0 +1,89 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/obsolete_statement/zr_obsolete.prog.abap
+---
+2:1-2:17 obsolete_statement Statement "TYPE-POOLS" is obsolete
+  fix (safe): Delete TYPE-POOLS
+    -TYPE-POOLS abap.
+4:1-4:19 obsolete_statement Statement "COMPUTE" is obsolete
+  fix (safe): Remove COMPUTE
+    -COMPUTE a = b + 1.
+    +a = b + 1.
+5:1-5:21 obsolete_statement Statement "COMPUTE" is obsolete
+  fix (safe): Replace with EXACT
+    -COMPUTE EXACT a = b.
+    +a = EXACT #( b ).
+6:1-6:17 obsolete_statement Statement "ADD" is obsolete
+  fix (safe): Replace with an assignment
+    -ADD 1 TO ls_s-a.
+    +ls_s-a = ls_s-a + 1.
+7:1-7:19 obsolete_statement Statement "SUBTRACT" is obsolete
+  fix (safe): Replace with an assignment
+    -SUBTRACT 1 FROM a.
+    +a = a - 1.
+8:1-8:17 obsolete_statement Statement "MULTIPLY" is obsolete
+  fix (safe): Replace with an assignment
+    -MULTIPLY a BY 2.
+    +a = a * 2.
+9:1-9:15 obsolete_statement Statement "DIVIDE" is obsolete
+  fix (safe): Replace with an assignment
+    -DIVIDE a BY b.
+    +a = a / b.
+10:1-10:12 obsolete_statement Statement "ADD" is obsolete
+11:1-11:13 obsolete_statement Statement "MOVE" is obsolete
+  fix (safe): Replace with an assignment
+    -MOVE a TO b.
+    +b = a.
+12:1-12:14 obsolete_statement Statement "MOVE" is obsolete
+  fix (safe): Replace with an assignment
+    -MOVE a ?TO b.
+    +b ?= a.
+15:1-15:14 obsolete_statement Statement "REFRESH" is obsolete
+  fix (safe): Replace REFRESH with CLEAR
+    -REFRESH itab.
+    +CLEAR itab.
+16:1-16:31 obsolete_statement Statement "REFRESH" is obsolete
+17:1-17:18 obsolete_statement Use LIKE RANGE OF instead of RANGES
+  fix (safe): Replace with TYPES … LIKE RANGE OF
+    -RANGES r FOR t-f.
+    +TYPES r LIKE RANGE OF t-f.
+18:1-18:20 obsolete_statement Use PARAMETERS instead of PARAMETER
+  fix (safe): Replace PARAMETER with PARAMETERS
+    -PARAMETER p TYPE i.
+    +PARAMETERS p TYPE i.
+21:1-21:17 obsolete_statement SELECT without INTO
+24:1-24:54 obsolete_statement Use USING CLIENT
+25:1-25:27 obsolete_statement TRANSLATE is obsolete
+  fix (safe): Replace with to_upper( )
+    -TRANSLATE a TO UPPER CASE.
+    +a = to_upper( a ).
+26:1-26:21 obsolete_statement TRANSLATE is obsolete
+27:1-27:21 obsolete_statement REGEX obsolete, use PCRE
+29:1-29:50 obsolete_statement create_posix obsolete, use create_pcre
+30:19-30:24 obsolete_statement regex = of find( ) is POSIX, obsolete, use pcre =
+34:19-34:28 obsolete_statement FIELD-SYMBOLS ... STRUCTURE is obsolete
+35:18-35:24 obsolete_statement OCCURS is obsolete
+36:16-36:22 obsolete_statement OCCURS is obsolete
+37:34-37:38 obsolete_statement WITH HEADER LINE is obsolete
+38:1-38:13 obsolete_statement Statement "FREE MEMORY" without ID is obsolete
+40:1-40:15 obsolete_statement Statement "EXIT FROM SQL" is obsolete
+41:1-41:24 obsolete_statement SET EXTENDED CHECK is obsolete
+42:1-42:13 obsolete_statement PACK is obsolete
+43:1-43:17 obsolete_statement FIELD-GROUPS is obsolete
+44:1-44:29 obsolete_statement REPLACE INTO is obsolete
+45:1-45:25 obsolete_statement Statement "CLASS" is obsolete
+  fix (safe): Remove LOAD
+    -CLASS c DEFINITION LOAD.
+    +CLASS c DEFINITION.
+46:1-46:18 obsolete_statement Statement "INTERFACE" is obsolete
+  fix (safe): Remove LOAD
+    -INTERFACE i LOAD.
+    +INTERFACE i.
+48:9-48:18 obsolete_statement IS REQUESTED is obsolete
+  fix (safe): Replace IS REQUESTED with IS SUPPLIED
+    -IF a IS REQUESTED.
+    +IF a IS SUPPLIED.
+50:1-50:6 obsolete_statement LOOP extract
+52:1-52:6 obsolete_statement SORT extract
+53:1-53:19 obsolete_statement Statement "SORT itab BY <fs>" is obsolete
+54:1-54:30 obsolete_statement COMMON PART is obsolete

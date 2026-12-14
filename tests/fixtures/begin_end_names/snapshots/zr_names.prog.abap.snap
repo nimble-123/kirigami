@@ -1,0 +1,17 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/begin_end_names/zr_names.prog.abap
+---
+2:16-2:20 begin_end_names BEGIN END names must match
+  fix (safe): Rename to stru
+    -      END OF structure_not_the_same.
+    +      END OF stru.
+7:19-7:24 begin_end_names BEGIN END names must match
+  fix (safe): Rename to inner
+    -         END OF inner_x,
+    +         END OF inner,
+11:21-11:26 begin_end_names There must be statements between BEGIN and END
+16:22-16:27 begin_end_names BEGIN END names must match
+  fix (safe): Rename to color
+    -       END OF ENUM colour STRUCTURE colors.
+    +       END OF ENUM color STRUCTURE colors.

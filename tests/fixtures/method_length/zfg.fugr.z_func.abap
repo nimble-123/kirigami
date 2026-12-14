@@ -1,0 +1,2 @@
+FUNCTION z_func.
+ENDFUNCTION.

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/cds_parser_error/zui_a.srvd.srvdsrv
+---
+no findings

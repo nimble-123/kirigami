@@ -1,7 +1,8 @@
 //! Fixtures per rule (NFR-05): every file under `tests/fixtures/<rule_id>/`
 //! is checked with only that rule enabled, and the findings are compared
 //! with the snapshot in `tests/fixtures/<rule_id>/snapshots/`. An optional
-//! `kirigami.toml` in the folder sets the options of the rule.
+//! `kirigami.toml` in the folder sets the options of the rule; a file
+//! `<fixture>.toml` next to a fixture replaces it for that fixture.
 
 use kirigami_engine::{Config, Input, check};
 use std::fmt::Write as _;
@@ -11,13 +12,28 @@ fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures")
 }
 
-fn config_for(id: &str, dir: &Path) -> Config {
-    let options = std::fs::read_to_string(dir.join("kirigami.toml")).unwrap_or_default();
-    let text = if options.contains("[rules.") {
-        format!("extends = \"all\"\n{options}")
-    } else {
-        format!("extends = \"all\"\n[rules.{id}]\n{options}")
+fn config_for(id: &str, dir: &Path, file: &Path) -> Config {
+    let own = file.with_file_name(format!(
+        "{}.toml",
+        file.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default()
+    ));
+    let options = std::fs::read_to_string(own)
+        .or_else(|_| std::fs::read_to_string(dir.join("kirigami.toml")))
+        .unwrap_or_default();
+    // settings before the first section, rule options after it
+    let (settings, options) = match options.find("[rules.") {
+        Some(i) => (options[..i].to_string(), options[i..].to_string()),
+        None if options
+            .lines()
+            .any(|l| l.starts_with("version") || l.starts_with("cloud")) =>
+        {
+            (options.clone(), format!("[rules.{id}]\n"))
+        }
+        None => (String::new(), format!("[rules.{id}]\n{options}")),
     };
+    let text = format!("extends = \"all\"\n{settings}\n{options}");
     let mut config = Config::from_toml(&text, dir).expect("fixture configuration is valid");
     config.rules.retain(|r| r.entry.meta.id == id);
     assert_eq!(config.rules.len(), 1, "rule {id} is enabled");
@@ -107,12 +123,11 @@ fn fixtures_match_snapshots() {
             kirigami_rules::find(&id).is_some(),
             "fixtures for unknown rule {id}"
         );
-        let config = config_for(&id, &dir);
         let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
             .expect("fixture folder is readable")
             .filter_map(Result::ok)
             .map(|e| e.path())
-            .filter(|p| p.is_file() && p.file_name().is_some_and(|n| n != "kirigami.toml"))
+            .filter(|p| p.is_file() && p.extension().is_some_and(|e| e != "toml"))
             .collect();
         files.sort();
         assert!(!files.is_empty(), "no fixture files for {id}");
@@ -122,6 +137,7 @@ fn fixtures_match_snapshots() {
                 .and_then(|n| n.to_str())
                 .unwrap_or_default()
                 .to_string();
+            let config = config_for(&id, &dir, &file);
             let bytes = std::fs::read(&file).expect("fixture is readable");
             let report = check(&config, vec![Input::new(name.clone(), bytes)]);
             let mut settings = insta::Settings::clone_current();

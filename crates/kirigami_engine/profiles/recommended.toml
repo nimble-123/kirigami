@@ -2,5 +2,10 @@
 # Standardoptionen von abaplint. Gilt ohne `kirigami.toml`.
 # Nicht aufgeführte Regeln sind aus.
 
+[rules.bdef_parser_error]
+[rules.begin_end_names]
 [rules.cds_parser_error]
+[rules.line_length]
+[rules.obsolete_statement]
 [rules.parser_error]
+[rules.sequential_blank]
