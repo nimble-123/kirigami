@@ -123,6 +123,18 @@ fn parse(input: Input) -> Parsed {
     }
 }
 
+/// The number of syntax errors in a source, parsed as the file at `path`
+/// would be; for `fix`, which must not make a file worse.
+pub(crate) fn syntax_errors(path: &str, text: &SourceText) -> usize {
+    let language = abapgit::classify(path).map_or(Language::Abap, |n| n.language);
+    match language {
+        Language::Abap => abap::parse(text).errors().len(),
+        Language::FlowLogic => abap::parse_with(text, abap::Mode::FlowLogic).errors().len(),
+        Language::Cds(d) => cds::parse(text, d).errors().len(),
+        Language::Xml => 0,
+    }
+}
+
 /// Checks files with the configuration. Never fails: problems in a file are
 /// findings, and a rule that fails yields an `internal_error` finding.
 pub fn check(config: &Config, mut inputs: Vec<Input>) -> Report {

@@ -13,14 +13,16 @@ pub fn root() -> PathBuf {
         .to_path_buf()
 }
 
-const USAGE: &str = "usage: cargo xtask corpus <fetch|lex|parse|lint> [options]
+const USAGE: &str = "usage: cargo xtask corpus <fetch|lex|parse|lint|fix> [options]
 
   corpus fetch            clone the repositories of corpus/manifest.toml into corpus/repos/
   corpus lex              lex every file of the corpus: lossless, no lexer errors, timing
   corpus parse [--list]   parse every file of the corpus: lossless, no syntax errors, timing;
                           --list prints every error instead of a summary
   corpus lint             lint the corpus with profile `all`: no internal errors; findings
-                          and time per rule";
+                          and time per rule
+  corpus fix              apply the safe fixes of profile `all` in memory: a second fix
+                          changes nothing";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -31,6 +33,7 @@ fn main() -> ExitCode {
         ["corpus", "parse"] => corpus::parse(false),
         ["corpus", "parse", "--list"] => corpus::parse(true),
         ["corpus", "lint"] => corpus::lint(),
+        ["corpus", "fix"] => corpus::fix(),
         _ => {
             eprintln!("{USAGE}");
             return ExitCode::from(2);

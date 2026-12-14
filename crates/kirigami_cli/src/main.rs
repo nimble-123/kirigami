@@ -1,7 +1,9 @@
 //! The `kirigami` binary.
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use kirigami_engine::{Config, Dependency, Format, Input, Profile, collect, render};
+use kirigami_engine::{
+    Config, Dependency, FixedFile, Format, Input, Profile, Report, collect, render,
+};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -26,6 +28,8 @@ struct Cli {
 enum Command {
     /// Check files and directories (the default command).
     Check(CheckArgs),
+    /// Apply the safe fixes of the findings.
+    Fix(FixArgs),
     /// List the rules, or show the documentation of one rule.
     Rules(RulesArgs),
 }
@@ -36,6 +40,8 @@ enum FormatArg {
     Compact,
     Json,
     Sarif,
+    Github,
+    Agent,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -68,6 +74,16 @@ struct CheckArgs {
 }
 
 #[derive(Debug, Args)]
+struct FixArgs {
+    #[command(flatten)]
+    check: CheckArgs,
+    /// Print the changes as a unified diff instead of writing them; the exit
+    /// code is 1 if a file would change.
+    #[arg(long)]
+    diff: bool,
+}
+
+#[derive(Debug, Args)]
 struct RulesArgs {
     /// The rule to document.
     rule: Option<String>,
@@ -77,6 +93,7 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     let result = match cli.command {
         Some(Command::Check(args)) => check(args),
+        Some(Command::Fix(args)) => fix(args),
         Some(Command::Rules(args)) => rules(args),
         None => check(cli.check),
     };
@@ -112,14 +129,15 @@ fn load_config(args: &CheckArgs) -> Result<Config, String> {
     }
 }
 
-fn check(args: CheckArgs) -> Result<ExitCode, String> {
+/// The configuration, the inputs and the source from stdin, if any.
+fn prepare(args: &CheckArgs) -> Result<(Config, Vec<Input>), String> {
     if let Some(n) = args.threads {
         rayon::ThreadPoolBuilder::new()
             .num_threads(n)
             .build_global()
             .map_err(|e| e.to_string())?;
     }
-    let config = load_config(&args)?;
+    let config = load_config(args)?;
     for dep in &config.dependencies {
         if let Dependency::Git { name, .. } = dep {
             eprintln!(
@@ -147,27 +165,116 @@ fn check(args: CheckArgs) -> Result<ExitCode, String> {
         };
         inputs = collect(&config, &paths).map_err(|e| e.to_string())?;
     }
-    let report = kirigami_engine::check(&config, inputs);
+    Ok((config, inputs))
+}
 
-    let format = match args.format {
+fn format_of(arg: FormatArg) -> Format {
+    match arg {
         FormatArg::Pretty => Format::Pretty,
         FormatArg::Compact => Format::Compact,
         FormatArg::Json => Format::Json,
         FormatArg::Sarif => Format::Sarif,
-    };
-    let color = match args.color {
+        FormatArg::Github => Format::Github,
+        FormatArg::Agent => Format::Agent,
+    }
+}
+
+fn color_of(arg: ColorArg, terminal: bool) -> bool {
+    match arg {
         ColorArg::Always => true,
         ColorArg::Never => false,
-        ColorArg::Auto => std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none(),
-    };
-    let out = render(format, &report, &config, color);
-    let mut stdout = std::io::stdout().lock();
-    let _ = stdout.write_all(out.as_bytes());
-    let _ = stdout.flush();
-    Ok(match report.max_severity() {
+        ColorArg::Auto => terminal && std::env::var_os("NO_COLOR").is_none(),
+    }
+}
+
+fn exit_code(report: &Report) -> ExitCode {
+    match report.max_severity() {
         Some(abap_syntax::Severity::Error) => ExitCode::from(1),
         _ => ExitCode::SUCCESS,
-    })
+    }
+}
+
+fn write_stdout(bytes: &[u8]) {
+    let mut stdout = std::io::stdout().lock();
+    let _ = stdout.write_all(bytes);
+    let _ = stdout.flush();
+}
+
+fn check(args: CheckArgs) -> Result<ExitCode, String> {
+    let (config, inputs) = prepare(&args)?;
+    let report = kirigami_engine::check(&config, inputs);
+    let color = color_of(args.color, std::io::stdout().is_terminal());
+    let out = render(format_of(args.format), &report, &config, color);
+    write_stdout(out.as_bytes());
+    Ok(exit_code(&report))
+}
+
+fn fix(args: FixArgs) -> Result<ExitCode, String> {
+    let (config, inputs) = prepare(&args.check)?;
+    let stdin = args.check.stdin_filepath.is_some();
+    let stdin_bytes = if stdin {
+        inputs.first().map(|i| i.bytes.clone()).unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    let outcome = kirigami_engine::fix(&config, inputs);
+    if args.diff {
+        let mut out = String::new();
+        for f in &outcome.files {
+            out.push_str(&unified_diff(f));
+        }
+        write_stdout(out.as_bytes());
+        return Ok(if outcome.files.is_empty() {
+            ExitCode::SUCCESS
+        } else {
+            ExitCode::from(1)
+        });
+    }
+    if stdin {
+        // the fixed source goes to stdout, as formatters do
+        let fixed = outcome
+            .files
+            .first()
+            .map_or(stdin_bytes, |f| f.fixed.clone());
+        write_stdout(&fixed);
+    } else {
+        for f in &outcome.files {
+            std::fs::write(&f.path, &f.fixed)
+                .map_err(|e| format!("cannot write {}: {e}", f.path))?;
+        }
+        let color = color_of(args.check.color, std::io::stdout().is_terminal());
+        let out = render(
+            format_of(args.check.format),
+            &outcome.report,
+            &config,
+            color,
+        );
+        write_stdout(out.as_bytes());
+    }
+    let applied = outcome.applied();
+    if applied > 0 {
+        eprintln!(
+            "kirigami: fixed {applied} {} in {} {}",
+            if applied == 1 { "finding" } else { "findings" },
+            outcome.files.len(),
+            if outcome.files.len() == 1 {
+                "file"
+            } else {
+                "files"
+            }
+        );
+    }
+    Ok(exit_code(&outcome.report))
+}
+
+fn unified_diff(file: &FixedFile) -> String {
+    let old = String::from_utf8_lossy(&file.original);
+    let new = String::from_utf8_lossy(&file.fixed);
+    similar::TextDiff::from_lines(old.as_ref(), new.as_ref())
+        .unified_diff()
+        .context_radius(3)
+        .header(&format!("a/{}", file.path), &format!("b/{}", file.path))
+        .to_string()
 }
 
 fn rules(args: RulesArgs) -> Result<ExitCode, String> {

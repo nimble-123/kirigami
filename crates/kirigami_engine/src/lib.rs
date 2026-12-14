@@ -11,11 +11,13 @@
 
 pub mod config;
 pub mod discover;
+pub mod fix;
 pub mod report;
 mod run;
 mod suppress;
 
 pub use config::{ActiveRule, CONFIG_FILE, Config, ConfigError, Dependency, Profile};
 pub use discover::{DiscoverError, collect};
+pub use fix::{FixOutcome, FixedFile, apply_edits, fix};
 pub use report::{Format, render, summary};
 pub use run::{Diagnostic, INTERNAL_ERROR, Input, Report, ReportFile, check};

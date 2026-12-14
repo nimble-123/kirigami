@@ -23,11 +23,21 @@ pub enum Format {
     Json,
     /// SARIF 2.1.0 for code scanning.
     Sarif,
+    /// Workflow commands for annotations in GitHub Actions.
+    Github,
+    /// Compact, with the next step, for AI agents and the MCP server.
+    Agent,
 }
 
 impl Format {
-    pub const ALL: &'static [Format] =
-        &[Format::Pretty, Format::Compact, Format::Json, Format::Sarif];
+    pub const ALL: &'static [Format] = &[
+        Format::Pretty,
+        Format::Compact,
+        Format::Json,
+        Format::Sarif,
+        Format::Github,
+        Format::Agent,
+    ];
 
     pub fn as_str(self) -> &'static str {
         match self {
@@ -35,6 +45,8 @@ impl Format {
             Format::Compact => "compact",
             Format::Json => "json",
             Format::Sarif => "sarif",
+            Format::Github => "github",
+            Format::Agent => "agent",
         }
     }
 }
@@ -46,6 +58,8 @@ pub fn render(format: Format, report: &Report, config: &Config, color: bool) -> 
         Format::Compact => compact(report),
         Format::Json => json_report(report),
         Format::Sarif => sarif(report, config),
+        Format::Github => github(report),
+        Format::Agent => agent(report, config),
     }
 }
 
@@ -277,4 +291,94 @@ fn sarif(report: &Report, config: &Config) -> String {
     let mut s = serde_json::to_string_pretty(&value).unwrap_or_default();
     s.push('\n');
     s
+}
+
+/// Escapes the message of a workflow command.
+fn escape_data(s: &str) -> String {
+    s.replace('%', "%25")
+        .replace('\r', "%0D")
+        .replace('\n', "%0A")
+}
+
+/// Escapes a property of a workflow command.
+fn escape_property(s: &str) -> String {
+    escape_data(s).replace(':', "%3A").replace(',', "%2C")
+}
+
+fn github(report: &Report) -> String {
+    let mut out = String::new();
+    for d in &report.diagnostics {
+        let command = match d.severity {
+            Severity::Error => "error",
+            Severity::Warning => "warning",
+            Severity::Info => "notice",
+        };
+        let mut message = d.message.clone();
+        if let Some(fix) = &d.fix {
+            message.push_str(&format!(" (fix available: {})", fix.title));
+        }
+        let _ = writeln!(
+            out,
+            "::{command} file={},line={},col={},endLine={},endColumn={},title={}::{}",
+            escape_property(&report.files[d.file].path),
+            d.start.line,
+            d.start.column,
+            d.end.line,
+            d.end.column,
+            escape_property(&format!("kirigami {}", d.rule)),
+            escape_data(&message),
+        );
+    }
+    out
+}
+
+fn agent(report: &Report, config: &Config) -> String {
+    let mut out = String::new();
+    for d in &report.diagnostics {
+        let file = &report.files[d.file];
+        let _ = writeln!(
+            out,
+            "{}:{}:{}: {} {}: {}",
+            file.path, d.start.line, d.start.column, d.severity, d.rule, d.message
+        );
+        let lines = abap_syntax::LineIndex::new(&file.text);
+        let index = d.start.line.saturating_sub(1) as usize;
+        let line = if index < lines.line_count() {
+            lines.line_text(index).trim_end()
+        } else {
+            ""
+        };
+        if !line.trim().is_empty() {
+            let _ = writeln!(out, "  | {}", line.trim_start());
+        }
+        match &d.fix {
+            Some(fix) if fix.safe => {
+                let _ = writeln!(
+                    out,
+                    "  next: {} (safe fix; `kirigami fix` applies it)",
+                    fix.title
+                );
+            }
+            Some(fix) => {
+                let _ = writeln!(out, "  next: {} (fix needs review)", fix.title);
+            }
+            None => {
+                let meta = config.rule(d.rule).map(|r| r.entry.meta);
+                let suppress = meta.and_then(|m| {
+                    m.pragma
+                        .map(|p| format!("##{p}"))
+                        .or_else(|| m.pseudo_comment.map(|p| format!("\"#EC {p}")))
+                });
+                let _ = match suppress {
+                    Some(s) => writeln!(
+                        out,
+                        "  next: change the code; if intended, suppress with {s}"
+                    ),
+                    None => writeln!(out, "  next: change the code"),
+                };
+            }
+        }
+    }
+    let _ = writeln!(out, "{}", summary(report));
+    out
 }
