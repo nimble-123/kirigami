@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/method_length/zfg.fugr.z_func.abap
+---
+1:1-1:17 method_length Empty FUNCTION MODULE

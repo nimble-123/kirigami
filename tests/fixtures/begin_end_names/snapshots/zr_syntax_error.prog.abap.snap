@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/begin_end_names/zr_syntax_error.prog.abap
+---
+no findings

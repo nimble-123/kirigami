@@ -3,4 +3,22 @@
 # für die Regeln, die kirigami kennt; Optionen wie dort.
 # Nicht aufgeführte Regeln sind aus.
 
+[rules.begin_end_names]
+
+[rules.line_length]
+length = 120
+
+[rules.method_length]
+statements = 25
+
+# das Profil schaltet 8 Prüfungen ausdrücklich ein, die übrigen sind dort wie
+# hier standardmäßig an
+[rules.obsolete_statement]
+
 [rules.parser_error]
+
+[rules.preferred_compare_operator]
+bad_operators = ["EQ", "NE", "GE", "GT", "LT", "LE"]
+
+[rules.sequential_blank]
+lines = 3

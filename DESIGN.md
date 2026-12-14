@@ -169,7 +169,7 @@ declare_rule!(LineLength);
 - **Fix (optional):** Titel für Quickfix-Menüs, Textänderungen und ob er ohne Prüfung angewendet werden darf (`safe`).
 - **Hilfen (`util`):** Bereiche von Knoten, Tokens und Anweisungen wie abaplint sie meldet (Anweisung eines Kettensatzes ab dem Kettenkopf), Schlüsselwörter suchen.
 
-Eine neue Regel braucht nur ihre Datei, ihren Eintrag in den Profilen und ihre Fixtures.
+Eine neue Regel braucht nur ihre Datei, ihren Eintrag in den Profilen, ihre Fixtures und eine Zeile in [docs/rules/README.md](docs/rules/README.md), wo auch bewusste Abweichungen von abaplint stehen.
 
 ## 6. Engine (`kirigami_engine`)
 

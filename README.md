@@ -7,7 +7,7 @@
 
 Ein Linter für ABAP, geschrieben in Rust. Das Geschwisterprojekt zu [origami](https://github.com/nimble-123/origami): origami faltet den Code in Form, kirigami schneidet die Problemstellen heraus.
 
-> Status: Engine und erste Regeln. `kirigami` prüft abapGit-Repos mit Profilen und `kirigami.toml` und gibt Befunde im Terminal, als JSON oder SARIF aus. Die Regeln der ersten Version kommen schrittweise dazu.
+> Status: Engine und erste Regeln. `kirigami` prüft abapGit-Repos mit Profilen und `kirigami.toml` und gibt Befunde im Terminal, als JSON oder SARIF aus. Die Regeln stehen in [docs/rules/](docs/rules/README.md).
 
 ## Nutzung
 
@@ -50,7 +50,7 @@ cargo xtask corpus lex     # Lexer über den Korpus: verlustfrei, fehlerfrei, Ze
 | [DESIGN.md](DESIGN.md) | Technisches Design: Komponenten, Datenmodelle, Schnittstellen |
 | [docs/adr/](docs/adr/) | Architekturentscheidungen (ADRs), referenziert aus arc42 Kap. 9 |
 | [docs/diagrams/](docs/diagrams/) | Diagramme, alle mit dem diagram-design Skill erstellt |
-| [docs/rules/](docs/rules/) | Regelkatalog (abaplint als Vorlage) |
+| [docs/rules/](docs/rules/) | Regeln von kirigami mit Abweichungen zu abaplint, Regelkatalog (abaplint als Vorlage) |
 | [docs/brand.md](docs/brand.md) | Logo: Bildidee, Dateien, Farben, Regeln |
 | [AGENTS.md](AGENTS.md) | Regeln für KI-Agenten |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ablauf, PR-Titel, Labels |

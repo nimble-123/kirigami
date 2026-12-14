@@ -1,8 +1,9 @@
 //! `cds_parser_error`: syntax errors in sources of the CDS family.
 
-use crate::{Context, Group, Interests, Meta, Rule, Source, Tag, declare_rule};
-use abap_syntax::{Severity, Span};
-use kirigami_semantic::Language;
+use crate::util::report_cds_parse_error;
+use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
+use abap_syntax::Severity;
+use abap_syntax::cds::Dialect;
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -11,9 +12,9 @@ static META: Meta = Meta {
     group: Group::Syntax,
     tags: &[Tag::SingleFile],
     severity: Severity::Error,
-    description: "Reports syntax errors in CDS views, metadata extensions, access controls, \
-                  behavior definitions and service definitions. Like abaplint, one finding \
-                  per file on its first line; the message names the first error.",
+    description: "Reports syntax errors in CDS views, metadata extensions, access controls and \
+                  service definitions (behavior definitions: `bdef_parser_error`). Like abaplint, \
+                  one finding per file on its first line; the message names the first error.",
     bad_example: "define view entity ZI_A as select from za { key id, }",
     good_example: "define view entity ZI_A as select from za { key id }",
     pragma: None,
@@ -38,29 +39,7 @@ impl Rule for CdsParserError {
     }
 
     fn check_file(&self, cx: &mut Context<'_>) {
-        let first_line = Span::new(0, cx.file.lines.line_range(0).end as u32);
-        match cx.file.source {
-            Source::Cds(parse, _) => {
-                if let Some(e) = parse.errors().first() {
-                    let at = cx.file.lines.position(e.span.start);
-                    let message = format!(
-                        "CDS parser error: {} (line {}, column {})",
-                        e.message, at.line, at.column
-                    );
-                    cx.report(first_line, message);
-                }
-            }
-            Source::Unreadable(e) => {
-                if cx
-                    .file
-                    .name
-                    .is_some_and(|n| matches!(n.language, Language::Cds(_)))
-                {
-                    cx.report(Span::empty(0), format!("Cannot read the file: {e}"));
-                }
-            }
-            Source::Abap(_) | Source::Xml => {}
-        }
+        report_cds_parse_error(cx, "CDS", |d| d != Dialect::Bdef);
     }
 }
 

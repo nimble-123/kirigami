@@ -57,3 +57,89 @@ pub fn concat_upper(stmt: &Statement) -> String {
     }
     out
 }
+
+/// The operands of a statement in order: its direct child nodes and the
+/// direct tokens that are no keywords, operators, punctuation, trivia or
+/// pragmas (`[1, a]` for `ADD 1 TO a.`).
+pub fn operands(stmt: &Statement) -> Vec<kirigami_parser::abap::SyntaxElement> {
+    stmt.syntax()
+        .children_with_tokens()
+        .filter(|e| match e {
+            rowan::NodeOrToken::Node(_) => true,
+            rowan::NodeOrToken::Token(t) => {
+                let k = t.kind();
+                !k.is_trivia()
+                    && !matches!(
+                        k,
+                        K::Keyword
+                            | K::Operator
+                            | K::Period
+                            | K::Comma
+                            | K::Colon
+                            | K::Pragma
+                            | K::Opaque
+                    )
+            }
+        })
+        .collect()
+}
+
+/// The text of a node or token without surrounding trivia.
+pub fn element_text<'t>(text: &'t str, e: &kirigami_parser::abap::SyntaxElement) -> &'t str {
+    let span = match e {
+        rowan::NodeOrToken::Node(n) => node_span(n),
+        rowan::NodeOrToken::Token(t) => token_span(t),
+    };
+    span.text(text)
+}
+
+/// An edit that deletes a statement; with its line if nothing else is on
+/// it.
+pub fn delete_statement(text: &str, span: Span) -> crate::TextEdit {
+    let (start, end) = (span.start as usize, span.end as usize);
+    let line_start = text[..start].rfind('\n').map_or(0, |i| i + 1);
+    let line_end = text[end..].find('\n').map_or(text.len(), |i| end + i);
+    let before_blank = text[line_start..start].trim().is_empty();
+    let after_blank = text[end..line_end].trim().is_empty();
+    if before_blank && after_blank {
+        let through = (line_end + 1).min(text.len());
+        crate::TextEdit::delete(Span::new(line_start as u32, through as u32))
+    } else {
+        crate::TextEdit::delete(span)
+    }
+}
+
+/// Reports the first syntax error of a CDS source as one finding on its
+/// first line, as abaplint does: `"<label> parser error: <message> (line l,
+/// column c)"`; also unreadable files of the accepted dialects.
+pub fn report_cds_parse_error(
+    cx: &mut crate::Context<'_>,
+    label: &str,
+    accept: fn(abap_syntax::cds::Dialect) -> bool,
+) {
+    use crate::Source;
+    use kirigami_semantic::Language;
+    let first_line = Span::new(0, cx.file.lines.line_range(0).end as u32);
+    match cx.file.source {
+        Source::Cds(parse, dialect) if accept(dialect) => {
+            if let Some(e) = parse.errors().first() {
+                let at = cx.file.lines.position(e.span.start);
+                let message = format!(
+                    "{label} parser error: {} (line {}, column {})",
+                    e.message, at.line, at.column
+                );
+                cx.report(first_line, message);
+            }
+        }
+        Source::Unreadable(e) => {
+            let ours = cx
+                .file
+                .name
+                .is_some_and(|n| matches!(n.language, Language::Cds(d) if accept(d)));
+            if ours {
+                cx.report(Span::empty(0), format!("Cannot read the file: {e}"));
+            }
+        }
+        _ => {}
+    }
+}

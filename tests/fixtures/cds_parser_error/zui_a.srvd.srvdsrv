@@ -1,0 +1,4 @@
+@EndUserText.label: 'x'
+define service ZUI_A {
+  expose ZI_A as A
+}

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/bdef_parser_error/zi_ok.bdef.asbdef
+---
+no findings

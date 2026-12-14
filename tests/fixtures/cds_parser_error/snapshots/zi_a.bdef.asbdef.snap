@@ -1,5 +1,0 @@
----
-source: crates/kirigami_engine/tests/fixtures.rs
-input_file: tests/fixtures/cds_parser_error/zi_a.bdef.asbdef
----
-1:1-1:46 cds_parser_error CDS parser error: missing `}` (line 5, column 1)

@@ -1,0 +1,32 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/preferred_compare_operator/zr_ops.prog.abap
+---
+2:6-2:8 preferred_compare_operator Compare operator "EQ" not preferred
+  fix (safe): Replace EQ with =
+    -IF a EQ b OR a >< c OR a ne d OR a =< e.
+    +IF a = b OR a >< c OR a ne d OR a =< e.
+2:16-2:18 preferred_compare_operator Compare operator "><" not preferred
+  fix (safe): Replace >< with <>
+    -IF a EQ b OR a >< c OR a ne d OR a =< e.
+    +IF a EQ b OR a <> c OR a ne d OR a =< e.
+2:26-2:28 preferred_compare_operator Compare operator "ne" not preferred
+  fix (safe): Replace ne with <>
+    -IF a EQ b OR a >< c OR a ne d OR a =< e.
+    +IF a EQ b OR a >< c OR a <> d OR a =< e.
+6:25-6:27 preferred_compare_operator Compare operator "GT" not preferred
+  fix (safe): Replace GT with >
+    -SELECT * FROM t WHERE a GT 1 AND b LE @x INTO TABLE @DATA(r).
+    +SELECT * FROM t WHERE a > 1 AND b LE @x INTO TABLE @DATA(r).
+6:36-6:38 preferred_compare_operator Compare operator "LE" not preferred
+  fix (safe): Replace LE with <=
+    -SELECT * FROM t WHERE a GT 1 AND b LE @x INTO TABLE @DATA(r).
+    +SELECT * FROM t WHERE a GT 1 AND b <= @x INTO TABLE @DATA(r).
+7:23-7:25 preferred_compare_operator Compare operator "GE" not preferred
+  fix (safe): Replace GE with >=
+    -DATA(ok) = xsdbool( a GE b ).
+    +DATA(ok) = xsdbool( a >= b ).
+8:37-8:39 preferred_compare_operator Compare operator "LT" not preferred
+  fix (safe): Replace LT with <
+    -LOOP AT itab INTO DATA(row) WHERE f LT 3.
+    +LOOP AT itab INTO DATA(row) WHERE f < 3.
