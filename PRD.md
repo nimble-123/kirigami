@@ -67,7 +67,7 @@ Jede Anforderung bekommt eine ID (FR-xx) und wird später als Requirement mit Sz
 | NFR-08 | Testbarkeit | Tests mit Fixtures und einem Korpus echten ABAP-Codes (stellt Nils bereit). Jede Regel hat eigene Fixtures. Öffentlicher Korpus aus Open-Source-Repos (wie origami und abaplints Regressionstest), Kundencode bleibt lokal und wird nie eingecheckt, siehe DESIGN Kap. 11. Privater Korpus: (a) moderne Entwicklung (RAP-Business-Objekte und Umfeld), (b) Legacy-Pakete mit Dynpros; je etwa 20.000 bis 50.000 Zeilen. | Q4, Q6 |
 | NFR-02 | Plattformen / Distribution | Wie origami: crates.io, Release-Binaries über GitHub, Versionierung mit release-please, GitHub-Workflows. Homebrew über den Tap `nimble-123/tap`. Repo-Secrets `CARGO_REGISTRY_TOKEN`, `HOMEBREW_TAP_TOKEN` und `RELEASE_PLEASE_TOKEN` sind hinterlegt. | Q2 |
 | NFR-05 | Implementierung | Idiomatisches Rust nach gängigen Best Practices; keine Anlehnung an abaplints Code-Struktur. | Q2 |
-| NFR-03 | Erweiterbarkeit (eigene Regeln) | **[OFFEN]** | Q15 |
+| NFR-03 | Erweiterbarkeit (eigene Regeln) | MVP: nur über Konfiguration eingebauter Regeln mit reichen Optionen (z. B. Namenskonventionen per Regex, Listen verbotener Anweisungen). Plugins (z. B. WebAssembly) als späteres Ziel offen halten; die Regel-API wird so geschnitten, dass das möglich bleibt. | Q13 |
 | NFR-04 | Lizenz / Open Source | MIT. Repo zunächst privat. | Q11 |
 
 ## 7. Abgrenzung (Out of Scope)

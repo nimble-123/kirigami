@@ -24,6 +24,6 @@ Eine Frage nach der anderen. Jede Antwort wird hier protokolliert und dann in PR
 | Q12 | Language Server für Editoren (VS Code, Eclipse ADT)? | VS Code über LSP im MVP, ADT nicht geplant. | FR-07 |
 | Q13 | Performance-Ziele (Größe typischer Codebasen, Laufzeit)? | Bestätigt: Korpus < 1 s, ≥ 10x abaplint, Datei < 10 ms. CI misst, blockiert anfangs nicht; Baseline nach erster Version. | NFR-01 |
 | Q14 | Zielplattformen und Distribution? | | NFR-02 |
-| Q15 | Sollen Nutzer eigene Regeln schreiben können, und wenn ja wie (Rust-Plugin, WASM, Skript, deklarativ)? | | NFR-03 |
+| Q15 | Sollen Nutzer eigene Regeln schreiben können, und wenn ja wie (Rust-Plugin, WASM, Skript, deklarativ)? | MVP nur Konfiguration, Plugins später offen. | NFR-03 |
 | Q16 | Open Source? Welche Lizenz? | MIT. Kundencode bleibt lokal; öffentlicher Korpus aus SAP-samples, origami-Korpus und abaplint-Regressionsrepos. | NFR-04 |
 | Q17 | Was ist das MVP? | | PRD 8 |
