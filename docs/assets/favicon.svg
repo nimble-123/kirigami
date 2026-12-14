@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="kirigami">
+  <title>kirigami</title>
+  <style>.ink{fill:#343B58}.accent{fill:#9A4F00}.crease{fill:#A8AAB6}@media (prefers-color-scheme: dark){.ink{fill:#C0CAF5}.accent{fill:#FF9E64}.crease{fill:#3B4261}}</style>
+  <polygon class="crease" points="143.58,67.44 6.00,30.58 133.70,104.31"/>
+  <polygon class="ink" points="127.12,128.88 143.58,67.44 250.00,6.00"/>
+  <polygon class="accent" points="127.12,128.88 250.00,6.00 188.56,112.42"/>
+  <polygon class="ink" points="188.56,112.42 151.69,122.30 225.42,250.00"/>
+  <polygon class="ink" points="127.12,128.88 109.37,111.13 36.63,153.13"/>
+  <polygon class="crease" points="127.12,128.88 102.87,219.37 144.87,146.63"/>
+</svg>

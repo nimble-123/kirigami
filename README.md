@@ -1,4 +1,9 @@
-# kirigami
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-lockup-dark.svg">
+    <img src="docs/assets/logo-lockup.svg" alt="kirigami" height="72">
+  </picture>
+</h1>
 
 Ein Linter für ABAP, geschrieben in Rust. Das Geschwisterprojekt zu [origami](https://github.com/nimble-123/origami): origami faltet den Code in Form, kirigami schneidet die Problemstellen heraus.
 
@@ -26,6 +31,7 @@ cargo xtask corpus lex     # Lexer über den Korpus: verlustfrei, fehlerfrei, Ze
 | [docs/adr/](docs/adr/) | Architekturentscheidungen (ADRs), referenziert aus arc42 Kap. 9 |
 | [docs/diagrams/](docs/diagrams/) | Diagramme, alle mit dem diagram-design Skill erstellt |
 | [docs/rules/](docs/rules/) | Regelkatalog (abaplint als Vorlage) |
+| [docs/brand.md](docs/brand.md) | Logo: Bildidee, Dateien, Farben, Regeln |
 | [AGENTS.md](AGENTS.md) | Regeln für KI-Agenten |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ablauf, PR-Titel, Labels |
 | [docs/releasing.md](docs/releasing.md) | Release-Ablauf, Kanäle und Secrets |
