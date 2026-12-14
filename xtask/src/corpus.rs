@@ -485,3 +485,48 @@ pub fn lint() -> Result<(), String> {
         Err(format!("{} internal errors in the corpus", internal.len()))
     }
 }
+
+/// `corpus fix`: applies the safe fixes of profile `all` to each repository
+/// in memory and checks that a second `fix` changes nothing (QS-7).
+pub fn fix() -> Result<(), String> {
+    let config = config_all(|_| true)?;
+    let mut problems = Vec::new();
+    let (mut files, mut applied) = (0, 0);
+    let start = Instant::now();
+    for r in manifest()?.repo {
+        let mut inputs = inputs(&r)?;
+        if inputs.is_empty() {
+            return Err(format!(
+                "no files for {}; run `cargo xtask corpus fetch`",
+                r.name
+            ));
+        }
+        let first = kirigami_engine::fix(&config, inputs.clone());
+        files += first.files.len();
+        applied += first.applied();
+        for f in &first.files {
+            if let Some(input) = inputs.iter_mut().find(|i| i.path == f.path) {
+                input.bytes = f.fixed.clone();
+            }
+        }
+        let second = kirigami_engine::fix(&config, inputs);
+        for f in &second.files {
+            problems.push(format!(
+                "{}/{}: a second fix applied {} more",
+                r.name, f.path, f.applied
+            ));
+        }
+    }
+    println!(
+        "profile all: {applied} fixes in {files} files in {:.0} ms",
+        start.elapsed().as_secs_f64() * 1e3
+    );
+    for p in &problems {
+        eprintln!("{p}");
+    }
+    if problems.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("{} files are not idempotent", problems.len()))
+    }
+}

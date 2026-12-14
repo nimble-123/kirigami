@@ -15,6 +15,9 @@ Ein Linter für ABAP, geschrieben in Rust. Das Geschwisterprojekt zu [origami](h
 kirigami                        # aktuelles Verzeichnis mit kirigami.toml oder Profil recommended
 kirigami src/ --format compact  # eine Zeile je Befund
 kirigami --format sarif > kirigami.sarif
+kirigami --format agent         # kompakt mit nächstem Schritt, für KI-Agenten
+kirigami fix                    # sichere Fixes anwenden
+kirigami fix --diff             # nur zeigen, was sich ändern würde
 kirigami rules                  # alle Regeln mit Gruppe, Schweregrad und Profilen
 kirigami rules line_length      # Doku und Standardkonfiguration einer Regel
 ```
@@ -41,6 +44,7 @@ cargo xtask corpus fetch   # öffentlichen Korpus nach corpus/repos/ laden
 cargo xtask corpus lex     # Lexer über den Korpus: verlustfrei, fehlerfrei, Zeit
 cargo xtask corpus parse   # Parser über den Korpus: verlustfrei, ohne Syntaxfehler, Zeit
 cargo xtask corpus lint    # alle Regeln über den Korpus: kein internal_error, Befunde und Zeit je Regel
+cargo xtask corpus fix     # sichere Fixes über den Korpus: ein zweiter Lauf ändert nichts
 ```
 
 ## Dokumente

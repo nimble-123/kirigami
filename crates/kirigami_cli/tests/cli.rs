@@ -162,3 +162,79 @@ fn rules_lists_and_documents_rules() {
         .assert()
         .code(2);
 }
+
+const OBSOLETE: &str = "REPORT zr.\nDATA a TYPE i.\nDATA b TYPE i.\nMOVE a TO b.\n";
+const FIXED: &str = "REPORT zr.\nDATA a TYPE i.\nDATA b TYPE i.\nb = a.\n";
+const ALL: &str = "extends = \"all\"\n";
+
+#[test]
+fn fix_writes_the_fixed_files() {
+    let dir = project(&[("kirigami.toml", ALL), ("src/zr.prog.abap", OBSOLETE)]);
+    let out = kirigami()
+        .args(["fix", "--format", "compact"])
+        .current_dir(dir.path())
+        .assert()
+        .code(0);
+    let stderr = String::from_utf8(out.get_output().stderr.clone()).unwrap();
+    assert_eq!(stderr, "kirigami: fixed 1 finding in 1 file\n");
+    let text = std::fs::read_to_string(dir.path().join("src/zr.prog.abap")).unwrap();
+    assert_eq!(text, FIXED);
+    // a second run changes nothing
+    let out = kirigami()
+        .arg("fix")
+        .current_dir(dir.path())
+        .assert()
+        .code(0);
+    assert!(out.get_output().stderr.is_empty());
+}
+
+#[test]
+fn fix_diff_prints_and_writes_nothing() {
+    let dir = project(&[("kirigami.toml", ALL), ("src/zr.prog.abap", OBSOLETE)]);
+    let out = stdout(kirigami().args(["fix", "--diff"]), dir.path(), 1);
+    assert_eq!(
+        out,
+        "--- a/src/zr.prog.abap\n+++ b/src/zr.prog.abap\n@@ -1,4 +1,4 @@\n REPORT zr.\n \
+         DATA a TYPE i.\n DATA b TYPE i.\n-MOVE a TO b.\n+b = a.\n"
+    );
+    let text = std::fs::read_to_string(dir.path().join("src/zr.prog.abap")).unwrap();
+    assert_eq!(text, OBSOLETE);
+}
+
+#[test]
+fn fix_from_stdin_writes_the_source_to_stdout() {
+    let dir = project(&[("kirigami.toml", ALL)]);
+    let out = kirigami()
+        .args(["fix", "--stdin-filepath", "zr.prog.abap"])
+        .current_dir(dir.path())
+        .write_stdin(OBSOLETE)
+        .assert()
+        .code(0);
+    assert_eq!(
+        String::from_utf8(out.get_output().stdout.clone()).unwrap(),
+        FIXED
+    );
+}
+
+#[test]
+fn github_format_writes_workflow_commands() {
+    let dir = project(&[("src/zr.prog.abap", BROKEN)]);
+    let out = stdout(kirigami().args(["--format", "github"]), dir.path(), 1);
+    assert_eq!(
+        out,
+        "::error file=src/zr.prog.abap,line=2,col=14,endLine=2,endColumn=14,\
+         title=kirigami parser_error::DATA statement: incomplete statement\n"
+    );
+}
+
+#[test]
+fn agent_format_names_the_next_step() {
+    let dir = project(&[("kirigami.toml", ALL), ("src/zr.prog.abap", OBSOLETE)]);
+    let out = stdout(kirigami().args(["--format", "agent"]), dir.path(), 0);
+    assert_eq!(
+        out,
+        "src/zr.prog.abap:4:1: warning obsolete_statement: Statement \"MOVE\" is obsolete\n  \
+         | MOVE a TO b.\n  next: Replace with an assignment (safe fix; `kirigami fix` applies it)\n\
+         0 errors, 1 warning in 1 file\n"
+    );
+}
