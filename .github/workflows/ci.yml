@@ -48,7 +48,8 @@ jobs:
       - run: cargo deny check
 
   # Der öffentliche Korpus (corpus/manifest.toml): jede Datei verlustfrei und
-  # ohne Lexer-Fehler; die Zeiten stehen im Log (NFR-01, noch ohne Schwelle).
+  # ohne Lexer- und Parser-Fehler; die Zeiten stehen im Log (NFR-01, noch
+  # ohne Schwelle).
   corpus:
     runs-on: ubuntu-latest
     steps:
@@ -56,6 +57,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo xtask corpus fetch
       - run: cargo run --release --locked -p xtask -- corpus lex
+      - run: cargo run --release --locked -p xtask -- corpus parse
 
   # Compiler-Kanäle, mit denen Nutzer bauen könnten, neben der festen
   # Toolchain des test-Jobs. Beta ist eine Vorwarnung, keine Schranke.
@@ -73,7 +75,7 @@ jobs:
       - run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal
       - run: cargo +${{ matrix.toolchain }} test --workspace
 
-  # Eine Minute Fuzzing je Pull Request; der lange Lauf ist fuzz.yml.
+  # Eine Minute Fuzzing je Ziel und Pull Request; der lange Lauf ist fuzz.yml.
   fuzz:
     runs-on: ubuntu-latest
     steps:
@@ -85,7 +87,10 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: fuzz
-      - run: cargo +nightly fuzz build --target x86_64-unknown-linux-gnu lex
+      - run: cargo +nightly fuzz build --target x86_64-unknown-linux-gnu
       - run: >-
           cargo +nightly fuzz run --target x86_64-unknown-linux-gnu lex --
+          -max_total_time=60 -timeout=10 -rss_limit_mb=2048 -max_len=65536
+      - run: >-
+          cargo +nightly fuzz run --target x86_64-unknown-linux-gnu parse --
           -max_total_time=60 -timeout=10 -rss_limit_mb=2048 -max_len=65536
