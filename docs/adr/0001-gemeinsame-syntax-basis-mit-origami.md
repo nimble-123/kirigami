@@ -1,12 +1,11 @@
 # ADR-0001: Gemeinsame Syntax-Basis mit origami
 
 - Status: akzeptiert
-- Datum: 2026-12-14
 
 ## Kontext
 kirigami und origami verarbeiten beide ABAP und CDS. Ein gemeinsames Crate für die Syntax-Grundlagen ist der gewünschte Weg.
 
-Stand origami 0.8.1 (Workspace, Rust 2024, MSRV 1.100):
+origami 0.8.1 (Workspace, Rust 2024, MSRV 1.100):
 - `origami_syntax`: sprachneutrale Grundbausteine: `SourceText`, `LineIndex`, `Token`/`TokenStream`, `Trivia` (Kommentare), `Diagnostic`/`Severity`/`Code`, Token-Vergleich. Rund 1.000 Zeilen.
 - `origami_abap`: ABAP-Lexer, Strukturpass (Anweisungen, Klammern, Blockpaare, Fehler E002 bis E004) und Statement-Parser, die direkt Layout-Dokumente (`Doc`) erzeugen. Unbekannte Anweisungen fallen auf ein generisches Layout zurück (W003). Rund 10.500 Zeilen.
 - `origami_cds`: CDS-Familie (DDLS, DDLX, DCL, BDEF, SRVD). Rund 2.200 Zeilen.

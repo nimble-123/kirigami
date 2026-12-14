@@ -1,7 +1,6 @@
 # ADR-NNNN: Titel
 
-- Status: vorgeschlagen | akzeptiert | ersetzt durch ADR-XXXX
-- Datum: JJJJ-MM-TT
+- Status: vorgeschlagen | akzeptiert
 
 ## Kontext
 ## Entscheidung

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="420" viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kontext-title kontext-desc" id="kontext-root">
+      <title id="kontext-title">kirigami im Systemkontext</title>
+      <desc id="kontext-desc">Entwicklerinnen, CI-Pipelines und KI-Agenten rufen kirigami auf; kirigami liest ABAP-Quellen aus einem abapGit-Repo, lädt Abhängigkeiten und importiert bei Bedarf eine abaplint.json.</desc>
+      <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #kontext-root { font-family: 'Geist', system-ui, sans-serif; color: #343b58; }
+      #kontext-root .scroll { overflow-x: auto; }</style>
+        <marker id="kontext-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#40445a"/></marker>
+        <marker id="kontext-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9a4f00"/></marker>
+        <marker id="kontext-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#7a4100"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#e1e2e7"/>
+      <path d="M 216,104 H 288 Q 296,104 296,112 V 168 Q 296,176 304,176 H 376" fill="none" stroke="#40445a" stroke-width="1.2" marker-end="url(#kontext-arrow)"/>
+      <path d="M 216,200 H 376" fill="none" stroke="#40445a" stroke-width="1.2" marker-end="url(#kontext-arrow)"/>
+      <path d="M 216,296 H 288 Q 296,296 296,288 V 232 Q 296,224 304,224 H 376" fill="none" stroke="#40445a" stroke-width="1.2" marker-end="url(#kontext-arrow)"/>
+      <path d="M 584,176 H 656 Q 664,176 664,168 V 112 Q 664,104 672,104 H 744" fill="none" stroke="#9a4f00" stroke-width="1.4" marker-end="url(#kontext-arrow-accent)"/>
+      <path d="M 584,200 H 744" fill="none" stroke="#40445a" stroke-width="1.2" marker-end="url(#kontext-arrow)"/>
+      <path d="M 744,296 H 672 Q 664,296 664,288 V 232 Q 664,224 656,224 H 584" fill="none" stroke="#40445a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#kontext-arrow)"/>
+      <rect x="238" y="84" width="28" height="12" rx="2" fill="#e1e2e7"/>
+      <text x="252" y="93" fill="#40445a" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LSP</text>
+      <rect x="238" y="180" width="28" height="12" rx="2" fill="#e1e2e7"/>
+      <text x="252" y="189" fill="#40445a" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLI</text>
+      <rect x="238" y="276" width="28" height="12" rx="2" fill="#e1e2e7"/>
+      <text x="252" y="285" fill="#40445a" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MCP</text>
+      <rect x="684" y="84" width="40" height="12" rx="2" fill="#e1e2e7"/>
+      <text x="704" y="93" fill="#9a4f00" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LIEST</text>
+      <rect x="686" y="180" width="36" height="12" rx="2" fill="#e1e2e7"/>
+      <text x="704" y="189" fill="#40445a" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LÄDT</text>
+      <rect x="680" y="276" width="48" height="12" rx="2" fill="#e1e2e7"/>
+      <text x="704" y="285" fill="#40445a" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">IMPORT</text>
+      <rect x="40" y="72" width="176" height="64" rx="6" fill="#e1e2e7"/>
+      <rect x="40" y="72" width="176" height="64" rx="6" fill="#343b58" stroke="#52566e" stroke-width="1" fill-opacity="0.08"/>
+      <rect x="48" y="80" width="28" height="12" rx="2" fill="none" stroke="#52566e" stroke-opacity="0.6" stroke-width="0.8"/>
+      <text x="62" y="89" fill="#52566e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+      <text x="128" y="110" fill="#343b58" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Entwickler:in</text>
+      <text x="128" y="126" fill="#40445a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">VS Code</text>
+      <rect x="40" y="168" width="176" height="64" rx="6" fill="#e1e2e7"/>
+      <rect x="40" y="168" width="176" height="64" rx="6" fill="#343b58" stroke="#52566e" stroke-width="1" fill-opacity="0.08"/>
+      <rect x="48" y="176" width="20" height="12" rx="2" fill="none" stroke="#52566e" stroke-opacity="0.6" stroke-width="0.8"/>
+      <text x="58" y="185" fill="#52566e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CI</text>
+      <text x="128" y="206" fill="#343b58" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CI-Pipeline</text>
+      <text x="128" y="222" fill="#40445a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SARIF · Exit-Code</text>
+      <rect x="40" y="264" width="176" height="64" rx="6" fill="#e1e2e7"/>
+      <rect x="40" y="264" width="176" height="64" rx="6" fill="#343b58" stroke="#52566e" stroke-width="1" fill-opacity="0.08"/>
+      <rect x="48" y="272" width="32" height="12" rx="2" fill="none" stroke="#52566e" stroke-opacity="0.6" stroke-width="0.8"/>
+      <text x="64" y="281" fill="#52566e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">AGENT</text>
+      <text x="128" y="302" fill="#343b58" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">KI-Agent</text>
+      <text x="128" y="318" fill="#40445a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">schreibt ABAP</text>
+      <rect x="376" y="152" width="208" height="96" rx="6" fill="#e1e2e7"/>
+      <rect x="376" y="152" width="208" height="96" rx="6" fill="#9a4f00" stroke="#9a4f00" stroke-width="1" fill-opacity="0.1"/>
+      <rect x="384" y="160" width="40" height="12" rx="2" fill="none" stroke="#9a4f00" stroke-opacity="0.6" stroke-width="0.8"/>
+      <text x="404" y="169" fill="#9a4f00" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LINTER</text>
+      <text x="480" y="206" fill="#343b58" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">kirigami</text>
+      <text x="480" y="222" fill="#40445a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">kirigami.toml · Profile</text>
+      <rect x="744" y="72" width="176" height="64" rx="6" fill="#e1e2e7"/>
+      <rect x="744" y="72" width="176" height="64" rx="6" fill="#343b58" stroke="#40445a" stroke-width="1" fill-opacity="0.05"/>
+      <rect x="752" y="80" width="24" height="12" rx="2" fill="none" stroke="#40445a" stroke-opacity="0.6" stroke-width="0.8"/>
+      <text x="764" y="89" fill="#40445a" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SRC</text>
+      <text x="832" y="110" fill="#343b58" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">abapGit-Repo</text>
+      <text x="832" y="126" fill="#40445a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ABAP · CDS · RAP</text>
+      <rect x="744" y="168" width="176" height="64" rx="6" fill="#e1e2e7"/>
+      <rect x="744" y="168" width="176" height="64" rx="6" fill="#343b58" stroke="rgba(52,59,88,0.3)" stroke-width="1" fill-opacity="0.03"/>
+      <rect x="752" y="176" width="28" height="12" rx="2" fill="none" stroke="#52566e" stroke-opacity="0.6" stroke-width="0.8"/>
+      <text x="766" y="185" fill="#52566e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DEPS</text>
+      <text x="832" y="206" fill="#343b58" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Abhängigkeiten</text>
+      <text x="832" y="222" fill="#40445a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SAP-Standardobjekte</text>
+      <rect x="744" y="264" width="176" height="64" rx="6" fill="#e1e2e7"/>
+      <rect x="744" y="264" width="176" height="64" rx="6" fill="#343b58" stroke="rgba(52,59,88,0.3)" stroke-width="1" stroke-dasharray="4,3" fill-opacity="0.02"/>
+      <rect x="752" y="272" width="24" height="12" rx="2" fill="none" stroke="#52566e" stroke-opacity="0.6" stroke-width="0.8"/>
+      <text x="764" y="281" fill="#52566e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CFG</text>
+      <text x="832" y="302" fill="#343b58" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">abaplint.json</text>
+      <text x="832" y="318" fill="#40445a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">vorhandenes Profil</text>
+      <line x1="40" y1="360" x2="920" y2="360" stroke="rgba(52,59,88,0.12)" stroke-width="0.8"/>
+      <text x="40" y="376" fill="#40445a" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGENDE</text>
+      <rect x="40" y="392" width="16" height="12" rx="2" fill="#9a4f00" stroke="#9a4f00" stroke-width="1" fill-opacity="0.1"/>
+      <text x="64" y="401" fill="#40445a" font-size="9" font-family="'Geist', system-ui, sans-serif">kirigami</text>
+      <rect x="140" y="392" width="16" height="12" rx="2" fill="#343b58" stroke="#52566e" stroke-width="1" fill-opacity="0.08"/>
+      <text x="164" y="401" fill="#40445a" font-size="9" font-family="'Geist', system-ui, sans-serif">Aufrufer</text>
+      <rect x="240" y="392" width="16" height="12" rx="2" fill="#343b58" stroke="#40445a" stroke-width="1" fill-opacity="0.05"/>
+      <text x="264" y="401" fill="#40445a" font-size="9" font-family="'Geist', system-ui, sans-serif">Quellen</text>
+      <rect x="336" y="392" width="16" height="12" rx="2" fill="#343b58" stroke="rgba(52,59,88,0.3)" stroke-width="1" fill-opacity="0.03"/>
+      <text x="360" y="401" fill="#40445a" font-size="9" font-family="'Geist', system-ui, sans-serif">Extern</text>
+      <rect x="424" y="392" width="16" height="12" rx="2" fill="#343b58" stroke="rgba(52,59,88,0.3)" stroke-width="1" stroke-dasharray="4,3" fill-opacity="0.02"/>
+      <text x="448" y="401" fill="#40445a" font-size="9" font-family="'Geist', system-ui, sans-serif">Einmalig</text>
+      <line x1="524" y1="398" x2="552" y2="398" stroke="#9a4f00" stroke-width="1.2" marker-end="url(#kontext-arrow-accent)"/>
+      <text x="560" y="401" fill="#40445a" font-size="9" font-family="'Geist', system-ui, sans-serif">Hauptfluss</text>
+      <line x1="648" y1="398" x2="676" y2="398" stroke="#40445a" stroke-width="1.2" marker-end="url(#kontext-arrow)"/>
+      <text x="684" y="401" fill="#40445a" font-size="9" font-family="'Geist', system-ui, sans-serif">Aufruf, Zugriff</text>
+      <line x1="800" y1="398" x2="828" y2="398" stroke="#40445a" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#kontext-arrow)"/>
+      <text x="836" y="401" fill="#40445a" font-size="9" font-family="'Geist', system-ui, sans-serif">Import</text>
+
+    </svg>

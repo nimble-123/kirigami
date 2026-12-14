@@ -2,7 +2,7 @@
 
 Ein Linter für ABAP, geschrieben in Rust. Das Geschwisterprojekt zu [origami](https://github.com/nimble-123/origami): origami faltet den Code in Form, kirigami schneidet die Problemstellen heraus.
 
-> Status: Spezifikationsphase. Es gibt noch keinen Code. Was der Linter können soll, wird gerade in einer Grilling-Session geklärt (siehe [docs/grilling/](docs/grilling/)).
+> Status: Spezifikation steht, Code folgt.
 
 ## Dokumente
 

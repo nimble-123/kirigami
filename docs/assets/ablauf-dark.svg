@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1280" height="488" viewBox="0 0 1280 488" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ablauf-dark-title ablauf-dark-desc" id="ablauf-dark-root">
+      <title id="ablauf-dark-title">Ablauf eines Lint-Laufs</title>
+      <desc id="ablauf-dark-desc">Sechs Schritte eines Lint-Laufs von der Dateisuche über Parsen, Semantik, Regeln und Filter bis zur Ausgabe; die Regeln sind der Kern.</desc>
+      <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #ablauf-dark-root { font-family: 'Geist', system-ui, sans-serif; color: #c0caf5; }
+      #ablauf-dark-root .scroll { overflow-x: auto; }</style>
+        <marker id="ablauf-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9b1d6"/></marker>
+        <marker id="ablauf-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ff9e64"/></marker>
+        <marker id="ablauf-dark-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ffb98c"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#1a1b26"/>
+      <rect x="88" y="200" width="184" height="48" fill="#c0caf5" fill-opacity="0.05"/>
+      <text x="180" y="124" fill="#a9b1d6" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em" text-anchor="middle">01</text>
+      <line x1="180" y1="144" x2="180" y2="180" stroke="#c0caf5" stroke-width="1" stroke-opacity="0.3"/>
+      <circle cx="180" cy="224" r="36" fill="#1a1b26"/>
+      <circle cx="180" cy="224" r="36" fill="#1a1b26" stroke="#c0caf5" stroke-width="1"/>
+      <g aria-hidden="true" transform="translate(168,212)" fill="none" stroke="#c0caf5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /></g>
+      <text x="180" y="320" fill="#c0caf5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Finden</text>
+      <text x="180" y="348" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Dateien und kirigami.toml,</text>
+      <text x="180" y="368" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">gitignore-Muster</text>
+      <rect x="272" y="200" width="184" height="48" fill="#c0caf5" fill-opacity="0.09"/>
+      <text x="364" y="124" fill="#a9b1d6" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em" text-anchor="middle">02</text>
+      <line x1="364" y1="144" x2="364" y2="180" stroke="#c0caf5" stroke-width="1" stroke-opacity="0.3"/>
+      <circle cx="364" cy="224" r="36" fill="#1a1b26"/>
+      <circle cx="364" cy="224" r="36" fill="#1a1b26" stroke="#c0caf5" stroke-width="1"/>
+      <g aria-hidden="true" transform="translate(352,212)" fill="none" stroke="#c0caf5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /></g>
+      <text x="364" y="320" fill="#c0caf5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lexen und Parsen</text>
+      <text x="364" y="348" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">je Datei, parallel,</text>
+      <text x="364" y="368" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ergibt verlustfreien CST</text>
+      <rect x="456" y="200" width="184" height="48" fill="#c0caf5" fill-opacity="0.05"/>
+      <text x="548" y="124" fill="#a9b1d6" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em" text-anchor="middle">03</text>
+      <line x1="548" y1="144" x2="548" y2="180" stroke="#c0caf5" stroke-width="1" stroke-opacity="0.3"/>
+      <circle cx="548" cy="224" r="36" fill="#1a1b26"/>
+      <circle cx="548" cy="224" r="36" fill="#1a1b26" stroke="#c0caf5" stroke-width="1"/>
+      <g aria-hidden="true" transform="translate(536,212)" fill="none" stroke="#c0caf5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /> <path d="M4 6v6a8 3 0 0 0 16 0v-6" /> <path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g>
+      <text x="548" y="320" fill="#c0caf5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Semantik</text>
+      <text x="548" y="348" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Registry aller Objekte</text>
+      <text x="548" y="368" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">plus Abhängigkeiten</text>
+      <rect x="640" y="200" width="184" height="48" fill="#ff9e64" fill-opacity="0.1"/>
+      <line x1="640" y1="200" x2="824" y2="200" stroke="#ff9e64" stroke-width="1"/>
+      <line x1="640" y1="248" x2="824" y2="248" stroke="#ff9e64" stroke-width="1"/>
+      <text x="732" y="124" fill="#ff9e64" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em" text-anchor="middle">04</text>
+      <line x1="732" y1="144" x2="732" y2="180" stroke="#ff9e64" stroke-width="1"/>
+      <circle cx="732" cy="224" r="36" fill="#1a1b26"/>
+      <circle cx="732" cy="224" r="36" fill="#ff9e64" stroke="#ff9e64" stroke-width="1" fill-opacity="0.1"/>
+      <g aria-hidden="true" transform="translate(720,212)" fill="none" stroke="#ff9e64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9v-1a3 3 0 0 1 6 0v1" /> <path d="M8 9h8a6 6 0 0 1 1 3v3a5 5 0 0 1 -10 0v-3a6 6 0 0 1 1 -3" /> <path d="M3 13l4 0" /> <path d="M17 13l4 0" /> <path d="M12 20l0 -6" /> <path d="M4 19l3.35 -2" /> <path d="M20 19l-3.35 -2" /> <path d="M4 7l3.75 2.4" /> <path d="M20 7l-3.75 2.4" /></g>
+      <text x="732" y="320" fill="#ff9e64" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Regeln</text>
+      <text x="732" y="348" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ein Durchlauf je Baum,</text>
+      <text x="732" y="368" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">parallel je Datei</text>
+      <rect x="824" y="200" width="184" height="48" fill="#c0caf5" fill-opacity="0.05"/>
+      <text x="916" y="124" fill="#a9b1d6" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em" text-anchor="middle">05</text>
+      <line x1="916" y1="144" x2="916" y2="180" stroke="#c0caf5" stroke-width="1" stroke-opacity="0.3"/>
+      <circle cx="916" cy="224" r="36" fill="#1a1b26"/>
+      <circle cx="916" cy="224" r="36" fill="#1a1b26" stroke="#c0caf5" stroke-width="1"/>
+      <g aria-hidden="true" transform="translate(904,212)" fill="none" stroke="#c0caf5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" /> <path d="M4 8h16" /> <path d="M20 12h-16" /> <path d="M4 16h16" /> <path d="M9 4v4" /> <path d="M14 8v4" /> <path d="M8 12v4" /> <path d="M16 12v4" /> <path d="M11 16v4" /></g>
+      <text x="916" y="320" fill="#c0caf5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Filtern</text>
+      <text x="916" y="348" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Pragmas, Pseudo-Kommentare</text>
+      <text x="916" y="368" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">und Ausschlüsse</text>
+      <rect x="1008" y="200" width="184" height="48" fill="#c0caf5" fill-opacity="0.09"/>
+      <text x="1100" y="124" fill="#a9b1d6" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em" text-anchor="middle">06</text>
+      <line x1="1100" y1="144" x2="1100" y2="180" stroke="#c0caf5" stroke-width="1" stroke-opacity="0.3"/>
+      <circle cx="1100" cy="224" r="36" fill="#1a1b26"/>
+      <circle cx="1100" cy="224" r="36" fill="#1a1b26" stroke="#c0caf5" stroke-width="1"/>
+      <g aria-hidden="true" transform="translate(1088,212)" fill="none" stroke="#c0caf5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5l-5 5" /> <path d="M12 19l7 0" /></g>
+      <text x="1100" y="320" fill="#c0caf5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ausgeben</text>
+      <text x="1100" y="348" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Terminal, JSON, SARIF,</text>
+      <text x="1100" y="368" fill="#a9b1d6" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">LSP, MCP, Fixes</text>
+      <line x1="88" y1="424" x2="1192" y2="424" stroke="#c0caf5" stroke-width="0.8" stroke-opacity="0.12"/>
+      <text x="88" y="456" fill="#a9b1d6" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Schritte 02 und 04 laufen parallel je Datei; Schritt 03 braucht alle Objekte und wartet auf 02.</text>
+
+    </svg>

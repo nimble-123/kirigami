@@ -1,6 +1,6 @@
 # Regelkatalog: abaplint als Vorlage
 
-Stand: abaplint core 2.120.146 (`packages/core/src/rules`), 257 Regeln. Erzeugt am 2026-12-14 aus den Metadaten der Regeln.
+Stand: abaplint core 2.120.146 (`packages/core/src/rules`), 257 Regeln. Erzeugt aus den Metadaten der Regeln.
 
 ## So gruppiert abaplint
 
@@ -10,7 +10,7 @@ Zusätzlich gibt es zwei technische Arten: `ABAPRule` (läuft über die Anweisun
 
 Verteilung: SingleFile 177, Quickfix 93, Styleguide 61, Syntax 38, Whitespace 22, Naming 15, Upport 11, Performance 6, Security 5, Downport 2, Experimental 2.
 
-Für die Gliederung unten bekommt jede Regel genau eine Hauptgruppe, in dieser Reihenfolge: Syntax, Styleguide, Naming, Whitespace, Performance, Security, Upport, Downport, Experimental, DeprecationCandidate. Spalten: **Clean** = im Profil [abaplint-clean-code/configs/clean](https://github.com/mbtools/abaplint-clean-code/blob/master/configs/clean/abaplint.json) aktiv, **MVP** = Vorschlag für die erste kirigami-Version.
+Für die Gliederung unten bekommt jede Regel genau eine Hauptgruppe, in dieser Reihenfolge: Syntax, Styleguide, Naming, Whitespace, Performance, Security, Upport, Downport, Experimental, DeprecationCandidate. Spalten: **Clean** = im Profil [abaplint-clean-code/configs/clean](https://github.com/mbtools/abaplint-clean-code/blob/master/configs/clean/abaplint.json) aktiv, **MVP** = Regel der ersten kirigami-Version (PRD FR-11).
 
 ## Referenzprofil Clean ABAP
 
