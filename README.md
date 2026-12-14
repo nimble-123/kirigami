@@ -39,6 +39,18 @@ severity = "warning"
 
 Die VS Code Extension ([editors/vscode](editors/vscode/README.md)) bringt das Binary mit und zeigt Befunde beim Tippen, Quickfixes und „Fix all“ (`source.fixAll.kirigami`).
 
+## GitHub Action
+
+```yaml
+- uses: nimble-123/kirigami@v0.1.0
+  with:
+    paths: src
+    sarif: kirigami.sarif      # optional, für Code Scanning
+    fail-on: error             # error | warning | info | never
+```
+
+Befunde erscheinen als Annotationen im Pull Request.
+
 ## KI-Agenten
 
 `kirigami --mcp` ist ein MCP-Server mit den Werkzeugen `check`, `fix`, `rules` und `rule`, etwa für Claude Code:
