@@ -3,7 +3,9 @@ resolver = "3"
 members = [
     "crates/abap_syntax",
     "crates/kirigami_cli",
+    "xtask",
 ]
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.0.0" # x-release-please-version
@@ -16,8 +18,11 @@ keywords = ["abap", "cds", "linter", "sap", "rap"]
 categories = ["development-tools", "command-line-utilities"]
 
 [workspace.dependencies]
+abap-syntax = { path = "crates/abap_syntax", version = "0.0.0" } # x-release-please-version
 
 clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+toml = "1.2"
 assert_cmd = "2.2"
 proptest = "1.12"
 

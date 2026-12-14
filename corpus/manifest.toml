@@ -1,0 +1,90 @@
+# Öffentlicher Test-Korpus (DESIGN Kap. 11, docs/testing/corpus.md).
+#
+# `cargo xtask corpus fetch` klont jedes Repo am gepinnten Commit nach
+# corpus/repos/<name>/; dieser Ordner wird nie eingecheckt. `modern` markiert
+# RAP-, CDS- und ABAP-Cloud-Code, sonst klassischen Code. `spdx` ist die Lizenz
+# des Repos; aufgenommen werden nur Repos, deren Lizenz Nutzung und Weitergabe
+# von Testergebnissen erlaubt.
+#
+# Die ersten acht Repos und ihre Commits stammen aus origamis Korpus, die
+# übrigen sind die HEADs ihres Branches am 2026-12-14. Liegen die Quellen
+# nicht auf dem Standard-Branch, nennt ein Kommentar den Branch.
+
+[[repo]]
+name = "abapGit"
+url = "https://github.com/abapGit/abapGit"
+commit = "ab9919e4e1157807ca6b456832aa79cbf0301857"
+spdx = "MIT"
+include = ["src/**"]
+modern = false
+
+[[repo]]
+name = "abap-platform-refscen-flight"
+url = "https://github.com/SAP-samples/abap-platform-refscen-flight"
+commit = "93f769170fa0b41591c3a4d39284f353cd90799e" # branch ABAP-platform-cloud
+spdx = "Apache-2.0"
+include = ["src/**"]
+modern = true
+
+[[repo]]
+name = "abap-cheat-sheets"
+url = "https://github.com/SAP-samples/abap-cheat-sheets"
+commit = "82815d28fda10f00fb6168747e8a08097e90e729"
+spdx = "Apache-2.0"
+include = ["src/**"]
+modern = true
+
+[[repo]]
+name = "open-abap"
+url = "https://github.com/open-abap/open-abap"
+commit = "1e83502ca98ad2c4f58ec3851edf75e4d80a50f7"
+spdx = "MIT"
+include = ["src/**"]
+modern = false
+
+[[repo]]
+name = "ajson"
+url = "https://github.com/sbcgua/ajson"
+commit = "bf96b577bafed71095db3f9533e2e7bba28bef05"
+spdx = "MIT"
+include = ["src/**"]
+modern = false
+
+[[repo]]
+name = "abap2xlsx"
+url = "https://github.com/abap2xlsx/abap2xlsx"
+commit = "3bdf779f490717bfe0553c95f686e6371ffc326e"
+spdx = "Apache-2.0"
+include = ["src/**"]
+modern = false
+
+[[repo]]
+name = "abap2xlsx-demos"
+url = "https://github.com/abap2xlsx/demos"
+commit = "d5bd665b0ce387321867201aae03a79062e011b3"
+spdx = "Apache-2.0"
+include = ["src/**"]
+modern = false
+
+[[repo]]
+name = "ABAP-SDK-for-Azure"
+url = "https://github.com/microsoft/ABAP-SDK-for-Azure"
+commit = "054dee79e337a556dd117fada2532df9235fbaa7"
+spdx = "MIT"
+include = ["src/**"]
+modern = false
+[[repo]]
+name = "cloud-abap-rap"
+url = "https://github.com/SAP-samples/cloud-abap-rap"
+commit = "353b5b1d30768cd184e2e5247e13d9c67df72bfb" # branch abap-environment
+spdx = "Apache-2.0"
+include = ["src/**"]
+modern = true
+
+[[repo]]
+name = "abap-platform-rap110"
+url = "https://github.com/SAP-samples/abap-platform-rap110"
+commit = "8fb9d7ba474d3702f9b9db4ca05a2227c66a200e"
+spdx = "Apache-2.0"
+include = ["src/**"]
+modern = true

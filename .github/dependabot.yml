@@ -27,4 +27,15 @@ updates:
       github-actions:
         patterns: ["*"]
 
-  # Sobald es sie gibt, kommen dazu: npm für /editors/vscode und cargo für /fuzz.
+  - package-ecosystem: cargo
+    directory: /fuzz
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      cargo-fuzz:
+        patterns: ["*"]
+
+  # Sobald es sie gibt, kommt npm für /editors/vscode dazu.

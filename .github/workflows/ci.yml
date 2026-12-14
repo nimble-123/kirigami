@@ -22,9 +22,8 @@ jobs:
           args: --offline --no-progress './**/*.md'
           fail: true
 
-  # Rust-Prüfungen auf allen Plattformen. Solange es keinen Cargo-Workspace
-  # gibt, laufen die Schritte nicht und der Job gilt als bestanden; so
-  # existieren die Check-Namen schon für Branch-Regeln.
+  # Formatierung, Lints und Tests auf allen Plattformen mit der Toolchain aus
+  # rust-toolchain.toml (zugleich die MSRV).
   test:
     strategy:
       fail-fast: false
@@ -33,14 +32,60 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - id: ws
-        shell: bash
-        run: if [ -f Cargo.toml ]; then echo "rust=true" >> "$GITHUB_OUTPUT"; else echo "rust=false" >> "$GITHUB_OUTPUT"; fi
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        if: steps.ws.outputs.rust == 'true'
       - run: cargo fmt --all --check
-        if: steps.ws.outputs.rust == 'true'
       - run: cargo clippy --workspace --all-targets -- -D warnings
-        if: steps.ws.outputs.rust == 'true'
-      - run: cargo test --workspace
-        if: steps.ws.outputs.rust == 'true'
+      - run: cargo test --workspace --locked
+
+  # Lizenzen, Sicherheitsmeldungen und Quellen der Abhängigkeiten (deny.toml).
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+        with:
+          tool: cargo-deny
+      - run: cargo deny check
+
+  # Der öffentliche Korpus (corpus/manifest.toml): jede Datei verlustfrei und
+  # ohne Lexer-Fehler; die Zeiten stehen im Log (NFR-01, noch ohne Schwelle).
+  corpus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo xtask corpus fetch
+      - run: cargo run --release --locked -p xtask -- corpus lex
+
+  # Compiler-Kanäle, mit denen Nutzer bauen könnten, neben der festen
+  # Toolchain des test-Jobs. Beta ist eine Vorwarnung, keine Schranke.
+  toolchains:
+    name: toolchain (${{ matrix.toolchain }})
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: [stable, beta]
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.toolchain == 'beta' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal
+      - run: cargo +${{ matrix.toolchain }} test --workspace
+
+  # Eine Minute Fuzzing je Pull Request; der lange Lauf ist fuzz.yml.
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@6a52aad76a94a5fbc50d567bb5be24419801c1fb # nightly
+      - uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+        with:
+          tool: cargo-fuzz
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: fuzz
+      - run: cargo +nightly fuzz build --target x86_64-unknown-linux-gnu lex
+      - run: >-
+          cargo +nightly fuzz run --target x86_64-unknown-linux-gnu lex --
+          -max_total_time=60 -timeout=10 -rss_limit_mb=2048 -max_len=65536

@@ -12,6 +12,8 @@ Rust in der Version aus `rust-toolchain.toml` (rustup installiert sie automatisc
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
+cargo xtask corpus fetch   # öffentlichen Korpus nach corpus/repos/ laden
+cargo xtask corpus lex     # Lexer über den Korpus: verlustfrei, fehlerfrei, Zeit
 ```
 
 ## Dokumente

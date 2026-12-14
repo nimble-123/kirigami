@@ -1,27 +1,27 @@
-# Öffentlicher Test-Korpus: Kandidaten
+# Öffentlicher Test-Korpus: Auswahl und Kandidaten
 
-Grundlage für das spätere `corpus/manifest.toml` (gepinnte Commits, SPDX-Lizenz je Repo, nie eingecheckt; Vorbild origami). Kundencode gehört nicht hierher, siehe DESIGN Kap. 11.
+Auswahl für [`corpus/manifest.toml`](../../corpus/manifest.toml) (gepinnte Commits, SPDX-Lizenz je Repo, Quellen nie eingecheckt; Vorbild origami). Kundencode gehört nicht hierher, siehe DESIGN Kap. 11. Spalte **Im Manifest** zeigt, was der Korpus heute enthält.
 
 Spalte **Art**: *modern* = RAP, CDS, ABAP Cloud; *klassisch* = Reports, Dynpros, Funktionsgruppen, älteres OO.
 
-## Aus origamis Korpus (gesetzt)
-| Repo | Lizenz | Art |
-|---|---|---|
-| abapGit/abapGit | MIT | klassisch |
-| SAP-samples/abap-platform-refscen-flight (Branch ABAP-platform-cloud) | Apache-2.0 | modern |
-| SAP-samples/abap-cheat-sheets | Apache-2.0 | modern |
-| open-abap/open-abap | MIT | klassisch |
-| sbcgua/ajson | MIT | klassisch |
-| abap2xlsx/abap2xlsx | Apache-2.0 | klassisch |
-| abap2xlsx/demos | Apache-2.0 | klassisch |
-| ABAP-SDK-for-Azure (siehe origami-Manifest) | siehe Manifest | klassisch |
+## Aus origamis Korpus
+| Repo | Lizenz | Art | Im Manifest |
+|---|---|---|---|
+| abapGit/abapGit | MIT | klassisch | ja |
+| SAP-samples/abap-platform-refscen-flight (Branch ABAP-platform-cloud) | Apache-2.0 | modern | ja |
+| SAP-samples/abap-cheat-sheets | Apache-2.0 | modern | ja |
+| open-abap/open-abap | MIT | klassisch | ja |
+| sbcgua/ajson | MIT | klassisch | ja |
+| abap2xlsx/abap2xlsx | Apache-2.0 | klassisch | ja |
+| abap2xlsx/demos | Apache-2.0 | klassisch | ja |
+| microsoft/ABAP-SDK-for-Azure | MIT | klassisch | ja |
 
 ## SAP-samples (RAP und CDS), von Nils genannt
-| Repo | Lizenz | Art |
-|---|---|---|
-| SAP-samples/cloud-abap-rap | Apache-2.0 | modern |
-| SAP-samples/abap-platform-rap110 | Apache-2.0 | modern |
-| SAP-samples/abap-platform-rap-opensap | Apache-2.0 | modern |
+| Repo | Lizenz | Art | Im Manifest |
+|---|---|---|---|
+| SAP-samples/cloud-abap-rap (Branch abap-environment) | Apache-2.0 | modern | ja |
+| SAP-samples/abap-platform-rap110 | Apache-2.0 | modern | ja |
+| SAP-samples/abap-platform-rap-opensap | Apache-2.0 | modern | nein: Code nur als Text in den Übungen, kein abapGit-Format |
 
 ## Weitere SAP-samples (alle Apache-2.0)
 abap-platform-rap100, abap-platform-rap630, abap-platform-rap630-ext, abap-platform-rap640, abap-platform-rap-workshops, abap-platform-application-jobs, abap-platform-reuse-services, abap-platform-bgpf-appl-log-events-side-effects, abap-partner-reference-application, abap-platform-refscen-flight-soap-client, abap-platform-refscen-flight-soap-server, gateway-odata-v4, abap-oo-basics, abap-file-uploader, abap-alv-google-upload-sheet (klassisch, ALV), abap-platform-jak, abap-platform-yy, s4hana-gcts-badi.
