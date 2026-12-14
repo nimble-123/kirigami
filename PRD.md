@@ -59,6 +59,7 @@ Jede Anforderung hat eine stabile ID (FR-xx), auf die Issues und Tests verweisen
 | FR-03 | **[OFFEN]** Regelwerk: welche Regelkategorien zuerst? | | Q8 |
 | FR-10 | Unterdrückung im Code: kirigami versteht alle Pragmas (`##…`) und Pseudo-Kommentare (`"#EC …`), die abaplint versteht. Kein eigenes Unterdrückungsformat. | Muss (MVP) | Q12 |
 | FR-11 | Ausschluss ganzer Dateien über Muster im gitignore-Stil in `kirigami.toml`, global und je Regel. `.gitignore` wird standardmäßig beachtet. | Muss (MVP) | Q12 |
+| FR-12 | Abhängigkeiten auf SAP-Standardobjekte: wie bei abaplint als Git-Repos oder Ordner in der `kirigami.toml` angebbar; der Import übernimmt sie aus der `abaplint.json`. Standardmäßig tolerant: ohne Abhängigkeiten werden unbekannte Objekte nicht als Fehler gemeldet, sodass es ohne Konfiguration keine Fehlalarme gibt. | Muss (MVP) | Q15 |
 | FR-08 | Vollständiger, fehlertoleranter Syntaxbaum für jede ABAP-Anweisung als Grundlage aller Regeln. | Muss | Q4 |
 | FR-04 | Konfiguration in einer eigenen `kirigami.toml` (analog zu `origami.toml`). | Muss | Q2 |
 | FR-04a | Import-Befehl: liest eine `abaplint.json` und erzeugt eine gleichwertige `kirigami.toml`. | Muss | Q2 |
