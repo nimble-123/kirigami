@@ -1,0 +1,24 @@
+[package]
+name = "kirigami-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+# Eigener Workspace: cargo-fuzz braucht nightly, und libfuzzer-sys enthält die
+# NCSA-Lizenz, die außerhalb des cargo-deny-Rahmens des Haupt-Workspaces liegt.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+abap-syntax = { path = "../crates/abap_syntax" }
+
+[[bin]]
+name = "lex"
+path = "fuzz_targets/lex.rs"
+test = false
+doc = false
+bench = false
