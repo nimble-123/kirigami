@@ -1,0 +1,135 @@
+name: kirigami
+description: Lint ABAP and CDS sources in the abapGit format with kirigami; findings become annotations, optionally SARIF for code scanning.
+author: nimble-123
+branding:
+  icon: scissors
+  color: orange
+
+inputs:
+  paths:
+    description: Files and folders to check, separated by spaces or new lines.
+    default: "."
+  config:
+    description: The kirigami.toml to use; by default it is searched from the first path upwards.
+    default: ""
+  version:
+    description: >-
+      The kirigami release, such as 0.1.0, or "latest". By default the version
+      of the action ref when it is a release tag, else the latest release.
+    default: ""
+  binary:
+    description: Path to a kirigami binary to use instead of downloading a release.
+    default: ""
+  sarif:
+    description: Write a SARIF report to this file, for github/codeql-action/upload-sarif.
+    default: ""
+  fail-on:
+    description: "Fail the step on findings of this severity or higher: error, warning, info or never."
+    default: error
+  token:
+    description: Token to download the release.
+    default: ${{ github.token }}
+
+outputs:
+  errors:
+    description: The number of findings with severity error.
+    value: ${{ steps.run.outputs.errors }}
+  warnings:
+    description: The number of findings with severity warning.
+    value: ${{ steps.run.outputs.warnings }}
+  infos:
+    description: The number of findings with severity info.
+    value: ${{ steps.run.outputs.infos }}
+  sarif:
+    description: The SARIF file, if one was written.
+    value: ${{ steps.run.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install kirigami
+      id: install
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_BINARY: ${{ inputs.binary }}
+        ACTION_REF: ${{ github.action_ref }}
+      run: |
+        set -euo pipefail
+        if [ -n "$INPUT_BINARY" ]; then
+          echo "bin=$INPUT_BINARY" >> "$GITHUB_OUTPUT"
+          "$INPUT_BINARY" --version
+          exit 0
+        fi
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) triple=x86_64-unknown-linux-gnu ;;
+          Linux-ARM64) triple=aarch64-unknown-linux-gnu ;;
+          macOS-X64) triple=x86_64-apple-darwin ;;
+          macOS-ARM64) triple=aarch64-apple-darwin ;;
+          Windows-X64) triple=x86_64-pc-windows-msvc ;;
+          Windows-ARM64) triple=aarch64-pc-windows-msvc ;;
+          *) echo "::error::kirigami has no binary for $RUNNER_OS on $RUNNER_ARCH"; exit 1 ;;
+        esac
+        ext=""; [ "$RUNNER_OS" = Windows ] && ext=".exe"
+        version="$INPUT_VERSION"
+        if [ -z "$version" ] && [[ "$ACTION_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          version="${ACTION_REF#v}"
+        fi
+        if [ -z "$version" ] || [ "$version" = latest ]; then
+          version=$(gh api repos/nimble-123/kirigami/releases/latest --jq .tag_name)
+        fi
+        version="${version#v}"
+        name="kirigami-${version}-${triple}${ext}"
+        dir="$RUNNER_TEMP/kirigami-$version"
+        mkdir -p "$dir"
+        gh release download "v$version" --repo nimble-123/kirigami --dir "$dir" --clobber \
+          --pattern "$name" --pattern "$name.sha256"
+        cd "$dir"
+        if command -v sha256sum >/dev/null; then sha256sum -c "$name.sha256"; else shasum -a 256 -c "$name.sha256"; fi
+        mv "$name" "kirigami$ext"
+        chmod +x "kirigami$ext"
+        echo "bin=$dir/kirigami$ext" >> "$GITHUB_OUTPUT"
+        "$dir/kirigami$ext" --version
+
+    - name: Run kirigami
+      id: run
+      shell: bash
+      env:
+        KIRIGAMI: ${{ steps.install.outputs.bin }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_SARIF: ${{ inputs.sarif }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        # kirigami exits with 1 on errors; the step decides with fail-on
+        set +e -uo pipefail
+        read -r -d '' -a paths <<< "$INPUT_PATHS" || true
+        args=(check "${paths[@]}")
+        [ -n "$INPUT_CONFIG" ] && args+=(--config "$INPUT_CONFIG")
+        # annotations
+        "$KIRIGAMI" "${args[@]}" --format github
+        status=$?
+        [ "$status" -ge 2 ] && exit "$status"
+        if [ -n "$INPUT_SARIF" ]; then
+          "$KIRIGAMI" "${args[@]}" --format sarif > "$INPUT_SARIF"
+          echo "sarif=$INPUT_SARIF" >> "$GITHUB_OUTPUT"
+        fi
+        summary=$("$KIRIGAMI" "${args[@]}" --format json)
+        errors=$(jq .summary.errors <<< "$summary")
+        warnings=$(jq .summary.warnings <<< "$summary")
+        infos=$(jq .summary.infos <<< "$summary")
+        {
+          echo "errors=$errors"
+          echo "warnings=$warnings"
+          echo "infos=$infos"
+        } >> "$GITHUB_OUTPUT"
+        echo "kirigami: $errors errors, $warnings warnings, $infos infos"
+        echo "### kirigami: $errors errors, $warnings warnings, $infos infos" >> "$GITHUB_STEP_SUMMARY"
+        case "$INPUT_FAIL_ON" in
+          error) [ "$errors" -eq 0 ] ;;
+          warning) [ $((errors + warnings)) -eq 0 ] ;;
+          info) [ $((errors + warnings + infos)) -eq 0 ] ;;
+          never) true ;;
+          *) echo "::error::fail-on must be error, warning, info or never"; false ;;
+        esac

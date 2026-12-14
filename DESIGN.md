@@ -297,3 +297,13 @@ TypeScript mit `vscode-languageclient`, mit esbuild zu `dist/extension.js` gebü
 - Die Konfiguration ist die `kirigami.toml` ab dem ersten Pfad bzw. dem Ordner von `filename`, sonst `recommended`; Git-Abhängigkeiten werden aufgelöst, Warnungen stehen vor dem Ergebnis.
 - Fehler eines Werkzeugs (unbekannte Regel, fehlender `filename`, Konfigurationsfehler) kommen als Ergebnis mit `isError: true`, Protokollfehler als JSON-RPC-Fehler (`-32700`, `-32601`, `-32602`).
 - Die Werkzeuge tragen Annotationen (`readOnlyHint`, `idempotentHint`); `fix` ist das einzige, das schreibt.
+
+## 15. GitHub Action (`action.yml`)
+
+Eine Composite Action im Wurzelverzeichnis, Shell `bash` auf allen Runnern.
+
+1. **Installieren:** Mit `binary` wird dieses Binary genutzt. Sonst lädt `gh release download` das Release-Binary `kirigami-<version>-<ziel>[.exe]` für Betriebssystem und Architektur des Runners (Linux, macOS, Windows, je x86_64 und arm64) samt `.sha256` und prüft die Prüfsumme. Version: `version`, sonst der Tag der Action-Referenz (`uses: nimble-123/kirigami@v0.1.0`), sonst das neueste Release.
+2. **Prüfen:** `kirigami check <paths> --format github` schreibt die Annotationen; mit `sarif` zusätzlich ein SARIF-Bericht für `github/codeql-action/upload-sarif`; ein Lauf mit `--format json` liefert die Zählungen als Ausgaben `errors`, `warnings`, `infos` und für die Job-Zusammenfassung.
+3. **Ergebnis:** `fail-on` (`error` Standard, `warning`, `info`, `never`) entscheidet, ob der Schritt scheitert; Konfigurations- und Aufruffehler (Exit-Code 2) lassen ihn immer scheitern.
+
+Eingaben: `paths` (Standard `.`), `config`, `version`, `binary`, `sarif`, `fail-on`, `token` (Standard `github.token`, zum Laden des Releases). Die CI führt die Action auf Linux und Windows mit dem Binary des Commits über `tests/action` aus.

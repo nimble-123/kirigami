@@ -91,6 +91,46 @@ jobs:
           printf 'Content-Length: 75\r\n\r\n{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{}}}' \
             | timeout 10 bin/kirigami --lsp | grep -q '"name":"kirigami"'
 
+  # Die GitHub Action (action.yml) mit dem Binary dieses Commits auf
+  # tests/action: Annotationen, SARIF und Zählungen (FR-32).
+  action:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build --locked -p abap-kirigami
+      - id: kirigami
+        uses: ./
+        with:
+          binary: target/debug/kirigami${{ runner.os == 'Windows' && '.exe' || '' }}
+          paths: tests/action
+          sarif: kirigami.sarif
+          fail-on: never
+      - name: Outputs and SARIF
+        shell: bash
+        env:
+          ERRORS: ${{ steps.kirigami.outputs.errors }}
+          WARNINGS: ${{ steps.kirigami.outputs.warnings }}
+          SARIF: ${{ steps.kirigami.outputs.sarif }}
+        run: |
+          [ "$ERRORS" = 1 ] && [ "$WARNINGS" = 1 ] || { echo "::error::unexpected counts $ERRORS/$WARNINGS"; exit 1; }
+          [ "$(jq '.runs[0].results | length' "$SARIF")" = 2 ]
+      - id: failing
+        uses: ./
+        continue-on-error: true
+        with:
+          binary: target/debug/kirigami${{ runner.os == 'Windows' && '.exe' || '' }}
+          paths: tests/action
+      - name: fail-on error fails the step
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.failing.outcome }}
+        run: '[ "$OUTCOME" = failure ]'
+
   # Compiler-Kanäle, mit denen Nutzer bauen könnten, neben der festen
   # Toolchain des test-Jobs. Beta ist eine Vorwarnung, keine Schranke.
   toolchains:
