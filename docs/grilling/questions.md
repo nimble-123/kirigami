@@ -15,7 +15,7 @@ Eine Frage nach der anderen. Jede Antwort wird hier protokolliert und dann in PR
 | Q4 | Was soll er ausdrücklich nicht können? | | PRD 3 |
 | Q5 | Woran messen wir Erfolg? | | PRD 4 |
 | Q6 | Woher kommt der Quellcode (abapGit-Dateien, Verzeichnis, SAP-System)? | | FR-01 |
-| Q7 | Welche ABAP-Versionen und Sprachvarianten (Standard, ABAP Cloud, CDS, Dynpro, ...)? | | FR-02 |
+| Q7 | Welche ABAP-Versionen und Sprachvarianten (Standard, ABAP Cloud, CDS, Dynpro, ...)? | Nur S/4HANA (ab 7.50) bis 8.16. Alle Objekttypen inkl. Nachrichtenklassen. CDS-Familie und RAP (Behavior, Events) im MVP. | FR-02 |
 | Q8 | Welche Regelkategorien zuerst (Syntaxfehler, Stil, Clean ABAP, Sicherheit, Performance, Namenskonventionen)? | | FR-03 |
 | Q9 | Konfigurationsformat, und soll es zu abaplint.json kompatibel sein? | | FR-04 |
 | Q10 | Welche Ausgabeformate werden gebraucht? | MVP: Terminal (modern + kompakt), JSON, SARIF, GitHub Action, MCP-Server, VS Code mit LSP. Eclipse ADT später prüfen. | FR-05 |

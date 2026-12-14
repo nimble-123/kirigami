@@ -29,6 +29,7 @@ Das Vorbild ist das Geschwisterprojekt [origami](https://github.com/nimble-123/o
 - abaplints Implementierung nachzubauen. abaplint ist nur Ideengeber für Prüfungen und Regeln; umgesetzt wird nach Rust Best Practices. *(Q2)*
 - Formatgleiche Ausgabe zu abaplint. Gleich sein muss nur der Inhalt der Befunde. *(Q2)*
 - `abaplint.json` direkt lesen (kein Drop-in). *(Q2)*
+- Unterstützung von ABAP-Releases vor S/4HANA (SAP_BASIS < 7.50). *(Q10)*
 - Eclipse ADT-Integration ist vorerst nicht geplant, wird später geprüft. *(Q8)*
 - **[OFFEN Q4]** weitere Nicht-Ziele
 
@@ -41,7 +42,9 @@ Jede Anforderung bekommt eine ID (FR-xx) und wird später als Requirement mit Sz
 | ID | Anforderung | Priorität | Quelle |
 |---|---|---|---|
 | FR-01 | **[OFFEN]** Eingabe: welche Quellen (Dateien im abapGit-Format, Verzeichnis, direkt aus einem SAP-System)? | | Q6 |
-| FR-02 | **[OFFEN]** Sprachumfang: welche ABAP-Versionen und Sprachvarianten (Standard ABAP, ABAP Cloud, CDS, ...)? | | Q7 |
+| FR-02 | Sprachumfang: ABAP ab S/4HANA (SAP_BASIS 7.50) bis 8.16, Standard ABAP und ABAP Cloud. Ältere Releases werden nicht unterstützt. Ziel ist moderne SAP-Entwicklung. | Muss (MVP) | Q10 |
+| FR-02a | Objekttypen: alle, die im abapGit-Format vorkommen, inklusive Nachrichtenklassen, Dynpros, Dictionary-Objekte. | Muss | Q10 |
+| FR-02b | CDS-Familie (DDLS, DDLX, DCL, BDEF, SRVD) sowie RAP-Artefakte (Behavior-Definitionen, Events usw.) werden geprüft. | Muss (MVP) | Q10 |
 | FR-03 | **[OFFEN]** Regelwerk: welche Regelkategorien zuerst? | | Q8 |
 | FR-08 | Vollständiger, fehlertoleranter Syntaxbaum für jede ABAP-Anweisung als Grundlage aller Regeln. | Muss | Q4 |
 | FR-04 | Konfiguration in einer eigenen `kirigami.toml` (analog zu `origami.toml`). | Muss | Q2 |
