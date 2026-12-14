@@ -23,6 +23,7 @@ serde_json.workspace = true
 annotate-snippets.workspace = true
 
 [dev-dependencies]
+tempfile.workspace = true
 insta.workspace = true
 serde.workspace = true
 

@@ -70,7 +70,7 @@ kirigami ist ein Linter für ABAP und die CDS-Familie, geschrieben in Rust. Er p
 | Agenten | Model Context Protocol über stdio (`kirigami --mcp`) |
 | CI | GitHub Action, SARIF-Upload in Code Scanning |
 | Dateisystem | Lesen der Quellen, Schreiben bei `fix` und `import` |
-| Netzwerk | Nur zum Laden von Abhängigkeiten aus Git-Repos; Ergebnis wird lokal zwischengespeichert |
+| Netzwerk | Nur zum Laden von Abhängigkeiten aus Git-Repos über den Befehl `git`; Ergebnis wird lokal zwischengespeichert |
 
 ## 4. Lösungsstrategie
 

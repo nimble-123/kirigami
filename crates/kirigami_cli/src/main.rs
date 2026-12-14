@@ -1,9 +1,7 @@
 //! The `kirigami` binary.
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use kirigami_engine::{
-    Config, Dependency, FixedFile, Format, Input, Profile, Report, collect, render,
-};
+use kirigami_engine::{Config, FixedFile, Format, Input, Profile, Report, collect, render};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -30,6 +28,8 @@ enum Command {
     Check(CheckArgs),
     /// Apply the safe fixes of the findings.
     Fix(FixArgs),
+    /// Translate an abaplint.json into a kirigami.toml.
+    Import(ImportArgs),
     /// List the rules, or show the documentation of one rule.
     Rules(RulesArgs),
 }
@@ -84,6 +84,20 @@ struct FixArgs {
 }
 
 #[derive(Debug, Args)]
+struct ImportArgs {
+    /// The abaplint configuration.
+    #[arg(default_value = "abaplint.json")]
+    file: PathBuf,
+    /// Where to write; `kirigami.toml` next to the input by default, `-` for
+    /// stdout.
+    #[arg(long, short, value_name = "FILE")]
+    output: Option<PathBuf>,
+    /// Overwrite an existing file.
+    #[arg(long)]
+    force: bool,
+}
+
+#[derive(Debug, Args)]
 struct RulesArgs {
     /// The rule to document.
     rule: Option<String>,
@@ -94,6 +108,7 @@ fn main() -> ExitCode {
     let result = match cli.command {
         Some(Command::Check(args)) => check(args),
         Some(Command::Fix(args)) => fix(args),
+        Some(Command::Import(args)) => import(args),
         Some(Command::Rules(args)) => rules(args),
         None => check(cli.check),
     };
@@ -137,14 +152,10 @@ fn prepare(args: &CheckArgs) -> Result<(Config, Vec<Input>), String> {
             .build_global()
             .map_err(|e| e.to_string())?;
     }
-    let config = load_config(args)?;
-    for dep in &config.dependencies {
-        if let Dependency::Git { name, .. } = dep {
-            eprintln!(
-                "kirigami: warning: dependency `{name}`: Git repositories are not supported yet, \
-                 the dependency is ignored"
-            );
-        }
+    let mut config = load_config(args)?;
+    let cache = kirigami_engine::deps::default_cache_dir();
+    for w in kirigami_engine::deps::resolve(&mut config, &cache) {
+        eprintln!("kirigami: warning: {w}");
     }
     let mut inputs = Vec::new();
     if let Some(path) = &args.stdin_filepath {
@@ -265,6 +276,36 @@ fn fix(args: FixArgs) -> Result<ExitCode, String> {
         );
     }
     Ok(exit_code(&outcome.report))
+}
+
+fn import(args: ImportArgs) -> Result<ExitCode, String> {
+    let json = std::fs::read_to_string(&args.file)
+        .map_err(|e| format!("cannot read {}: {e}", args.file.display()))?;
+    let imported =
+        kirigami_engine::import(&json).map_err(|e| format!("{}: {e}", args.file.display()))?;
+    for w in &imported.warnings {
+        eprintln!("kirigami: warning: not imported: {w}");
+    }
+    let output = args.output.unwrap_or_else(|| {
+        args.file
+            .parent()
+            .unwrap_or_else(|| Path::new(""))
+            .join(kirigami_engine::CONFIG_FILE)
+    });
+    if output == Path::new("-") {
+        write_stdout(imported.toml.as_bytes());
+        return Ok(ExitCode::SUCCESS);
+    }
+    if output.exists() && !args.force {
+        return Err(format!(
+            "{} exists; pass --force to overwrite it",
+            output.display()
+        ));
+    }
+    std::fs::write(&output, &imported.toml)
+        .map_err(|e| format!("cannot write {}: {e}", output.display()))?;
+    eprintln!("kirigami: wrote {}", output.display());
+    Ok(ExitCode::SUCCESS)
 }
 
 fn unified_diff(file: &FixedFile) -> String {
