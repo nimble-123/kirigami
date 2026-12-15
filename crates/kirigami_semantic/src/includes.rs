@@ -151,6 +151,15 @@ impl IncludeGraph {
         self.edges.get(&file).map_or(&[], Vec::as_slice)
     }
 
+    /// The main programs on top of a file, through its includers: the file
+    /// itself if it is a main program that no one includes.
+    pub fn mains(&self, file: FileId) -> Vec<FileId> {
+        let mut tops = Vec::new();
+        self.find_top(file, &mut HashSet::new(), &mut tops);
+        tops.retain(|t| self.vertices.get(t) == Some(&false));
+        tops
+    }
+
     /// The findings at the `INCLUDE` statements of a file.
     pub fn issues(&self, file: FileId) -> &[(Span, String)] {
         self.issues.get(&file).map_or(&[], Vec::as_slice)

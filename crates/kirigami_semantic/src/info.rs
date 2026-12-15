@@ -297,6 +297,9 @@ pub struct FileInfo {
     /// The keys of the selection texts of a program (`TPOOL` entries with
     /// `ID` `S`), in upper case.
     pub selection_texts: Vec<String>,
+    /// The text symbols of a program, class or function group (`TPOOL`
+    /// entries with `ID` `I`): key in upper case and text.
+    pub text_symbols: Vec<(String, String)>,
     /// The URL of a MIME object (`SMIM`, `URL`), as written.
     pub mime_url: Option<String>,
     /// The MIME object is a folder (`<FOLDER>X</FOLDER>`).
@@ -483,6 +486,19 @@ impl FileInfo {
                         .filter(|i| xml_element(i, "ID") == Some("S"))
                         .filter_map(|i| xml_element(i, "KEY"))
                         .map(|k| crate::xml::unescape(k).to_uppercase())
+                        .collect()
+                })
+                .unwrap_or_default(),
+            text_symbols: crate::xml::element(text, "TPOOL")
+                .map(|t| {
+                    crate::xml::blocks(t, "item")
+                        .into_iter()
+                        .filter(|i| xml_element(i, "ID").is_some_and(|id| id.eq_ignore_ascii_case("I")))
+                        .filter_map(|i| {
+                            let key = xml_element(i, "KEY")?;
+                            let entry = xml_element(i, "ENTRY").map(crate::xml::unescape).unwrap_or_default();
+                            Some((crate::xml::unescape(key).to_uppercase(), entry.to_string()))
+                        })
                         .collect()
                 })
                 .unwrap_or_default(),
