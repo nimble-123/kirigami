@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/no_macros/zw1.prog.abap
+---
+16:1-16:12 no_macros Do not define macros

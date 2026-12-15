@@ -2,12 +2,12 @@
 //! the `WHEN`s of a `CASE` or in one logical expression, and comparisons
 //! of a data object with itself.
 
-use crate::util::{concat_node, has_syntax_errors, node_span, statement_span, token_span};
+use crate::util::{concat_node, has_syntax_errors, is_other_cond, node_span, statement_span, token_span};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxKind as K;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
-use kirigami_parser::abap::{SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::SyntaxNode;
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -52,25 +52,6 @@ fn condition(stmt: &SyntaxNode) -> Option<SyntaxNode> {
 
 fn is_cond(kind: K) -> bool {
     matches!(kind, K::LogicalExpr | K::ComparisonExpr | K::NotExpr)
-}
-
-fn prev_token(node: &SyntaxNode) -> Option<SyntaxToken> {
-    node.siblings_with_tokens(rowan::Direction::Prev)
-        .skip(1)
-        .filter_map(|e| e.into_token())
-        .find(|t| !t.kind().is_trivia())
-}
-
-/// A condition of `WHERE` (internal tables, SQL) or inside SQL: abaplint
-/// parses those as other expressions.
-fn is_other_cond(node: &SyntaxNode) -> bool {
-    node.ancestors().take_while(|n| !n.kind().is_statement()).any(|n| {
-        matches!(
-            n.kind(),
-            K::SqlSelect | K::SqlSource | K::SqlJoin | K::SqlCase | K::SqlField | K::SqlFunc
-        ) || (is_cond(n.kind()) || n.kind() == K::ParenExpr)
-            && prev_token(&n).is_some_and(|t| t.text().eq_ignore_ascii_case("WHERE"))
-    })
 }
 
 /// The operands and operators of a logical expression, nested ones of the

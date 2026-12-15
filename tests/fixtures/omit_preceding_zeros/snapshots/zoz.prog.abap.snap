@@ -1,0 +1,40 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/omit_preceding_zeros/zoz.prog.abap
+---
+2:21-2:23 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -DATA a TYPE i VALUE 01.
+    +DATA a TYPE i VALUE 1.
+3:22-3:25 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -DATA b TYPE c LENGTH 010.
+    +DATA b TYPE c LENGTH 10.
+4:8-4:10 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -DATA c(05) TYPE c.
+    +DATA c(5) TYPE c.
+5:5-5:8 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -a = 007 + 0.
+    +a = 7 + 0.
+6:6-6:8 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -a = -05.
+    +a = -5.
+10:38-10:40 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -CALL FUNCTION 'X' EXCEPTIONS error = 01 OTHERS = 02.
+    +CALL FUNCTION 'X' EXCEPTIONS error = 1 OTHERS = 02.
+10:50-10:52 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -CALL FUNCTION 'X' EXCEPTIONS error = 01 OTHERS = 02.
+    +CALL FUNCTION 'X' EXCEPTIONS error = 01 OTHERS = 2.
+12:33-12:35 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -DATA p TYPE p LENGTH 8 DECIMALS 02.
+    +DATA p TYPE p LENGTH 8 DECIMALS 2.
+13:9-13:11 omit_preceding_zeros Omit preceding zeros
+  fix (safe): Omit the zeros
+    -a = lt[ 01 ].
+    +a = lt[ 1 ].

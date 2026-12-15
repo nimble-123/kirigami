@@ -669,3 +669,23 @@ fn classify_top_level(node: &SyntaxNode) -> Option<TopLevel> {
         }
     })
 }
+
+fn prev_significant_token(node: &SyntaxNode) -> Option<SyntaxToken> {
+    node.siblings_with_tokens(rowan::Direction::Prev)
+        .skip(1)
+        .filter_map(|e| e.into_token())
+        .find(|t| !t.kind().is_trivia())
+}
+
+/// A condition of `WHERE` (internal tables, SQL) or inside SQL: abaplint
+/// parses those as other expressions.
+pub fn is_other_cond(node: &SyntaxNode) -> bool {
+    node.ancestors().take_while(|n| !n.kind().is_statement()).any(|n| {
+        matches!(
+            n.kind(),
+            K::SqlSelect | K::SqlSource | K::SqlJoin | K::SqlCase | K::SqlField | K::SqlFunc
+        ) || (matches!(n.kind(), K::LogicalExpr | K::ComparisonExpr | K::NotExpr | K::ParenExpr))
+            && prev_significant_token(&n).is_some_and(|t| t.text().eq_ignore_ascii_case("WHERE"))
+    })
+}
+

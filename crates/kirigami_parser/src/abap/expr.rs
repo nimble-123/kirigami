@@ -721,7 +721,10 @@ impl Matcher<'_> {
     }
 
     fn at_named_arg(&self) -> bool {
-        self.word(0).is_some_and(|w| !is_operator_word(w)) && self.word(1) == Some("=")
+        // a parameter name, not a number or literal (`xsdbool( 0 = a )`)
+        self.word(0).is_some_and(|w| {
+            !is_operator_word(w) && !w.starts_with(|c: char| c.is_ascii_digit() || c == '\'' || c == '`')
+        }) && self.word(1) == Some("=")
     }
 
     fn named_args(&mut self) -> bool {

@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/no_yoda_conditions/zyo.prog.abap
+---
+2:4-2:17 no_yoda_conditions No Yoda conditions
+6:4-6:13 no_yoda_conditions No Yoda conditions
+10:4-10:17 no_yoda_conditions No Yoda conditions
+14:4-14:24 no_yoda_conditions No Yoda conditions
+16:4-16:19 no_yoda_conditions No Yoda conditions
+20:14-20:19 no_yoda_conditions No Yoda conditions
+26:7-26:22 no_yoda_conditions No Yoda conditions
+28:16-28:21 no_yoda_conditions No Yoda conditions

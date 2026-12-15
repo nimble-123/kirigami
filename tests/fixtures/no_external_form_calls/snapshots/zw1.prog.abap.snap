@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/no_external_form_calls/zw1.prog.abap
+---
+12:1-12:18 no_external_form_calls No external FORM calls
+13:1-13:28 no_external_form_calls No external FORM calls
+15:1-15:32 no_external_form_calls No external FORM calls
