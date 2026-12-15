@@ -545,6 +545,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kirigami-wasm"
+version = "0.1.0"
+dependencies = [
+ "kirigami-engine",
+ "kirigami-rules",
+ "serde_json",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -103,8 +103,9 @@ Jede Schicht nutzt nur Schichten unter sich.
 | `kirigami_cli` | Binary `kirigami` (Paket `abap-kirigami`, weil der Name `kirigami` auf crates.io vergeben ist): Befehle, Terminal-Ausgabe, Exit-Codes |
 | `kirigami_lsp` | Language Server für die VS Code Extension |
 | `kirigami_mcp` | MCP-Server für Agenten |
+| `kirigami_wasm` | Engine als WebAssembly mit kleiner C-ABI für den Playground der Website; nicht veröffentlicht |
 
-Dazu kommen außerhalb des Rust-Workspaces die VS Code Extension (`editors/vscode`, startet `kirigami --lsp`), die gesperrten Veröffentlichungswerkzeuge für sie (`tools/publish`) und die GitHub Action (`action.yml`).
+Dazu kommen außerhalb des Rust-Workspaces die VS Code Extension (`editors/vscode`, startet `kirigami --lsp`), die gesperrten Veröffentlichungswerkzeuge für sie (`tools/publish`) die GitHub Action (`action.yml`) und die Website mit Playground (`site/`, veröffentlicht über GitHub Pages unter <https://nimble-123.github.io/kirigami/>).
 
 ## 6. Laufzeitsicht
 

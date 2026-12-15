@@ -20,7 +20,7 @@ Commit messages, PR titles and PR descriptions are written in English. The PR ti
 | `perf` | Faster, without a change in behaviour | yes |
 | `refactor`, `test`, `docs`, `build`, `ci`, `chore` | Everything else | no |
 
-Scopes: `syntax`, `parser`, `semantic`, `rules`, `engine`, `cli`, `lsp`, `mcp`, `vscode`, `action`, `xtask`, `prd`, `arch`, `design`, `adr`, `agents`, `release`, `deps`, `deps-dev`, `main`. A breaking change gets a `!` after the scope.
+Scopes: `syntax`, `parser`, `semantic`, `rules`, `engine`, `cli`, `lsp`, `mcp`, `wasm`, `site`, `vscode`, `action`, `xtask`, `prd`, `arch`, `design`, `adr`, `agents`, `release`, `deps`, `deps-dev`, `main`. A breaking change gets a `!` after the scope.
 
 ## Customer code
 

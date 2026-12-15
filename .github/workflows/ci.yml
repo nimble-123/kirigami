@@ -37,6 +37,23 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace --locked
 
+  # Die Website (site/): kirigami als WebAssembly bauen, die Ansichten daraus
+  # füllen und die C-ABI von kirigami.wasm in Node prüfen, wie der Worker
+  # der Seite sie aufruft. Veröffentlicht wird in site.yml.
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: wasm
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: rustup target add wasm32-unknown-unknown
+      - run: sh site/build.sh
+      - run: node crates/kirigami_wasm/tests/smoke.mjs site/dist/kirigami.wasm
+
   # Lizenzen, Sicherheitsmeldungen und Quellen der Abhängigkeiten (deny.toml).
   quality:
     runs-on: ubuntu-latest

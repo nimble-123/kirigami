@@ -17,7 +17,7 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 [![ABAP and CDS](https://img.shields.io/badge/ABAP%20%2B%20CDS-SAP__BASIS%207.50%20to%208.16-1A1B26)](#supported-files)
 [![Rules: 11](https://img.shields.io/badge/rules-11-9A4F00)](docs/rules/README.md)
 
-[Why kirigami](#why-kirigami) · [Install](#install) · [Use](#use) · [Rules](#rules) · [Integrations](#integrations) · [How it works](#how-it-works) · [Documentation](#documentation) · [License](#license)
+[Website and playground](https://nimble-123.github.io/kirigami/) · [Why kirigami](#why-kirigami) · [Install](#install) · [Use](#use) · [Rules](#rules) · [Integrations](#integrations) · [How it works](#how-it-works) · [Documentation](#documentation) · [License](#license)
 
 </div>
 
