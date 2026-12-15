@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/is_assigned_in_loop/ziail13.prog.abap
+---
+7:3-7:26 is_assigned_in_loop READ TABLE in a loop keeps the previous binding of <style> when it fails, UNASSIGN <style> before it or check sy-subrc
+  fix (unsafe): Insert UNASSIGN
+    +    UNASSIGN <style>.
