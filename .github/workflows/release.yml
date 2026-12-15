@@ -562,6 +562,29 @@ jobs:
             tools/publish/node_modules/.bin/vsce publish --packagePath "$f" --oidc --skip-duplicate || failed=1
           done
           exit $failed
+      # vsce reports success once the upload is accepted, but the Marketplace
+      # validates each package afterwards and can drop it (0.2.0 kept only the
+      # first platform). Wait until every platform is listed; rerunning this
+      # job publishes the missing ones (--skip-duplicate is per platform).
+      - name: Check that every platform is listed in the Marketplace
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          want=$(for f in vsix/*.vsix; do unzip -p "$f" extension.vsixmanifest \
+            | grep -o 'TargetPlatform="[^"]*"' | cut -d'"' -f2; done | sort -u)
+          body='{"filters":[{"criteria":[{"filterType":7,"value":"nimble-123.kirigami"}]}],"flags":17}'
+          for attempt in $(seq 1 30); do
+            have=$(curl -fsS -X POST https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery \
+              -H 'Accept: application/json;api-version=7.2-preview.1' -H 'Content-Type: application/json' \
+              -d "$body" \
+              | jq -r --arg v "$VERSION" '.results[0].extensions[0].versions[]
+                  | select(.version == $v) | .targetPlatform // "universal"' | sort -u) || have=""
+            missing=$(comm -23 <(echo "$want") <(echo "$have"))
+            [ -z "$missing" ] && { echo "All platforms listed: $(echo $have)"; exit 0; }
+            echo "Attempt $attempt: missing $(echo $missing)"
+            sleep 60
+          done
+          echo "::error::Not listed in the Marketplace after 30 minutes: $(echo $missing). Rerun this job."
+          exit 1
       - name: Publish to Open VSX (trusted publishing)
         if: ${{ !cancelled() }}
         run: |
