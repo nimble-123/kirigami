@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zmandt.prog.abap 2:43-2:48 no_mandt_in_database_operations No MANDT in database operations
+zmandt.prog.abap 5:75-5:76 no_mandt_in_database_operations No MANDT in database operations
+zmandt.prog.abap 8:24-8:30 no_mandt_in_database_operations No MANDT in database operations
+zmandt.prog.abap 9:30-9:37 no_mandt_in_database_operations No MANDT in database operations

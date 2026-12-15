@@ -28,6 +28,7 @@ pub struct Registry {
     file_object: HashMap<FileId, ObjectId>,
     infos: HashMap<FileId, FileInfo>,
     names: HashMap<FileId, FileName>,
+    include_graph: std::sync::OnceLock<crate::includes::IncludeGraph>,
 }
 
 impl Registry {
@@ -84,11 +85,18 @@ impl Registry {
     /// Replaces what a file declares, for a file whose name, and so whose
     /// object, stays the same.
     pub fn set_info(&mut self, file: FileId, info: FileInfo) {
+        self.include_graph = std::sync::OnceLock::new();
         if info == FileInfo::default() {
             self.infos.remove(&file);
         } else {
             self.infos.insert(file, info);
         }
+    }
+
+    /// The `INCLUDE` graph of the run, built on first use.
+    pub fn include_graph(&self) -> &crate::includes::IncludeGraph {
+        self.include_graph
+            .get_or_init(|| crate::includes::IncludeGraph::build(self))
     }
 
     /// The files of an object with what they declare.

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_comments.clas.abap 8:3-8:12 no_comments_between_methods Comment between methods in global class implementation
+zcl_comments.clas.abap 11:14-11:21 no_comments_between_methods Comment between methods in global class implementation

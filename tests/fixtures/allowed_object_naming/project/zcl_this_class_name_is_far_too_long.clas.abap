@@ -1,0 +1,4 @@
+CLASS zcl_this_class_name_is_far_too_long DEFINITION PUBLIC.
+ENDCLASS.
+CLASS zcl_this_class_name_is_far_too_long IMPLEMENTATION.
+ENDCLASS.

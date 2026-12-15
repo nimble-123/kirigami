@@ -1163,7 +1163,7 @@ pub(crate) const MORE_RULES: &[(&str, Option<K>, &str)] = &[
     (
         "fm_exc",
         Some(K::NamedArg),
-        "(<id> | OTHERS) ['=' <expr>] | <expr>",
+        "(<id> | OTHERS) ['=' <expr> [MESSAGE <target>]] | <expr>",
     ),
     (
         "message_spec",

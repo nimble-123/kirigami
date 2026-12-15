@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_both.clas.xml 1:1-1:1 aff_and_xml Object has both AFF JSON and XML files, remove the XML

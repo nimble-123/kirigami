@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zdyn.prog.screen_0200.abap 1:1-1:1 dynpro_checks Screen file zdyn.prog.screen_0200.abap has no dynpro 0200 in the XML
+zdyn.prog.xml 1:1-1:1 dynpro_checks Screen 0100, TEXT LABEL and TEMPLATE INPUT are overlapping
+zdyn.prog.xml 1:1-1:1 dynpro_checks Screen 0100, field WIDE LENGTH longer than 132
+zdyn.prog.xml 1:1-1:1 dynpro_checks Screen 0100, flow logic missing, expected file zdyn.prog.screen_0100.abap
+zdyn.prog.xml 1:1-1:1 dynpro_checks Screen 0100, no subscreen is assigned to tabstrip pushbutton TAB2
+zdyn.prog.xml 1:1-1:1 dynpro_checks Screen 0100, tabstrip pushbutton TAB3 references SUB9, which is not a subscreen area of tabstrip TABS

@@ -1,0 +1,11 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/parser_bad_exceptions/bad.prog.abap
+---
+8:5-8:10 parser_bad_exceptions Bad EXCEPTIONS syntax in CALL FUNCTION
+9:5-9:11 parser_bad_exceptions Bad EXCEPTIONS syntax in CALL FUNCTION
+13:3-13:13 parser_bad_exceptions Bad EXCEPTIONS syntax in CALL FUNCTION
+14:5-14:10 parser_bad_exceptions Bad EXCEPTIONS syntax in CALL FUNCTION
+15:5-15:11 parser_bad_exceptions Bad EXCEPTIONS syntax in CALL FUNCTION
+15:12-15:13 parser_bad_exceptions Bad EXCEPTIONS syntax in CALL FUNCTION
+15:14-15:15 parser_bad_exceptions Bad EXCEPTIONS syntax in CALL FUNCTION

@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/method_implemented_twice/twice.prog.abap
+---
+4:11-4:14 method_implemented_twice Method RUN implemented twice
+10:13-10:14 method_implemented_twice Method A defined twice
+17:10-17:11 method_implemented_twice Method A implemented twice

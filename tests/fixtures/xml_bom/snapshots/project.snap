@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_nobom.clas.xml 1:1-1:1 xml_bom XML file must start with a UTF-8 byte order mark

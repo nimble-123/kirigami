@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_c.clas.testclasses.abap 11:7-11:17 local_testclass_consistency Local test class "ltcl_empty" has no method FOR TESTING

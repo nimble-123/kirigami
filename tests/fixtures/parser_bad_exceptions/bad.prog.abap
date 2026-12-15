@@ -1,0 +1,15 @@
+REPORT zbad.
+CALL FUNCTION 'FOO'
+  EXCEPTIONS
+    error = 1
+    OTHERS = 2.
+CALL FUNCTION 'FOO'
+  EXCEPTIONS
+    error
+    OTHERS.
+CALL FUNCTION 'FOO'
+  EXPORTING
+    a = 1
+  EXCEPTIONS
+    error
+    OTHERS = 2.
