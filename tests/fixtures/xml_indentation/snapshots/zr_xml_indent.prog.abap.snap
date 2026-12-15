@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/xml_indentation/zr_xml_indent.prog.abap
+---
+no findings

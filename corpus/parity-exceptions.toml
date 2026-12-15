@@ -281,3 +281,11 @@ side = "abaplint"
 rule = "object_naming"
 path = "**/*.intf.*"
 reason = "Gegenstück zu object-naming-file-order-intf-kirigami."
+
+[[exception]]
+id = "in-statement-indentation-macro-body"
+side = "abaplint"
+rule = "in_statement_indentation"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zcl_adf_service_*.clas.abap"
+reason = "Die Anweisungen stehen in einem Makrorumpf (DEFINE … END-OF-DEFINITION); abaplint prüft Makroinhalte als Anweisungen, kirigami liest Makrorümpfe nicht als Anweisungen."

@@ -1,0 +1,16 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/xml_indentation/zr_xml_indent.prog.xml
+---
+4:1-4:5 xml_indentation Indent by 2 blanks, as abapGit writes it
+  fix (safe): Indent as abapGit does
+    -    <asx:values>
+    +  <asx:values>
+7:1-7:2 xml_indentation Indent by 4 blanks, as abapGit writes it
+  fix (safe): Indent as abapGit does
+    -	<SUBC>1</SUBC>
+    +    <SUBC>1</SUBC>
+15:1-15:3 xml_indentation Indent by 3 blanks, as abapGit writes it
+  fix (safe): Indent as abapGit does
+    -  </TPOOL>
+    +   </TPOOL>
