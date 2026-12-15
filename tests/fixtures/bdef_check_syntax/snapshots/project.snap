@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zi_root.bdef.asbdef 1:33-1:44 bdef_check_syntax Implementation class "zbp_missing" not found
+zi_root.bdef.asbdef 20:21-20:31 bdef_check_syntax Entity "ZI_MISSING" not found

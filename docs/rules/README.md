@@ -8,6 +8,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `allowed_object_naming` | Syntax | error | ✓ |  |  |
 | `ambiguous_statement` | Sonstige | warning | ✓ | ✓ |  |
 | `avoid_use` | Styleguide | warning |  | ✓ | ✓ |
+| `bdef_check_syntax` | Syntax | error | ✓ |  |  |
 | `bdef_parser_error` | Syntax | error | ✓ |  |  |
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
@@ -45,6 +46,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
 | `parser_bad_exceptions` | Syntax | error | ✓ |  |  |
 | `parser_error` | Syntax | error | ✓ | ✓ |  |
+| `parser_missing_space` | Syntax | error | ✓ |  |  |
 | `preferred_compare_operator` | Sonstige | warning |  | ✓ | ✓ |
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
@@ -81,5 +83,6 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `avoid_use` | Die Optionen `execSQL`, `kernelCall`, `communication` und `endselect` aus älteren abaplint-Versionen gibt es nicht. | Die gepinnte abaplint-Version kennt sie ebenfalls nicht mehr; `kirigami import` meldet sie. |
 | `xml_bom` | Kein Fix. | Die Fixes von kirigami arbeiten auf dem normalisierten Text ohne BOM. |
 | `dynpro_checks` | Die Meldung zu einer Bildschirmdatei ohne Dynpro nennt den Pfad, wie kirigami ihn ausgibt. | abaplint nennt den absoluten Pfad, der vom Rechner abhängt. |
+| `bdef_check_syntax` | Eine Entität gilt als vorhanden, wenn eine Datendefinition des Laufs sie per Objektname, Entitätsname oder `@AbapCatalog.sqlViewName` definiert. | Wie abaplints DDIC-Suche, ohne Typanalyse. |
 | `parser_702_chaining` | Nicht übernommen. | Die Regel prüft nur Release 7.02 und älter; kirigami unterstützt ab 7.50 (Non-Goal alte Releases). |
 | `indentation` | Der Fix jedes Befunds rückt die ganze Datei ein, auch Zeilen jenseits der höchstens `max_issues_per_file` gemeldeten. | Sonst bräuchte `kirigami fix` bei vielen falsch eingerückten Zeilen mehrere Läufe (QS-7); abaplints Quickfix korrigiert nur die eine Zeile. |
