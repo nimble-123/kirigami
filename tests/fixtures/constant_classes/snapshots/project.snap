@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_status.clas.abap 1:1-1:56 constant_classes Missing constant for B (domain zstatus)
+zcl_status.clas.abap 4:15-4:26 constant_classes Constant value zstatus must match domain name zstatus 
+zcl_status.clas.abap 6:15-6:16 constant_classes Constant c should be public
+zcl_status.clas.abap 6:15-6:16 constant_classes Extra constant c found which is not present in domain zstatus
+zcl_status.clas.abap 6:15-6:16 constant_classes Use exact type zstatus instead of char1
+zmissing.doma.xml 1:1-1:1 constant_classes Constant class pattern implementation zcl_missing missing for domain zmissing

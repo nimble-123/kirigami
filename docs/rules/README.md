@@ -20,6 +20,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
 | `cloud_types` | Syntax | error | ✓ |  |  |
 | `commented_code` | Styleguide | warning |  | ✓ | ✓ |
+| `constant_classes` | Styleguide | warning |  |  |  |
 | `constructor_visibility_public` | Styleguide | warning |  | ✓ |  |
 | `contains_tab` | Styleguide | warning |  |  | ✓ |
 | `description_empty` | Sonstige | warning |  | ✓ |  |
@@ -29,6 +30,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `empty_statement` | Sonstige | warning | ✓ | ✓ | ✓ |
 | `empty_structure` | Styleguide | warning |  | ✓ |  |
 | `exit_or_check` | Styleguide | warning |  |  | ✓ |
+| `expand_macros` | Styleguide | warning |  |  |  |
 | `exporting` | Styleguide | warning |  | ✓ | ✓ |
 | `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
 | `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
@@ -54,6 +56,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `no_comments_between_methods` | Syntax | error | ✓ |  |  |
 | `no_inline_in_optional_branches` | Styleguide | warning |  |  |  |
 | `no_mandt_in_database_operations` | Syntax | error |  |  |  |
+| `no_prefixes` | Styleguide | warning |  |  |  |
 | `no_public_attributes` | Styleguide | warning |  |  |  |
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
 | `omit_receiving` | Styleguide | warning |  |  | ✓ |
@@ -126,3 +129,4 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `prefer_string_template` | Der Fix entfernt schließende Leerzeichen aus `'…'`-Literalen und übernimmt Templates ohne eingebettete Ausdrücke direkt. | `&&` ignoriert schließende Leerzeichen von Textliteralen, ein Template behält sie; abaplints Fix ändert dort das Ergebnis. |
 | `use_bool_expression` | Der Fix behält eine Inline-Deklaration `DATA( )` und fehlt, wenn im `IF` Kommentare stehen. | abaplints Fix lässt die Deklaration fallen (Syntaxfehler) und löscht Kommentare. |
 | `line_break_multiple_parameters` | Der Fix ersetzt die Leerzeichen vor dem Parameter durch den Zeilenumbruch. | abaplint fügt den Umbruch nur ein und lässt Leerzeichen am Zeilenende stehen. |
+| `expand_macros` | Kein Fix. | Der Fix bräuchte die Makro-Expansion (Issue #63). |

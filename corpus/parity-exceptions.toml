@@ -202,3 +202,11 @@ repo = "ABAP-SDK-for-Azure"
 path = "src/zrest/zrest_tables_archive_form.prog.abap"
 line = 582
 reason = "`MESSAGE … WITH DATA(x)` ist kein gültiges ABAP (WITH erwartet Operanden); abaplint liest `DATA( … )` dort als Aufruf, kirigami als Inline-Deklaration."
+
+[[exception]]
+id = "message-with-inline-data-prefixes"
+side = "kirigami"
+rule = "no_prefixes"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zrest/zrest_tables_archive_form.prog.abap"
+reason = "`MESSAGE … WITH DATA(x)` ist kein gültiges ABAP (WITH erwartet Operanden); abaplint liest `DATA( … )` dort als Aufruf, kirigami als Inline-Deklaration."

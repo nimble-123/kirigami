@@ -45,6 +45,19 @@ impl Ident {
     }
 }
 
+/// One `CONSTANTS` statement of a class definition, also inside
+/// `BEGIN OF … END OF`, the way abaplint lists them.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Constant {
+    pub name: Ident,
+    /// The first token of the first type name, empty without one.
+    pub type_name: String,
+    /// The token after `VALUE` without its first and last character
+    /// (`'A'` gives `A`); empty without `VALUE`.
+    pub value: String,
+    pub visibility: Visibility,
+}
+
 /// `METHODS` or `CLASS-METHODS` in a class or interface definition.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct MethodDef {
@@ -122,6 +135,7 @@ pub struct ClassDef {
     pub methods: Vec<MethodDef>,
     pub aliases: Vec<Alias>,
     pub attributes: Vec<Attribute>,
+    pub constants: Vec<Constant>,
 }
 
 /// `CLASS … IMPLEMENTATION` with the methods it implements.
@@ -230,6 +244,10 @@ pub struct FileInfo {
     pub forms: Vec<Ident>,
     /// The messages of a message class (`T100`), in order.
     pub messages: Vec<crate::xml::T100Message>,
+    /// The first statement of an ABAP file, comments counting.
+    pub first_statement: Option<Span>,
+    /// The fixed values of a domain (`DD07V_TAB`, `DOMVALUE_L`), in order.
+    pub domain_values: Vec<String>,
     /// The ABAP source has syntax errors (set by the engine, which has the
     /// parse result).
     pub syntax_errors: bool,
@@ -295,6 +313,14 @@ impl FileInfo {
                 .is_some_and(|d| xml_element(d, "CLIDEP") == Some("X")),
             with_unit_tests: text.contains("<WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>"),
             messages: crate::xml::t100_messages(text),
+            domain_values: crate::xml::element(text, "DD07V_TAB")
+                .map(|t| {
+                    crate::xml::blocks(t, "DD07V")
+                        .into_iter()
+                        .map(|v| crate::xml::unescape(xml_element(v, "DOMVALUE_L").unwrap_or("")))
+                        .collect()
+                })
+                .unwrap_or_default(),
             description: crate::xml::element(text, "VSEOCLASS")
                 .or_else(|| crate::xml::element(text, "VSEOINTERF"))
                 .map(|v| crate::xml::element(v, "DESCRIPT").unwrap_or("").to_string()),
@@ -366,8 +392,29 @@ impl FileInfo {
             .filter_map(Statement::cast)
             .filter_map(|stmt| include_ref(&stmt))
             .collect();
+        info.first_statement = first_statement(file);
         info
     }
+}
+
+/// What abaplint sees as the first statement: a comment, or the first
+/// statement up to its period.
+fn first_statement(file: &SourceFile) -> Option<Span> {
+    let first = file
+        .syntax()
+        .descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .find(|t| !matches!(t.kind(), K::Whitespace | K::Newline))?;
+    let start = span_of(first.text_range());
+    if first.kind().is_comment() {
+        return Some(start);
+    }
+    let stmt = first.parent_ancestors().find_map(Statement::cast)?;
+    let end = stmt
+        .period()
+        .map(|p| span_of(p.text_range()).end)
+        .unwrap_or_else(|| span_of(kirigami_parser::abap::ast::trimmed_range(stmt.syntax())).end);
+    Some(Span::new(start.start, end))
 }
 
 fn include_ref(stmt: &Statement) -> Option<IncludeRef> {
@@ -502,6 +549,7 @@ fn class_def(block: &Block) -> Option<ClassDef> {
         methods: Vec::new(),
         aliases: Vec::new(),
         attributes: attributes(block, false),
+        constants: constants(block),
     };
     for stmt in inner_statements(block) {
         match stmt.kind() {
@@ -560,6 +608,62 @@ fn attributes(block: &Block, interface: bool) -> Vec<Attribute> {
         if begin {
             depth += 1;
         }
+    }
+    out
+}
+
+fn constants(block: &Block) -> Vec<Constant> {
+    let mut out = Vec::new();
+    for stmt in inner_statements(block).filter(|s| s.kind() == K::ConstantsStmt) {
+        let Some(decl) = stmt
+            .syntax()
+            .children()
+            .find_map(kirigami_parser::abap::ast::Declaration::cast)
+        else {
+            continue;
+        };
+        if decl.is_begin() || decl.is_end() {
+            continue;
+        }
+        let tokens: Vec<_> = decl
+            .syntax()
+            .descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .filter(|t| !t.kind().is_trivia())
+            .collect();
+        let Some(name) = tokens
+            .iter()
+            .find(|t| t.kind() == K::Ident)
+            .map(Ident::of_token)
+        else {
+            continue;
+        };
+        let type_name = decl
+            .syntax()
+            .descendants()
+            .find(|n| n.kind() == K::TypeName)
+            .and_then(|n| n.first_token())
+            .map(|t| t.text().to_string())
+            .unwrap_or_default();
+        let value = tokens
+            .iter()
+            .position(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("VALUE"))
+            .and_then(|i| tokens.get(i + 1))
+            .map(|t| {
+                let chars: Vec<char> = t.text().chars().collect();
+                if chars.len() < 2 {
+                    String::new()
+                } else {
+                    chars[1..chars.len() - 1].iter().collect()
+                }
+            })
+            .unwrap_or_default();
+        out.push(Constant {
+            name,
+            type_name,
+            value,
+            visibility: section_of(&stmt),
+        });
     }
     out
 }

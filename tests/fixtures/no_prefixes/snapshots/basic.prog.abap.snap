@@ -1,0 +1,22 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/no_prefixes/basic.prog.abap
+---
+4:16-4:20 no_prefixes Avoid hungarian notation
+5:32-5:36 no_prefixes Avoid hungarian notation
+6:52-6:56 no_prefixes Avoid hungarian notation
+7:17-7:21 no_prefixes Avoid hungarian notation
+7:45-7:49 no_prefixes Avoid hungarian notation
+9:15-9:19 no_prefixes Avoid hungarian notation
+10:25-10:29 no_prefixes Avoid hungarian notation
+10:31-10:34 no_prefixes Avoid hungarian notation
+16:13-16:16 no_prefixes Avoid hungarian notation
+17:10-17:14 no_prefixes Avoid hungarian notation
+18:11-18:15 no_prefixes Avoid hungarian notation
+19:58-19:64 no_prefixes Avoid hungarian notation
+26:16-26:20 no_prefixes Avoid hungarian notation
+27:6-27:11 no_prefixes Avoid hungarian notation
+29:15-29:21 no_prefixes Avoid hungarian notation
+30:7-30:11 no_prefixes Avoid hungarian notation
+31:22-31:26 no_prefixes Avoid hungarian notation
+31:28-31:32 no_prefixes Avoid hungarian notation
