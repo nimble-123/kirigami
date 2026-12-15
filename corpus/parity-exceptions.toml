@@ -184,3 +184,21 @@ rule = "start_at_tab"
 repo = "abap-platform-refscen-flight"
 path = "src/legacy/#dmo#cl_flight_amdp.clas.abap"
 reason = "abaplint zerlegt den SQLScript-Rumpf einer AMDP-Methode wie ABAP in Anweisungen (auch an Kommas) und prüft deren Spalte; kirigami behandelt den Rumpf nicht als ABAP."
+
+[[exception]]
+id = "convert-fractional-seconds-inline"
+side = "abaplint"
+rule = "no_inline_in_optional_branches"
+repo = "abap-cheat-sheets"
+path = "src/zcl_demo_abap_date_time.clas.abap"
+line = 1012
+reason = "abaplints Parser kennt `CONVERT DATE … TIME … FRACTIONAL SECONDS …` nicht und sieht die Inline-Deklaration darin nicht; es meldet im selben DO die nächste (kirigami meldet die erste)."
+
+[[exception]]
+id = "message-with-inline-data"
+side = "kirigami"
+rule = "no_inline_in_optional_branches"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zrest/zrest_tables_archive_form.prog.abap"
+line = 582
+reason = "`MESSAGE … WITH DATA(x)` ist kein gültiges ABAP (WITH erwartet Operanden); abaplint liest `DATA( … )` dort als Aufruf, kirigami als Inline-Deklaration."

@@ -4,6 +4,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 
 | Regel | Gruppe | Standard | recommended | clean | Fix |
 |---|---|---|---|---|---|
+| `abapdoc` | Styleguide | warning |  |  |  |
 | `aff_and_xml` | Syntax | error | ✓ |  |  |
 | `allowed_object_naming` | Syntax | error | ✓ |  |  |
 | `ambiguous_statement` | Sonstige | warning | ✓ | ✓ |  |
@@ -13,6 +14,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
 | `call_transaction_authority_check` | Styleguide | warning |  |  |  |
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
+| `change_if_to_case` | Styleguide | warning |  |  |  |
 | `check_comments` | Styleguide | warning |  |  |  |
 | `check_include` | Syntax | error | ✓ |  |  |
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
@@ -36,6 +38,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
+| `line_break_multiple_parameters` | Styleguide | warning |  |  | ✓ |
 | `line_length` | Styleguide | warning | ✓ | ✓ |  |
 | `line_only_punc` | Styleguide | warning |  |  | ✓ |
 | `local_testclass_consistency` | Syntax | error | ✓ |  |  |
@@ -49,6 +52,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `nesting` | Styleguide | warning |  | ✓ |  |
 | `no_chained_assignment` | Styleguide | warning |  |  | ✓ |
 | `no_comments_between_methods` | Syntax | error | ✓ |  |  |
+| `no_inline_in_optional_branches` | Styleguide | warning |  |  |  |
 | `no_mandt_in_database_operations` | Syntax | error |  |  |  |
 | `no_public_attributes` | Styleguide | warning |  |  |  |
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
@@ -67,6 +71,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `prefer_string_template` | Styleguide | warning |  |  | ✓ |
 | `prefer_xsdbool` | Styleguide | warning |  |  | ✓ |
 | `preferred_compare_operator` | Sonstige | warning |  | ✓ | ✓ |
+| `reduce_procedural_code` | Styleguide | warning |  |  |  |
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
 | `short_case` | Sonstige | warning |  | ✓ |  |
@@ -120,3 +125,4 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `else_after_all_returns` | Der Fix rückt den früheren ELSE-Zweig um eine Ebene aus, wenn das alte `ENDIF` allein in seiner Zeile steht. | abaplint lässt die Einrückung stehen; das Ergebnis soll ohne Formatter lesbar sein. |
 | `prefer_string_template` | Der Fix entfernt schließende Leerzeichen aus `'…'`-Literalen und übernimmt Templates ohne eingebettete Ausdrücke direkt. | `&&` ignoriert schließende Leerzeichen von Textliteralen, ein Template behält sie; abaplints Fix ändert dort das Ergebnis. |
 | `use_bool_expression` | Der Fix behält eine Inline-Deklaration `DATA( )` und fehlt, wenn im `IF` Kommentare stehen. | abaplints Fix lässt die Deklaration fallen (Syntaxfehler) und löscht Kommentare. |
+| `line_break_multiple_parameters` | Der Fix ersetzt die Leerzeichen vor dem Parameter durch den Zeilenumbruch. | abaplint fügt den Umbruch nur ein und lässt Leerzeichen am Zeilenende stehen. |

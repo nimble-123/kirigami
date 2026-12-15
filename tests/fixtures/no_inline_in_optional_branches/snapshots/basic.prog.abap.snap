@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/no_inline_in_optional_branches/basic.prog.abap
+---
+5:3-5:7 no_inline_in_optional_branches Don't declare inline in optional branches
+10:17-10:21 no_inline_in_optional_branches Don't declare inline in optional branches
+15:3-15:8 no_inline_in_optional_branches Don't declare inline in optional branches
+18:3-18:7 no_inline_in_optional_branches Don't declare inline in optional branches
+22:5-22:9 no_inline_in_optional_branches Don't declare inline in optional branches

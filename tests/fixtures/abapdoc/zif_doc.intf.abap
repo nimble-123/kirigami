@@ -1,0 +1,5 @@
+INTERFACE zif_doc PUBLIC.
+  METHODS x.
+  "! fine
+  METHODS y.
+ENDINTERFACE.
