@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/forbidden_addition/zfa5.prog.abap
+---
+2:22-2:36 forbidden_addition Addition "IN UPDATE TASK" is forbidden in "CALL FUNCTION"
+4:22-4:33 forbidden_addition Addition "DESTINATION" is forbidden in "CallFunction"
+7:27-7:39 forbidden_addition Addition "USING CLIENT" is forbidden
+10:9-10:22 forbidden_addition Addition "BEFORE UNWIND" is forbidden in "Catch"
