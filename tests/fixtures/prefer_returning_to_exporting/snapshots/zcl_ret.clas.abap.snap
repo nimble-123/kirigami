@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_returning_to_exporting/zcl_ret.clas.abap
+---
+3:25-3:26 prefer_returning_to_exporting Prefer RETURNING to EXPORTING
+4:25-4:30 prefer_returning_to_exporting Prefer RETURNING to EXPORTING
+10:50-10:51 prefer_returning_to_exporting Prefer RETURNING to EXPORTING

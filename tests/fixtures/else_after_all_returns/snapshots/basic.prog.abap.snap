@@ -1,0 +1,18 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/else_after_all_returns/basic.prog.abap
+---
+5:1-5:6 else_after_all_returns Redundant ELSE: all prior branches exit unconditionally
+  fix (safe): Close the IF before the ELSE branch
+    -ELSE.
+    -  x = 2.
+    -ENDIF.
+    +ENDIF.
+    +x = 2.
+12:1-12:6 else_after_all_returns Redundant ELSE: all prior branches exit unconditionally
+  fix (safe): Close the IF before the ELSE branch
+    -ELSE.
+    -  x = 3.
+    -ENDIF.
+    +ENDIF.
+    +x = 3.

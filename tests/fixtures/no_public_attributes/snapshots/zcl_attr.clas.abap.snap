@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/no_public_attributes/zcl_attr.clas.abap
+---
+3:10-3:11 no_public_attributes Public attributes are not allowed, attribute "a"
+4:10-4:11 no_public_attributes Public attributes are not allowed, attribute "b"
+5:16-5:17 no_public_attributes Public attributes are not allowed, attribute "c"
+7:20-7:21 no_public_attributes Public attributes are not allowed, attribute "s"

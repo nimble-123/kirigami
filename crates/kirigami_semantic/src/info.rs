@@ -57,6 +57,34 @@ pub struct MethodDef {
     pub for_testing: bool,
 }
 
+/// The section a component is declared in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Visibility {
+    Public,
+    Protected,
+    Private,
+}
+
+/// Whether an attribute is an instance attribute, a static one or a
+/// constant.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AttributeLevel {
+    Instance,
+    Static,
+    Constant,
+}
+
+/// `DATA`, `CLASS-DATA` or `CONSTANTS` in a class or interface definition;
+/// a structure `BEGIN OF … END OF` is one attribute.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Attribute {
+    pub name: Ident,
+    pub visibility: Visibility,
+    /// `READ-ONLY`
+    pub read_only: bool,
+    pub level: AttributeLevel,
+}
+
 /// `INTERFACES` in a class definition.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Implementing {
@@ -91,6 +119,7 @@ pub struct ClassDef {
     pub interfaces: Vec<Implementing>,
     pub methods: Vec<MethodDef>,
     pub aliases: Vec<Alias>,
+    pub attributes: Vec<Attribute>,
 }
 
 /// `CLASS … IMPLEMENTATION` with the methods it implements.
@@ -111,6 +140,7 @@ pub struct InterfaceDef {
     pub interfaces: Vec<String>,
     pub methods: Vec<MethodDef>,
     pub aliases: Vec<Alias>,
+    pub attributes: Vec<Attribute>,
 }
 
 /// The trimmed text of the first `<tag>…</tag>` in a metadata file.
@@ -468,6 +498,7 @@ fn class_def(block: &Block) -> Option<ClassDef> {
         interfaces: Vec::new(),
         methods: Vec::new(),
         aliases: Vec::new(),
+        attributes: attributes(block, false),
     };
     for stmt in inner_statements(block) {
         match stmt.kind() {
@@ -478,6 +509,69 @@ fn class_def(block: &Block) -> Option<ClassDef> {
         }
     }
     Some(def)
+}
+
+/// The attributes of a class or interface definition in order.
+fn attributes(block: &Block, interface: bool) -> Vec<Attribute> {
+    let mut out = Vec::new();
+    let mut depth = 0usize;
+    for stmt in inner_statements(block) {
+        let level = match stmt.kind() {
+            K::DataStmt => AttributeLevel::Instance,
+            K::ClassDataStmt => AttributeLevel::Static,
+            K::ConstantsStmt => AttributeLevel::Constant,
+            _ => continue,
+        };
+        let decl = stmt
+            .syntax()
+            .children()
+            .find_map(kirigami_parser::abap::ast::Declaration::cast);
+        let begin = decl.as_ref().is_some_and(|d| d.is_begin());
+        let end = decl.as_ref().is_some_and(|d| d.is_end());
+        if end {
+            depth = depth.saturating_sub(1);
+            continue;
+        }
+        if depth == 0 {
+            let name = decl.as_ref().and_then(|d| {
+                d.syntax()
+                    .children_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .find(|t| t.kind() == K::Ident)
+                    .map(|t| Ident::of_token(&t))
+            });
+            if let Some(name) = name {
+                let visibility = if interface {
+                    Visibility::Public
+                } else {
+                    section_of(&stmt)
+                };
+                out.push(Attribute {
+                    name,
+                    visibility,
+                    read_only: has_seq(&words(&stmt), &["READ-ONLY"]),
+                    level,
+                });
+            }
+        }
+        if begin {
+            depth += 1;
+        }
+    }
+    out
+}
+
+/// The visibility section a statement of a class definition is in.
+fn section_of(stmt: &Statement) -> Visibility {
+    stmt.syntax()
+        .ancestors()
+        .find(|a| a.kind() == K::SectionClause)
+        .and_then(|section| section.children().find(|n| n.kind().is_statement()))
+        .map_or(Visibility::Public, |opener| match opener.kind() {
+            K::ProtectedSectionStmt => Visibility::Protected,
+            K::PrivateSectionStmt => Visibility::Private,
+            _ => Visibility::Public,
+        })
 }
 
 fn class_impl(block: &Block) -> Option<ClassImpl> {
@@ -505,6 +599,7 @@ fn interface_def(block: &Block) -> Option<InterfaceDef> {
         interfaces: Vec::new(),
         methods: Vec::new(),
         aliases: Vec::new(),
+        attributes: attributes(block, true),
     };
     for stmt in inner_statements(block) {
         match stmt.kind() {

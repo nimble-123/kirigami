@@ -1,0 +1,32 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_string_template/basic.prog.abap
+---
+4:9-4:11 prefer_string_template Use string template instead of &&
+  fix (safe): Use a string template
+    -x = 'a' && b && |c|.
+    +x = |a{ b }c|.
+6:9-6:11 prefer_string_template Use string template instead of &&
+  fix (safe): Use a string template
+    -x = `a` && b.
+    +x = |a{ b }|.
+8:11-8:13 prefer_string_template Use string template instead of &&
+  fix (safe): Use a string template
+    -WRITE / x && 'x'.
+    +WRITE / |{ x }x|.
+9:12-9:14 prefer_string_template Use string template instead of &&
+  fix (safe): Use a string template
+    -IF x = 'a' && b.
+    +IF x = |a{ b }|.
+11:11-11:13 prefer_string_template Use string template instead of &&
+  fix (safe): Use a string template
+    -x = 'a|b' && b && '{'.
+    +x = |a\|b{ b }\{|.
+12:11-12:13 prefer_string_template Use string template instead of &&
+  fix (safe): Use a string template
+    -x = 'a  ' && b && `c  ` && |d\|e|.
+    +x = |a{ b }c  d\|e|.
+13:9-13:11 prefer_string_template Use string template instead of &&
+  fix (safe): Use a string template
+    -x = 'a' && |{ b }|.
+    +x = |a{ |{ b }| }|.

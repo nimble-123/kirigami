@@ -1,0 +1,24 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/use_bool_expression/basic.prog.abap
+---
+4:1-8:7 use_bool_expression Use xsdbool instead of IF
+  fix (safe): Use xsdbool
+    -IF y = 1.
+    -  x = abap_true.
+    -ELSE.
+    -  x = abap_false.
+    -ENDIF.
+    +x = xsdbool( y = 1 ).
+9:1-13:7 use_bool_expression Use xsdbool instead of IF, negate expression
+  fix (safe): Use xsdbool
+    -IF y = 1.
+    -  DATA(z) = abap_false.
+    -ELSE.
+    -  z = abap_true.
+    -ENDIF.
+    +DATA(z) = xsdbool( NOT ( y = 1 ) ).
+19:1-24:7 use_bool_expression Use xsdbool instead of IF
+25:13-25:54 use_bool_expression Use xsdbool
+26:13-26:38 use_bool_expression Use xsdbool
+27:13-27:54 use_bool_expression Use xsdbool

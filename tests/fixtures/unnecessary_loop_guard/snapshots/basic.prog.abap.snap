@@ -1,0 +1,20 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unnecessary_loop_guard/basic.prog.abap
+---
+4:1-4:22 unnecessary_loop_guard Unnecessary IS [NOT] INITIAL check before LOOP AT
+  fix (safe): Remove the IF
+    -IF lt IS NOT INITIAL.
+    -  LOOP AT lt INTO DATA(r).
+    -  ENDLOOP.
+    -ENDIF.
+    +  LOOP AT lt INTO DATA(r).
+    +  ENDLOOP.
+8:1-8:18 unnecessary_loop_guard Unnecessary IS [NOT] INITIAL check before LOOP AT
+  fix (safe): Remove the IF
+    -IF lt IS INITIAL.
+    -  LOOP AT lt INTO r.
+    -  ENDLOOP.
+    -ENDIF.
+    +  LOOP AT lt INTO r.
+    +  ENDLOOP.

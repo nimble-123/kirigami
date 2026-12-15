@@ -436,3 +436,41 @@ pub fn opaque_tokens(text: &str) -> Vec<(usize, usize, OpaqueKind)> {
     }
     out
 }
+
+/// Whether the node begins an operand that is not part of another one
+/// (with `leftmost`, it may also be the first operand of an arithmetic or
+/// string expression): abaplint's `findAllExpressions(Source)` finds only
+/// the outermost `Source` expressions of a statement.
+pub fn starts_outer_source(path: &SyntaxNode, leftmost: bool) -> bool {
+    let mut cur = path.clone();
+    while let Some(parent) = cur.parent() {
+        let kind = parent.kind();
+        if kind.is_statement() {
+            return true;
+        }
+        match kind {
+            K::ComparisonExpr | K::LogicalExpr | K::NotExpr => return true,
+            K::BinaryExpr if !leftmost => return false,
+            K::BinaryExpr => {
+                let first = parent
+                    .children_with_tokens()
+                    .find(|e| !e.kind().is_trivia())
+                    .and_then(|e| e.into_node());
+                if first.as_ref() != Some(&cur) {
+                    return false;
+                }
+            }
+            K::NamedArg | K::ParamGroup => {}
+            K::ArgList => {
+                // the arguments of a method call statement
+                return parent
+                    .parent()
+                    .and_then(|owner| owner.parent())
+                    .is_some_and(|s| s.kind() == K::CallStmt);
+            }
+            _ => return false,
+        }
+        cur = parent;
+    }
+    false
+}
