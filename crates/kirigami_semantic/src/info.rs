@@ -209,6 +209,11 @@ pub struct FileInfo {
     /// The screen numbers of a program or function group (`DYNPROS`,
     /// `HEADER`, `SCREEN`), padded to four digits.
     pub dynpros: Vec<String>,
+    /// The entity a data definition defines (not for `extend`), in upper
+    /// case.
+    pub cds_entity: Option<String>,
+    /// `@AbapCatalog.sqlViewName` of a data definition, in upper case.
+    pub cds_sql_view: Option<String>,
     /// The table metadata sets `<CLIDEP>X</CLIDEP>`.
     pub table_client_dependent: bool,
     /// The metadata of a class sets `<WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>`.
@@ -261,6 +266,42 @@ impl FileInfo {
             class_category: xml_element(text, "CATEGORY").map(str::to_string),
             proxy: xml_element(text, "CLSPROXY").is_some_and(|v| v.chars().count() == 1),
             maintenance_area: xml_element(text, "AREA").map(str::to_ascii_uppercase),
+            ..FileInfo::default()
+        }
+    }
+
+    /// What a data definition defines.
+    pub fn of_cds(file: &kirigami_parser::cds::ast::SourceFile) -> FileInfo {
+        let Some(def) = file.definitions().next() else {
+            return FileInfo::default();
+        };
+        if def.kind() == kirigami_parser::cds::SyntaxKind::ExtendDef {
+            return FileInfo::default();
+        }
+        let sql_view = file
+            .annotations()
+            .filter(|a| a.name().eq_ignore_ascii_case("AbapCatalog.sqlViewName"))
+            .filter_map(|a| a.value())
+            .find_map(|v| {
+                let text = v.text().to_string();
+                let inner = text
+                    .trim()
+                    .strip_prefix('\'')?
+                    .strip_suffix('\'')?
+                    .to_string();
+                (!inner.is_empty()
+                    && inner
+                        .chars()
+                        .all(|c| c.is_alphanumeric() || c == '_' || c == '/'))
+                .then(|| inner.to_ascii_uppercase())
+            });
+        FileInfo {
+            cds_entity: def.name().map(|n| {
+                n.split_whitespace()
+                    .collect::<String>()
+                    .to_ascii_uppercase()
+            }),
+            cds_sql_view: sql_view,
             ..FileInfo::default()
         }
     }

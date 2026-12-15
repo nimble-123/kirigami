@@ -1,0 +1,26 @@
+managed implementation in class zbp_missing unique;
+strict ( 2 );
+
+define behavior for ZI_ROOT alias Root
+persistent table zroot
+lock master
+authorization master ( instance )
+{
+  create;
+}
+
+define behavior for ZI_CHILD alias Child implementation in class zbp_ok unique
+persistent table zchild
+lock dependent by _Root
+authorization dependent by _Root
+{
+  update;
+}
+
+define behavior for ZI_MISSING alias Missing implementation in class /dmo/bp_x unique
+persistent table zmissing
+lock dependent by _Root
+authorization dependent by _Root
+{
+  update;
+}

@@ -157,6 +157,7 @@ fn entry(input: Input) -> Entry {
             FileInfo::default()
         }
         (None, Tree::Xml) => FileInfo::of_xml(parsed.text.text()),
+        (None, Tree::Cds(parse, cds::Dialect::Ddls)) => FileInfo::of_cds(&parse.source_file()),
         _ => FileInfo::default(),
     };
     Entry { parsed, info }
