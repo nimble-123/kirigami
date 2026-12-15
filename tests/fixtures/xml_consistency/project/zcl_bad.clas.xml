@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="1.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <VSEOCLASS>
+    <CLSNAME>ZCL_BAD</CLSNAME>
+    <LANGU>E</LANGU>
+    <DESCRIPT>Description in XML</DESCRIPT>
+    <AUTHOR>DEVELOPER</AUTHOR>
+    <VERSION>1</VERSION>
+    <EXPOSURE>2</EXPOSURE>
+    <STATE>1</STATE>
+   </VSEOCLASS>
+   <TPOOL>
+    <item>
+     <ID>I</ID>
+     <KEY>001</KEY>
+     <ENTRY>This text is too long for it</ENTRY>
+     <LENGTH>10</LENGTH>
+    </item>
+    <item>
+     <ID>I</ID>
+     <KEY>002</KEY>
+     <ENTRY>Short &amp; ok</ENTRY>
+     <LENGTH>20</LENGTH>
+    </item>
+   </TPOOL>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>RUN</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Run</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>RUN</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Run again</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
+   <LINES>
+    <TLINE>
+     <TDFORMAT>U1</TDFORMAT>
+     <TDLINE>This documentation line is much longer than the seventy-two characters allowed</TDLINE>
+    </TLINE>
+   </LINES>
+   <I18N_TPOOL>
+    <item>
+     <LANGUAGE>D</LANGUAGE>
+     <TEXTPOOL>
+      <item>
+       <ID>I</ID>
+       <KEY>001</KEY>
+       <ENTRY>Dieser Text ist zu lang</ENTRY>
+       <LENGTH>10</LENGTH>
+      </item>
+     </TEXTPOOL>
+    </item>
+   </I18N_TPOOL>
+  </asx:values>
+ </asx:abap>
+</abapGit>

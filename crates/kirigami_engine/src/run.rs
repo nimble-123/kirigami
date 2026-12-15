@@ -323,7 +323,9 @@ fn assemble(config: &Config, per_file: Vec<Checked>) -> Report {
         let span = Span::new(start, finding.span.end.clamp(start, len));
         report.diagnostics.push(Diagnostic {
             rule: finding.rule,
-            severity: severity_of(&config.rules, finding.rule),
+            severity: finding
+                .severity
+                .unwrap_or_else(|| severity_of(&config.rules, finding.rule)),
             file: index,
             span,
             start: lines.position(span.start),
@@ -545,13 +547,14 @@ fn check_file(
                 rules[i].entry.meta.id
             ),
             fix: None,
+            severity: None,
         });
     }
 
     let diagnostics = findings
         .into_iter()
         .map(|f| {
-            let severity = severity_of(rules, f.rule);
+            let severity = f.severity.unwrap_or_else(|| severity_of(rules, f.rule));
             Diagnostic {
                 rule: f.rule,
                 severity,

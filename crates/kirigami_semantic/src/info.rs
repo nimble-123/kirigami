@@ -189,6 +189,9 @@ pub struct FileInfo {
     /// `VSEOINTERF`, `DESCRIPT`); empty if the element has none, `None`
     /// without such an element.
     pub description: Option<String>,
+    /// The original language of a class or interface (`LANGU` in the same
+    /// element).
+    pub language: Option<String>,
     /// The file is object metadata (`*.xml`).
     pub metadata: bool,
     /// The names of the forms the file defines, in order.
@@ -263,6 +266,10 @@ impl FileInfo {
             description: crate::xml::element(text, "VSEOCLASS")
                 .or_else(|| crate::xml::element(text, "VSEOINTERF"))
                 .map(|v| crate::xml::element(v, "DESCRIPT").unwrap_or("").to_string()),
+            language: crate::xml::element(text, "VSEOCLASS")
+                .or_else(|| crate::xml::element(text, "VSEOINTERF"))
+                .and_then(|v| crate::xml::element(v, "LANGU"))
+                .map(str::to_string),
             class_category: xml_element(text, "CATEGORY").map(str::to_string),
             proxy: xml_element(text, "CLSPROXY").is_some_and(|v| v.chars().count() == 1),
             maintenance_area: xml_element(text, "AREA").map(str::to_ascii_uppercase),

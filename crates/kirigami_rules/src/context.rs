@@ -1,7 +1,7 @@
 //! What a rule sees of a file, and what it reports.
 
 use crate::settings::Settings;
-use abap_syntax::{DecodeError, LineIndex, Span};
+use abap_syntax::{DecodeError, LineIndex, Severity, Span};
 use kirigami_parser::{abap, cds};
 use kirigami_semantic::{FileId, FileName, Registry};
 
@@ -87,6 +87,8 @@ pub struct Finding {
     pub span: Span,
     pub message: String,
     pub fix: Option<Fix>,
+    /// A severity chosen by the rule's options instead of the configured one.
+    pub severity: Option<Severity>,
 }
 
 /// The context of a rule while it checks one file.
@@ -149,6 +151,7 @@ impl<'a> Context<'a> {
             span,
             message: message.into(),
             fix,
+            severity: None,
         });
     }
 
@@ -162,7 +165,16 @@ impl<'a> Context<'a> {
             span,
             message,
             fix,
+            severity: None,
         });
+    }
+
+    /// Sets the severity of the last finding, for rules whose options choose
+    /// the severity of some findings.
+    pub fn set_last_severity(&mut self, severity: Severity) {
+        if let Some(f) = self.findings.last_mut() {
+            f.severity = Some(severity);
+        }
     }
 
     /// The number of findings reported so far.

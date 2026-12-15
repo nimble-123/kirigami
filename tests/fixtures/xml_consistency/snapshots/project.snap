@@ -1,0 +1,31 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+ezlock.enqu.xml 1:1-1:1 xml_consistency Lock parameter A_VERY_LONG_PARAMETER exceeds maximum length of 16 characters (actual: 21)
+zbroken.prog.xml 1:1-1:1 xml_consistency XML parser error: Expected closing tag 'PROGDIR' (opened in line 5, col 4) instead of closing tag 'asx:values'.
+zcl_bad.clas.abap 1:1-1:62 xml_consistency Shorttext synchronized "Description in ABAP Doc" differs from the description in the XML "Description in XML", activation writes the shorttext into the description
+zcl_bad.clas.xml 1:1-1:1 xml_consistency Duplicate description in DESCRIPTIONS for RUN (language E)
+zcl_bad.clas.xml 1:1-1:1 xml_consistency ENTRY[001] "This text is too long for it" exceeds maximum length of 10 characters (actual: 28)
+zcl_bad.clas.xml 1:1-1:1 xml_consistency Field AUTHOR in VSEOCLASS is cleared by abapGit and should not be in the XML
+zcl_bad.clas.xml 1:1-1:1 xml_consistency Field EXPOSURE in VSEOCLASS is cleared by abapGit and should not be in the XML
+zcl_bad.clas.xml 1:1-1:1 xml_consistency Field VERSION in VSEOCLASS is cleared by abapGit and should not be in the XML
+zcl_bad.clas.xml 1:1-1:1 xml_consistency Unexpected abapGit serializer_version "1.0"
+zcl_bad.clas.xml 1:1-1:1 xml_consistency [D] ENTRY[001] "Dieser Text ist zu lang" exceeds maximum length of 10 characters (actual: 23)
+zcl_bad.clas.xml 43:1-43:1 xml_consistency Documentation line exceeds maximum length of 72 characters (actual: 78), "This documentation line is much longer than the seventy-two characters allowed"
+zcl_missing.clas.xml 1:1-1:1 xml_consistency Class matching XML name not found in ABAP file
+zcl_other.clas.xml 1:1-1:1 xml_consistency Name in XML does not match object
+zdoma.doma.xml 1:1-1:1 xml_consistency [E] DDTEXT "A fixed value text that is clearly longer than the sixty allowed" exceeds maximum length of 60 characters (actual: 64)
+zdtel.dtel.xml 1:1-1:1 xml_consistency Missing required field DTELMASTER in DD04V
+zdtel.dtel.xml 1:1-1:1 xml_consistency REPTEXT "A heading that is too long" exceeds maximum length of 10 characters (actual: 26)
+zdtel.dtel.xml 1:1-1:1 xml_consistency SCRTEXT_S "Short label" exceeds maximum length of 10 characters (actual: 11)
+zdtel.dtel.xml 1:1-1:1 xml_consistency [D] SCRTEXT_M "Mittlere Bezeichnung zu lang" exceeds maximum length of 20 characters (actual: 28)
+zif_bad.intf.xml 1:1-1:1 xml_consistency Description too long
+zif_bad.intf.xml 1:1-1:1 xml_consistency Field CHANGEDBY in VSEOINTERF is cleared by abapGit and should not be in the XML
+zmsag.msag.xml 1:1-1:1 xml_consistency TEXT[000] "This message text is longer than seventy-three characters, which is not allowed" exceeds maximum length of 73 characters (actual: 79)
+zpack.devc.xml 1:1-1:1 xml_consistency DEVC file must be named "package.devc.xml", found "zpack.devc.xml"
+ztabl.tabl.xml 1:1-1:1 xml_consistency Field DAY: INTTYPE "X" does not match DATATYPE CHAR, abapGit serializes "C"
+ztabl.tabl.xml 1:1-1:1 xml_consistency QUAN field AMOUNT must have REFTABLE and REFFIELD set
+ztabl.tabl.xml 1:1-1:1 xml_consistency Table field name "DAY" is reserved
+ztabl.tabl.xml 1:1-1:1 xml_consistency Transparent table must have delivery class(CONTFLAG in DD02V) set
+ztabl.tabl.xml 1:1-1:1 xml_consistency Transparent table must have size category(TABKAT in DD09L) set
+ztran.tran.xml 1:1-1:1 xml_consistency TTEXT "A transaction text longer than thirty-six" exceeds maximum length of 36 characters (actual: 41)

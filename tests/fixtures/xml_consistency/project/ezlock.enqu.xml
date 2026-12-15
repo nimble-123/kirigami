@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_X" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD25V>
+    <VIEWNAME>EZLOCK</VIEWNAME>
+   </DD25V>
+   <DD27P_TABLE>
+    <DD27P>
+     <VIEWNAME>EZLOCK</VIEWNAME>
+     <VIEWFIELD>A_VERY_LONG_PARAMETER</VIEWFIELD>
+    </DD27P>
+   </DD27P_TABLE>
+  </asx:values>
+ </asx:abap>
+</abapGit>

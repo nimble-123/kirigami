@@ -172,7 +172,7 @@ declare_rule!(LineLength);
 - **Metadaten (`Meta`):** ID wie in abaplint, Titel, Gruppe (`Group`, wie im [Regelkatalog](docs/rules/abaplint-catalog.md): Syntax, Styleguide, Naming, Whitespace, …), Tags (`single_file`, `quickfix`, `styleguide`, `whitespace`), Standard-Schweregrad, Beschreibung, schlechtes und gutes Beispiel, Pragma und Pseudo-Kommentar zur Unterdrückung, Beschreibung der Optionen.
 - **Optionen:** die Felder der Struktur, `serde` mit Standardwerten; Schlüssel in `snake_case`. Unbekannte Optionen sind ein Fehler. `RuleEntry::defaults` liefert die Standardwerte für Doku und `kirigami rules`.
 - **Interessen (`Interests`):** ABAP-Knotenarten (`check_node`), jede ABAP-Anweisung mit Kettenteilen einzeln (`check_statement`), jede ABAP-Datei einmal (`check_abap`), jede CDS-Quelle (`check_cds`) oder jede Datei, auch unlesbare und Metadaten (`check_file`).
-- **Kontext (`Context`):** die Datei (Pfad, abapGit-Name, normalisierter Text, Zeilenindex, geparster Baum oder Lesefehler, ob die Bytes mit einem UTF-8-BOM begannen), die Registry, die Einstellungen des Laufs (Sprachversion, ABAP Cloud, Fehler-Namensraum). Befunde meldet die Regel über `cx.report(span, meldung)` bzw. `cx.report_with_fix`; `cx.report_in(datei, …)` meldet in einer anderen Datei desselben Laufs (etwa eine fehlende Methode in `locals_imp`).
+- **Kontext (`Context`):** die Datei (Pfad, abapGit-Name, normalisierter Text, Zeilenindex, geparster Baum oder Lesefehler, ob die Bytes mit einem UTF-8-BOM begannen), die Registry, die Einstellungen des Laufs (Sprachversion, ABAP Cloud, Fehler-Namensraum). Befunde meldet die Regel über `cx.report(span, meldung)` bzw. `cx.report_with_fix`; `cx.report_in(datei, …)` meldet in einer anderen Datei desselben Laufs (etwa eine fehlende Methode in `locals_imp`). Regeln, deren Optionen den Schweregrad einzelner Befunde wählen, setzen ihn mit `cx.set_last_severity` (etwa `xml_consistency` für Textlängen); sonst gilt der konfigurierte Schweregrad der Regel. Metadaten liest `kirigami_semantic::xml::parse` als Elementbaum (ohne Attribute, Entitäten aufgelöst) und meldet, was nicht wohlgeformt ist.
 - **Fix (optional):** Titel für Quickfix-Menüs, Textänderungen und ob er ohne Prüfung angewendet werden darf (`safe`).
 - **Hilfen (`util`):** Bereiche von Knoten, Tokens und Anweisungen wie abaplint sie meldet (Anweisung eines Kettensatzes ab dem Kettenkopf), Schlüsselwörter suchen.
 
@@ -191,7 +191,7 @@ Eine neue Regel braucht nur ihre Datei, ihren Eintrag in den Profilen, ihre Fixt
 ## 7. Befunde und Fixes
 
 ```text
-Finding    { rule, span, message, fix: Option<Fix> }                    # Regel → Engine
+Finding    { rule, span, message, fix: Option<Fix>, severity: Option<Severity> }                    # Regel → Engine
 Diagnostic { rule, severity, file, span, start, end, message, fix }    # Engine → Reporter
 Fix        { title, edits: Vec<TextEdit>, safe: bool }
 TextEdit   { span, replacement }
