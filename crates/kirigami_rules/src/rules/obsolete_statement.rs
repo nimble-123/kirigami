@@ -295,7 +295,9 @@ impl ObsoleteStatement {
                 _ => node
                     .children()
                     .filter(|n| n.kind() == K::Declaration)
-                    .find_map(|d| direct_word(&d, "OCCURS")),
+                    .find_map(|d| direct_word(&d, "OCCURS"))
+                    // not a component named `occurs`
+                    .filter(|t| t.kind() == K::Keyword),
             };
             if let Some(t) = occurs {
                 cx.report(token_span(&t), "OCCURS is obsolete");

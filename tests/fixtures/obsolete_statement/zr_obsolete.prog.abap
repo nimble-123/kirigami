@@ -54,3 +54,6 @@ SORT itab BY <fs>.
 DATA BEGIN OF COMMON PART cp.
 DATA y TYPE i.
 DATA END OF COMMON PART cp.
+TYPES: BEGIN OF ty_progdir,
+         occurs TYPE i,
+       END OF ty_progdir.

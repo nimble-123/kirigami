@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/method_length/zcl_amdp.clas.abap
+---
+13:3-13:16 method_length Empty METHOD

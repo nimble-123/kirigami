@@ -17,3 +17,7 @@ input_file: tests/fixtures/avoid_use/zr_avoid.prog.abap
     +lv = lines( lt ).
 13:1-13:28 avoid_use Avoid use of EXPORT TO MEMORY
 14:1-14:13 avoid_use Avoid use of TEST-SEAM
+17:1-17:36 avoid_use Avoid use of DESCRIBE LINES, use lines() instead
+  fix (safe): Use lines( )
+    -DESCRIBE TABLE lt LINES ls_s-count.
+    +ls_s-count = lines( lt ).

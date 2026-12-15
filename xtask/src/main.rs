@@ -25,9 +25,11 @@ const USAGE: &str = "usage: cargo xtask <corpus|parity|bench> … [options]
                           and time per rule
   corpus fix              apply the safe fixes of profile `all` in memory: a second fix
                           changes nothing
-  parity [--path <dir>]   compare the findings with the pinned abaplint (tools/parity) on
-                          the corpus, or on the project in <dir>; differences must be
-                          explained in corpus/parity-exceptions.toml
+  parity [--path <dir>] [--profile clean|all]
+                          compare the findings with the pinned abaplint (tools/parity) on
+                          the corpus, or on the project in <dir>, with the profile clean
+                          and with every rule at abaplint's defaults; differences must
+                          be explained in corpus/parity-exceptions.toml
   bench [--path <dir>] [--no-abaplint] [--strict] [--write-baseline]
                           measure the corpus, the editor case and memory against
                           NFR-01 and corpus/bench-baseline.toml; --strict fails on a
@@ -61,8 +63,12 @@ fn main() -> ExitCode {
         ["corpus", "parse", "--list"] => corpus::parse(true),
         ["corpus", "lint"] => corpus::lint(),
         ["corpus", "fix"] => corpus::fix(),
-        ["parity"] => parity::run(None),
-        ["parity", "--path", dir] => parity::run(Some(dir)),
+        ["parity"] => parity::run(None, None),
+        ["parity", "--path", dir] => parity::run(Some(dir), None),
+        ["parity", "--profile", p] if parity::PROFILES.contains(p) => parity::run(None, Some(p)),
+        ["parity", "--path", dir, "--profile", p] if parity::PROFILES.contains(p) => {
+            parity::run(Some(dir), Some(p))
+        }
         ["bench", rest @ ..] => bench_options(rest).and_then(bench::run),
         _ => {
             eprintln!("{USAGE}");
