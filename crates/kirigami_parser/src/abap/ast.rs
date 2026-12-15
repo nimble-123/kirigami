@@ -260,14 +260,18 @@ impl Statement {
     }
 
     /// The pragmas (`##NEEDED`) of the statement; with a chain, also those
-    /// of its head.
+    /// of its head. A pragma standing before the statement, after the end
+    /// of the previous one, belongs to it as well (for a chain, to its first
+    /// part), as in abaplint.
     pub fn pragmas(&self) -> Vec<SyntaxToken> {
-        let mut out: Vec<SyntaxToken> = self
-            .head()
-            .into_iter()
-            .flat_map(|h| tokens_of(&h))
-            .filter(|t| t.kind() == K::Pragma)
-            .collect();
+        let mut out = self.leading_pragmas();
+        out.extend(
+            self.head()
+                .into_iter()
+                .flat_map(|h| tokens_of(&h))
+                .filter(|t| t.kind() == K::Pragma)
+                .collect::<Vec<_>>(),
+        );
         // a pragma between the head and the colon (`DATA ##NEEDED: a, b.`)
         if let Some(chain) = self.chain() {
             out.extend(
@@ -293,6 +297,34 @@ impl Statement {
                 next = e.next_sibling_or_token();
             }
         }
+        out
+    }
+
+    fn leading_pragmas(&self) -> Vec<SyntaxToken> {
+        // `##NO_TEXT.` alone: the pragma is all of the empty statement
+        if self.0.kind() == K::EmptyStmt {
+            return Vec::new();
+        }
+        let start = match self.chain() {
+            Some(chain) => {
+                if chain.parts().next().is_some_and(|p| p.0 != self.0) {
+                    return Vec::new();
+                }
+                chain.syntax().clone()
+            }
+            None => self.0.clone(),
+        };
+        let mut out = Vec::new();
+        let mut prev = start.first_token().and_then(|t| t.prev_token());
+        while let Some(t) = prev {
+            if t.kind() == K::Pragma {
+                out.push(t.clone());
+            } else if !t.kind().is_trivia() {
+                break;
+            }
+            prev = t.prev_token();
+        }
+        out.reverse();
         out
     }
 

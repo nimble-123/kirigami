@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/reduce_string_templates/zrs2.prog.abap
+---
+4:9-4:14 reduce_string_templates Constant string in text template, reduce

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/omit_preceding_zeros/zoz2.prog.abap
+---
+no findings

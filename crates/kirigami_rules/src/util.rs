@@ -723,10 +723,21 @@ pub fn write_targets(stmt: &Statement) -> Vec<SyntaxNode> {
         for e in parent.children_with_tokens() {
             match e {
                 rowan::NodeOrToken::Token(t) if t.kind() == K::Keyword => {
-                    keyword = t.text().to_ascii_uppercase();
+                    let previous = std::mem::replace(&mut keyword, t.text().to_ascii_uppercase());
                     after = match keyword.as_str() {
                         "INTO" | "LINES" => true,
-                        "TO" => stmt_kind != K::AssignStmt,
+                        // not the bound of `FROM a TO b`, `UP TO`, or
+                        // `DEFAULT a TO b`
+                        "TO" => {
+                            !matches!(
+                                stmt_kind,
+                                K::AssignStmt
+                                    | K::LoopStmt
+                                    | K::DeleteInternalStmt
+                                    | K::SelectOptionsStmt
+                                    | K::ParametersStmt
+                            ) && !matches!(previous.as_str(), "FROM" | "UP")
+                        }
                         _ => false,
                     };
                 }

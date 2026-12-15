@@ -43,6 +43,8 @@ fn is_constant_string(node: &SyntaxNode) -> bool {
         && node
             .first_token()
             .is_some_and(|t| matches!(t.kind(), K::CharLiteral | K::StringLiteral))
+        // a text symbol `'...'(001)` is no constant string
+        && !node.children_with_tokens().any(|e| e.kind() == K::LParen)
 }
 
 impl Rule for ReduceStringTemplates {

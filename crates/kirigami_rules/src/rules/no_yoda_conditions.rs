@@ -6,7 +6,7 @@ use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule}
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxKind as K;
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
-use kirigami_parser::abap::SyntaxElement;
+use kirigami_parser::abap::{SyntaxElement, SyntaxNode};
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -32,6 +32,22 @@ static META: Meta = Meta {
 #[serde(default, deny_unknown_fields)]
 pub struct NoYodaConditions {
     pub only_constants: bool,
+}
+
+/// The argument of `boolc( a = b )`, `boolx` or `xsdbool`, which the
+/// parser reads as a named argument: a condition for abaplint.
+fn is_builtin_condition(node: &SyntaxNode) -> bool {
+    if node.kind() != K::NamedArg {
+        return false;
+    }
+    let Some(list) = node.parent().filter(|p| p.kind() == K::ArgList) else { return false };
+    if list.children().filter(|c| c.kind() == K::NamedArg).count() != 1 {
+        return false;
+    }
+    list.parent()
+        .filter(|p| p.kind() == K::PathExpr)
+        .and_then(|p| p.first_token())
+        .is_some_and(|t| ["BOOLC", "BOOLX", "XSDBOOL"].contains(&t.text().to_ascii_uppercase().as_str()))
 }
 
 fn is_constant(e: &SyntaxElement) -> bool {
@@ -97,7 +113,11 @@ impl Rule for NoYodaConditions {
             return;
         }
         let mut out = Vec::new();
-        for cmp in file.syntax().descendants().filter(|n| n.kind() == K::ComparisonExpr) {
+        for cmp in file
+            .syntax()
+            .descendants()
+            .filter(|n| n.kind() == K::ComparisonExpr || is_builtin_condition(n))
+        {
             // abaplint looks only at the outermost comparisons
             let nested = cmp
                 .ancestors()
@@ -115,7 +135,7 @@ impl Rule for NoYodaConditions {
                 continue;
             }
             let operator = op.text().to_ascii_uppercase();
-            if matches!(operator.as_str(), "CP" | "NP" | "CS" | "NS" | "CA" | "NA" | "CO" | "CN") {
+            if matches!(operator.as_str(), "IN" | "CP" | "NP" | "CS" | "NS" | "CA" | "NA" | "CO" | "CN") {
                 continue;
             }
             let report = if self.only_constants {

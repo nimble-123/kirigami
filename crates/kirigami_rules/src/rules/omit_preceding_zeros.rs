@@ -27,6 +27,17 @@ static META: Meta = Meta {
 #[serde(default, deny_unknown_fields)]
 pub struct OmitPrecedingZeros {}
 
+fn prev_significant(token: &kirigami_parser::abap::SyntaxToken) -> Option<kirigami_parser::abap::SyntaxToken> {
+    let mut t = token.prev_token();
+    while let Some(p) = t {
+        if !p.kind().is_trivia() {
+            return Some(p);
+        }
+        t = p.prev_token();
+    }
+    None
+}
+
 impl Rule for OmitPrecedingZeros {
     fn meta(&self) -> &'static Meta {
         &META
@@ -54,6 +65,8 @@ impl Rule for OmitPrecedingZeros {
                     || text.len() < 2
                     || !text.starts_with('0')
                     || token.parent().is_some_and(|p| p.kind() == K::OffsetLength)
+                    // a component like the key of `TEXT-001`
+                    || prev_significant(&token).is_some_and(|t| t.kind() == K::Dash)
                 {
                     continue;
                 }
