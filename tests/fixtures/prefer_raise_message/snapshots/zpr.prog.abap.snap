@@ -1,0 +1,13 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_raise_message/zpr.prog.abap
+---
+3:3-4:36 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, zcx_error raised with parameter TEXT
+5:3-5:59 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, zcx_error raised with parameter TEXT
+6:3-6:79 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, zcx_error raised with parameter TEXT
+7:3-7:75 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, zcx_error raised with parameter TEXT
+8:3-8:57 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, zcx_error raised with parameter TEXT
+13:3-13:68 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, zcx_error raised with parameter TEXTID
+14:3-14:60 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, zcx_error raised with parameter TEXTID
+18:3-18:65 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, zcx_other raised with parameter TEXT
+19:3-19:52 prefer_raise_message Prefer RAISE EXCEPTION with MESSAGE, # raised with parameter TEXTID

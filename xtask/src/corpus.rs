@@ -503,13 +503,13 @@ pub fn lint() -> Result<(), String> {
 
 /// `corpus fix`: applies the safe fixes of profile `all` to each repository
 /// in memory and checks that a second `fix` changes nothing (QS-7).
-/// The limit of keyword_case is lifted: it would leave findings for a
+/// The limits of keyword_case and unnecessary_chaining are lifted: they would leave findings for a
 /// second run.
 pub fn fix() -> Result<(), String> {
-    // keyword_case stops after a number of findings per file, so a file
+    // both rules stop after a number of findings per file, so a file
     // with more would need more runs; without the limit one run fixes all.
     let config = Config::from_toml(
-        "extends = \"all\"\n[rules.keyword_case]\nmax_issues_per_file = 1000000\n",
+        "extends = \"all\"\n[rules.keyword_case]\nmax_issues_per_file = 1000000\n[rules.unnecessary_chaining]\nmax_issues_per_file = 1000000\n",
         root(),
     )
     .map_err(|e| e.to_string())?;

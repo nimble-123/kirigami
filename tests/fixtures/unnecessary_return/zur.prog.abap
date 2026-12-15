@@ -1,0 +1,34 @@
+REPORT zur.
+FORM hello1.
+  WRITE 'world'.
+  RETURN.
+ENDFORM.
+FORM foo.
+  IF 1 = 2.
+    RETURN.
+  ENDIF.
+ENDFORM.
+FORM empty.
+  RETURN.
+ENDFORM.
+FORM commented.
+  RETURN.
+  " done
+ENDFORM.
+FORM nested.
+  IF 1 = 2.
+    WRITE 'a'.
+  ELSE.
+    RETURN.
+  ENDIF.
+ENDFORM.
+CLASS lcl DEFINITION.
+  PUBLIC SECTION.
+    METHODS m RETURNING VALUE(r) TYPE i.
+ENDCLASS.
+CLASS lcl IMPLEMENTATION.
+  METHOD m.
+    r = 1.
+    RETURN.
+  ENDMETHOD.
+ENDCLASS.

@@ -1,0 +1,29 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/pragma_style/zpl.prog.abap
+---
+3:12-3:21 pragma_style Place pragma at end of statement
+4:20-4:29 pragma_style Lower case pragmas
+  fix (safe): Change the case
+    -DATA field2 TYPE i ##NO_TEXT.
+    +DATA field2 TYPE i ##no_text.
+6:10-6:18 pragma_style Lower case pragmas
+  fix (safe): Change the case
+    -DATA foo ##Needed.
+    +DATA foo ##needed.
+8:10-8:18 pragma_style Lower case pragmas
+  fix (safe): Change the case
+    -DATA sdf ##NEEDED.
+    +DATA sdf ##needed.
+9:6-9:14 pragma_style Place pragma at end of statement
+9:6-9:14 pragma_style Place pragma at end of statement
+10:30-10:38 pragma_style Place pragma at end of statement
+11:7-11:16 pragma_style Place pragma at end of statement
+11:21-11:28 pragma_style Lower case pragmas
+  fix (safe): Change the case
+    -WRITE ##no_text 'a' ##Other.
+    +WRITE ##no_text 'a' ##other.
+12:11-12:20 pragma_style Lower case pragmas
+  fix (safe): Change the case
+    -WRITE 'b' ##NO_TEXT ##needed.
+    +WRITE 'b' ##no_text ##needed.

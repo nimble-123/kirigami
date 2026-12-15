@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/forbidden_addition/zfa3.prog.abap
+---
+6:20-6:27 forbidden_addition Addition "CASTING" is forbidden: type the field symbol instead
+7:24-7:31 forbidden_addition Addition "CASTING" is forbidden: type the field symbol instead
+10:23-10:29 forbidden_addition Addition "VALUE(" is forbidden in "MethodDef"
+10:39-10:45 forbidden_addition Addition "VALUE(" is forbidden in "MethodDef"

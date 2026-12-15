@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/forbidden_addition/zfa2.prog.abap
+---
+4:18-4:32 forbidden_addition Addition "DEFAULT IGNORE" is forbidden in "MethodDef"
+5:18-5:30 forbidden_addition Addition "DEFAULT FAIL" is forbidden in "MethodDef"
+8:18-8:35 forbidden_addition Addition "RAISING RESUMABLE" is forbidden in "MethodDef"
+10:18-10:27 forbidden_addition Addition "FOR EVENT" is forbidden in "MethodDef"
+12:18-12:33 forbidden_addition Addition "CHANGING VALUE(" is forbidden in "MethodDef"

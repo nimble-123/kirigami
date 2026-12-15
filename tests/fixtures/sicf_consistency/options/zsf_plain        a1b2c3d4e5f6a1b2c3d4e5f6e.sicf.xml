@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_SICF" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <URL>/sap/bc/zsf_plain        a1b2c3d4e5f6a1b2c3d4e5f6e/</URL>
+   <ICFSERVICE>
+    <ICF_NAME>ZSF_PLAIN        A1B2C3D4E5F6A1B2C3D4E5F6E</ICF_NAME>
+   </ICFSERVICE>
+   <ICFHANDLER_TABLE>
+    <ICFHANDLER>
+     <ICF_NAME>ZSF_PLAIN        A1B2C3D4E5F6A1B2C3D4E5F6E</ICF_NAME>
+     <ICFORDER>01</ICFORDER>
+     <ICFTYP>A</ICFTYP>
+     <ICFHANDLER>ZCL_SF_PLAIN</ICFHANDLER>
+    </ICFHANDLER>
+   </ICFHANDLER_TABLE>
+  </asx:values>
+ </asx:abap>
+</abapGit>

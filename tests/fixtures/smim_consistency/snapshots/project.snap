@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+0b9be95a76f11d38e10000000adc9961.smim.xml 1:1-1:1 smim_consistency Parent folder "/foobar/server/hello" not found
+0b9be95a76f11d38e10000000adc9966.smim.xml 1:1-1:1 smim_consistency Parent folder "/notfolder" not found

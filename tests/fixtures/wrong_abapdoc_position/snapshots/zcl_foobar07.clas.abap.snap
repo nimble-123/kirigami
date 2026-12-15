@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/wrong_abapdoc_position/zcl_foobar07.clas.abap
+---
+7:11-7:27 wrong_abapdoc_position ABAP Doc inside statement, move it in front of the chained declaration

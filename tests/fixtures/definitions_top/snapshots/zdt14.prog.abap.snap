@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/definitions_top/zdt14.prog.abap
+---
+4:3-4:24 definitions_top Reorder definitions to top of routine

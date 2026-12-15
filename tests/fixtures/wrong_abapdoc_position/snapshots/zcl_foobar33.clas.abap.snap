@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/wrong_abapdoc_position/zcl_foobar33.clas.abap
+---
+1:1-1:17 wrong_abapdoc_position No ABAP Doc comments are possible for DEFERRED or LOCAL FRIENDS, use a normal comment

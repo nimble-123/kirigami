@@ -1,0 +1,2 @@
+PARAMETERS p_inc2 TYPE i.
+PARAMETERS p_one2 TYPE i.

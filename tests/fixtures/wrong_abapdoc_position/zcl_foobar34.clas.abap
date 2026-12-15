@@ -1,0 +1,7 @@
+" the test class
+CLASS ltcl_foo DEFINITION DEFERRED.
+"! the class
+CLASS zcl_foobar34 DEFINITION PUBLIC.
+ENDCLASS.
+CLASS zcl_foobar34 IMPLEMENTATION.
+ENDCLASS.

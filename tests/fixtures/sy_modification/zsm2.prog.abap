@@ -1,0 +1,10 @@
+REPORT zsm2.
+DATA lt TYPE STANDARD TABLE OF i.
+DATA lt2 TYPE STANDARD TABLE OF i.
+DATA w TYPE d.
+SELECT-OPTIONS s FOR w DEFAULT sy-datum TO sy-datum.
+DELETE lt TO sy-tabix.
+LOOP AT lt INTO DATA(x) FROM 1 TO sy-tabix.
+ENDLOOP.
+APPEND LINES OF lt FROM 1 TO sy-tabix TO lt2.
+MOVE 1 TO sy-subrc.

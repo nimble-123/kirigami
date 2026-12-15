@@ -1,0 +1,29 @@
+REPORT zcte.
+DATA lv TYPE string.
+INCLUDE zcte_inc.
+PARAMETERS p TYPE c LENGTH 10 DEFAULT text-002.
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE text-003.
+SELECTION-SCREEN COMMENT /1(30) text-001 FOR FIELD p.
+SELECTION-SCREEN PUSHBUTTON 2(10) text-004 USER-COMMAND text-005.
+SELECTION-SCREEN END OF BLOCK b1.
+START-OF-SELECTION.
+  WRITE TEXT-001.
+  WRITE TEXT-009.
+  WRITE text-abc.
+  WRITE 'sdfsd'(003).
+  WRITE 'hello world 1'(001).
+  WRITE 'hello world 2'(001).
+  WRITE `hello world 1`(001).
+  WRITE '''Editor Lock'' is set.'(111).
+  lv = text-007.
+  lv = 'x'(008).
+  CONCATENATE text-006 lv INTO lv.
+  MESSAGE text-010 TYPE 'I'.
+  lv = |{ text-011 }|.
+  IF lv = text-012.
+  ENDIF.
+  CALL METHOD cl_demo=>show EXPORTING iv = text-013.
+PARAMETERS p2 TYPE c LENGTH 10 DEFAULT 'a'(022).
+SELECT-OPTIONS s FOR lv DEFAULT text-023.
+CONSTANTS c TYPE string VALUE text-024.
+DATA d TYPE string VALUE 'x'(025).

@@ -1,0 +1,22 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unnecessary_pragma/zup.prog.abap
+---
+12:7-12:14 unnecessary_pragma NO_HANDLER pragma or pseudo comment can be removed
+21:7-21:17 unnecessary_pragma NO_HANDLER pragma or pseudo comment can be removed
+26:46-26:54 unnecessary_pragma There is no data definition, NEEDED can be removed
+  fix (safe): Remove the pragma
+    -  MESSAGE w125(zbar) WITH c_foo INTO message ##NEEDED ##NO_TEXT.
+    +  MESSAGE w125(zbar) WITH c_foo INTO message  ##NO_TEXT.
+26:55-26:64 unnecessary_pragma There is no text, NO_TEXT can be removed
+  fix (safe): Remove the pragma
+    -  MESSAGE w125(zbar) WITH c_foo INTO message ##NEEDED ##NO_TEXT.
+    +  MESSAGE w125(zbar) WITH c_foo INTO message ##NEEDED .
+29:47-29:57 unnecessary_pragma SUBRC_OK can be removed as sy-subrc is checked
+  fix (safe): Remove the pragma
+    -  SELECT SINGLE * FROM tadir INTO @DATA(sdfs) ##SUBRC_OK.
+    +  SELECT SINGLE * FROM tadir INTO @DATA(sdfs) .
+36:12-36:20 unnecessary_pragma There is no data definition, NEEDED can be removed
+  fix (safe): Remove the pragma
+    -  WRITE lv ##NEEDED.
+    +  WRITE lv .

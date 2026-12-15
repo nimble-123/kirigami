@@ -1,0 +1,14 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/definitions_top/zdtfix5.prog.abap
+---
+4:3-4:24 definitions_top Reorder definitions to top of routine
+  fix (safe): Move the definitions to the top
+    -  WRITE 'moo'.
+    -  DATA: BEGIN OF ls_foo,
+    -          bar TYPE i,
+    -        END OF ls_foo.
+    +DATA BEGIN OF ls_foo.
+    +DATA bar TYPE i.
+    +DATA END OF ls_foo.
+    +  WRITE 'moo'.

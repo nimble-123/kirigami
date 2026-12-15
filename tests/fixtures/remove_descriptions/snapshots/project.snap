@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_rd_plain.clas.xml 1:1-1:1 remove_descriptions Remove description for GO_PERSIST
+zcl_rd_plain.clas.xml 1:1-1:1 remove_descriptions Remove description for RUN
+zcl_rd_plain.clas.xml 1:1-1:1 remove_descriptions Remove description for RUN/IV_A
+zcx_rd_error.clas.xml 1:1-1:1 remove_descriptions Remove description for GO_PERSIST
+zcx_rd_error.clas.xml 1:1-1:1 remove_descriptions Remove description for RUN
+zcx_rd_error.clas.xml 1:1-1:1 remove_descriptions Remove description for RUN/IV_A
+zif_rd.intf.xml 1:1-1:1 remove_descriptions Remove description for GO_PERSIST
+zif_rd.intf.xml 1:1-1:1 remove_descriptions Remove description for RUN
+zif_rd.intf.xml 1:1-1:1 remove_descriptions Remove description for RUN/IV_A

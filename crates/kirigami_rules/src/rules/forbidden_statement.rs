@@ -34,7 +34,7 @@ pub struct ForbiddenStatement {
     pub statements: Vec<String>,
 }
 
-fn normalize(name: &str) -> String {
+pub(crate) fn normalize(name: &str) -> String {
     name.chars()
         .filter(|c| !c.is_whitespace() && *c != '_' && *c != '-')
         .collect::<String>()
@@ -57,18 +57,23 @@ const ALIASES: &[(&str, &[&str])] = &[
     ("event", &["events"]),
 ];
 
+/// Whether an abaplint statement name (normalized) names the statement kind.
+pub(crate) fn names_kind(entry: &str, kind: K) -> bool {
+    let debug = format!("{kind:?}");
+    let name = normalize(debug.strip_suffix("Stmt").unwrap_or(&debug));
+    entry == name
+        || ALIASES
+            .iter()
+            .any(|(alias, kinds)| *alias == entry && kinds.contains(&name.as_str()))
+}
+
 impl ForbiddenStatement {
     /// The configured spelling that forbids the statement kind, if any.
     fn forbidden(&self, kind: K) -> Option<&str> {
-        let debug = format!("{kind:?}");
-        let name = normalize(debug.strip_suffix("Stmt").unwrap_or(&debug));
-        self.statements.iter().map(String::as_str).find(|entry| {
-            let entry = normalize(entry);
-            entry == name
-                || ALIASES
-                    .iter()
-                    .any(|(alias, kinds)| *alias == entry && kinds.contains(&name.as_str()))
-        })
+        self.statements
+            .iter()
+            .map(String::as_str)
+            .find(|entry| names_kind(&normalize(entry), kind))
     }
 }
 

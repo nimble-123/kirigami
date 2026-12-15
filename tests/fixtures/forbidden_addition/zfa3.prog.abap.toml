@@ -1,0 +1,1 @@
+additions = [{ statement = "*", addition = "CASTING", reason = "type the field symbol instead" }, { statement = "*", addition = "EVENTS" }, { statement = "MethodDef", addition = "VALUE(" }]

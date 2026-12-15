@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/pragma_style/zps2.prog.abap
+---
+4:3-4:12 pragma_style Place pragma at end of statement

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zidoc_a.idoc.xml 1:1-1:1 release_idoc Idoc type/segement status must be set to released
+ztabl_a.tabl.xml 1:1-1:1 release_idoc Idoc type/segement status must be set to released

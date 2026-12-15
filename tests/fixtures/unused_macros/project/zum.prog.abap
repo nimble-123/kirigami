@@ -1,0 +1,25 @@
+REPORT zum.
+DEFINE m1.
+  WRITE &1.
+  m2 &1.
+END-OF-DEFINITION.
+DEFINE m2.
+  WRITE &1.
+END-OF-DEFINITION.
+DEFINE m3.
+  m4 &1.
+END-OF-DEFINITION.
+DEFINE m4.
+  WRITE &1.
+END-OF-DEFINITION.
+DEFINE ins-lg.
+  WRITE 'x'.
+END-OF-DEFINITION.
+DEFINE clear_it.
+  CLEAR &1.
+END-OF-DEFINITION.
+INCLUDE zum_inc.
+START-OF-SELECTION.
+  m1 'a'.
+  clear_it: a, b.
+  inc_used 'x'.

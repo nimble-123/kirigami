@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/no_aliases/zw1.prog.abap
+---
+4:13-4:16 no_aliases Do not use ALIASES
+6:13-6:16 no_aliases Do not use ALIASES
+10:11-10:14 no_aliases Do not use ALIASES

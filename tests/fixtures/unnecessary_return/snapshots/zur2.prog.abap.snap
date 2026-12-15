@@ -1,0 +1,16 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unnecessary_return/zur2.prog.abap
+---
+4:3-4:10 unnecessary_return Unnecessary RETURN
+  fix (safe): Remove RETURN
+    -  RETURN.
+8:5-8:12 unnecessary_return Unnecessary RETURN
+  fix (safe): Remove RETURN
+    -    RETURN.
+22:5-22:12 unnecessary_return Unnecessary RETURN
+  fix (safe): Remove RETURN
+    -    RETURN.
+32:5-32:12 unnecessary_return Unnecessary RETURN
+  fix (safe): Remove RETURN
+    -    RETURN.

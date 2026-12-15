@@ -1,0 +1,6 @@
+REPORT zuc3.
+DATA: v1 TYPE i.
+DATA: v2 TYPE i.
+DATA: v3 TYPE i.
+DATA: v4 TYPE i.
+DATA: v5 TYPE i.

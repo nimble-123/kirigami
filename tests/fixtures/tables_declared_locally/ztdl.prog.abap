@@ -1,0 +1,14 @@
+REPORT ztdl.
+TABLES t000.
+FORM foo.
+  TABLES t100.
+  TABLES t001.
+ENDFORM.
+FORM bar.
+  IF 1 = 1.
+    TABLES t002.
+  ENDIF.
+ENDFORM.
+FORM baz.
+  WRITE 'a'.
+ENDFORM.

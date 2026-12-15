@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/wrong_abapdoc_position/zif_foobar32.intf.abap
+---
+2:3-2:25 wrong_abapdoc_position No ABAP Doc comments are possible for INTERFACES, use a normal comment

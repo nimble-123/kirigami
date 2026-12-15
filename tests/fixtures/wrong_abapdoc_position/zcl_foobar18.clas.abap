@@ -1,0 +1,10 @@
+CLASS zcl_foobar18 DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    "! what it answers
+
+    METHODS run.
+ENDCLASS.
+CLASS zcl_foobar18 IMPLEMENTATION.
+  METHOD run.
+  ENDMETHOD.
+ENDCLASS.

@@ -1,0 +1,8 @@
+CLASS zcl_foobar28 DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    "! documentation
+    ##NEEDED
+    DATA mv_foo TYPE i.
+ENDCLASS.
+CLASS zcl_foobar28 IMPLEMENTATION.
+ENDCLASS.

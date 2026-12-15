@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/loop_target_misuse/zli05.prog.abap
+---
+10:5-10:41 loop_target_misuse READ TABLE ... INTO <lv_a> overwrites the row the field symbol points to, use ASSIGNING

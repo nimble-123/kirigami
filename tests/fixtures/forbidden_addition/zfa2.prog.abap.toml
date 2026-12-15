@@ -1,0 +1,1 @@
+additions = [{ statement = "MethodDef", addition = "DEFAULT IGNORE" }, { statement = "MethodDef", addition = "DEFAULT FAIL" }, { statement = "MethodDef", addition = "RAISING RESUMABLE" }, { statement = "MethodDef", addition = "FOR EVENT" }, { statement = "MethodDef", addition = "CHANGING VALUE(" }]

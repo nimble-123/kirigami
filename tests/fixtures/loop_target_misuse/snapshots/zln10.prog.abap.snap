@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/loop_target_misuse/zln10.prog.abap
+---
+15:5-15:30 loop_target_misuse Inner LOOP reuses LS_ROW, the target of the enclosing LOOP, which is used after the inner ENDLOOP and then holds a row of the inner table

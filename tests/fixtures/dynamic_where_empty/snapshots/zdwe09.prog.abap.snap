@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/dynamic_where_empty/zdwe09.prog.abap
+---
+9:29-9:37 dynamic_where_empty Dynamic WHERE (lv_where) can be empty here, the statement then works on every row

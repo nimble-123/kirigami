@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/no_exclamation_escape/zw1.prog.abap
+---
+7:25-7:28 no_exclamation_escape Do not use exclamation mark to escape identifiers
+  fix (safe): Remove the exclamation mark
+    -    METHODS m IMPORTING !iv TYPE i !value TYPE i.
+    +    METHODS m IMPORTING iv TYPE i !value TYPE i.

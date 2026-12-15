@@ -1,0 +1,14 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/reduce_string_templates/zrs.prog.abap
+---
+5:12-5:17 reduce_string_templates Nested string templates, reduce
+6:12-6:17 reduce_string_templates Constant string in text template, reduce
+7:12-7:17 reduce_string_templates Constant string in text template, reduce
+8:17-8:19 reduce_string_templates Reduce template, remove "&&"
+9:17-9:19 reduce_string_templates Reduce template, remove "&&"
+14:13-14:16 reduce_string_templates Nested string templates, reduce
+14:28-14:31 reduce_string_templates Constant string in text template, reduce
+18:13-18:15 reduce_string_templates Reduce template, remove "&&"
+19:13-19:15 reduce_string_templates Reduce template, remove "&&"
+20:12-20:15 reduce_string_templates Nested string templates, reduce

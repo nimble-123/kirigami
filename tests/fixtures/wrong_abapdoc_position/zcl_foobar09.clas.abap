@@ -1,0 +1,7 @@
+CLASS zcl_foobar09 DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    DATA mv_foo TYPE i.
+    "! documentation
+ENDCLASS.
+CLASS zcl_foobar09 IMPLEMENTATION.
+ENDCLASS.

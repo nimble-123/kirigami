@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/sy_read_restriction/zcl_srr.clas.abap
+---
+9:10-9:12 sy_read_restriction SY field "SY-DATUM" cannot be read in language version Cloud
+12:25-12:27 sy_read_restriction SY field "SY-TCODE" cannot be read in language version Cloud
+14:25-14:27 sy_read_restriction SY field "SY-HOST" cannot be read in language version Cloud

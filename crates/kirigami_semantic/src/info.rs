@@ -294,6 +294,59 @@ pub struct FileInfo {
     pub with_unit_tests: bool,
     /// The function modules of a function group (`FUNCTIONS`).
     pub function_modules: Vec<FunctionModule>,
+    /// The keys of the selection texts of a program (`TPOOL` entries with
+    /// `ID` `S`), in upper case.
+    pub selection_texts: Vec<String>,
+    /// The text symbols of a program, class or function group (`TPOOL`
+    /// entries with `ID` `I`): key in upper case and text.
+    pub text_symbols: Vec<(String, String)>,
+    /// The URL of a MIME object (`SMIM`, `URL`), as written.
+    pub mime_url: Option<String>,
+    /// The MIME object is a folder (`<FOLDER>X</FOLDER>`).
+    pub mime_folder: bool,
+    /// The macros the ABAP source defines, in order.
+    pub macros: Vec<MacroDef>,
+    /// The names of what the statements of the source may call as macros
+    /// (macro calls and unknown statements), in upper case.
+    pub macro_calls: Vec<String>,
+}
+
+/// A macro definition (`DEFINE`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct MacroDef {
+    /// In upper case.
+    pub name: String,
+    /// The first words of the statements of the body, in upper case: what
+    /// the body may call as macros.
+    pub calls: Vec<String>,
+}
+
+/// The first words of the statements of a macro body.
+fn body_calls(body: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut start = true;
+    for line in body.lines() {
+        let line = match line.find('"') {
+            Some(i) => &line[..i],
+            None => line,
+        };
+        if line.starts_with('*') {
+            continue;
+        }
+        for word in line.split_whitespace() {
+            if start {
+                let name: String = word
+                    .chars()
+                    .take_while(|c| !matches!(c, ':' | '.' | ',' | '('))
+                    .collect();
+                if !name.is_empty() {
+                    out.push(name.to_uppercase());
+                }
+            }
+            start = word.ends_with('.');
+        }
+    }
+    out
 }
 
 /// A function module as the function group's metadata defines it.
@@ -420,6 +473,39 @@ impl FileInfo {
             class_category: xml_element(text, "CATEGORY").map(str::to_string),
             proxy: xml_element(text, "CLSPROXY").is_some_and(|v| v.chars().count() == 1),
             maintenance_area: xml_element(text, "AREA").map(str::to_ascii_uppercase),
+            mime_url: crate::xml::element(text, "asx:values")
+                .and_then(|v| crate::xml::element(v, "URL"))
+                .map(crate::xml::unescape),
+            mime_folder: crate::xml::element(text, "asx:values")
+                .and_then(|v| crate::xml::element(v, "FOLDER"))
+                .is_some_and(|f| f == "X"),
+            selection_texts: crate::xml::element(text, "TPOOL")
+                .map(|t| {
+                    crate::xml::blocks(t, "item")
+                        .into_iter()
+                        .filter(|i| xml_element(i, "ID") == Some("S"))
+                        .filter_map(|i| xml_element(i, "KEY"))
+                        .map(|k| crate::xml::unescape(k).to_uppercase())
+                        .collect()
+                })
+                .unwrap_or_default(),
+            text_symbols: crate::xml::element(text, "TPOOL")
+                .map(|t| {
+                    crate::xml::blocks(t, "item")
+                        .into_iter()
+                        .filter(|i| {
+                            xml_element(i, "ID").is_some_and(|id| id.eq_ignore_ascii_case("I"))
+                        })
+                        .filter_map(|i| {
+                            let key = xml_element(i, "KEY")?;
+                            let entry = xml_element(i, "ENTRY")
+                                .map(crate::xml::unescape)
+                                .unwrap_or_default();
+                            Some((crate::xml::unescape(key).to_uppercase(), entry.to_string()))
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
             ..FileInfo::default()
         }
     }
@@ -482,6 +568,42 @@ impl FileInfo {
             .filter_map(|stmt| include_ref(&stmt))
             .collect();
         info.first_statement = first_statement(file);
+        for node in file.syntax().descendants() {
+            match node.kind() {
+                K::DefineBlock => {
+                    let name = node
+                        .children()
+                        .find(|n| n.kind() == K::DefineStmt)
+                        .and_then(|d| {
+                            d.children_with_tokens()
+                                .filter_map(|e| e.into_token())
+                                .filter(|t| !t.kind().is_trivia())
+                                .nth(1)
+                        })
+                        .map(|t| t.text().to_uppercase());
+                    let body: String = node
+                        .children_with_tokens()
+                        .filter_map(|e| e.into_token())
+                        .filter(|t| t.kind() == K::Opaque)
+                        .map(|t| t.text().to_string())
+                        .collect();
+                    if let Some(name) = name {
+                        info.macros.push(MacroDef {
+                            name,
+                            calls: body_calls(&body),
+                        });
+                    }
+                }
+                K::MacroCallStmt | K::UnknownStmt => {
+                    if let Some(stmt) = Statement::cast(node.clone())
+                        && let Some(t) = stmt.tokens().first()
+                    {
+                        info.macro_calls.push(t.text().to_uppercase());
+                    }
+                }
+                _ => {}
+            }
+        }
         info
     }
 }

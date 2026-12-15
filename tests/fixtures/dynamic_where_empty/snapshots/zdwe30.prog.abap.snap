@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/dynamic_where_empty/zdwe30.prog.abap
+---
+no findings

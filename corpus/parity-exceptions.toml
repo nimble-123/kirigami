@@ -297,3 +297,11 @@ rule = "identical_contents"
 block_calls_macro = true
 reason = "abaplint vergleicht die Anweisungen expandierter Makros; kirigami vergleicht den Makroaufruf, wie er dasteht."
 issue = 63
+
+[[exception]]
+id = "nrob-consistency-abaplint-silent"
+side = "kirigami"
+rule = "nrob_consistency"
+repo = "abap-platform-rap110"
+path = "src/zrap110sol.nrob.xml"
+reason = "abaplint 2.120.146 verwirft die Befunde der Regel (run gibt eine leere Liste zurück); kirigami meldet die fehlende Domäne wie beschrieben."

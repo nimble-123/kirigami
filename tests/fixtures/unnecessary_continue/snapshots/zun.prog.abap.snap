@@ -1,0 +1,22 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unnecessary_continue/zun.prog.abap
+---
+9:5-9:14 unnecessary_continue Unnecessary CONTINUE, the last statement of the loop body
+  fix (safe): Remove CONTINUE
+    -    CONTINUE.
+14:7-14:16 unnecessary_continue Unnecessary CONTINUE, the last statement of the loop body
+  fix (safe): Remove CONTINUE
+    -      CONTINUE.
+16:7-16:16 unnecessary_continue Unnecessary CONTINUE, the last statement of the loop body
+  fix (safe): Remove CONTINUE
+    -      CONTINUE.
+20:11-20:20 unnecessary_continue Unnecessary CONTINUE, the last statement of the loop body
+  fix (safe): Remove CONTINUE
+    -          CONTINUE.
+22:11-22:20 unnecessary_continue Unnecessary CONTINUE, the last statement of the loop body
+  fix (safe): Remove CONTINUE
+    -          CONTINUE.
+33:5-33:14 unnecessary_continue Unnecessary CONTINUE, the last statement of the loop body
+  fix (safe): Remove CONTINUE
+    -    CONTINUE.

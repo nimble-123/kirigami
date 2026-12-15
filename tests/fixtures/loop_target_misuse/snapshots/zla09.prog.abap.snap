@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/loop_target_misuse/zla09.prog.abap
+---
+18:3-18:23 loop_target_misuse <ls_row> is used after ENDLOOP, it points to the last row, or is not assigned when the loop processed no row

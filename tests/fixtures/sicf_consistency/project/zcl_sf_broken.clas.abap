@@ -1,0 +1,2 @@
+CLASS zcl_sf_broken IMPLEMENTATION.
+ENDCLASS.

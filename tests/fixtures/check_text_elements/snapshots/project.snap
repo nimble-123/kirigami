@@ -1,0 +1,19 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcte.prog.abap 5:58-5:61 check_text_elements Text element "003" not found
+zcte.prog.abap 7:40-7:43 check_text_elements Text element "004" not found
+zcte.prog.abap 7:62-7:65 check_text_elements Text element "005" not found
+zcte.prog.abap 11:14-11:17 check_text_elements Text element "009" not found
+zcte.prog.abap 13:17-13:20 check_text_elements Text element "003" not found
+zcte.prog.abap 15:25-15:28 check_text_elements Text does not match text element
+zcte.prog.abap 18:13-18:16 check_text_elements Text element "007" not found
+zcte.prog.abap 19:12-19:15 check_text_elements Text element "008" not found
+zcte.prog.abap 20:20-20:23 check_text_elements Text element "006" not found
+zcte.prog.abap 21:16-21:19 check_text_elements Text element "010" not found
+zcte.prog.abap 22:16-22:19 check_text_elements Text element "011" not found
+zcte.prog.abap 23:16-23:19 check_text_elements Text element "012" not found
+zcte.prog.abap 25:49-25:52 check_text_elements Text element "013" not found
+zcte.prog.abap 26:44-26:47 check_text_elements Text element "022" not found
+zcte.prog.abap 29:30-29:33 check_text_elements Text element "025" not found
+zcte_inc.prog.abap 2:12-2:15 check_text_elements Text element "030" not found, zcte.prog.abap

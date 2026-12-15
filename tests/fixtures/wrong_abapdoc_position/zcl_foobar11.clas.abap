@@ -1,0 +1,9 @@
+CLASS zcl_foobar11 DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    DATA mv_foo TYPE i.
+    "! documentation
+  PROTECTED SECTION.
+    DATA mv_bar TYPE i.
+ENDCLASS.
+CLASS zcl_foobar11 IMPLEMENTATION.
+ENDCLASS.

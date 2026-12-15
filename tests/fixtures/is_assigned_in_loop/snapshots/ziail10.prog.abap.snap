@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/is_assigned_in_loop/ziail10.prog.abap
+---
+5:3-5:26 is_assigned_in_loop ASSIGN in a loop keeps the previous binding of <style> when it fails, UNASSIGN <style> before it
+  fix (unsafe): Insert UNASSIGN
+    +  UNASSIGN <style>.

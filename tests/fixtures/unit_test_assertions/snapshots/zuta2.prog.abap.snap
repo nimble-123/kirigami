@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unit_test_assertions/zuta2.prog.abap
+---
+37:5-37:25 unit_test_assertions Use cl_abap_unit_assert instead of ASSERT in a test class
