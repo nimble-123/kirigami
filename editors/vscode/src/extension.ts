@@ -180,7 +180,9 @@ async function stop(): Promise<void> {
   client = undefined;
   setState("stopped");
   if (running?.isRunning()) {
-    await running.stop();
+    // A server that already exited makes stop() fail (EPIPE on the
+    // shutdown request); the caller must still be able to start a new one.
+    await running.stop().catch(() => running.dispose().catch(() => undefined));
   } else {
     await running?.dispose().catch(() => undefined);
   }
