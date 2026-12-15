@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/space_before_dot/zspace.prog.abap
+---
+2:8-2:9 space_before_dot Remove space before "," or "."
+  fix (safe): Remove space
+    -WRITE 1 .
+    +WRITE 1.
+3:9-3:10 space_before_dot Remove space before "," or "."
+  fix (safe): Remove space
+    -WRITE: 1 , 2.
+    +WRITE: 1, 2.

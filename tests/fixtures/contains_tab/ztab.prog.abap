@@ -1,0 +1,5 @@
+REPORT ztab.
+	WRITE 1.
+DATA	x TYPE i.
+WRITE: 1,	2,	3.
+  WRITE 2.

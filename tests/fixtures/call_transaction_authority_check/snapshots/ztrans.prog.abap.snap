@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/call_transaction_authority_check/ztrans.prog.abap
+---
+2:1-2:25 call_transaction_authority_check Add an authority check to CALL TRANSACTION
+4:1-4:49 call_transaction_authority_check Add an authority check to CALL TRANSACTION
+5:1-5:47 call_transaction_authority_check Add an authority check to CALL TRANSACTION
+6:1-6:41 call_transaction_authority_check Add an authority check to CALL TRANSACTION

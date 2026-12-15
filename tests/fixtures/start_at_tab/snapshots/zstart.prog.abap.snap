@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/start_at_tab/zstart.prog.abap
+---
+2:2-2:2 start_at_tab Start statement at tab position
+4:4-4:4 start_at_tab Start statement at tab position
+11:2-11:2 start_at_tab Start statement at tab position
+15:4-15:4 start_at_tab Start statement at tab position

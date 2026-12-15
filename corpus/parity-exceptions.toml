@@ -168,3 +168,19 @@ message = "REGEX obsolete, use PCRE"
 repo = "ajson"
 profile = "all"
 reason = "abaplint sucht `REGEX` in FIND/REPLACE mit Groß- und Kleinschreibung (`concatTokens().includes(\"REGEX\")`) und übersieht klein geschriebenes `find … regex`; ABAP unterscheidet bei Schlüsselwörtern nicht, kirigami meldet es."
+
+[[exception]]
+id = "amdp-start-at-tab-cheat-sheets"
+side = "abaplint"
+rule = "start_at_tab"
+repo = "abap-cheat-sheets"
+path = "src/zcl_demo_abap_amdp.clas.abap"
+reason = "abaplint zerlegt den SQLScript-Rumpf einer AMDP-Methode wie ABAP in Anweisungen (auch an Kommas) und prüft deren Spalte; kirigami behandelt den Rumpf nicht als ABAP."
+
+[[exception]]
+id = "amdp-start-at-tab-flight"
+side = "abaplint"
+rule = "start_at_tab"
+repo = "abap-platform-refscen-flight"
+path = "src/legacy/#dmo#cl_flight_amdp.clas.abap"
+reason = "abaplint zerlegt den SQLScript-Rumpf einer AMDP-Methode wie ABAP in Anweisungen (auch an Kommas) und prüft deren Spalte; kirigami behandelt den Rumpf nicht als ABAP."

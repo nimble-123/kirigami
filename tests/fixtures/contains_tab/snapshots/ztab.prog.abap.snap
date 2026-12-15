@@ -1,0 +1,16 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/contains_tab/ztab.prog.abap
+---
+2:1-2:2 contains_tab Code should not contain tabs
+  fix (safe): Replace tabs
+    -	WRITE 1.
+    + WRITE 1.
+3:5-3:6 contains_tab Code should not contain tabs
+  fix (safe): Replace tabs
+    -DATA	x TYPE i.
+    +DATA x TYPE i.
+4:10-4:14 contains_tab Code should not contain tabs
+  fix (safe): Replace tabs
+    -WRITE: 1,	2,	3.
+    +WRITE: 1, 2, 3.

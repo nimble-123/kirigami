@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_xsdbool/zbool.prog.abap
+---
+2:11-2:16 prefer_xsdbool Prefer xsdbool over boolc
+  fix (safe): Use xsdbool
+    -DATA(a) = boolc( 1 = 2 ).
+    +DATA(a) = xsdbool( 1 = 2 ).
+5:4-5:9 prefer_xsdbool Prefer xsdbool over boolc
+  fix (safe): Use xsdbool
+    -IF boolc( 1 = 2 ) = abap_true.
+    +IF xsdbool( 1 = 2 ) = abap_true.

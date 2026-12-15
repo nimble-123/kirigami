@@ -1,0 +1,20 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/exit_or_check/zexit.prog.abap
+---
+4:3-4:15 exit_or_check CHECK is not allowed outside of loops
+  fix (safe): Replace with IF and RETURN
+    -  CHECK a = 1.
+    +  IF NOT a = 1.
+    +    RETURN.
+    +  ENDIF.
+5:3-5:8 exit_or_check EXIT is not allowed outside of loops
+  fix (safe): Replace with RETURN
+    -  EXIT.
+    +  RETURN.
+15:3-15:36 exit_or_check CHECK is not allowed outside of loops
+  fix (safe): Replace with IF and RETURN
+    -  CHECK a IS NOT INITIAL AND a > 2.
+    +  IF NOT a IS NOT INITIAL AND a > 2.
+    +    RETURN.
+    +  ENDIF.
