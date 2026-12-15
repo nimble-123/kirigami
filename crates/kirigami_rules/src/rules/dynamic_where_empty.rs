@@ -511,11 +511,10 @@ fn can_be_empty(procedure: &SyntaxNode, statements: &[Statement], stmt: &Stateme
                     return false;
                 }
             }
-            K::WhileBlock => {
-                if child.kind() == K::Body && is_positive(first_of(container, K::WhileStmt).as_ref(), name) {
+            K::WhileBlock
+                if child.kind() == K::Body && is_positive(first_of(container, K::WhileStmt).as_ref(), name) => {
                     return false;
                 }
-            }
             _ => {}
         }
     }

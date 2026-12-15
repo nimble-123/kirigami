@@ -493,10 +493,14 @@ impl FileInfo {
                 .map(|t| {
                     crate::xml::blocks(t, "item")
                         .into_iter()
-                        .filter(|i| xml_element(i, "ID").is_some_and(|id| id.eq_ignore_ascii_case("I")))
+                        .filter(|i| {
+                            xml_element(i, "ID").is_some_and(|id| id.eq_ignore_ascii_case("I"))
+                        })
                         .filter_map(|i| {
                             let key = xml_element(i, "KEY")?;
-                            let entry = xml_element(i, "ENTRY").map(crate::xml::unescape).unwrap_or_default();
+                            let entry = xml_element(i, "ENTRY")
+                                .map(crate::xml::unescape)
+                                .unwrap_or_default();
                             Some((crate::xml::unescape(key).to_uppercase(), entry.to_string()))
                         })
                         .collect()

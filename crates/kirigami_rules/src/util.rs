@@ -680,15 +680,19 @@ fn prev_significant_token(node: &SyntaxNode) -> Option<SyntaxToken> {
 /// A condition of `WHERE` (internal tables, SQL) or inside SQL: abaplint
 /// parses those as other expressions.
 pub fn is_other_cond(node: &SyntaxNode) -> bool {
-    node.ancestors().take_while(|n| !n.kind().is_statement()).any(|n| {
-        matches!(
-            n.kind(),
-            K::SqlSelect | K::SqlSource | K::SqlJoin | K::SqlCase | K::SqlField | K::SqlFunc
-        ) || (matches!(n.kind(), K::LogicalExpr | K::ComparisonExpr | K::NotExpr | K::ParenExpr))
-            && prev_significant_token(&n).is_some_and(|t| t.text().eq_ignore_ascii_case("WHERE"))
-    })
+    node.ancestors()
+        .take_while(|n| !n.kind().is_statement())
+        .any(|n| {
+            matches!(
+                n.kind(),
+                K::SqlSelect | K::SqlSource | K::SqlJoin | K::SqlCase | K::SqlField | K::SqlFunc
+            ) || (matches!(
+                n.kind(),
+                K::LogicalExpr | K::ComparisonExpr | K::NotExpr | K::ParenExpr
+            )) && prev_significant_token(&n)
+                .is_some_and(|t| t.text().eq_ignore_ascii_case("WHERE"))
+        })
 }
-
 
 /// The operands a statement writes to, as far as its keywords tell: the
 /// left side of an assignment, the operands of `CLEAR`, `FREE` and
@@ -705,7 +709,10 @@ pub fn write_targets(stmt: &Statement) -> Vec<SyntaxNode> {
             return out;
         }
         K::ClearStmt | K::FreeStmt | K::RefreshStmt => {
-            out.extend(node.children().filter(|n| matches!(n.kind(), K::PathExpr | K::InlineDecl)));
+            out.extend(
+                node.children()
+                    .filter(|n| matches!(n.kind(), K::PathExpr | K::InlineDecl)),
+            );
             return out;
         }
         _ => {}
@@ -725,10 +732,17 @@ pub fn write_targets(stmt: &Statement) -> Vec<SyntaxNode> {
                 }
                 rowan::NodeOrToken::Token(t) if !t.kind().is_trivia() => after = false,
                 rowan::NodeOrToken::Node(n) => {
-                    let writes = matches!(keyword.as_str(), "IMPORTING" | "CHANGING" | "RECEIVING" | "TABLES");
+                    let writes = matches!(
+                        keyword.as_str(),
+                        "IMPORTING" | "CHANGING" | "RECEIVING" | "TABLES"
+                    );
                     match n.kind() {
                         K::NamedArg if writes => {
-                            out.extend(n.children().filter(|c| matches!(c.kind(), K::PathExpr | K::InlineDecl)).last());
+                            out.extend(
+                                n.children()
+                                    .filter(|c| matches!(c.kind(), K::PathExpr | K::InlineDecl))
+                                    .last(),
+                            );
                         }
                         K::ParamGroup => walk(&n, stmt_kind, out),
                         K::PathExpr | K::InlineDecl if after => out.push(n.clone()),

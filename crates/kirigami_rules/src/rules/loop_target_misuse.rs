@@ -438,7 +438,7 @@ impl LoopTargetMisuse {
         }
     }
 
-    fn into_field_symbol(&self, statements: &[Statement], out: &mut Vec<(Span, String)>) {
+    fn check_into_field_symbol(&self, statements: &[Statement], out: &mut Vec<(Span, String)>) {
         for (i, stmt) in statements.iter().enumerate() {
             if !is_loop(stmt) && stmt.kind() != K::ReadTableStmt {
                 continue;
@@ -649,7 +649,7 @@ impl Rule for LoopTargetMisuse {
             self.nested_loop(&statements, &mut out);
         }
         if self.into_field_symbol {
-            self.into_field_symbol(&statements, &mut out);
+            self.check_into_field_symbol(&statements, &mut out);
         }
         if self.reassigned_in_loop {
             self.reassigned_in_loop(&statements, &mut out);

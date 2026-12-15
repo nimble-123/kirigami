@@ -79,7 +79,7 @@ impl Rule for RemoveDescriptions {
         let Some(values) = element(cx.text(), "asx:values") else { return };
         let mut names: Vec<String> = Vec::new();
         let field = |block: &str, tag: &str| {
-            element(block, tag).map_or_else(|| "undefined".to_string(), |v| kirigami_semantic::xml::unescape(v))
+            element(block, tag).map_or_else(|| "undefined".to_string(), kirigami_semantic::xml::unescape)
         };
         if let Some(d) = element(values, "DESCRIPTIONS") {
             for b in blocks(d, "SEOCOMPOTX") {

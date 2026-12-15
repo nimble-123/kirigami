@@ -74,21 +74,19 @@ impl Rule for ReduceStringTemplates {
                         let Some(first) = first_operand(&source) else {
                             continue;
                         };
-                        if first.kind() == K::TemplateExpr {
-                            if let Some(t) = first.first_token() {
+                        if first.kind() == K::TemplateExpr
+                            && let Some(t) = first.first_token() {
                                 out.push((token_span(&t), "Nested string templates, reduce"));
                             }
-                        }
                         let formatted = embed
                             .children_with_tokens()
                             .filter(|e| !e.kind().is_trivia())
                             .count()
                             > 1;
-                        if !formatted && is_constant_string(&first) {
-                            if let Some(t) = first.first_token() {
+                        if !formatted && is_constant_string(&first)
+                            && let Some(t) = first.first_token() {
                                 out.push((token_span(&t), "Constant string in text template, reduce"));
                             }
-                        }
                     }
                 }
                 K::BinaryExpr => self.check_concat(&node, &mut out),
