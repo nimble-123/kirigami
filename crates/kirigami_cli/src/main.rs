@@ -19,8 +19,15 @@ struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
     /// Run the language server on stdin and stdout.
-    #[arg(long, exclusive = true)]
+    #[arg(
+        long,
+        conflicts_with_all = ["mcp", "paths", "format", "config", "stdin_filepath", "threads", "color"]
+    )]
     lsp: bool,
+    /// Accepted with `--lsp`: language clients such as vscode-languageclient
+    /// append it to name the transport, and stdio is the only one.
+    #[arg(long, hide = true, requires = "lsp")]
+    stdio: bool,
     /// Run the MCP server for AI agents on stdin and stdout.
     #[arg(long, exclusive = true)]
     mcp: bool,

@@ -306,3 +306,42 @@ fn mcp_answers_over_stdio() {
         "{text}"
     );
 }
+
+fn lsp_frame(body: &str) -> String {
+    format!("Content-Length: {}\r\n\r\n{body}", body.len())
+}
+
+/// Both start commands of the language server: `--lsp` as the extension
+/// passes it, and `--lsp --stdio` as vscode-languageclient builds it for
+/// `TransportKind.stdio` (and other clients pass it too).
+#[test]
+fn lsp_starts_with_and_without_stdio() {
+    let input = [
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{}}}"#,
+        r#"{"jsonrpc":"2.0","method":"initialized","params":{}}"#,
+        r#"{"jsonrpc":"2.0","id":2,"method":"shutdown"}"#,
+        r#"{"jsonrpc":"2.0","method":"exit"}"#,
+    ]
+    .map(lsp_frame)
+    .concat();
+    for args in [&["--lsp"][..], &["--lsp", "--stdio"][..]] {
+        let dir = project(&[]);
+        let out = kirigami()
+            .args(args)
+            .current_dir(dir.path())
+            .write_stdin(input.clone())
+            .timeout(std::time::Duration::from_secs(10))
+            .assert()
+            .success();
+        let stdout = String::from_utf8(out.get_output().stdout.clone()).unwrap();
+        assert!(
+            stdout.contains(r#""name":"kirigami""#),
+            "{args:?}: {stdout}"
+        );
+    }
+}
+
+#[test]
+fn stdio_alone_is_rejected() {
+    kirigami().arg("--stdio").assert().code(2);
+}

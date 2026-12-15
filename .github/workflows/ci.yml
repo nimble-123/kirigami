@@ -141,10 +141,15 @@ jobs:
           cp ../../target/debug/kirigami bin/kirigami
           npx vsce package --target linux-x64 --no-dependencies
           unzip -l ./*.vsix | grep -E 'extension/(bin/kirigami|dist/extension.js|package.json)$'
+      # Both start commands: the extension's own (`--lsp`) and the one
+      # vscode-languageclient builds with TransportKind.stdio (`--lsp --stdio`).
       - name: The bundled binary speaks LSP
         run: |
-          printf 'Content-Length: 75\r\n\r\n{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{}}}' \
-            | timeout 10 bin/kirigami --lsp | grep -q '"name":"kirigami"'
+          for args in "--lsp" "--lsp --stdio"; do
+            printf 'Content-Length: 75\r\n\r\n{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{}}}' \
+              | timeout 10 bin/kirigami $args | grep -q '"name":"kirigami"' \
+              || { echo "::error::kirigami $args does not answer initialize"; exit 1; }
+          done
 
   # Die GitHub Action (action.yml) mit dem Binary dieses Commits auf
   # tests/action: Annotationen, SARIF und Zählungen (FR-32).
