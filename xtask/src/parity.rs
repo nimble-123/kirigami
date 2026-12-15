@@ -25,7 +25,7 @@ const EXCEPTIONS: &str = "corpus/parity-exceptions.toml";
 /// S/4HANA.
 const VERSION: &str = "v816";
 /// Where the configuration is written for abaplint, in each repository.
-const CONFIG_IN_REPO: &str = "abaplint.parity.json";
+pub(crate) const CONFIG_IN_REPO: &str = "abaplint.parity.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -72,7 +72,7 @@ struct Exception {
 
 /// A finding reduced to what both tools have in common.
 #[derive(Debug, Clone)]
-struct Finding {
+pub(crate) struct Finding {
     rule: String,
     path: String,
     line: u32,
@@ -86,14 +86,14 @@ fn key(f: &Finding) -> Key {
 }
 
 /// One repository to compare: its directory and the files to check.
-struct Target {
-    name: String,
-    dir: PathBuf,
-    include: Vec<String>,
-    exclude: Vec<String>,
+pub(crate) struct Target {
+    pub(crate) name: String,
+    pub(crate) dir: PathBuf,
+    pub(crate) include: Vec<String>,
+    pub(crate) exclude: Vec<String>,
 }
 
-fn targets(path: Option<&str>) -> Result<Vec<Target>, String> {
+pub(crate) fn targets(path: Option<&str>) -> Result<Vec<Target>, String> {
     if let Some(p) = path {
         let dir = std::path::absolute(p).map_err(|e| format!("{p}: {e}"))?;
         return Ok(vec![Target {
@@ -118,7 +118,7 @@ fn targets(path: Option<&str>) -> Result<Vec<Target>, String> {
 }
 
 /// The binary of the pinned abaplint, installed with `npm ci` if needed.
-fn abaplint() -> Result<PathBuf, String> {
+pub(crate) fn abaplint() -> Result<PathBuf, String> {
     let tools = root().join("tools/parity");
     let bin = tools.join(if cfg!(windows) {
         "node_modules/.bin/abaplint.cmd"
@@ -141,7 +141,7 @@ fn abaplint() -> Result<PathBuf, String> {
 
 /// The configuration for abaplint: the profile with the language version
 /// of the run and only the rules kirigami has.
-fn abaplint_config() -> Result<Value, String> {
+pub(crate) fn abaplint_config() -> Result<Value, String> {
     let path = root().join(CONFIG);
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut json: Value = serde_json::from_str(&import::strip_json_comments(&text))
@@ -163,7 +163,7 @@ fn relative(dir: &Path, file: &str) -> String {
         .to_string()
 }
 
-fn run_abaplint(
+pub(crate) fn run_abaplint(
     bin: &Path,
     t: &Target,
     config: &Value,

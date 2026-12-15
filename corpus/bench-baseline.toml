@@ -1,0 +1,2 @@
+# Performance-Baseline von `cargo xtask bench` je Betriebssystem
+# (NFR-01). Zeiten in ms; `--write-baseline` schreibt die Werte neu.

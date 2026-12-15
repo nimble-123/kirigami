@@ -366,7 +366,7 @@ pub fn parse(list: bool) -> Result<(), String> {
 
 /// Every file of a repository the engine reads: sources and abapGit
 /// metadata, as engine inputs relative to the repository.
-fn inputs(r: &Repo) -> Result<Vec<Input>, String> {
+pub(crate) fn inputs(r: &Repo) -> Result<Vec<Input>, String> {
     inputs_in(
         &root().join("corpus/repos").join(&r.name),
         &r.include,
@@ -551,9 +551,15 @@ pub fn fix() -> Result<(), String> {
 /// and checks it against the registry of all files, as the language server
 /// does before it checks the other files of the object.
 fn editor_latency(repos: &[(String, Vec<Input>)], config: &Config) {
-    let Some((name, inputs)) = repos.iter().max_by_key(|(_, i)| i.len()) else {
-        return;
-    };
+    editor_case(repos, config);
+}
+
+/// Median and maximum of the editor case, printed on the way.
+pub(crate) fn editor_case(
+    repos: &[(String, Vec<Input>)],
+    config: &Config,
+) -> Option<(Duration, Duration)> {
+    let (name, inputs) = repos.iter().max_by_key(|(_, i)| i.len())?;
     let mut workspace = kirigami_engine::Workspace::new(inputs.clone());
     let mut largest: Vec<&Input> = inputs.iter().filter(|i| !i.rel.ends_with(".xml")).collect();
     largest.sort_by_key(|i| std::cmp::Reverse(i.bytes.len()));
@@ -568,13 +574,13 @@ fn editor_latency(repos: &[(String, Vec<Input>)], config: &Config) {
         })
         .collect();
     times.sort();
-    if let (Some(median), Some(max)) = (times.get(times.len() / 2), times.last()) {
-        println!(
-            "editor ({name}, {} files, 20 largest changed, largest {} KiB): median {:.1} ms, max {:.1} ms",
-            inputs.len(),
-            largest.first().map_or(0, |i| i.bytes.len() / 1024),
-            median.as_secs_f64() * 1e3,
-            max.as_secs_f64() * 1e3
-        );
-    }
+    let (median, max) = (*times.get(times.len() / 2)?, *times.last()?);
+    println!(
+        "editor ({name}, {} files, 20 largest changed, largest {} KiB): median {:.1} ms, max {:.1} ms",
+        inputs.len(),
+        largest.first().map_or(0, |i| i.bytes.len() / 1024),
+        median.as_secs_f64() * 1e3,
+        max.as_secs_f64() * 1e3
+    );
+    Some((median, max))
 }

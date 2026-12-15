@@ -139,12 +139,12 @@ impl SourceFile {
     /// Every statement in source order. A chained statement yields its
     /// parts, not the chain node.
     pub fn statements(&self) -> impl Iterator<Item = Statement> + use<> {
-        self.0.descendants().filter_map(Statement::cast)
+        structure(&self.0).filter_map(Statement::cast)
     }
 
     /// Every block, outer blocks before inner ones.
     pub fn blocks(&self) -> impl Iterator<Item = Block> + use<> {
-        self.0.descendants().filter_map(Block::cast)
+        structure(&self.0).filter_map(Block::cast)
     }
 
     /// Every comment token: `*` lines, `"` comments, ABAP Doc and pseudo
@@ -199,6 +199,19 @@ impl Statement {
             .collect();
         out.extend(tokens_of(&self.0).filter(significant));
         out
+    }
+
+    /// The first significant token as written out (the chain head's for a
+    /// chain part), without collecting the others.
+    pub fn first_token(&self) -> Option<SyntaxToken> {
+        let significant = |t: &SyntaxToken| {
+            !t.kind().is_trivia() && !matches!(t.kind(), K::Pragma | K::Opaque | K::Period)
+        };
+        self.head()
+            .into_iter()
+            .flat_map(|h| tokens_of(&h))
+            .chain(tokens_of(&self.0))
+            .find(significant)
     }
 
     /// The leading keywords, upper case and separated by one blank:
@@ -471,6 +484,26 @@ impl Declaration {
     }
 }
 
+/// The nodes under `node` in preorder, without the insides of statements:
+/// blocks, bodies, clauses, chains and statements. Statements do not nest,
+/// so this finds every statement and block without visiting expressions.
+pub fn structure(node: &SyntaxNode) -> impl Iterator<Item = SyntaxNode> + use<> {
+    let mut walk = node.preorder();
+    std::iter::from_fn(move || {
+        loop {
+            match walk.next()? {
+                rowan::WalkEvent::Enter(n) => {
+                    if n.kind().is_statement() {
+                        walk.skip_subtree();
+                    }
+                    return Some(n);
+                }
+                rowan::WalkEvent::Leave(_) => {}
+            }
+        }
+    })
+}
+
 fn tokens_of(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
     node.descendants_with_tokens()
         .filter_map(NodeOrToken::into_token)
@@ -494,18 +527,22 @@ fn direct_statements(body: &SyntaxNode) -> Vec<Statement> {
 
 /// The range of `node` without leading and trailing trivia.
 pub fn trimmed_range(node: &SyntaxNode) -> TextRange {
-    let mut tokens = node
-        .descendants_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia());
-    match tokens.next() {
-        None => node.text_range(),
-        Some(first) => {
-            let start = first.text_range().start();
-            let end = tokens
-                .last()
-                .map_or(first.text_range().end(), |t| t.text_range().end());
-            TextRange::new(start, end)
-        }
+    let range = node.text_range();
+    let inside = |t: &SyntaxToken| range.contains_range(t.text_range());
+    let mut first = node.first_token();
+    while let Some(t) = first.as_ref().filter(|t| t.kind().is_trivia() && inside(t)) {
+        first = t.next_token();
     }
+    let Some(first) = first.filter(|t| inside(t) && !t.kind().is_trivia()) else {
+        return range;
+    };
+    let mut last = node.last_token();
+    while let Some(t) = last.as_ref().filter(|t| t.kind().is_trivia()) {
+        last = t.prev_token();
+    }
+    let end = last.map_or(first.text_range().end(), |t| t.text_range().end());
+    TextRange::new(
+        first.text_range().start(),
+        end.max(first.text_range().end()),
+    )
 }

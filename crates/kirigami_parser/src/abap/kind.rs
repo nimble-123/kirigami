@@ -489,12 +489,13 @@ impl SyntaxKind {
 
     /// A block node such as [`SyntaxKind::IfBlock`].
     pub fn is_block(self) -> bool {
-        SyntaxKind::BLOCKS.contains(&self)
+        // the kinds of a group are contiguous
+        self >= SyntaxKind::BLOCKS[0] && self <= SyntaxKind::BLOCKS[SyntaxKind::BLOCKS.len() - 1]
     }
 
     /// A clause of a block such as [`SyntaxKind::ElseClause`].
     pub fn is_clause(self) -> bool {
-        SyntaxKind::CLAUSES.contains(&self)
+        self >= SyntaxKind::CLAUSES[0] && self <= SyntaxKind::CLAUSES[SyntaxKind::CLAUSES.len() - 1]
     }
 
     /// The name of the kind, as in the source (`IfStmt`).

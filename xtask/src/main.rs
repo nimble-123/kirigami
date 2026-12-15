@@ -1,5 +1,6 @@
 //! Developer tasks: `cargo xtask <task>`.
 
+mod bench;
 mod corpus;
 mod parity;
 
@@ -14,7 +15,7 @@ pub fn root() -> PathBuf {
         .to_path_buf()
 }
 
-const USAGE: &str = "usage: cargo xtask <corpus|parity> … [options]
+const USAGE: &str = "usage: cargo xtask <corpus|parity|bench> … [options]
 
   corpus fetch            clone the repositories of corpus/manifest.toml into corpus/repos/
   corpus lex              lex every file of the corpus: lossless, no lexer errors, timing
@@ -26,7 +27,29 @@ const USAGE: &str = "usage: cargo xtask <corpus|parity> … [options]
                           changes nothing
   parity [--path <dir>]   compare the findings with the pinned abaplint (tools/parity) on
                           the corpus, or on the project in <dir>; differences must be
-                          explained in corpus/parity-exceptions.toml";
+                          explained in corpus/parity-exceptions.toml
+  bench [--path <dir>] [--no-abaplint] [--strict] [--write-baseline]
+                          measure the corpus, the editor case and memory against
+                          NFR-01 and corpus/bench-baseline.toml; --strict fails on a
+                          regression, --write-baseline stores the results";
+
+fn bench_options(args: &[&str]) -> Result<bench::Options, String> {
+    let mut o = bench::Options {
+        abaplint: true,
+        ..bench::Options::default()
+    };
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match *a {
+            "--path" => o.path = Some(it.next().ok_or("--path needs a folder")?.to_string()),
+            "--no-abaplint" => o.abaplint = false,
+            "--strict" => o.strict = true,
+            "--write-baseline" => o.write_baseline = true,
+            other => return Err(format!("unknown option {other}\n\n{USAGE}")),
+        }
+    }
+    Ok(o)
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -40,6 +63,7 @@ fn main() -> ExitCode {
         ["corpus", "fix"] => corpus::fix(),
         ["parity"] => parity::run(None),
         ["parity", "--path", dir] => parity::run(Some(dir)),
+        ["bench", rest @ ..] => bench_options(rest).and_then(bench::run),
         _ => {
             eprintln!("{USAGE}");
             return ExitCode::from(2);

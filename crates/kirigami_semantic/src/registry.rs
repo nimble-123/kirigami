@@ -58,6 +58,16 @@ impl Registry {
             .unwrap_or_else(|| EMPTY.get_or_init(FileInfo::default))
     }
 
+    /// Replaces what a file declares, for a file whose name, and so whose
+    /// object, stays the same.
+    pub fn set_info(&mut self, file: FileId, info: FileInfo) {
+        if info == FileInfo::default() {
+            self.infos.remove(&file);
+        } else {
+            self.infos.insert(file, info);
+        }
+    }
+
     /// The files of an object with what they declare.
     pub fn files_of(&self, object: ObjectId) -> impl Iterator<Item = (FileId, &FileInfo)> + '_ {
         self.objects[object]
