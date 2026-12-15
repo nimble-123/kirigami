@@ -69,6 +69,11 @@
         "command": "kirigami.showOutput",
         "title": "Show Output",
         "category": "kirigami"
+      },
+      {
+        "command": "kirigami.openConfig",
+        "title": "Open Configuration",
+        "category": "kirigami"
       }
     ],
     "configuration": {
@@ -96,7 +101,9 @@
   "scripts": {
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p tsconfig.e2e.json",
+    "test": "tsc -p tsconfig.test.json && node --test out-test/test/*.test.js",
+    "test:e2e": "npm run build && tsc -p tsconfig.e2e.json && node out-test/test/e2e/run.js",
     "vscode:prepublish": "npm run build"
   },
   "dependencies": {
@@ -105,6 +112,7 @@
   "devDependencies": {
     "@types/node": "22.20.8",
     "@types/vscode": "1.91.0",
+    "@vscode/test-electron": "3.1.0",
     "@vscode/vsce": "4.1.1",
     "esbuild": "0.28.2",
     "typescript": "7.0.2"
