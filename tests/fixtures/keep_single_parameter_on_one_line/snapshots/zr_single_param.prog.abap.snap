@@ -1,0 +1,30 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/keep_single_parameter_on_one_line/zr_single_param.prog.abap
+---
+19:24-19:25 keep_single_parameter_on_one_line Keep single parameter on one line
+  fix (safe): Join the parameter list
+    -  DATA(lv_a) = lcl=>run(
+    -    2 ).
+    +  DATA(lv_a) = lcl=>run( 2 ).
+21:24-21:25 keep_single_parameter_on_one_line Keep single parameter on one line
+  fix (safe): Join the parameter list
+    -  DATA(lv_b) = lcl=>run(
+    -    iv = 3 ).
+    +  DATA(lv_b) = lcl=>run( iv = 3 ).
+23:11-23:12 keep_single_parameter_on_one_line Keep single parameter on one line
+  fix (safe): Join the parameter list
+    -  lcl=>run(
+    -    EXPORTING
+    -      iv = 4 ).
+    +  lcl=>run( EXPORTING iv = 4 ).
+29:24-29:25 keep_single_parameter_on_one_line Keep single parameter on one line
+  fix (safe): Join the parameter list
+    -  DATA(lv_d) = lcl=>run( lcl=>run(
+    -    5 ) ).
+    +  DATA(lv_d) = lcl=>run( lcl=>run( 5 ) ).
+34:24-34:25 keep_single_parameter_on_one_line Keep single parameter on one line
+  fix (safe): Join the parameter list
+    -  DATA(lv_g) = lcl=>run(
+    -    VALUE #( ) ).
+    +  DATA(lv_g) = lcl=>run( VALUE #( ) ).

@@ -6,6 +6,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 |---|---|---|---|---|---|
 | `abapdoc` | Styleguide | warning |  |  |  |
 | `aff_and_xml` | Syntax | error | ✓ |  |  |
+| `align_parameters` | Styleguide | warning |  |  | ✓ |
 | `allowed_object_naming` | Syntax | error | ✓ |  |  |
 | `ambiguous_statement` | Sonstige | warning | ✓ | ✓ |  |
 | `avoid_use` | Styleguide | warning |  | ✓ | ✓ |
@@ -40,6 +41,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
+| `keep_single_parameter_on_one_line` | Styleguide | warning |  |  | ✓ |
 | `keyword_case` | Styleguide | warning |  |  | ✓ |
 | `line_break_multiple_parameters` | Styleguide | warning |  |  | ✓ |
 | `line_length` | Styleguide | warning | ✓ | ✓ |  |
@@ -133,3 +135,5 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `line_break_multiple_parameters` | Der Fix ersetzt die Leerzeichen vor dem Parameter durch den Zeilenumbruch. | abaplint fügt den Umbruch nur ein und lässt Leerzeichen am Zeilenende stehen. |
 | `expand_macros` | Kein Fix. | Der Fix bräuchte die Makro-Expansion (Issue #63). |
 | `keyword_case` | Der Fix eines Befunds ändert alle Tokens der Anweisung und bei Kettensätzen auch die der Kettenteile, die abaplint nicht eigens meldet. | abaplint meldet je Anweisung bzw. Kettenkopf nur einen Befund; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
+| `align_parameters` | Der Fix richtet alle Parameter der Liste aus, nicht nur den gemeldeten. | abaplint meldet je Liste nur den ersten falsch ausgerichteten Parameter; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
+| `keep_single_parameter_on_one_line` | Kein Fix, wenn in der Parameterliste ein Kommentar steht. | abaplints Fix fügt die Liste zusammen und löscht den Kommentar. |

@@ -1,0 +1,28 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/align_parameters/zr_align.prog.abap
+---
+21:11-21:12 align_parameters Align parameters to column 30
+  fix (safe): Align the parameters
+    -    param = 1 ).
+    +    param                    = 1 ).
+26:11-26:12 align_parameters Align parameters to column 15
+  fix (safe): Align the parameters
+    -      foo = 1
+    +      foo     = 1
+29:33-29:34 align_parameters Align parameters to column 32
+  fix (safe): Align the parameters
+    -                           foo  = x
+    -                           moo  = 2 ).
+    +                           foo = x
+    +                           moo = 2 ).
+33:11-33:12 align_parameters Align parameters to column 17
+  fix (safe): Align the parameters
+    -      foo = 2
+    -      parameter = 3
+    -    EXCEPTIONS
+    -      OTHERS = 1.
+    +      foo       = 2
+    +      parameter = 3
+    +    EXCEPTIONS
+    +      OTHERS    = 1.
