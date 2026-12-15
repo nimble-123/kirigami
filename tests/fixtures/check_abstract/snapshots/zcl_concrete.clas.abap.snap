@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/check_abstract/zcl_concrete.clas.abap
+---
+3:13-3:16 check_abstract Abstract methods require abstract classes: run
+4:19-4:23 check_abstract Abstract methods require abstract classes: stat

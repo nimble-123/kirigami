@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/check_abstract/zcl_abstract.clas.abap
+---
+1:7-1:19 check_abstract Classes should not be ABSTRACT and FINAL: zcl_abstract

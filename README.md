@@ -15,7 +15,7 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 [![License: MIT](https://img.shields.io/badge/license-MIT-9A4F00)](#license)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024-1A1B26?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![ABAP and CDS](https://img.shields.io/badge/ABAP%20%2B%20CDS-SAP__BASIS%207.50%20to%208.16-1A1B26)](#supported-files)
-[![Rules: 131](https://img.shields.io/badge/rules-131-9A4F00)](docs/rules/README.md)
+[![Rules: 140](https://img.shields.io/badge/rules-140-9A4F00)](docs/rules/README.md)
 [![Homebrew](https://img.shields.io/badge/brew-nimble--123%2Ftap-9A4F00?logo=homebrew&logoColor=white)](#install)
 [![crates.io](https://img.shields.io/crates/v/abap-kirigami?color=9A4F00&logo=rust&logoColor=white&label=crates.io)](https://crates.io/crates/abap-kirigami)
 [![Open VSX](https://img.shields.io/open-vsx/v/nimble-123/kirigami?color=9A4F00&label=Open%20VSX)](https://open-vsx.org/extension/nimble-123/kirigami)
@@ -119,7 +119,7 @@ severity = "warning"
 
 ## Rules
 
-131 rules, each in its own file, among them every rule of the abaplint-clean-code profile "clean" that current abaplint still has. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
+140 rules, each in its own file, among them every rule of the abaplint-clean-code profile "clean" that current abaplint still has. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
 
 | Group | Rules |
 | --- | --- |
@@ -130,7 +130,7 @@ severity = "warning"
 | Performance | `db_operation_in_loop`, `index_completely_contained` |
 | Security | `dangerous_statement`, `forbidden_kernel_write` |
 | Upport | `cds_legacy_view`, `strict_sql` (fix) |
-| Other | `7bit_ascii`, `abapdoc_empty`, `abapdoc_html_tag`, `abapdoc_leading_at`, `abapdoc_parameter_names`, `abapdoc_short_link` (fix), `abapdoc_shorttext_length`, `add_test_attributes`, `allowed_object_types`, `ambiguous_statement`, `description_empty`, `empty_statement` (fix), `form_tables_obsolete`, `msag_consistency`, `preferred_compare_operator` (fix), `rfc_error_handling`, `short_case`, `tabl_enhancement_category`, `unreachable_code`, `when_others_last` |
+| Other | `7bit_ascii`, `abapdoc_empty`, `abapdoc_html_tag`, `abapdoc_leading_at`, `abapdoc_parameter_names`, `abapdoc_short_link` (fix), `abapdoc_shorttext_length`, `add_test_attributes`, `allowed_object_types`, `ambiguous_statement`, `begin_single_include`, `catch_and_raise`, `cds_comment_style`, `cds_field_order`, `chain_mainly_declarations` (fix), `check_abstract`, `check_subrc` (fix), `classic_exceptions_overlap`, `cyclomatic_complexity`, `description_empty`, `empty_statement` (fix), `form_tables_obsolete`, `msag_consistency`, `preferred_compare_operator` (fix), `rfc_error_handling`, `short_case`, `tabl_enhancement_category`, `unreachable_code`, `when_others_last` |
 
 ## Integrations
 

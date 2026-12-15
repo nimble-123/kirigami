@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/begin_single_include/zbegin.prog.abap
+---
+2:1-2:6 begin_single_include TYPE BEGIN with single INCLUDE
+5:1-5:5 begin_single_include DATA BEGIN with single INCLUDE
+15:1-15:6 begin_single_include TYPE BEGIN with single INCLUDE
+21:3-21:10 begin_single_include STATICS BEGIN with single INCLUDE

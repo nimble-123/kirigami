@@ -1,0 +1,24 @@
+REPORT zbegin.
+TYPES: BEGIN OF dummy1.
+  INCLUDE TYPE dselc.
+TYPES: END OF dummy1.
+DATA BEGIN OF foo.
+INCLUDE STRUCTURE syst.
+DATA END OF foo.
+DATA BEGIN OF occ OCCURS 10.
+INCLUDE STRUCTURE syst.
+DATA END OF occ.
+TYPES: BEGIN OF two.
+  INCLUDE TYPE dselc.
+  TYPES field TYPE i.
+TYPES: END OF two.
+TYPES: BEGIN OF outer,
+         BEGIN OF inner.
+           INCLUDE TYPE dselc.
+TYPES:   END OF inner,
+       END OF outer.
+FORM f.
+  STATICS BEGIN OF bar.
+  INCLUDE STRUCTURE syst.
+  STATICS END OF bar.
+ENDFORM.

@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/cds_field_order/zorder.ddls.asddls
+---
+6:3-6:6 cds_field_order Key fields must be listed before non-key fields
+10:3-10:9 cds_field_order Associations must be listed last in the field list

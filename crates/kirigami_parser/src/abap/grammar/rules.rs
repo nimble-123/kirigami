@@ -827,6 +827,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
          | <expr>) (INTO TABLE <target> | INTO <target> [INDEX <expr>] | INDEX <expr>) \
          (ASSIGNING <target> [CASTING] | REFERENCE INTO <target> | INDEX <expr>)*",
     ),
+    (K::ModifyScreenStmt, "MODIFY SCREEN [FROM <operand>]"),
     (
         K::ModifyInternalStmt,
         "MODIFY ((TABLE <target> | <target> (USING KEY <key_name> | INDEX <expr>)*) \
@@ -840,7 +841,6 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
          (LINE VALUE FROM <expr> | FIELD VALUE (<operand> [FROM <expr>])+ \
          | LINE FORMAT <write_opt>+ | FIELD FORMAT (<operand> <write_opt>+)+)*",
     ),
-    (K::ModifyScreenStmt, "MODIFY SCREEN [FROM <operand>]"),
     (
         K::GenerateDynproStmt,
         "GENERATE DYNPRO <expr> <expr> <expr> <expr> ID <expr> MESSAGE <target> (LINE <target> | WORD <target>)*",
@@ -853,6 +853,11 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (
         K::ImportDynproStmt,
         "IMPORT DYNPRO <target> <target> <target> <target> ID <expr>",
+    ),
+    // `DELETE dbtab FROM @wa`: a host expression makes it a database statement
+    (
+        K::DeleteDatabaseStmt,
+        "DELETE <sql_source> FROM &'@' <sql_target>",
     ),
     (
         K::DeleteInternalStmt,

@@ -1,0 +1,11 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/chain_mainly_declarations/zchain_defs.prog.abap
+---
+2:1-2:5 chain_mainly_declarations Chain mainly declarations
+  fix (safe): Unchain
+    -DATA: a TYPE i,
+    -      b TYPE i.
+    +DATA a TYPE i.
+    +DATA b TYPE i.
+4:1-4:6 chain_mainly_declarations Chain mainly declarations

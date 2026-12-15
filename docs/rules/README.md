@@ -24,22 +24,31 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `bdef_check_syntax` | Syntax | error | ✓ |  |  |
 | `bdef_parser_error` | Syntax | error | ✓ |  |  |
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
+| `begin_single_include` | Other | warning |  |  |  |
 | `call_transaction_authority_check` | Styleguide | warning |  |  |  |
+| `catch_and_raise` | Other | warning |  |  |  |
 | `cds_association_name` | Naming | warning |  |  |  |
+| `cds_comment_style` | Other | warning |  |  |  |
+| `cds_field_order` | Other | warning |  |  |  |
 | `cds_legacy_view` | Upport | warning |  |  |  |
 | `cds_naming` | Naming | warning |  |  |  |
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
+| `chain_mainly_declarations` | Other | warning |  |  | ✓ |
 | `change_if_to_case` | Styleguide | warning |  |  |  |
+| `check_abstract` | Other | warning |  |  |  |
 | `check_comments` | Styleguide | warning |  |  |  |
 | `check_include` | Syntax | error | ✓ |  |  |
+| `check_subrc` | Other | warning |  |  | ✓ |
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
 | `class_attribute_names` | Naming | warning |  |  |  |
+| `classic_exceptions_overlap` | Other | warning |  |  |  |
 | `cloud_types` | Syntax | error | ✓ |  |  |
 | `colon_missing_space` | Whitespace | warning |  |  | ✓ |
 | `commented_code` | Styleguide | warning |  | ✓ | ✓ |
 | `constant_classes` | Styleguide | warning |  |  |  |
 | `constructor_visibility_public` | Styleguide | warning |  | ✓ |  |
 | `contains_tab` | Styleguide | warning |  |  | ✓ |
+| `cyclomatic_complexity` | Other | warning |  |  |  |
 | `dangerous_statement` | Security | warning |  |  |  |
 | `db_operation_in_loop` | Performance | warning |  |  |  |
 | `description_empty` | Sonstige | warning |  | ✓ |  |
@@ -181,3 +190,5 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `in_statement_indentation` | Anweisungen in Makrorümpfen werden nicht geprüft. | kirigami liest Makrorümpfe nicht als Anweisungen; abaplint prüft sie. |
 | `downport_unavailable` | Nicht übernommen. | Die Regel meldet Anweisungen, die sich nicht nach 7.02 zurückportieren lassen; kirigami unterstützt ab 7.50 (Non-Goal alte Releases). |
 | `strict_sql` | Der Fix nimmt das Leerzeichen vor dem verschobenen Teil mit. | abaplint lässt dort ein doppeltes Leerzeichen stehen. |
+| `chain_mainly_declarations` | Der Fix schreibt jeden Teil der Kette als eigene Anweisung auf eine eigene Zeile, eingerückt wie die Kette. | abaplints Fix setzt die Teile hintereinander und lässt einen Fix je Kette nur für einen Teil zu. |
+| `check_subrc` | Der Fix `##SUBRC_OK` gilt als prüfbedürftig und wird von `kirigami fix` nicht angewendet. | abaplint bietet ihn nur als alternativen Quickfix an; ein Pragma ersetzt keine Prüfung. |
