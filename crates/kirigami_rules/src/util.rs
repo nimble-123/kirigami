@@ -689,3 +689,62 @@ pub fn is_other_cond(node: &SyntaxNode) -> bool {
     })
 }
 
+
+/// The operands a statement writes to, as far as its keywords tell: the
+/// left side of an assignment, the operands of `CLEAR`, `FREE` and
+/// `REFRESH`, the operand after `INTO`, `TO` (not of `ASSIGN`) and
+/// `LINES`, and the actual parameters of `IMPORTING`, `CHANGING`,
+/// `RECEIVING` and `TABLES` in calls. An approximation of abaplint's
+/// `Target` expressions without a full grammar of all statements.
+pub fn write_targets(stmt: &Statement) -> Vec<SyntaxNode> {
+    let node = stmt.syntax();
+    let mut out = Vec::new();
+    match stmt.kind() {
+        K::AssignmentStmt => {
+            out.extend(node.first_child());
+            return out;
+        }
+        K::ClearStmt | K::FreeStmt | K::RefreshStmt => {
+            out.extend(node.children().filter(|n| matches!(n.kind(), K::PathExpr | K::InlineDecl)));
+            return out;
+        }
+        _ => {}
+    }
+    fn walk(parent: &SyntaxNode, stmt_kind: K, out: &mut Vec<SyntaxNode>) {
+        let mut keyword = String::new();
+        let mut after = false;
+        for e in parent.children_with_tokens() {
+            match e {
+                rowan::NodeOrToken::Token(t) if t.kind() == K::Keyword => {
+                    keyword = t.text().to_ascii_uppercase();
+                    after = match keyword.as_str() {
+                        "INTO" | "LINES" => true,
+                        "TO" => stmt_kind != K::AssignStmt,
+                        _ => false,
+                    };
+                }
+                rowan::NodeOrToken::Token(t) if !t.kind().is_trivia() => after = false,
+                rowan::NodeOrToken::Node(n) => {
+                    let writes = matches!(keyword.as_str(), "IMPORTING" | "CHANGING" | "RECEIVING" | "TABLES");
+                    match n.kind() {
+                        K::NamedArg if writes => {
+                            out.extend(n.children().filter(|c| matches!(c.kind(), K::PathExpr | K::InlineDecl)).last());
+                        }
+                        K::ParamGroup => walk(&n, stmt_kind, out),
+                        K::PathExpr | K::InlineDecl if after => out.push(n.clone()),
+                        _ => {}
+                    }
+                    if matches!(n.kind(), K::PathExpr) {
+                        for args in n.children().filter(|c| c.kind() == K::ArgList) {
+                            walk(&args, stmt_kind, out);
+                        }
+                    }
+                    after = false;
+                }
+                _ => {}
+            }
+        }
+    }
+    walk(node, stmt.kind(), &mut out);
+    out
+}

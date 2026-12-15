@@ -1,0 +1,15 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/sy_modification/zsm.prog.abap
+---
+6:3-6:5 sy_modification Modification of SY field
+7:3-7:5 sy_modification Modification of SY field
+8:3-8:5 sy_modification Modification of SY field
+10:10-10:12 sy_modification Modification of SY field
+11:27-11:29 sy_modification Modification of SY field
+12:62-12:64 sy_modification Modification of SY field
+13:40-13:42 sy_modification Modification of SY field
+14:13-14:15 sy_modification Modification of SY field
+15:12-15:14 sy_modification Modification of SY field
+19:28-19:30 sy_modification Modification of SY field
+20:22-20:24 sy_modification Modification of SY field
