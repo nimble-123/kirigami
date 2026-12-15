@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0](https://github.com/nimble-123/kirigami/compare/v0.1.0...v0.2.0) (2026-12-15)
+
+
+### Features
+
+* **rules:** add all rules of the clean profile (wave 1) ([#88](https://github.com/nimble-123/kirigami/issues/88)) ([7486584](https://github.com/nimble-123/kirigami/commit/74865849e006f0109d7ca71da67cab207324e6b2fbabc37338c3f93376ccdb5e))
+* **site:** website on GitHub Pages with a WebAssembly playground ([#81](https://github.com/nimble-123/kirigami/issues/81)) ([c3e34c5](https://github.com/nimble-123/kirigami/commit/c3e34c5d341abdf96524c4239b2ab05a54789bff9d75f5bd6b10488d855dd66b))
+* **xtask:** run parity also with every rule at abaplint's defaults ([#89](https://github.com/nimble-123/kirigami/issues/89)) ([38510c9](https://github.com/nimble-123/kirigami/commit/38510c99ce66a14a216d4757aa4a4e5092955ec5e155ca5430a252f34a11fa59))
+
+
+### Fixes
+
+* **vscode:** unique display name for the Marketplace ([#85](https://github.com/nimble-123/kirigami/issues/85)) ([174d724](https://github.com/nimble-123/kirigami/commit/174d724e4fff6813f022786a51ef86f5c39b13054eeb7623355342a432f3aa5c))
+
 ## 0.1.0 (2026-12-15)
 
 
