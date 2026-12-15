@@ -1,0 +1,44 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unnecessary_chaining/zuc2.prog.abap
+---
+2:5-2:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v1 TYPE i.
+    +DATA v1 TYPE i.
+3:5-3:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v2 TYPE i.
+    +DATA v2 TYPE i.
+4:5-4:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v3 TYPE i.
+    +DATA v3 TYPE i.
+5:5-5:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v4 TYPE i.
+    +DATA v4 TYPE i.
+6:5-6:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v5 TYPE i.
+    +DATA v5 TYPE i.
+7:5-7:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v6 TYPE i.
+    +DATA v6 TYPE i.
+8:5-8:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v7 TYPE i.
+    +DATA v7 TYPE i.
+9:5-9:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v8 TYPE i.
+    +DATA v8 TYPE i.
+10:5-10:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v9 TYPE i.
+    +DATA v9 TYPE i.
+11:5-11:6 unnecessary_chaining Unnecessary chaining
+  fix (safe): Remove the colon
+    -DATA: v10 TYPE i.
+    +DATA v10 TYPE i.
