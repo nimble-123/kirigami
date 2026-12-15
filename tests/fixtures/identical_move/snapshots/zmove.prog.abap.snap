@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/identical_move/zmove.prog.abap
+---
+3:1-3:9 identical_move Identical MOVE from "LV" to "LV"
+5:1-5:19 identical_move Identical MOVE from "LS-TEXT" to "LS-TEXT"
+6:1-6:13 identical_move Identical MOVE from "X" to "X"
+7:1-7:12 identical_move Identical MOVE from "X" to "X"
+8:1-8:8 identical_move Identical MOVE from "X" to "X"

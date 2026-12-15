@@ -1,0 +1,13 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/invalid_table_index/zindex.prog.abap
+---
+3:19-3:20 invalid_table_index Table index starts from 1
+  fix (safe): Use index 1
+    -DATA(first) = lt[ 0 ].
+    +DATA(first) = lt[ 1 ].
+5:21-5:22 invalid_table_index Table index starts from 1
+  fix (safe): Use index 1
+    -READ TABLE lt INDEX 0 INTO DATA(ls).
+    +READ TABLE lt INDEX 1 INTO DATA(ls).
+7:27-7:28 invalid_table_index Table index starts from 1

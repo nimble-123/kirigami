@@ -51,6 +51,8 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `cyclomatic_complexity` | Other | warning |  |  |  |
 | `dangerous_statement` | Security | warning |  |  |  |
 | `db_operation_in_loop` | Performance | warning |  |  |  |
+| `definitions_in_module` | Other | warning |  |  |  |
+| `delete_index_in_loop` | Other | warning |  |  |  |
 | `description_empty` | Sonstige | warning |  | ✓ |  |
 | `double_space` | Whitespace | warning |  |  | ✓ |
 | `dynpro_checks` | Syntax | error | ✓ |  |  |
@@ -62,18 +64,24 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `expand_macros` | Styleguide | warning |  |  |  |
 | `exporting` | Styleguide | warning |  | ✓ | ✓ |
 | `final_newline` | Whitespace | warning |  |  | ✓ |
+| `fm_global_parameters_obsolete` | Other | warning |  |  |  |
+| `forbidden_identifier` | Other | warning |  |  |  |
 | `forbidden_kernel_write` | Security | warning |  |  |  |
+| `forbidden_statement` | Other | warning |  |  |  |
 | `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
 | `function_module_parameter_names` | Naming | warning |  |  |  |
 | `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
+| `generic_regex` | Other | warning |  |  |  |
 | `global_class` | Syntax | error | ✓ | ✓ |  |
 | `identical_form_names` | Syntax | error | ✓ | ✓ |  |
+| `identical_move` | Other | warning |  |  |  |
 | `if_in_if` | Styleguide | warning |  | ✓ | ✓ |
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
 | `in_statement_indentation` | Whitespace | warning |  |  | ✓ |
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `index_completely_contained` | Performance | warning |  |  |  |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
+| `invalid_table_index` | Other | warning |  |  | ✓ |
 | `keep_single_parameter_on_one_line` | Styleguide | warning |  |  | ✓ |
 | `keyword_case` | Styleguide | warning |  |  | ✓ |
 | `line_break_multiple_parameters` | Styleguide | warning |  |  | ✓ |
@@ -192,3 +200,5 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `strict_sql` | Der Fix nimmt das Leerzeichen vor dem verschobenen Teil mit. | abaplint lässt dort ein doppeltes Leerzeichen stehen. |
 | `chain_mainly_declarations` | Der Fix schreibt jeden Teil der Kette als eigene Anweisung auf eine eigene Zeile, eingerückt wie die Kette. | abaplints Fix setzt die Teile hintereinander und lässt einen Fix je Kette nur für einen Teil zu. |
 | `check_subrc` | Der Fix `##SUBRC_OK` gilt als prüfbedürftig und wird von `kirigami fix` nicht angewendet. | abaplint bietet ihn nur als alternativen Quickfix an; ein Pragma ersetzt keine Prüfung. |
+| `forbidden_statement` | Die Namen sind die Anweisungsarten von kirigami; wo sie von abaplint abweichen, gelten auch abaplints Namen (`Move`, `Call`, `MethodDef`, `MethodImplementation` und andere). | Beide Werkzeuge teilen Schlüsselwörter unterschiedlich in Anweisungsarten auf. |
+| `invalid_table_index` | Der Wert 0 einer Schlüsselkomponente (`itab[ col = 0 ]`) wird wie bei abaplint gemeldet, aber ohne Fix. | abaplints Fix ersetzt ihn durch 1 und liest damit eine andere Zeile. |

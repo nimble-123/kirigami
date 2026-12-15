@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/forbidden_statement/zstmt.prog.abap
+---
+4:1-4:36 forbidden_statement Statement "READ TABLE" is forbidden
+6:1-6:15 forbidden_statement Statement "call" is forbidden
+6:1-6:18 forbidden_statement Statement "call" is forbidden

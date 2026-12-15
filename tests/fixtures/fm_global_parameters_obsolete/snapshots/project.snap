@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zglobal.fugr.saplzglobal.abap 1:1-1:1 fm_global_parameters_obsolete Function Module "Z_GLOBAL" uses obsolete global parameters
