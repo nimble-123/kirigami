@@ -1,0 +1,10 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/newline_between_methods/zcl_newlines.clas.abap
+---
+10:3-10:13 newline_between_methods Less than 3 newlines and at least a single newline are required in between methods
+  fix (safe): Fix the blank lines
+    +
+12:3-12:13 newline_between_methods Less than 3 newlines and at least a single newline are required in between methods
+  fix (safe): Fix the blank lines
+    -

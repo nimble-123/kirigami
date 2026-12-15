@@ -474,3 +474,38 @@ pub fn starts_outer_source(path: &SyntaxNode, leftmost: bool) -> bool {
     }
     false
 }
+
+/// Whether the file belongs to a MIME object (`SMIM`, `W3MI`), whose
+/// files the whitespace rules of abaplint skip.
+pub fn is_mime_object(cx: &crate::Context<'_>) -> bool {
+    cx.file
+        .name
+        .is_some_and(|n| matches!(n.object_type.as_str(), "SMIM" | "W3MI"))
+}
+
+/// Whether the file is ABAP or XML by its name (`.abap`, `.xml`, but not
+/// an XSLT source), the files abaplint's `final_newline` and
+/// `line_break_style` check.
+pub fn is_abap_or_xml_file(cx: &crate::Context<'_>) -> bool {
+    let path = cx.file.path;
+    cx.file.name.is_some()
+        && !is_mime_object(cx)
+        && (path.ends_with(".abap") || path.ends_with(".xml"))
+        && !path.ends_with(".xslt.source.xml")
+}
+
+/// The colons of the chains of a tree, each with the number of parts of
+/// its chain: abaplint sees the colon in each part. Native SQL is left out.
+pub fn chain_colons(root: &SyntaxNode) -> Vec<(SyntaxToken, usize)> {
+    root.descendants()
+        .filter(|n| n.kind() == K::ChainStmt && !n.ancestors().any(|a| a.kind() == K::ExecSqlBlock))
+        .filter_map(|chain| {
+            let colon = chain
+                .children_with_tokens()
+                .filter_map(|e| e.into_token())
+                .find(|t| t.kind() == K::Colon)?;
+            let parts = chain.children().filter(|c| c.kind().is_statement()).count();
+            Some((colon, parts.max(1)))
+        })
+        .collect()
+}

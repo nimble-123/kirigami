@@ -1,0 +1,16 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/space_before_colon/zr_space.prog.abap
+---
+2:5-2:6 space_before_colon Remove space before colon
+  fix (safe): Remove the space
+    -DATA : lv_a TYPE i,
+    +DATA: lv_a TYPE i,
+2:5-2:6 space_before_colon Remove space before colon
+  fix (safe): Remove the space
+    -DATA : lv_a TYPE i,
+    +DATA: lv_a TYPE i,
+5:6-5:8 space_before_colon Remove space before colon
+  fix (safe): Remove the space
+    -CLEAR  :lv_a.
+    +CLEAR:lv_a.

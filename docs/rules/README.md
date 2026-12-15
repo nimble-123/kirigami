@@ -7,6 +7,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `abapdoc` | Styleguide | warning |  |  |  |
 | `aff_and_xml` | Syntax | error | ✓ |  |  |
 | `align_parameters` | Styleguide | warning |  |  | ✓ |
+| `align_pseudo_comments` | Whitespace | warning |  |  | ✓ |
 | `allowed_object_naming` | Syntax | error | ✓ |  |  |
 | `ambiguous_statement` | Sonstige | warning | ✓ | ✓ |  |
 | `avoid_use` | Styleguide | warning |  | ✓ | ✓ |
@@ -20,11 +21,13 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `check_include` | Syntax | error | ✓ |  |  |
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
 | `cloud_types` | Syntax | error | ✓ |  |  |
+| `colon_missing_space` | Whitespace | warning |  |  | ✓ |
 | `commented_code` | Styleguide | warning |  | ✓ | ✓ |
 | `constant_classes` | Styleguide | warning |  |  |  |
 | `constructor_visibility_public` | Styleguide | warning |  | ✓ |  |
 | `contains_tab` | Styleguide | warning |  |  | ✓ |
 | `description_empty` | Sonstige | warning |  | ✓ |  |
+| `double_space` | Whitespace | warning |  |  | ✓ |
 | `dynpro_checks` | Syntax | error | ✓ |  |  |
 | `else_after_all_returns` | Styleguide | warning |  |  | ✓ |
 | `empty_line_in_statement` | Styleguide | warning |  | ✓ | ✓ |
@@ -33,6 +36,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `exit_or_check` | Styleguide | warning |  |  | ✓ |
 | `expand_macros` | Styleguide | warning |  |  |  |
 | `exporting` | Styleguide | warning |  | ✓ | ✓ |
+| `final_newline` | Whitespace | warning |  |  | ✓ |
 | `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
 | `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
 | `global_class` | Syntax | error | ✓ | ✓ |  |
@@ -44,10 +48,12 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `keep_single_parameter_on_one_line` | Styleguide | warning |  |  | ✓ |
 | `keyword_case` | Styleguide | warning |  |  | ✓ |
 | `line_break_multiple_parameters` | Styleguide | warning |  |  | ✓ |
+| `line_break_style` | Whitespace | warning |  |  |  |
 | `line_length` | Styleguide | warning | ✓ | ✓ |  |
 | `line_only_punc` | Styleguide | warning |  |  | ✓ |
 | `local_testclass_consistency` | Syntax | error | ✓ |  |  |
 | `main_file_contents` | Syntax | error | ✓ | ✓ |  |
+| `max_one_method_parameter_per_line` | Whitespace | warning |  |  | ✓ |
 | `max_one_statement` | Styleguide | warning |  | ✓ | ✓ |
 | `message_exists` | Syntax | error | ✓ | ✓ |  |
 | `method_implemented_twice` | Syntax | error | ✓ |  |  |
@@ -55,6 +61,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `mix_returning` | Syntax | warning |  | ✓ |  |
 | `msag_consistency` | Sonstige | error | ✓ | ✓ |  |
 | `nesting` | Styleguide | warning |  | ✓ |  |
+| `newline_between_methods` | Whitespace | warning |  |  | ✓ |
 | `no_chained_assignment` | Styleguide | warning |  |  | ✓ |
 | `no_comments_between_methods` | Syntax | error | ✓ |  |  |
 | `no_inline_in_optional_branches` | Styleguide | warning |  |  |  |
@@ -82,6 +89,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
 | `short_case` | Sonstige | warning |  | ✓ |  |
+| `space_before_colon` | Whitespace | warning |  |  | ✓ |
 | `space_before_dot` | Styleguide | warning |  |  | ✓ |
 | `sql_escape_host_variables` | Syntax | error |  |  | ✓ |
 | `start_at_tab` | Styleguide | warning |  |  |  |
@@ -94,6 +102,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `use_line_exists` | Styleguide | warning |  |  |  |
 | `use_new` | Styleguide | warning |  | ✓ | ✓ |
 | `when_others_last` | Sonstige | warning |  | ✓ |  |
+| `whitespace_end` | Whitespace | warning |  |  | ✓ |
 | `xml_bom` | Syntax | error |  |  |  |
 | `xml_consistency` | Syntax | error | ✓ |  |  |
 
@@ -137,3 +146,4 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `keyword_case` | Der Fix eines Befunds ändert alle Tokens der Anweisung und bei Kettensätzen auch die der Kettenteile, die abaplint nicht eigens meldet. | abaplint meldet je Anweisung bzw. Kettenkopf nur einen Befund; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
 | `align_parameters` | Der Fix richtet alle Parameter der Liste aus, nicht nur den gemeldeten. | abaplint meldet je Liste nur den ersten falsch ausgerichteten Parameter; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
 | `keep_single_parameter_on_one_line` | Kein Fix, wenn in der Parameterliste ein Kommentar steht. | abaplints Fix fügt die Liste zusammen und löscht den Kommentar. |
+| `double_space` | Der Fix eines Befunds nach einem Schlüsselwort entfernt alle doppelten Leerzeichen nach Schlüsselwörtern der Anweisung. | abaplint meldet je Anweisung nur das erste; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |

@@ -47,6 +47,7 @@ pub struct SourceText {
     bom: bool,
     line_ending: LineEnding,
     final_newline: bool,
+    cr_line: Option<u32>,
 }
 
 const BOM: &[u8] = &[0xEF, 0xBB, 0xBF];
@@ -83,11 +84,19 @@ impl SourceText {
             raw.to_string()
         };
         let final_newline = text.ends_with('\n');
+        let cr_line = if raw.contains('\r') {
+            raw.split('\n')
+                .position(|l| l.ends_with('\r'))
+                .map(|i| i as u32)
+        } else {
+            None
+        };
         Ok(SourceText {
             text,
             bom,
             line_ending,
             final_newline,
+            cr_line,
         })
     }
 
@@ -106,6 +115,7 @@ impl SourceText {
             bom: false,
             line_ending: LineEnding::Lf,
             final_newline,
+            cr_line: None,
         }
     }
 
@@ -123,6 +133,12 @@ impl SourceText {
 
     pub fn has_final_newline(&self) -> bool {
         self.final_newline
+    }
+
+    /// The first line (from 0) of the input that ends with a carriage
+    /// return, which decoding removes.
+    pub fn cr_line(&self) -> Option<u32> {
+        self.cr_line
     }
 
     /// Encodes normalized output text in the conventions of this input.

@@ -149,13 +149,13 @@ const FORMAT_OPTIONS: &[&str] = &[
 const SQL_FUNCTIONS: &[&str] = &["COUNT", "MIN", "MAX", "SUM", "AVG"];
 
 /// Whether the token is followed directly by the `(` of an argument list.
-fn opens_call(t: &SyntaxToken) -> bool {
+pub(crate) fn opens_call(t: &SyntaxToken) -> bool {
     t.next_token()
         .is_some_and(|n| n.kind() == K::LParen && n.parent().is_some_and(|p| p.kind() == K::ArgList))
 }
 
 /// Whether the token is the whole type of a `TYPE`, like `TYPE table`.
-fn alone_in_type(t: &SyntaxToken) -> bool {
+pub(crate) fn alone_in_type(t: &SyntaxToken) -> bool {
     t.parent().is_some_and(|p| {
         p.kind() == K::TypeSpec
             && p.children_with_tokens().filter(|e| !e.kind().is_trivia()).count() == 1
@@ -164,7 +164,7 @@ fn alone_in_type(t: &SyntaxToken) -> bool {
 
 /// Identifiers in kirigami's tree that abaplint's grammar knows as
 /// keywords.
-fn is_keyword_like(t: &SyntaxToken, tokens: &[SyntaxToken], i: usize) -> bool {
+pub(crate) fn is_keyword_like(t: &SyntaxToken, tokens: &[SyntaxToken], i: usize) -> bool {
     let upper = t.text().to_ascii_uppercase();
     let previous = |n: usize| i.checked_sub(n).and_then(|j| tokens.get(j)).map(|p| p.text().to_ascii_uppercase());
     let in_node = |kind: K| t.parent_ancestors().any(|a| a.kind() == kind);
