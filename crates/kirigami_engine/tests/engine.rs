@@ -159,6 +159,8 @@ fn generated_objects_are_skipped() {
             .diagnostics
             .iter()
             .map(|d| r.files[d.file].path.clone())
+            // the XML fragments themselves are not consistent metadata
+            .filter(|p| p.ends_with(".abap"))
             .collect();
         p.dedup();
         p

@@ -58,6 +58,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `use_new` | Styleguide | warning |  | ✓ | ✓ |
 | `when_others_last` | Sonstige | warning |  | ✓ |  |
 | `xml_bom` | Syntax | error |  |  |  |
+| `xml_consistency` | Syntax | error | ✓ |  |  |
 
 Den Schweregrad setzt abaplint für jede Regel auf `error`; kirigami unterscheidet Syntaxregeln (`error`) von Stilregeln (`warning`). Der Inhalt der Befunde ist davon nicht berührt.
 
@@ -84,5 +85,6 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `xml_bom` | Kein Fix. | Die Fixes von kirigami arbeiten auf dem normalisierten Text ohne BOM. |
 | `dynpro_checks` | Die Meldung zu einer Bildschirmdatei ohne Dynpro nennt den Pfad, wie kirigami ihn ausgibt. | abaplint nennt den absoluten Pfad, der vom Rechner abhängt. |
 | `bdef_check_syntax` | Eine Entität gilt als vorhanden, wenn eine Datendefinition des Laufs sie per Objektname, Entitätsname oder `@AbapCatalog.sqlViewName` definiert. | Wie abaplints DDIC-Suche, ohne Typanalyse. |
+| `xml_consistency` | Die Meldung „XML parser error“ beschreibt den Fehler mit eigenen Worten (bei falschem End-Tag wie abaplint); die Optionen `*_severity` gelten nur, wenn gesetzt, sonst der Schweregrad der Regel. „Interface matching XML name not found“ prüft die Interfaces der Hauptdatei ohne Syntaxfehler. | abaplint nutzt den Validator von fast-xml-parser und setzt die Schweregrade fest auf `error`; die Interface-Definition kennt abaplint erst nach seiner Syntaxprüfung. |
 | `parser_702_chaining` | Nicht übernommen. | Die Regel prüft nur Release 7.02 und älter; kirigami unterstützt ab 7.50 (Non-Goal alte Releases). |
 | `indentation` | Der Fix jedes Befunds rückt die ganze Datei ein, auch Zeilen jenseits der höchstens `max_issues_per_file` gemeldeten. | Sonst bräuchte `kirigami fix` bei vielen falsch eingerückten Zeilen mehrere Läufe (QS-7); abaplints Quickfix korrigiert nur die eine Zeile. |

@@ -32,3 +32,4 @@
 [rules.sequential_blank]
 [rules.superclass_final]
 [rules.unreachable_code]
+[rules.xml_consistency]
