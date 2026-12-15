@@ -37,6 +37,8 @@ jobs:
             cli
             lsp
             mcp
+            wasm
+            site
             vscode
             action
             xtask

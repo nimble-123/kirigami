@@ -17,8 +17,10 @@ kirigami/
 │   │   └── profiles/          # eingebaute Profile recommended, clean
 │   ├── kirigami_cli/          # Binary kirigami, veröffentlicht als Crate abap-kirigami
 │   ├── kirigami_lsp/
-│   └── kirigami_mcp/
+│   ├── kirigami_mcp/
+│   └── kirigami_wasm/         # Engine als WebAssembly für den Playground, nicht veröffentlicht
 ├── editors/vscode/            # VS Code Extension
+├── site/                      # Website mit Playground (GitHub Pages)
 ├── tools/publish/             # gesperrte Werkzeuge zum Veröffentlichen der Extension
 ├── tests/fixtures/<regel_id>/ # Fixtures je Regel
 ├── corpus/manifest.toml       # Öffentlicher Korpus, Quellen nie eingecheckt
@@ -319,3 +321,12 @@ Eine Composite Action im Wurzelverzeichnis, Shell `bash` auf allen Runnern.
 3. **Ergebnis:** `fail-on` (`error` Standard, `warning`, `info`, `never`) entscheidet, ob der Schritt scheitert; Konfigurations- und Aufruffehler (Exit-Code 2) lassen ihn immer scheitern.
 
 Eingaben: `paths` (Standard `.`), `config`, `version`, `binary`, `sarif`, `fail-on`, `token` (Standard `github.token`, zum Laden des Releases). Die CI führt die Action auf Linux und Windows mit dem Binary des Commits über `tests/action` aus.
+
+## 16. Website und Playground (`site/`, `kirigami_wasm`)
+
+Eine statische Seite auf Englisch, im Aufbau wie die origami-Website (Tokyo Night, Inter und Geist Mono selbst gehostet, Gläser und Kacheln), mit dem Akzent von kirigami (Orange, [docs/brand.md](docs/brand.md)). `site/build.sh` baut sie nach `site/dist`, `.github/workflows/site.yml` veröffentlicht sie bei jedem Push auf `main` über GitHub Pages; der CI-Job `site` baut sie in jedem PR.
+
+- **`kirigami_wasm`:** die Engine für `wasm32-unknown-unknown`, ohne wasm-bindgen, mit einer C-ABI: `alloc`/`dealloc`, `lint(name, source, profile, fix)` und `rules()`; Ergebnisse als JSON (`result_len`). `lint` prüft eine Datei mit einem eingebauten Profil (`recommended`, `clean`, `all`) und liefert Befunde (Zeilen und Spalten 1-basiert, Spalten in UTF-16 wie in JavaScript), die Ausgaben `pretty`, `compact`, `json` und `sarif` und mit `fix` den Text nach `kirigami fix`. Rayon läuft im Browser auf einem Thread. `tests/smoke.mjs` prüft die ABI in Node.
+- **Seite:** `worker.js` lädt `kirigami.wasm` in einem Web Worker, wärmt die Engine auf und startet sie nach einem Absturz oder einer Zeitüberschreitung neu. `render.js` macht aus Quelltext und Befunden HTML (Hervorhebung, Unterstreichungen, Diff); `fill.mjs` füllt mit demselben Code beim Bauen die Ansichten, die die Seite ohne JavaScript zeigt (Hero, Regelkatalog, Ausgaben, Fix-Diff). Die Beispiele liegen in `site/samples/`.
+- **Playground:** Quelltext und abapGit-Dateiname (bestimmt Objekttyp und Sprache), Profil, Modus Check oder Fix, Ansicht Befunde oder eine der vier Ausgaben. Nichts verlässt den Browser; die Content Security Policy erlaubt nur eigene Quellen.
+- **Vorschaubild:** `docs/assets/social-preview.png` wird mit `node site/og/render.cjs` (Playwright) aus `site/og/og.html` erzeugt.

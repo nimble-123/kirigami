@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- The link preview image, docs/assets/social-preview.png: rendered from this
+     page with a headless browser at 1280x640 (see site/og/render.cjs). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../style.css">
+<style>
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; background: var(--bg); }
+  .og { position: relative; width: 1280px; height: 640px; display: grid; grid-template-columns: 1fr 420px; align-items: center; padding: 0 88px; box-sizing: border-box; isolation: isolate; }
+  .og::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 50% 70% at 78% 40%, rgba(255, 158, 100, 0.22), transparent 70%), radial-gradient(ellipse 60% 50% at 20% 0%, rgba(224, 175, 104, 0.08), transparent 70%); }
+  .og .grid { position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(192, 202, 245, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(192, 202, 245, 0.045) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(ellipse 70% 70% at 40% 40%, #000 30%, transparent 80%); }
+  .word { display: flex; align-items: center; gap: 14px; font: 600 30px var(--sans); color: var(--head); letter-spacing: -0.01em; }
+  h1 { margin: 34px 0 20px; font: 600 64px / 1.02 var(--sans); letter-spacing: -0.045em; background: linear-gradient(180deg, #fff 30%, #a9b1d6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p { margin: 0; max-width: 34rem; font: 400 25px / 1.45 var(--sans); color: var(--text-2); }
+  .bird { width: 380px; height: 380px; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.6)); }
+</style>
+</head>
+<body>
+  <div class="og">
+    <div class="grid"></div>
+    <div>
+      <div class="word"><img src="../../docs/assets/logo-small-dark.svg" width="40" height="40" alt="">kirigami</div>
+      <h1>Lint ABAP.<br>Cut out the trouble spots.</h1>
+      <p>abaplint's rules and profiles, written in Rust: the same findings, half a million lines in under a second.</p>
+    </div>
+    <img class="bird" src="../../docs/assets/logo-dark.svg" alt="">
+  </div>
+</body>
+</html>

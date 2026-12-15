@@ -9,6 +9,7 @@ members = [
     "crates/kirigami_lsp",
     "crates/kirigami_mcp",
     "crates/kirigami_cli",
+    "crates/kirigami_wasm",
     "xtask",
 ]
 exclude = ["fuzz"]

@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>kirigami: a fast linter for ABAP and CDS</title>
+  <meta name="description" content="A linter for ABAP, CDS and RAP, written in Rust. abaplint's rules and profiles, the same findings, half a million lines in under a second. Try it in your browser.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0e14">
+  <meta property="og:title" content="kirigami: a fast linter for ABAP and CDS">
+  <meta property="og:description" content="abaplint's rules and profiles, written in Rust: the same findings, half a million lines in under a second. Try it in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nimble-123.github.io/kirigami/">
+  <meta property="og:image" content="https://nimble-123.github.io/kirigami/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="nav.js" defer></script>
+  <script src="keywords.js" defer></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="./" aria-label="kirigami home">
+        <img src="assets/logo-small-dark.svg" alt="" width="26" height="26">
+        <span>kirigami</span>
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-open" d="M4 8h16M4 16h16"/><path class="menu-close" d="M6 6l12 12M18 6L6 18"/></svg>
+        <span>Menu</span>
+      </button>
+      <nav id="site-nav" aria-label="Sections">
+        <a href="#rules" data-sections="rules outputs fix">How it works</a>
+        <a href="#playground" data-sections="playground">Playground</a>
+        <a href="#speed" data-sections="speed">Speed</a>
+        <a href="https://github.com/nimble-123/kirigami">GitHub</a>
+        <a class="nav-cta" href="#install" data-sections="install">Install</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ======================================================== hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-light" aria-hidden="true"><div class="grid-bg"></div><div class="cone"></div><div class="pool"></div></div>
+      <div class="hero-copy">
+        <a class="badge" href="https://github.com/nimble-123/kirigami/blob/main/CHANGELOG.md"><span class="badge-tag" id="version">0.1.0</span><!-- x-release-please-version --><span>abaplint's rules, written in Rust</span></a>
+        <h1 id="hero-title"><span class="l1">Lint ABAP.</span> <span class="l2">Cut out the trouble spots.</span></h1>
+        <p class="sub">A linter for ABAP, CDS and RAP with the rules and profiles of abaplint. Same findings, half a million lines in under a second, and fixes where they are safe.</p>
+        <div class="cta">
+          <a class="btn primary" href="#install">Install kirigami</a>
+          <a class="btn glass" href="#playground">Try it in the browser</a>
+        </div>
+      </div>
+
+      <div class="hero-stage" id="hero-stage">
+        <div class="window hero-window" id="hero-window">
+          <div class="win-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="win-tabs" role="tablist" aria-label="Profile">
+              <button type="button" role="tab" id="hero-recommended" data-profile="recommended" aria-selected="false" aria-controls="hero-panes" tabindex="-1">recommended</button>
+              <button type="button" role="tab" id="hero-clean" data-profile="clean" aria-selected="true" aria-controls="hero-panes">clean</button>
+              <button type="button" role="tab" id="hero-all" data-profile="all" aria-selected="false" aria-controls="hero-panes" tabindex="-1">all</button>
+            </div>
+            <span class="win-status" id="hero-status" aria-live="polite"><!-- fill:hero-status --><!-- /fill --></span>
+          </div>
+          <div class="hero-panes" id="hero-panes" role="tabpanel" aria-labelledby="hero-clean">
+            <div class="pane pane-in">
+              <p class="pane-title">zcl_flight_check.clas.abap</p>
+              <div class="code rows" id="hero-code"><!-- fill:hero-code --><!-- /fill --></div>
+            </div>
+            <div class="pane pane-out">
+              <p class="pane-title">Terminal</p>
+              <pre class="term-body hero-term" id="hero-term"><span class="prompt">$</span> <span class="cmd" id="hero-cmd"><!-- fill:hero-cmd --><!-- /fill --></span>
+<span id="hero-out"><!-- fill:hero-out --><!-- /fill --></span></pre>
+            </div>
+          </div>
+        </div>
+        <p class="hero-hint">Switch the profile in the window: kirigami checks the class again, here in your browser.</p>
+      </div>
+    </section>
+
+    <!-- ======================================================== strip -->
+    <section class="strip" aria-label="Where kirigami works">
+      <p>Works where you work</p>
+      <ul class="chips">
+        <li>Terminal</li><li>VS Code</li><li>abapGit</li><li>GitHub Actions</li><li>SARIF code scanning</li><li>MCP for agents</li><li>abaplint.json import</li>
+      </ul>
+    </section>
+
+    <!-- ======================================================== rules -->
+    <section class="chapter" id="rules" aria-labelledby="rules-title">
+      <h2 class="two" id="rules-title" data-rise>abaplint's rules. <span>The same IDs, options and messages, and findings in the same places. Three profiles to start from.</span></h2>
+      <div class="bento">
+        <article class="tile span-4 profile-tile" data-rise>
+          <p class="profile-name">recommended</p>
+          <p class="big"><span data-count="recommended"><!-- fill:count-recommended --><!-- /fill --></span> <span class="of">rules</span></p>
+          <p>Errors and clear problems, with abaplint's default options. What kirigami checks when there is no <code>kirigami.toml</code>.</p>
+        </article>
+        <article class="tile span-4 profile-tile" data-rise>
+          <p class="profile-name">clean</p>
+          <p class="big"><span data-count="clean"><!-- fill:count-clean --><!-- /fill --></span> <span class="of">rules</span></p>
+          <p>The Clean ABAP profile of <a href="https://github.com/mbtools/abaplint-clean-code">abaplint-clean-code</a>, with its options: the style guide, enforced.</p>
+        </article>
+        <article class="tile span-4 profile-tile" data-rise>
+          <p class="profile-name">all</p>
+          <p class="big"><span data-count="all"><!-- fill:count-all --><!-- /fill --></span> <span class="of">rules</span></p>
+          <p>Every rule kirigami has, with its default options. New rules arrive in waves, by abaplint's rule groups, each checked against abaplint.</p>
+        </article>
+        <article class="tile span-7" data-rise>
+          <h3>Bring your abaplint.json</h3>
+          <p><code>kirigami import</code> turns an existing configuration into a <code>kirigami.toml</code>: profile, rule options, severities and excludes. Pragmas and pseudo comments that silence abaplint silence kirigami too.</p>
+          <div class="window inner">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">kirigami.toml</span></div>
+            <pre class="code toml-body"><span class="com"># kirigami import abaplint.json</span>
+extends = <span class="str">"clean"</span>
+exclude = [<span class="str">"src/generated/"</span>]
+
+[rules.line_length]
+length = <span class="num">100</span>
+severity = <span class="str">"warning"</span></pre>
+          </div>
+        </article>
+        <article class="tile span-5" data-rise>
+          <h3>Checked against abaplint</h3>
+          <p>A parity test runs kirigami and a pinned abaplint over the same public corpus: ten open-source repositories, 4,933 files, 517,000 lines of ABAP and CDS. Every finding has to match. Where kirigami deliberately differs, the difference is <a href="https://github.com/nimble-123/kirigami/blob/main/docs/rules/README.md">written down with its reason</a>.</p>
+          <ul class="never">
+            <li><strong>A full syntax tree</strong> for ABAP and the CDS family (DDLS, DDLX, DCL, BDEF, SRVD), lossless and error-tolerant.</li>
+            <li><strong>A file with a syntax error</strong> is still checked. The error is a finding with its exact position.</li>
+            <li><strong>S/4HANA</strong> from SAP_BASIS 7.50, Standard ABAP and ABAP Cloud.</li>
+          </ul>
+        </article>
+        <article class="tile span-12 catalog" data-rise>
+          <div class="catalog-head">
+            <h3>Every rule, with its profiles</h3>
+            <div class="catalog-tools">
+              <label class="search"><span class="sr-only">Find a rule</span><input type="search" id="rule-search" placeholder="Find a rule" autocomplete="off" spellcheck="false"></label>
+              <div class="seg" role="radiogroup" aria-labelledby="rule-filter-label">
+                <span class="seg-label" id="rule-filter-label">Profile</span>
+                <label><input type="radio" name="rule-filter" value="any" checked><span>any</span></label>
+                <label><input type="radio" name="rule-filter" value="recommended"><span>recommended</span></label>
+                <label><input type="radio" name="rule-filter" value="clean"><span>clean</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="table-scroll" data-scroll>
+            <table class="rules-table">
+              <thead><tr><th scope="col">Rule</th><th scope="col">Group</th><th scope="col">Severity</th><th scope="col">Profiles</th></tr></thead>
+              <tbody id="rule-rows"><!-- fill:rule-rows --><!-- /fill --></tbody>
+            </table>
+          </div>
+          <p class="catalog-foot"><span id="rule-shown"></span> Rule IDs link to abaplint's description, the model for each rule. <code>kirigami rules &lt;id&gt;</code> prints kirigami's own, with examples and options.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================== outputs -->
+    <section class="chapter" id="outputs" aria-labelledby="outputs-title">
+      <h2 class="two" id="outputs-title" data-rise>Every output from one binary. <span>Readable in the terminal, compact in logs, structured for tools and agents.</span></h2>
+      <div class="bento">
+        <article class="tile span-8 tile-term" data-rise>
+          <div class="window inner term">
+            <div class="win-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="win-tabs" role="tablist" aria-label="Output format" id="out-tabs">
+                <button type="button" role="tab" id="out-tab-pretty" data-format="pretty" aria-selected="true" aria-controls="out-body">pretty</button>
+                <button type="button" role="tab" id="out-tab-compact" data-format="compact" aria-selected="false" aria-controls="out-body" tabindex="-1">compact</button>
+                <button type="button" role="tab" id="out-tab-json" data-format="json" aria-selected="false" aria-controls="out-body" tabindex="-1">json</button>
+                <button type="button" role="tab" id="out-tab-sarif" data-format="sarif" aria-selected="false" aria-controls="out-body" tabindex="-1">sarif</button>
+              </div>
+            </div>
+            <pre class="term-body" id="out-body" role="tabpanel" aria-labelledby="out-tab-pretty" tabindex="0"><span class="prompt">$</span> <span class="cmd" id="out-cmd">kirigami zr_legacy_report.prog.abap</span>
+<span id="out-text"><!-- fill:out-pretty --><!-- /fill --></span></pre>
+          </div>
+        </article>
+        <article class="tile span-4" data-rise>
+          <h3>Where the findings go</h3>
+          <ul class="never">
+            <li><strong>VS Code</strong>, through a language server: findings as you type, quick fixes from the rules, <em>Fix all</em> on save.</li>
+            <li><strong>GitHub Actions</strong>: annotations in the pull request, SARIF for code scanning, a threshold for failing the job.</li>
+            <li><strong>AI agents</strong>: an MCP server with <code>check</code>, <code>fix</code>, <code>rules</code> and <code>rule</code>, or <code>--format agent</code>, which ends with the next step.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================== fix -->
+    <section class="chapter" id="fix" aria-labelledby="fix-title">
+      <h2 class="two" id="fix-title" data-rise>Fixed where it is safe. <span><code>kirigami fix</code> applies the rules' safe fixes, checks again, and stops when nothing changes.</span></h2>
+      <div class="bento">
+        <article class="tile span-8 tile-term" data-rise>
+          <div class="window inner">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">kirigami fix --diff zr_legacy_report.prog.abap</span></div>
+            <div class="code rows diff" id="fix-diff"><!-- fill:fix-diff --><!-- /fill --></div>
+          </div>
+        </article>
+        <article class="tile span-4 tile-count" data-rise>
+          <p class="big"><span id="fix-applied"><!-- fill:fix-applied --><!-- /fill --></span> <span class="of">fixes</span></p>
+          <p class="big-label">applied, <span id="fix-left"><!-- fill:fix-left --><!-- /fill --></span></p>
+          <p>Each fix changes only the tokens it is about; everything else stays byte for byte. A second run changes nothing, which CI checks on the whole corpus. Unreachable code is reported, never deleted: that is a decision for a person.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================== playground -->
+    <section id="playground" class="playground" aria-labelledby="pg-title">
+      <h2 class="two" id="pg-title" data-rise>Try it on your code. <span>Paste ABAP or CDS, or open a file. kirigami runs in your browser as WebAssembly; nothing is uploaded.</span></h2>
+
+      <div class="window pg-window" id="pg-window" data-mode="check" data-rise>
+        <div class="win-bar pg-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="pg-controls" role="group" aria-label="Playground settings">
+            <label class="pg-example"><span>Example</span>
+              <select id="pg-example">
+                <option value="class">ABAP class</option>
+                <option value="report">Legacy report</option>
+                <option value="cds">CDS view entity</option>
+              </select>
+            </label>
+            <div class="seg" role="radiogroup" aria-labelledby="pg-profile-label">
+              <span class="seg-label" id="pg-profile-label">Profile</span>
+              <label><input type="radio" name="pg-profile" value="recommended" checked><span>recommended</span></label>
+              <label><input type="radio" name="pg-profile" value="clean"><span>clean</span></label>
+              <label><input type="radio" name="pg-profile" value="all"><span>all</span></label>
+            </div>
+            <div class="seg" role="radiogroup" aria-labelledby="pg-mode-label">
+              <span class="seg-label" id="pg-mode-label">Mode</span>
+              <label><input type="radio" name="pg-mode" value="check" checked><span>Check</span></label>
+              <label><input type="radio" name="pg-mode" value="fix"><span>Fix</span></label>
+            </div>
+            <label class="pg-example"><span>File name</span>
+              <input id="pg-name" class="name-input" type="text" value="zcl_flight_check.clas.abap" spellcheck="false" autocomplete="off" aria-describedby="pg-name-hint">
+            </label>
+            <span id="pg-name-hint" class="sr-only">The abapGit file name tells kirigami the object type and the language.</span>
+          </div>
+        </div>
+
+        <div class="pg-tabs" id="pg-tabs" role="tablist" aria-label="Playground" hidden>
+          <button type="button" role="tab" id="pg-tab-in" aria-controls="pg-pane-in" aria-selected="true">Your code</button>
+          <button type="button" role="tab" id="pg-tab-out" aria-controls="pg-pane-out" aria-selected="false" tabindex="-1">Findings<span class="tab-badge" id="pg-badge" aria-hidden="true"></span></button>
+        </div>
+
+        <div class="pg" id="pg">
+          <div class="pg-pane" id="pg-pane-in">
+            <div class="pane-label">
+              <label for="pg-input">Your code</label>
+              <button id="pg-open" class="copy link-btn" type="button">Open file</button>
+              <input id="pg-file" type="file" accept=".abap,.asddls,.asddlxs,.asdcls,.asbdef,.srvdsrv,.txt" hidden>
+            </div>
+            <div class="editor" id="pg-editor">
+              <pre id="pg-highlight" class="code-area" aria-hidden="true"></pre>
+              <textarea id="pg-input" class="code-area" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="pg-input-hint"></textarea>
+            </div>
+            <p id="pg-input-hint" class="sr-only">Tab inserts two spaces. Press Escape, then Tab, to move focus out of the editor. You can also drop a file here.</p>
+          </div>
+          <div class="pg-pane" id="pg-pane-out">
+            <div class="pane-label">
+              <div class="seg out-seg" role="radiogroup" aria-label="Show">
+                <label><input type="radio" name="pg-view" value="findings" checked><span>Findings</span></label>
+                <label><input type="radio" name="pg-view" value="pretty"><span>pretty</span></label>
+                <label><input type="radio" name="pg-view" value="compact"><span>compact</span></label>
+                <label><input type="radio" name="pg-view" value="json"><span>JSON</span></label>
+                <label><input type="radio" name="pg-view" value="sarif"><span>SARIF</span></label>
+              </div>
+              <button id="pg-copy" class="link-btn copy text" type="button" aria-label="Copy the output" disabled>Copy</button>
+            </div>
+            <div id="pg-output" class="code-area output" role="region" tabindex="0" aria-label="Findings" aria-describedby="pg-status"></div>
+          </div>
+        </div>
+        <p id="pg-status" class="status">Loading kirigami…</p>
+      </div>
+      <p class="noscript-note">The playground needs JavaScript. Install kirigami to try it locally.</p>
+      <p id="announce" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ======================================================== speed -->
+    <section id="speed" class="speed" aria-labelledby="speed-title">
+      <h2 class="two" id="speed-title" data-rise>Fast enough for every keystroke. <span>Lexing, parsing and rules run in parallel per file. The whole public corpus takes two thirds of a second, process start included.</span></h2>
+      <dl class="numbers" data-rise>
+        <div><dt>517,000 lines in 4,933 files, all rules</dt><dd>0.67 s</dd></div>
+        <div><dt>faster than abaplint on the same rules</dt><dd>46×</dd></div>
+        <div><dt>median file, changed in a running editor</dt><dd>3.2 ms</dd></div>
+        <div><dt>lines per second</dt><dd>776k</dd></div>
+      </dl>
+      <div class="tile speed-tile" data-rise>
+        <div class="speed-foot">
+          <p>Measured by <code>cargo xtask bench</code> in CI on a Linux runner with 4 cores; the baseline is in <a href="https://github.com/nimble-123/kirigami/blob/main/corpus/bench-baseline.toml">corpus/bench-baseline.toml</a>. The comparison runs both linters with the Clean ABAP profile, limited to the rules kirigami has, against a pinned abaplint. The editor case checks the largest files of the largest repository against all the others.</p>
+          <div class="measure" id="measure" hidden>
+            <button class="btn glass small" type="button" id="measure-button">Measure it in this browser</button>
+            <p class="measure-out" id="measure-out" aria-live="polite">Checks the playground's code 100 times with profile all in WebAssembly, here, and shows the median.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== install -->
+    <section id="install" class="install" aria-labelledby="install-title">
+      <h2 class="two" id="install-title" data-rise>Install. <span>A single binary for macOS, Linux and Windows, with the language server and the MCP server inside.</span></h2>
+      <div class="install-grid" data-rise>
+        <div class="inst" id="inst">
+          <section class="inst-panel" id="inst-brew" aria-labelledby="inst-brew-title">
+            <h3 id="inst-brew-title">Homebrew</h3>
+            <p>For macOS and Linux.</p>
+            <div class="snippet">
+              <pre id="inst-brew-code">brew install nimble-123/tap/kirigami</pre>
+              <button class="copy text" type="button" data-copy="#inst-brew-code" aria-label="Copy the Homebrew command">Copy</button>
+            </div>
+          </section>
+          <section class="inst-panel" id="inst-cargo" aria-labelledby="inst-cargo-title">
+            <h3 id="inst-cargo-title">Cargo</h3>
+            <p>On any platform with Rust. Release binaries for macOS, Linux and Windows, each with a <code>.sha256</code> file, are on the <a href="https://github.com/nimble-123/kirigami/releases">releases page</a>.</p>
+            <div class="snippet">
+              <pre id="inst-cargo-code">cargo install abap-kirigami</pre>
+              <button class="copy text" type="button" data-copy="#inst-cargo-code" aria-label="Copy the Cargo command">Copy</button>
+            </div>
+          </section>
+          <section class="inst-panel" id="inst-vscode" aria-labelledby="inst-vscode-title">
+            <h3 id="inst-vscode-title">VS Code</h3>
+            <p>The extension ships the binary for its platform and starts the language server. Findings appear as you type; this setting applies the safe fixes on save.</p>
+            <div class="snippet">
+              <pre id="inst-vscode-code">"editor.codeActionsOnSave": { "source.fixAll.kirigami": "explicit" }</pre>
+              <button class="copy text" type="button" data-copy="#inst-vscode-code" aria-label="Copy the VS Code setting">Copy</button>
+            </div>
+          </section>
+          <section class="inst-panel" id="inst-actions" aria-labelledby="inst-actions-title">
+            <h3 id="inst-actions-title">GitHub Actions</h3>
+            <p>Findings become annotations in the pull request; with <code>sarif</code>, also code-scanning alerts.</p>
+            <div class="snippet">
+              <pre id="inst-actions-code"># .github/workflows/kirigami.yml
+on: [pull_request]
+permissions: { contents: read, security-events: write }
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: nimble-123/kirigami@v0.1.0<!-- x-release-please-version -->
+        with:
+          paths: src
+          sarif: kirigami.sarif
+          fail-on: error</pre>
+              <button class="copy text" type="button" data-copy="#inst-actions-code" aria-label="Copy the workflow">Copy</button>
+            </div>
+          </section>
+          <section class="inst-panel" id="inst-mcp" aria-labelledby="inst-mcp-title">
+            <h3 id="inst-mcp-title">AI agents (MCP)</h3>
+            <p><code>kirigami --mcp</code> runs an MCP server with the tools <code>check</code>, <code>fix</code>, <code>rules</code> and <code>rule</code>.</p>
+            <div class="snippet">
+              <pre id="inst-mcp-code">claude mcp add kirigami -- kirigami --mcp</pre>
+              <button class="copy text" type="button" data-copy="#inst-mcp-code" aria-label="Copy the MCP command">Copy</button>
+            </div>
+          </section>
+        </div>
+        <div class="usage tile">
+          <h3>Then, in a repository</h3>
+          <pre class="usage-code"><span class="com"># check everything below ., with kirigami.toml or profile recommended</span>
+kirigami
+<span class="com"># one line per finding</span>
+kirigami src/ --format compact
+<span class="com"># show what the safe fixes would change, then apply them</span>
+kirigami fix --diff
+kirigami fix
+<span class="com"># start from an existing abaplint configuration</span>
+kirigami import abaplint.json</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== closing -->
+    <section class="closing" id="closing" aria-labelledby="closing-title">
+      <div class="spot" aria-hidden="true"><div class="beam"></div><div class="floor"></div><div class="horizon"></div></div>
+      <div class="bird-box" aria-hidden="true">
+        <img src="assets/logo-dark.svg" alt="" width="256" height="256" loading="lazy"><img class="reflect" src="assets/logo-dark.svg" alt="" width="256" height="256" loading="lazy">
+      </div>
+      <div class="closing-copy">
+        <h2 id="closing-title">Every finding is a clean cut.</h2>
+        <p>Install kirigami and lint your first package in a minute. origami folds the code into shape; kirigami cuts out the trouble spots.</p>
+        <div class="install-line">
+          <code id="brew-cmd">brew install nimble-123/tap/kirigami</code>
+          <button class="copy icon-btn" type="button" data-copy="#brew-cmd" aria-label="Copy install command">
+            <svg class="icon icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+            <svg class="icon icon-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </button>
+        </div>
+        <div class="cta"><a class="btn primary" href="#install">Install kirigami</a><a class="btn glass" href="https://nimble-123.github.io/origami/">Meet origami</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="brand" href="./" aria-label="kirigami home"><img src="assets/logo-small-dark.svg" alt="" width="22" height="22"><span>kirigami</span></a>
+        <p>A linter for ABAP and CDS, written in Rust, with abaplint's rules as its model. Free software under the MIT license.</p>
+      </div>
+      <nav class="foot-cols" aria-label="Footer">
+        <div><h2>Product</h2><a href="#rules">How it works</a><a href="#playground">Playground</a><a href="#speed">Speed</a><a href="#install">Install</a></div>
+        <div><h2>Docs</h2><a href="https://github.com/nimble-123/kirigami#readme">README</a><a href="https://github.com/nimble-123/kirigami/blob/main/docs/rules/README.md">Rules</a><a href="https://github.com/nimble-123/kirigami/blob/main/ARCHITECTURE.md">Architecture</a><a href="https://rules.abaplint.org/">abaplint rules</a></div>
+        <div><h2>Project</h2><a href="https://github.com/nimble-123/kirigami">Source</a><a href="https://github.com/nimble-123/kirigami/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/nimble-123/kirigami/releases">Releases</a><a href="https://nimble-123.github.io/origami/">origami</a></div>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

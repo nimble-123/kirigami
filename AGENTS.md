@@ -14,7 +14,7 @@ kirigami wird weitgehend mit KI-Agenten entwickelt. Diese Regeln gelten für jed
 3. Issues und Tests verweisen auf die IDs aus dem PRD (z. B. FR-05).
 4. Jedes Issue trägt genau ein `type:`-Label und mindestens ein `area:`-Label:
    - `type:feature`, `type:bug`, `type:rule` (neue oder geänderte Lint-Regel), `type:docs`, `type:chore`, `type:perf`
-   - `area:syntax`, `area:parser`, `area:semantic`, `area:rules`, `area:engine`, `area:cli`, `area:lsp`, `area:mcp`, `area:vscode`, `area:ci`
+   - `area:syntax`, `area:parser`, `area:semantic`, `area:rules`, `area:engine`, `area:cli`, `area:lsp`, `area:mcp`, `area:vscode`, `area:ci`, `area:site`
    - zusätzlich `parity` für bewusste oder gefundene Abweichungen zu abaplint und `needs-decision`, wenn Nils entscheiden muss
 5. Meilensteine: M0 Fundament, M1 Parser, M2 Engine und erste Regeln, M3 Integrationen, M4 Parität und Performance.
 
