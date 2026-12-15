@@ -18,6 +18,7 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 [![Rules: 11](https://img.shields.io/badge/rules-11-9A4F00)](docs/rules/README.md)
 [![Homebrew](https://img.shields.io/badge/brew-nimble--123%2Ftap-9A4F00?logo=homebrew&logoColor=white)](#install)
 [![crates.io](https://img.shields.io/crates/v/abap-kirigami?color=9A4F00&logo=rust&logoColor=white&label=crates.io)](https://crates.io/crates/abap-kirigami)
+[![Open VSX](https://img.shields.io/open-vsx/v/nimble-123/kirigami?color=9A4F00&label=Open%20VSX)](https://open-vsx.org/extension/nimble-123/kirigami)
 
 [Website and playground](https://nimble-123.github.io/kirigami/) · [Why kirigami](#why-kirigami) · [Install](#install) · [Use](#use) · [Rules](#rules) · [Integrations](#integrations) · [How it works](#how-it-works) · [Documentation](#documentation) · [License](#license)
 
@@ -59,7 +60,9 @@ brew install nimble-123/tap/kirigami   # macOS and Linux
 cargo install abap-kirigami            # any platform with Rust
 ```
 
-The [release page](https://github.com/nimble-123/kirigami/releases/latest) has binaries for macOS, Linux (glibc and musl) and Windows, each with a `.sha256`, an SBOM, and the VS Code extension as a `.vsix` per platform (install it with *Extensions: Install from VSIX…*).
+The [release page](https://github.com/nimble-123/kirigami/releases/latest) has binaries for macOS, Linux (glibc and musl) and Windows, each with a `.sha256`, an SBOM, and the VS Code extension as a `.vsix` per platform.
+
+The VS Code extension is on [Open VSX](https://open-vsx.org/extension/nimble-123/kirigami) (VSCodium, Cursor, Windsurf and other editors that use Open VSX). It is not on the Visual Studio Marketplace yet; for VS Code itself, install the `.vsix` from the release page with *Extensions: Install from VSIX…*.
 
 To build from source, use the Rust version from `rust-toolchain.toml` (rustup installs it automatically):
 
