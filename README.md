@@ -11,11 +11,13 @@
 A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as its model. The sibling of [origami](https://github.com/nimble-123/origami): origami folds code into shape, kirigami cuts out the trouble spots.
 
 [![CI](https://github.com/nimble-123/kirigami/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nimble-123/kirigami/actions/workflows/ci.yml)
-[![Release: none yet](https://img.shields.io/badge/release-none%20yet-9A4F00)](#install)
+[![Release](https://img.shields.io/github/v/release/nimble-123/kirigami?color=9A4F00)](https://github.com/nimble-123/kirigami/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-9A4F00)](#license)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024-1A1B26?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![ABAP and CDS](https://img.shields.io/badge/ABAP%20%2B%20CDS-SAP__BASIS%207.50%20to%208.16-1A1B26)](#supported-files)
 [![Rules: 11](https://img.shields.io/badge/rules-11-9A4F00)](docs/rules/README.md)
+[![Homebrew](https://img.shields.io/badge/brew-nimble--123%2Ftap-9A4F00?logo=homebrew&logoColor=white)](#install)
+[![crates.io](https://img.shields.io/crates/v/abap-kirigami?color=9A4F00&logo=rust&logoColor=white&label=crates.io)](https://crates.io/crates/abap-kirigami)
 
 [Why kirigami](#why-kirigami) · [Install](#install) · [Use](#use) · [Rules](#rules) · [Integrations](#integrations) · [How it works](#how-it-works) · [Documentation](#documentation) · [License](#license)
 
@@ -29,9 +31,6 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 </picture>
 
 </div>
-
-> [!NOTE]
-> kirigami is not released yet. The parser, the engine, the first rules and all integrations are on `main`; the first release, 0.1.0, follows after the parity test against abaplint and the performance baseline (milestone M4). Until then, build kirigami from source.
 
 ## Why kirigami
 
@@ -55,22 +54,20 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 
 ## Install
 
-There is no release yet. Until 0.1.0, build kirigami from the repository with the Rust version from `rust-toolchain.toml` (rustup installs it automatically):
+```sh
+brew install nimble-123/tap/kirigami   # macOS and Linux
+cargo install abap-kirigami            # any platform with Rust
+```
+
+The [release page](https://github.com/nimble-123/kirigami/releases/latest) has binaries for macOS, Linux (glibc and musl) and Windows, each with a `.sha256`, an SBOM, and the VS Code extension as a `.vsix` per platform (install it with *Extensions: Install from VSIX…*).
+
+To build from source, use the Rust version from `rust-toolchain.toml` (rustup installs it automatically):
 
 ```sh
 git clone https://github.com/nimble-123/kirigami
 cd kirigami
 cargo install --path crates/kirigami_cli    # installs the kirigami binary
 ```
-
-From the first release on, these ways are added (prepared in [docs/releasing.md](docs/releasing.md)):
-
-```sh
-brew install nimble-123/tap/kirigami   # macOS and Linux
-cargo install abap-kirigami            # any platform with Rust
-```
-
-Plus binaries for macOS, Linux and Windows with `.sha256` and an SBOM on the release page, and the VS Code extension on the Marketplace and Open VSX.
 
 ## Use
 
@@ -153,7 +150,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: nimble-123/kirigami@v0.1.0   # from the first release on
+      - uses: nimble-123/kirigami@v0.1.0
         with:
           paths: src
           sarif: kirigami.sarif            # optional, for code scanning
