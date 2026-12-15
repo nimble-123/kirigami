@@ -64,6 +64,8 @@ struct Exception {
     /// abaplint reports a parser error in the file.
     #[serde(default)]
     abaplint_parser_error: bool,
+    /// The run (`clean` or `all`) the entry is for; both without it.
+    profile: Option<String>,
     #[allow(dead_code, reason = "documents the entry; read by people")]
     reason: String,
     #[allow(dead_code, reason = "documents the entry; read by people")]
@@ -150,6 +152,18 @@ pub(crate) fn abaplint_config() -> Result<Value, String> {
     if let Some(rules) = json.get_mut("rules").and_then(Value::as_object_mut) {
         rules.retain(|id, _| kirigami_rules::find(id).is_some());
     }
+    Ok(json)
+}
+
+/// The configuration of the second run: every rule kirigami has, with
+/// abaplint's default options (`"rule": true`).
+pub(crate) fn abaplint_config_all() -> Result<Value, String> {
+    let mut json = abaplint_config()?;
+    let rules: serde_json::Map<String, Value> = kirigami_rules::all()
+        .iter()
+        .map(|r| (r.meta.id.to_string(), Value::Bool(true)))
+        .collect();
+    json["rules"] = Value::Object(rules);
     Ok(json)
 }
 
@@ -322,6 +336,7 @@ fn differences<'f>(
 
 fn matches(
     e: &Exception,
+    profile: &str,
     repo: &str,
     d: &Difference<'_>,
     parser_errors: &[String],
@@ -330,6 +345,7 @@ fn matches(
 ) -> bool {
     let f = d.finding;
     e.side == d.side
+        && e.profile.as_ref().is_none_or(|p| p == profile)
         && e.rule.as_ref().is_none_or(|r| *r == f.rule)
         && e.message
             .as_ref()
@@ -349,18 +365,75 @@ struct Counts {
     open: usize,
 }
 
-pub fn run(path: Option<&str>) -> Result<(), String> {
+/// The runs of the parity test: the profile clean with its options, and
+/// every rule with abaplint's defaults.
+pub(crate) const PROFILES: &[&str] = &["clean", "all"];
+
+pub fn run(path: Option<&str>, only: Option<&str>) -> Result<(), String> {
     let bin = abaplint()?;
-    let config = abaplint_config()?;
-    let imported = import(&config.to_string()).map_err(|e| e.to_string())?;
     let exceptions: Exceptions = {
         let p = root().join(EXCEPTIONS);
         let text = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
         toml::from_str(&text).map_err(|e| format!("{}: {e}", p.display()))?
     };
     let mut used = vec![0usize; exceptions.exception.len()];
-    let mut per_rule: BTreeMap<String, Counts> = BTreeMap::new();
     let mut open = Vec::new();
+    for &profile in PROFILES.iter().filter(|p| only.is_none_or(|o| o == **p)) {
+        let config = match profile {
+            "clean" => abaplint_config()?,
+            _ => abaplint_config_all()?,
+        };
+        println!("== profile {profile}");
+        run_profile(
+            &bin,
+            profile,
+            &config,
+            path,
+            &exceptions,
+            &mut used,
+            &mut open,
+        )?;
+    }
+    for (e, n) in exceptions.exception.iter().zip(&used) {
+        println!("exception {:<40} {n:>5}", e.id);
+    }
+    for o in &open {
+        eprintln!("{o}");
+    }
+    let unused: Vec<&str> = exceptions
+        .exception
+        .iter()
+        .zip(&used)
+        .filter(|(_, n)| **n == 0)
+        .map(|(e, _)| e.id.as_str())
+        .collect();
+    if path.is_none() && only.is_none() && !unused.is_empty() {
+        return Err(format!(
+            "exceptions that match nothing: {}",
+            unused.join(", ")
+        ));
+    }
+    if open.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "{} unexplained differences to abaplint",
+            open.len()
+        ))
+    }
+}
+
+fn run_profile(
+    bin: &Path,
+    profile: &str,
+    config: &Value,
+    path: Option<&str>,
+    exceptions: &Exceptions,
+    used: &mut [usize],
+    open: &mut Vec<String>,
+) -> Result<(), String> {
+    let imported = import(&config.to_string()).map_err(|e| e.to_string())?;
+    let mut per_rule: BTreeMap<String, Counts> = BTreeMap::new();
     let (mut time_a, mut time_k) = (Duration::ZERO, Duration::ZERO);
 
     for t in targets(path)? {
@@ -370,7 +443,7 @@ pub fn run(path: Option<&str>) -> Result<(), String> {
                 t.dir.display()
             ));
         }
-        let (a, ta) = run_abaplint(&bin, &t, &config)?;
+        let (a, ta) = run_abaplint(bin, &t, config)?;
         let (k, tk) = run_kirigami(&t, &imported.toml)?;
         time_a += ta;
         time_k += tk;
@@ -388,10 +461,9 @@ pub fn run(path: Option<&str>) -> Result<(), String> {
             per_rule.entry(rule.to_string()).or_default().same += n;
         }
         for d in &diffs {
-            let hit = exceptions
-                .exception
-                .iter()
-                .position(|e| matches(e, &t.name, d, &parser_errors, &mut sources, &t.dir));
+            let hit = exceptions.exception.iter().position(|e| {
+                matches(e, profile, &t.name, d, &parser_errors, &mut sources, &t.dir)
+            });
             let c = per_rule.entry(d.finding.rule.clone()).or_default();
             match hit {
                 Some(i) => {
@@ -405,7 +477,7 @@ pub fn run(path: Option<&str>) -> Result<(), String> {
                         Side::Kirigami => "only kirigami",
                     };
                     open.push(format!(
-                        "{}/{}:{}: {who}: {} {}",
+                        "[{profile}] {}/{}:{}: {who}: {} {}",
                         t.name, d.finding.path, d.finding.line, d.finding.rule, d.finding.message
                     ));
                 }
@@ -433,31 +505,5 @@ pub fn run(path: Option<&str>) -> Result<(), String> {
         time_a.as_secs_f64(),
         time_k.as_secs_f64()
     );
-    for (e, n) in exceptions.exception.iter().zip(&used) {
-        println!("exception {:<32} {n:>5}", e.id);
-    }
-    for o in &open {
-        eprintln!("{o}");
-    }
-    let unused: Vec<&str> = exceptions
-        .exception
-        .iter()
-        .zip(&used)
-        .filter(|(_, n)| **n == 0)
-        .map(|(e, _)| e.id.as_str())
-        .collect();
-    if path.is_none() && !unused.is_empty() {
-        return Err(format!(
-            "exceptions that match nothing: {}",
-            unused.join(", ")
-        ));
-    }
-    if open.is_empty() {
-        Ok(())
-    } else {
-        Err(format!(
-            "{} unexplained differences to abaplint",
-            open.len()
-        ))
-    }
+    Ok(())
 }

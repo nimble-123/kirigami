@@ -7,7 +7,7 @@
 #
 # Felder: `id`, `side` (das Werkzeug, das den Befund allein meldet:
 # abaplint | kirigami), `reason`, optional `issue`. Bedingungen, alle
-# optional: `rule`, `message` (Teil der Meldung), `repo`, `path` (Glob im
+# optional: `profile` (der Lauf: clean | all), `rule`, `message` (Teil der Meldung), `repo`, `path` (Glob im
 # Repo), `line`, `macro_call` (die Zeile ruft ein Makro aus derselben
 # Datei), `abaplint_parser_error` (abaplint meldet in der Datei einen
 # Parser-Fehler).
@@ -159,3 +159,12 @@ repo = "ABAP-SDK-for-Azure"
 path = "src/zrest/*.prog.abap"
 reason = "abaplint sammelt Nachrichtenverweise in seiner Syntaxprüfung; die bricht hier vorher ab (unbekannte Typen ohne SAP-Abhängigkeiten, Includes nur über ihr Rahmenprogramm), daher prüft abaplint diese Anweisungen nicht. kirigami prüft jede statische Angabe."
 issue = 79
+
+[[exception]]
+id = "obsolete-statement-regex-lower-case"
+side = "kirigami"
+rule = "obsolete_statement"
+message = "REGEX obsolete, use PCRE"
+repo = "ajson"
+profile = "all"
+reason = "abaplint sucht `REGEX` in FIND/REPLACE mit Groß- und Kleinschreibung (`concatTokens().includes(\"REGEX\")`) und übersieht klein geschriebenes `find … regex`; ABAP unterscheidet bei Schlüsselwörtern nicht, kirigami meldet es."

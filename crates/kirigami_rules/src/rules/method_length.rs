@@ -129,8 +129,15 @@ impl Rule for MethodLength {
                 })
                 .unwrap_or(0);
             let span = node_span(opener.syntax());
+            // the SQLScript body of an AMDP method is no ABAP, but not empty
+            let native = || {
+                block.syntax().descendants_with_tokens().any(|e| {
+                    e.as_token()
+                        .is_some_and(|t| t.kind() == K::Opaque && !t.text().trim().is_empty())
+                })
+            };
             if count == 0 {
-                if self.error_when_empty && !self.in_abstract_class(file, &block) {
+                if self.error_when_empty && !self.in_abstract_class(file, &block) && !native() {
                     cx.report(span, format!("Empty {what}"));
                 }
             } else if count > self.statements {

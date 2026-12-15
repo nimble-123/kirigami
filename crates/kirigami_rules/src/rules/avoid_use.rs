@@ -122,10 +122,21 @@ impl Rule for AvoidUse {
             match kind {
                 K::DefineStmt if self.define => message = Some("DEFINE"),
                 K::DescribeStmt if self.describe_lines => {
-                    let words: Vec<_> = stmt.tokens();
-                    let lines = words.len() == 5
-                        && words[1].text().eq_ignore_ascii_case("TABLE")
-                        && words[3].text().eq_ignore_ascii_case("LINES");
+                    // as abaplint: DESCRIBE TABLE <source> LINES <target>,
+                    // each operand one part however many tokens it has
+                    let parts: Vec<String> = stmt
+                        .head()
+                        .into_iter()
+                        .flat_map(|h| h.children_with_tokens().collect::<Vec<_>>())
+                        .chain(stmt.syntax().children_with_tokens())
+                        .filter(|e| {
+                            !e.kind().is_trivia()
+                                && !e.kind().is_comment()
+                                && !matches!(e.kind(), K::Period | K::Comma | K::Colon | K::Pragma)
+                        })
+                        .map(|e| e.to_string().trim().to_ascii_uppercase())
+                        .collect();
+                    let lines = parts.len() == 5 && parts[1] == "TABLE" && parts[3] == "LINES";
                     if lines {
                         message = Some("DESCRIBE LINES, use lines() instead");
                         fix = self.describe_lines_fix(&stmt, cx);
