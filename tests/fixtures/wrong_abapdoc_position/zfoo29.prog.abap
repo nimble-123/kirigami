@@ -1,0 +1,4 @@
+"! documentation
+
+FORM foo.
+ENDFORM.

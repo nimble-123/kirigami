@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/wrong_abapdoc_position/zcl_foobar34.clas.abap
+---
+no findings

@@ -1,0 +1,7 @@
+CLASS zcl_foobar35 DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    " the interface
+    INTERFACES zif_foobar.
+ENDCLASS.
+CLASS zcl_foobar35 IMPLEMENTATION.
+ENDCLASS.

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/wrong_abapdoc_position/zcl_foobar36.clas.abap
+---
+4:7-4:17 wrong_abapdoc_position ABAP Doc is separated from its declaration by a comment

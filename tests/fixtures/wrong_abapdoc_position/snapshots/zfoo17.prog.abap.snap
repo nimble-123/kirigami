@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/wrong_abapdoc_position/zfoo17.prog.abap
+---
+3:5-3:21 wrong_abapdoc_position ABAP Doc in front of chained statement, move it after the colon

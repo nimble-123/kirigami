@@ -1,0 +1,8 @@
+CLASS zcl_foobar27 DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    DATA mv_foo TYPE i. "! trailing
+
+    DATA mv_bar TYPE i.
+ENDCLASS.
+CLASS zcl_foobar27 IMPLEMENTATION.
+ENDCLASS.

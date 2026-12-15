@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/wrong_abapdoc_position/zcl_fix0.clas.abap
+---
+3:5-3:21 wrong_abapdoc_position ABAP Doc is separated from its declaration by a blank line
+  fix (safe): Delete the blank lines
+    -
+    -
