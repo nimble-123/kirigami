@@ -1,0 +1,11 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/definitions_top/zdtfix8.prog.abap
+---
+4:3-4:19 definitions_top Reorder definitions to top of routine
+  fix (safe): Move the definition to the top
+    -  WRITE 'hello'.
+    -  DATA moo TYPE i. " comment
+    +  DATA moo TYPE i.
+    +  WRITE 'hello'.
+    +   " comment
