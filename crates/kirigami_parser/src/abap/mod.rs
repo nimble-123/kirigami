@@ -363,9 +363,16 @@ impl StatementParser<'_> {
                 events: m.events,
             };
         }
+        // `refresh( x ).` calls a method; no statement keyword is followed
+        // by a parenthesis without a space
+        let call =
+            first_word.is_some() && toks.get(1).is_some_and(|t| t.kind == L::LParen && t.glued);
         let mut best: Option<(usize, SyntaxKind)> = None;
         for i in self.g.candidates(first_word) {
             let (kind, root) = self.g.statements[i];
+            if call && first_word.is_some_and(|w| self.g.starts_with_keyword(i, w)) {
+                continue;
+            }
             m.reset();
             m.furthest = 0;
             if m.node(root) && m.at_end() {

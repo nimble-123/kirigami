@@ -1,0 +1,9 @@
+{
+  "name": "kirigami-parity",
+  "private": true,
+  "description": "The pinned abaplint for `cargo xtask parity` and `cargo xtask bench`",
+  "license": "MIT",
+  "dependencies": {
+    "@abaplint/cli": "2.120.146"
+  }
+}

@@ -14,12 +14,15 @@ pub mod deps;
 pub mod discover;
 pub mod docs;
 pub mod fix;
+mod generated;
 pub mod import;
 pub mod report;
 mod run;
 mod suppress;
 
-pub use config::{ActiveRule, CONFIG_FILE, Config, ConfigError, Dependency, Profile};
+pub use config::{
+    ActiveRule, CONFIG_FILE, Config, ConfigError, Dependency, Profile, SkipGenerated,
+};
 pub use discover::{DiscoverError, collect};
 pub use fix::{FixOutcome, FixedFile, apply_edits, fix};
 pub use import::{ImportError, Imported, import};

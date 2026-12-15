@@ -20,25 +20,25 @@ use std::time::{Duration, Instant};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Manifest {
-    repo: Vec<Repo>,
+pub(crate) struct Manifest {
+    pub(crate) repo: Vec<Repo>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Repo {
-    name: String,
+pub(crate) struct Repo {
+    pub(crate) name: String,
     url: String,
     commit: String,
     #[allow(dead_code, reason = "documents the license; checked by review")]
     spdx: String,
-    include: Vec<String>,
+    pub(crate) include: Vec<String>,
     #[serde(default)]
-    exclude: Vec<String>,
+    pub(crate) exclude: Vec<String>,
     modern: bool,
 }
 
-fn manifest() -> Result<Manifest, String> {
+pub(crate) fn manifest() -> Result<Manifest, String> {
     let path = root().join("corpus/manifest.toml");
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
@@ -107,7 +107,7 @@ fn lang_of(name: &str) -> Option<Lang> {
 }
 
 /// Minimal glob match: `**` matches any path, `*` any part of one name.
-fn glob(pattern: &str, path: &str) -> bool {
+pub(crate) fn glob(pattern: &str, path: &str) -> bool {
     fn m(p: &[u8], s: &[u8]) -> bool {
         match (p.first(), s.first()) {
             (None, None) => true,
@@ -367,7 +367,21 @@ pub fn parse(list: bool) -> Result<(), String> {
 /// Every file of a repository the engine reads: sources and abapGit
 /// metadata, as engine inputs relative to the repository.
 fn inputs(r: &Repo) -> Result<Vec<Input>, String> {
-    let base = root().join("corpus/repos").join(&r.name);
+    inputs_in(
+        &root().join("corpus/repos").join(&r.name),
+        &r.include,
+        &r.exclude,
+    )
+}
+
+/// Every file under `base` the engine reads whose relative path matches
+/// `include` and not `exclude`.
+pub(crate) fn inputs_in(
+    base: &Path,
+    include: &[String],
+    exclude: &[String],
+) -> Result<Vec<Input>, String> {
+    let base = base.to_path_buf();
     let mut out = Vec::new();
     let mut stack = vec![base.clone()];
     while let Some(dir) = stack.pop() {
@@ -390,8 +404,8 @@ fn inputs(r: &Repo) -> Result<Vec<Input>, String> {
             let name = rel.to_ascii_lowercase();
             let known = name.ends_with(".xml") || lang_of(&name).is_some();
             if known
-                && r.include.iter().any(|g| glob(g, &rel))
-                && !r.exclude.iter().any(|g| glob(g, &rel))
+                && include.iter().any(|g| glob(g, &rel))
+                && !exclude.iter().any(|g| glob(g, &rel))
             {
                 let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
                 out.push(Input::new(rel, bytes));

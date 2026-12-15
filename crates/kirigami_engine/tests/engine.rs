@@ -124,6 +124,53 @@ fn dependencies_are_not_checked() {
     assert!(report.diagnostics.is_empty());
 }
 
+#[test]
+fn generated_objects_are_skipped() {
+    // a broken source in every object, so a check of it shows
+    let files = || {
+        vec![
+            input(
+                "src/zcl_gw_mpc.clas.abap",
+                "CLASS zcl_gw_mpc DEFINITION INHERITING FROM /iwbep/cl_mgw_push_abs_model.\nENDCLASS.\nDATA foo TYPE.\n",
+            ),
+            input("src/zcl_pers.clas.abap", BROKEN),
+            input(
+                "src/zcl_pers.clas.xml",
+                "<VSEOCLASS><CATEGORY>10</CATEGORY></VSEOCLASS>",
+            ),
+            input("src/zcl_proxy.clas.abap", BROKEN),
+            input(
+                "src/zcl_proxy.clas.xml",
+                "<VSEOCLASS><CLSPROXY>X</CLSPROXY></VSEOCLASS>",
+            ),
+            input("src/zfg_view.fugr.lzfg_viewf00.abap", BROKEN),
+            input(
+                "src/zv_view.tobj.xml",
+                "<TVDIR><AREA>ZFG_VIEW</AREA></TVDIR>",
+            ),
+            input("src/zcl_own.clas.abap", BROKEN),
+        ]
+    };
+    let paths = |r: &kirigami_engine::Report| -> Vec<String> {
+        let mut p: Vec<String> = r
+            .diagnostics
+            .iter()
+            .map(|d| r.files[d.file].path.clone())
+            .collect();
+        p.dedup();
+        p
+    };
+    let report = check(&Config::default_for("."), files());
+    assert_eq!(paths(&report), ["src/zcl_own.clas.abap"]);
+
+    let config = Config::from_toml(
+        "[skip_generated]\ngateway_classes = false\npersistent_classes = false\nfunction_groups = false\nproxy_classes = false\n",
+        ".",
+    )
+    .unwrap();
+    assert_eq!(paths(&check(&config, files())).len(), 5);
+}
+
 static PANIC_META: Meta = Meta {
     id: "test_panics",
     title: "Panics",

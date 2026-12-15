@@ -86,6 +86,48 @@ fn cloud_and_old_versions() {
 }
 
 #[test]
+fn an_object_replaces_the_defaults_as_in_abaplint() {
+    // abaplint takes the object as the whole configuration of the rule: a
+    // boolean option it leaves out is off
+    let imported = import(
+        r#"{"rules": {"method_length": {"statements": 25}, "obsolete_statement": {"refresh": true}}}"#,
+    )
+    .unwrap();
+    let config = Config::from_toml(&imported.toml, ".").unwrap();
+    let ml = &config.rule("method_length").unwrap().options;
+    assert_eq!(
+        ml["error_when_empty"].as_bool(),
+        Some(false),
+        "{}",
+        imported.toml
+    );
+    assert_eq!(ml["check_forms"].as_bool(), Some(false));
+    let os = &config.rule("obsolete_statement").unwrap().options;
+    assert_ne!(os.get("refresh").and_then(|v| v.as_bool()), Some(false));
+    assert_eq!(os["compute"].as_bool(), Some(false));
+    // `true` keeps the defaults
+    let imported = import(r#"{"rules": {"method_length": true}}"#).unwrap();
+    assert!(
+        !imported.toml.contains("error_when_empty"),
+        "{}",
+        imported.toml
+    );
+}
+
+#[test]
+fn skip_generated_switches() {
+    let imported = import(
+        r#"{"global": {"skipGeneratedGatewayClasses": true, "skipGeneratedFunctionGroups": true}}"#,
+    )
+    .unwrap();
+    let config = Config::from_toml(&imported.toml, ".").unwrap();
+    let s = config.skip_generated;
+    assert!(s.gateway_classes && s.function_groups, "{}", imported.toml);
+    assert!(!s.persistent_classes && !s.proxy_classes && !s.proxy_interfaces && !s.bopf_interfaces);
+    assert!(imported.warnings.is_empty(), "{:?}", imported.warnings);
+}
+
+#[test]
 fn invalid_json_is_an_error() {
     assert!(import("{").is_err());
     assert!(import("[]").is_err());

@@ -1094,7 +1094,9 @@ dependencies = [
  "abap-syntax",
  "kirigami-engine",
  "kirigami-parser",
+ "kirigami-rules",
  "serde",
+ "serde_json",
  "toml",
 ]
 

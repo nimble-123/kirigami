@@ -273,3 +273,16 @@ proptest! {
         prop_assert_eq!(parse.syntax().to_string(), src);
     }
 }
+
+#[test]
+fn a_keyword_with_a_glued_parenthesis_is_a_method_call() {
+    for src in ["refresh( iv_action ).\n", "add( 1 ).\n", "clear( ).\n"] {
+        assert_clean(src);
+        let k = kinds(src);
+        assert!(
+            !k.contains(&K::RefreshStmt) && !k.contains(&K::AddStmt) && !k.contains(&K::ClearStmt),
+            "{src}: {k:?}"
+        );
+    }
+    assert!(kinds("REFRESH itab.\n").contains(&K::RefreshStmt));
+}

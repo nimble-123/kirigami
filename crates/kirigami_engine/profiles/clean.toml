@@ -2,6 +2,10 @@
 # (https://github.com/mbtools/abaplint-clean-code/blob/master/configs/clean/abaplint.json)
 # für die Regeln, die kirigami kennt; Optionen wie dort.
 # Nicht aufgeführte Regeln sind aus.
+#
+# abaplint ersetzt die Standardoptionen einer Regel durch das Objekt in der
+# abaplint.json; was dort fehlt, ist leer und wirkt wie `false`. Deshalb
+# stehen hier die abgeschalteten Optionen ausdrücklich.
 
 [rules.begin_end_names]
 
@@ -12,10 +16,40 @@ length = 120
 
 [rules.method_length]
 statements = 25
+error_when_empty = false
+check_forms = false
+check_function_modules = false
 
-# das Profil schaltet 8 Prüfungen ausdrücklich ein, die übrigen sind dort wie
-# hier standardmäßig an
+# das Profil schaltet nur diese 8 Prüfungen ein: refresh, compute, add,
+# subtract, multiply, move, divide, requested
 [rules.obsolete_statement]
+occurs = false
+set_extended = false
+with_header_line = false
+field_symbol_structure = false
+type_pools = false
+load = false
+parameter = false
+ranges = false
+communication = false
+pack = false
+select_without_into = false
+free_memory = false
+exit_from_sql = false
+sort_by_fs = false
+call_transformation = false
+regex = false
+occurences = false
+client_specified = false
+form_definition = false
+form_implementation = false
+common_part = false
+field_groups = false
+replace_into = false
+loop_extract = false
+sort_extract = false
+translate = false
+get_reference = false
 
 [rules.parser_error]
 

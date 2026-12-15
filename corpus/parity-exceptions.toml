@@ -1,0 +1,87 @@
+# Bekannte, begründete Abweichungen zwischen abaplint und kirigami im
+# Paritätstest (`cargo xtask parity`, DESIGN Kap. 11).
+#
+# Jeder Befund, den nur eines der beiden Werkzeuge meldet, muss zu einem
+# Eintrag passen; ein Eintrag, der zu nichts passt, lässt den Test ebenfalls
+# scheitern. Die erste passende Ausnahme zählt.
+#
+# Felder: `id`, `side` (das Werkzeug, das den Befund allein meldet:
+# abaplint | kirigami), `reason`, optional `issue`. Bedingungen, alle
+# optional: `rule`, `message` (Teil der Meldung), `repo`, `path` (Glob im
+# Repo), `line`, `macro_call` (die Zeile ruft ein Makro aus derselben
+# Datei), `abaplint_parser_error` (abaplint meldet in der Datei einen
+# Parser-Fehler).
+
+[[exception]]
+id = "abaplint-parser-gap"
+side = "abaplint"
+rule = "parser_error"
+message = "Statement does not exist in the configured ABAP version"
+reason = "abaplints Parser kennt neuere S/4HANA-Syntax nicht (RAP-Zusätze wie MAPPING TO ENTITY, CREATE OBJECT … FOR TESTING, SELECT FROM @itab, EQUIV); kirigami parst sie."
+
+[[exception]]
+id = "abaplint-unknown-object-type"
+side = "abaplint"
+rule = "parser_error"
+message = "Unknown object type"
+reason = "abaplint meldet Objekttypen, die es nicht kennt (SVIM, NONT, RONT), als Parser-Fehler; kirigami liest von solchen Objekten nur, was es kennt, und schweigt sonst."
+
+[[exception]]
+id = "abaplint-statement-too-long"
+side = "abaplint"
+rule = "parser_error"
+message = "Statement too long"
+reason = "abaplint bricht bei sehr langen Anweisungen ab; kirigami parst sie (ABAP selbst kennt diese Grenze nicht)."
+
+[[exception]]
+id = "abaplint-structure-after-parser-gap"
+side = "abaplint"
+rule = "structure"
+abaplint_parser_error = true
+reason = "Folgefehler der Parser-Lücke von abaplint: die nicht erkannte Anweisung bricht die Blockstruktur."
+
+[[exception]]
+id = "findings-in-files-abaplint-cannot-parse"
+side = "kirigami"
+abaplint_parser_error = true
+reason = "In Dateien mit Parser-Lücke von abaplint fehlt dort die Struktur, und Regeln, die sie brauchen (etwa preferred_compare_operator), melden nichts; kirigami prüft die ganze Datei."
+
+[[exception]]
+id = "implement-methods-sap-interfaces"
+side = "abaplint"
+rule = "implement_methods"
+message = "Implemented interface"
+reason = "Ohne Abhängigkeiten kennt keines der beiden Werkzeuge SAP-Standard-Interfaces wie IF_OO_ADT_CLASSRUN; abaplint meldet sie als nicht gefunden, kirigami überspringt sie (tolerant per Default, siehe docs/rules/README.md)."
+
+[[exception]]
+id = "macro-expansion-call"
+side = "abaplint"
+macro_call = true
+reason = "abaplint expandiert Makros und meldet Befunde aus dem Makro-Rumpf an der Aufrufstelle; kirigami expandiert keine Makros."
+issue = 63
+
+[[exception]]
+id = "macro-expansion-method-length"
+side = "abaplint"
+rule = "method_length"
+block_calls_macro = true
+reason = "abaplint zählt die Anweisungen expandierter Makros mit; kirigami zählt den Aufruf als eine Anweisung."
+issue = 63
+
+[[exception]]
+id = "amdp-method-length"
+side = "abaplint"
+rule = "method_length"
+repo = "abap-cheat-sheets"
+path = "src/zcl_demo_abap_amdp.clas.abap"
+line = 262
+reason = "abaplint zerlegt den SQLScript-Rumpf einer AMDP-Methode wie ABAP und zählt dabei Kommas als Kettenteile; kirigami zählt den Rumpf nicht als ABAP-Anweisungen."
+
+[[exception]]
+id = "unreachable-after-raise-resumable"
+side = "abaplint"
+rule = "unreachable_code"
+repo = "abap-cheat-sheets"
+path = "src/zcl_demo_abap_error_handling.clas.abap"
+line = 1117
+reason = "Hinter RAISE RESUMABLE EXCEPTION kann die Ausführung nach der Behandlung weitergehen; kirigami meldet den Code dahinter nicht (siehe docs/rules/README.md)."
