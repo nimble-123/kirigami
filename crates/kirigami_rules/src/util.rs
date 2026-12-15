@@ -28,7 +28,7 @@ pub fn statement_span(stmt: &Statement) -> Span {
 /// The first significant token of a statement as written out (the chain
 /// head's for a chain part).
 pub fn first_token(stmt: &Statement) -> Option<SyntaxToken> {
-    stmt.tokens().into_iter().next()
+    stmt.first_token()
 }
 
 /// The direct keyword tokens of a node, that is not those of nested nodes.

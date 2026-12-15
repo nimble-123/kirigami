@@ -297,3 +297,32 @@ fn pragmas_and_pseudo_comments_suppress_findings() {
     let lines: Vec<u32> = report.diagnostics.iter().map(|d| d.start.line).collect();
     assert_eq!(lines, [3, 3, 7]);
 }
+
+#[test]
+fn a_workspace_update_changes_what_other_files_see() {
+    let config = Config::from_toml("[rules.implement_methods]\n", ".").unwrap();
+    let class = "CLASS zcl_a DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES zif_a.\nENDCLASS.\nCLASS zcl_a IMPLEMENTATION.\nENDCLASS.\n";
+    let mut w = kirigami_engine::Workspace::new(vec![
+        input("zcl_a.clas.abap", class),
+        input(
+            "zif_a.intf.abap",
+            "INTERFACE zif_a PUBLIC.\nENDINTERFACE.\n",
+        ),
+    ]);
+    let only = ["zcl_a.clas.abap".to_string()];
+    assert!(w.check(&config, Some(&only)).diagnostics.is_empty());
+    // the interface gains a method: the class misses it without being changed
+    w.update(input(
+        "zif_a.intf.abap",
+        "INTERFACE zif_a PUBLIC.\n  METHODS run.\nENDINTERFACE.\n",
+    ));
+    let report = w.check(&config, Some(&only));
+    assert_eq!(report.diagnostics.len(), 1, "{:?}", report.diagnostics);
+    // a new file is known too, a removed one forgotten
+    w.update(input(
+        "zcl_b.clas.abap",
+        "CLASS zcl_b DEFINITION PUBLIC.\nENDCLASS.\nCLASS zcl_b IMPLEMENTATION.\nENDCLASS.\n",
+    ));
+    w.remove("zif_a.intf.abap");
+    assert!(w.check(&config, Some(&only)).diagnostics.is_empty());
+}

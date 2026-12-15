@@ -157,6 +157,9 @@ fn entry(input: Input) -> Entry {
 pub struct Workspace {
     /// Sorted by (dependency, path), unique.
     entries: Vec<Entry>,
+    /// The registry of all entries, by index; kept up to date by `update`
+    /// and `remove`.
+    registry: Registry,
 }
 
 impl std::fmt::Debug for Workspace {
@@ -176,27 +179,51 @@ impl Workspace {
     pub fn new(mut inputs: Vec<Input>) -> Workspace {
         inputs.sort_by(|a, b| key(a).cmp(&key(b)));
         inputs.dedup_by(|a, b| key(a) == key(b));
-        Workspace {
+        let mut w = Workspace {
             entries: inputs.into_par_iter().map(entry).collect(),
-        }
+            registry: Registry::default(),
+        };
+        w.rebuild();
+        w
     }
 
-    /// Adds or replaces a file.
+    fn rebuild(&mut self) {
+        let mut builder = RegistryBuilder::default();
+        for (id, e) in self.entries.iter().enumerate() {
+            if let Some(name) = &e.parsed.name {
+                builder.add_with_info(id, name.clone(), e.parsed.input.dependency, e.info.clone());
+            }
+        }
+        self.registry = builder.build();
+    }
+
+    /// Adds or replaces a file. Replacing a file keeps the registry and
+    /// changes only what the file declares, the editor case.
     pub fn update(&mut self, input: Input) {
         let e = entry(input);
         match self
             .entries
             .binary_search_by(|x| key(&x.parsed.input).cmp(&key(&e.parsed.input)))
         {
-            Ok(i) => self.entries[i] = e,
-            Err(i) => self.entries.insert(i, e),
+            Ok(i) => {
+                self.registry.set_info(i, e.info.clone());
+                self.entries[i] = e;
+            }
+            Err(i) => {
+                self.entries.insert(i, e);
+                self.rebuild();
+            }
         }
     }
 
     /// Removes a file of the project.
     pub fn remove(&mut self, path: &str) {
+        let before = self.entries.len();
         self.entries
             .retain(|e| e.parsed.input.dependency || e.parsed.input.path != path);
+        if self.entries.len() != before {
+            self.rebuild();
+        }
     }
 
     /// The file of the project with this path.
@@ -231,15 +258,9 @@ impl Workspace {
     /// Checks all files of the project, or only those named in `only`;
     /// the registry always knows every file.
     pub fn check(&self, config: &Config, only: Option<&[String]>) -> Report {
-        let mut builder = RegistryBuilder::default();
-        for (id, e) in self.entries.iter().enumerate() {
-            if let Some(name) = &e.parsed.name {
-                builder.add_with_info(id, name.clone(), e.parsed.input.dependency, e.info.clone());
-            }
-        }
-        let registry = builder.build();
+        let registry = &self.registry;
         let dispatch = Dispatch::new(&config.rules);
-        let skipped = crate::generated::skipped(&registry, config.skip_generated);
+        let skipped = crate::generated::skipped(registry, config.skip_generated);
         let wanted = |id: usize, p: &Parsed| {
             !p.input.dependency
                 && only.is_none_or(|o| o.contains(&p.input.path))
@@ -250,7 +271,7 @@ impl Workspace {
             .par_iter()
             .enumerate()
             .filter(|(id, e)| wanted(*id, &e.parsed))
-            .map(|(id, e)| check_file(config, &dispatch, &registry, id, &e.parsed))
+            .map(|(id, e)| check_file(config, &dispatch, registry, id, &e.parsed))
             .collect();
         assemble(config, per_file)
     }

@@ -123,7 +123,7 @@ impl Rule for MethodLength {
             let count = block
                 .body()
                 .map(|b| {
-                    b.descendants()
+                    kirigami_parser::abap::ast::structure(&b)
                         .filter(|n| n.kind().is_statement() && n.kind() != K::EmptyStmt)
                         .count()
                 })
