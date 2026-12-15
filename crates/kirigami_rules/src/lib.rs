@@ -28,7 +28,7 @@ pub mod util;
 
 pub use context::{Context, File, Finding, Fix, Source, TextEdit};
 pub use meta::{Group, Meta, OptionDoc, Tag};
-pub use settings::{Settings, Version};
+pub use settings::{DEFAULT_ERROR_NAMESPACE, Namespace, Settings, Version};
 
 use kirigami_parser::{abap, cds};
 use serde::Serialize;

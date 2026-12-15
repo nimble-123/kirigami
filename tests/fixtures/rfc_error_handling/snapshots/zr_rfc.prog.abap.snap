@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/rfc_error_handling/zr_rfc.prog.abap
+---
+2:1-2:5 rfc_error_handling RFC error handling: At least one unhandled exception from SYSTEM_FAILURE, COMMUNICATION_FAILURE
+9:5-9:18 rfc_error_handling error_message is ignored in RFC, messages of type A, E and X raise SYSTEM_FAILURE, use system_failure = n MESSAGE msg

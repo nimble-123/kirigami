@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_local.clas.abap 1:7-1:16 global_class Global classes must be global
+zcl_ok.clas.locals_imp.abap 1:7-1:17 global_class Class definition name must match filename

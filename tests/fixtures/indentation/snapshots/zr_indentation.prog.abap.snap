@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/indentation/zr_indentation.prog.abap
+---
+3:1-3:1 indentation Indentation problem, expected 2 spaces
+  fix (safe): Indent by 2 spaces
+    -PUBLIC SECTION.
+    +  PUBLIC SECTION.
+12:7-12:7 indentation Indentation problem, expected 8 spaces
+  fix (safe): Indent by 8 spaces
+    -      lv = 2.
+    +        lv = 2.

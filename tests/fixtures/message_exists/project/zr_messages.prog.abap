@@ -1,0 +1,11 @@
+REPORT zr_messages MESSAGE-ID zmissing.
+MESSAGE e001(zmsg).
+MESSAGE e002(zmsg) WITH 'a' 'b'.
+MESSAGE e002(zmsg) WITH 'a'.
+MESSAGE e009(zmsg).
+MESSAGE e001(zunknown).
+MESSAGE e001(sy).
+MESSAGE ID 'ZMSG' TYPE 'E' NUMBER '009'.
+MESSAGE ID lv_id TYPE 'E' NUMBER '009'.
+RAISE EXCEPTION TYPE zcx_error MESSAGE e002(zmsg) WITH 'a' 'b'.
+RAISE EXCEPTION TYPE zcx_error MESSAGE e001(zmsg) WITH 'a'.

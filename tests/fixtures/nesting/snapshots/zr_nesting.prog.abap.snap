@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/nesting/zr_nesting.prog.abap
+---
+6:7-6:7 nesting Reduce nesting depth to max 3

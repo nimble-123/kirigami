@@ -1,0 +1,14 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/empty_line_in_statement/zr_empty_line.prog.abap
+---
+8:3-8:7 empty_line_in_statement Remove empty line in statement
+  fix (safe): Remove empty lines
+    -
+    -  lv_a.
+    +lv_a.
+11:7-11:11 empty_line_in_statement Remove empty line in statement
+  fix (safe): Remove empty lines
+    -
+    -      lv_c TYPE i.
+    +lv_c TYPE i.

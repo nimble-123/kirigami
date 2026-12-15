@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_private.clas.abap 3:13-3:24 constructor_visibility_public Constructor visibility should be public

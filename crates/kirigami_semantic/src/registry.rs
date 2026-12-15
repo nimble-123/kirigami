@@ -27,9 +27,32 @@ pub struct Registry {
     by_key: HashMap<(String, String), ObjectId>,
     file_object: HashMap<FileId, ObjectId>,
     infos: HashMap<FileId, FileInfo>,
+    names: HashMap<FileId, FileName>,
 }
 
 impl Registry {
+    /// The abapGit name of a file of the registry.
+    pub fn name_of(&self, file: FileId) -> Option<&FileName> {
+        self.names.get(&file)
+    }
+
+    /// The file abaplint reports object findings in: the main ABAP source
+    /// if there is one (it sorts before the metadata), else the metadata,
+    /// else the first file.
+    pub fn first_file(&self, object: ObjectId) -> Option<FileId> {
+        let files = &self.objects[object].files;
+        let main = |abap: bool| {
+            files.iter().copied().find(|f| {
+                self.names
+                    .get(f)
+                    .is_some_and(|n| n.is_main() && (n.language == crate::Language::Xml) != abap)
+            })
+        };
+        main(true)
+            .or_else(|| main(false))
+            .or_else(|| files.first().copied())
+    }
+
     pub fn objects(&self) -> &[Object] {
         &self.objects
     }
@@ -139,6 +162,7 @@ impl RegistryBuilder {
             }
             reg.objects[id].files.push(file);
             reg.file_object.insert(file, id);
+            reg.names.insert(file, name);
         }
         reg
     }

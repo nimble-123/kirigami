@@ -1,0 +1,5 @@
+REPORT zr_xslt.
+DATA lv TYPE string.
+CALL TRANSFORMATION zexists SOURCE data = lv RESULT XML lv.
+CALL TRANSFORMATION zmissing SOURCE data = lv RESULT XML lv.
+CALL TRANSFORMATION id SOURCE data = lv RESULT XML lv.

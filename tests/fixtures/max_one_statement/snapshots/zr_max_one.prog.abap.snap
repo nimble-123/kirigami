@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/max_one_statement/zr_max_one.prog.abap
+---
+2:17-2:17 max_one_statement Only one statement is allowed per line
+  fix (safe): Start a new line
+    -DATA lv TYPE i. lv = 1.
+    +DATA lv TYPE i. 
+    +lv = 1.

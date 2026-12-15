@@ -73,10 +73,60 @@ impl FromStr for Version {
     }
 }
 
+/// The default of [`Settings::error_namespace`], as in abaplint.
+pub const DEFAULT_ERROR_NAMESPACE: &str = "^(Z|Y|LCL_|TY_|LIF_)";
+
+/// A regular expression for the names of the project's own objects
+/// (abaplint's `syntax.errorNamespace`), matched case-insensitively.
+#[derive(Debug, Clone)]
+pub struct Namespace {
+    source: String,
+    regex: regex::Regex,
+}
+
+impl Namespace {
+    pub fn new(source: &str) -> Result<Namespace, String> {
+        let regex = regex::RegexBuilder::new(source)
+            .case_insensitive(true)
+            .build()
+            .map_err(|e| format!("invalid error_namespace `{source}`: {e}"))?;
+        Ok(Namespace {
+            source: source.to_string(),
+            regex,
+        })
+    }
+
+    /// Whether a name belongs to the project's own namespace.
+    pub fn contains(&self, name: &str) -> bool {
+        self.regex.is_match(name)
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.source
+    }
+}
+
+impl Default for Namespace {
+    fn default() -> Namespace {
+        Namespace::new(DEFAULT_ERROR_NAMESPACE).expect("the default namespace is valid")
+    }
+}
+
+impl PartialEq for Namespace {
+    fn eq(&self, other: &Namespace) -> bool {
+        self.source == other.source
+    }
+}
+
+impl Eq for Namespace {}
+
 /// Settings of a run that apply to all rules.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Settings {
     pub version: Version,
     /// ABAP Cloud (language version "ABAP for Cloud Development").
     pub cloud: bool,
+    /// The names of the project's own objects; rules that look for missing
+    /// objects only report names in it.
+    pub error_namespace: Namespace,
 }

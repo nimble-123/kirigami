@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_empty.clas.abap 1:1-1:1 description_empty Description empty in ZCL_EMPTY
+zcl_no_xml.clas.abap 1:1-1:1 description_empty Description empty in ZCL_NO_XML, class XML file not found

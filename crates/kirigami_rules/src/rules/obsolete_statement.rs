@@ -603,8 +603,9 @@ declare_rule!(ObsoleteStatement);
 
 /// Whether `haystack` contains the lowercase ASCII `needle`, ignoring case.
 fn contains_ignore_case(haystack: &str, needle: &[u8]) -> bool {
-    haystack
-        .as_bytes()
-        .windows(needle.len())
-        .any(|w| w.eq_ignore_ascii_case(needle))
+    let (b, n) = (haystack.as_bytes(), needle.len());
+    let (lower, upper) = (needle[0].to_ascii_lowercase(), needle[0].to_ascii_uppercase());
+    b.len() >= n
+        && (0..=b.len() - n)
+            .any(|i| (b[i] == lower || b[i] == upper) && b[i..i + n].eq_ignore_ascii_case(needle))
 }

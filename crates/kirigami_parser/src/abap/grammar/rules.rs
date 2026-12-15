@@ -381,10 +381,10 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (K::ClassEventsStmt, "CLASS-EVENTS <id> [EXPORTING <param>+]"),
     (
         K::MethodStmt,
-        "METHOD <meth_name> [BY (DATABASE (PROCEDURE | FUNCTION | GRAPH WORKSPACE) | KERNEL MODULE) \
+        "METHOD <meth_name> [BY (DATABASE (PROCEDURE | FUNCTION | GRAPH WORKSPACE) \
          FOR <id> LANGUAGE <id> (OPTIONS (READ-ONLY | DETERMINISTIC | SUPPRESS SYNTAX ERRORS \
          | CDS SESSION CLIENT (CURRENT | DEPENDENT | <id>))+ | USING <type>+)* \
-         | <any>*]",
+         | KERNEL MODULE <any>+)]",
     ),
     (K::EndMethodStmt, "ENDMETHOD"),
     // ---- procedures ----------------------------------------------------
@@ -471,7 +471,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (K::EndAtStmt, "ENDAT"),
     (K::OnChangeStmt, "ON CHANGE OF <operand> (OR <operand>)*"),
     (K::EndOnStmt, "ENDON"),
-    (K::ProvideStmt, "PROVIDE <any>+"),
+    (K::ProvideStmt, "PROVIDE (!BETWEEN <any>)+ BETWEEN <any>+"),
     (K::EndProvideStmt, "ENDPROVIDE"),
     (K::EndSelectStmt, "ENDSELECT"),
     (K::EndWithStmt, "ENDWITH"),
@@ -670,7 +670,10 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
         "GET PROPERTY OF <operand> <expr> '=' <target> [NO FLUSH] [QUEUE-ONLY] [EXPORTING (<id> '=' <expr>)+]",
     ),
     (K::FreeObjectStmt, "FREE OBJECT <operand> [NO FLUSH]"),
-    (K::GetTimeStmt, "GET TIME [STAMP] [FIELD <target>]"),
+    (
+        K::GetTimeStmt,
+        "GET TIME (STAMP FIELD <target> | [FIELD <target>])",
+    ),
     (
         K::GetReferenceStmt,
         "GET REFERENCE OF <operand> INTO <target>",

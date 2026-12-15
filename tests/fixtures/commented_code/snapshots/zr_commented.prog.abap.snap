@@ -1,0 +1,16 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/commented_code/zr_commented.prog.abap
+---
+2:1-4:16 commented_code Commented code
+  fix (safe): Delete commented code
+    -* This is a normal explanation of the code below.
+    -* WRITE 'hello'.
+    -* lv_value = 2.
+    +
+7:1-9:9 commented_code Commented code
+  fix (safe): Delete commented code
+    -" IF lv_value = 2.
+    -"   WRITE lv_value.
+    -" ENDIF.
+    +

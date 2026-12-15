@@ -1,0 +1,16 @@
+REPORT zr_empty_structure.
+DATA lt_tab TYPE STANDARD TABLE OF i.
+LOOP AT lt_tab INTO DATA(lv).
+ENDLOOP.
+IF lt_tab IS INITIAL.
+ENDIF.
+WHILE 1 = 2.
+ENDWHILE.
+DO 2 TIMES.
+ENDDO.
+TRY.
+  CATCH cx_root.
+ENDTRY.
+IF lt_tab IS NOT INITIAL.
+  WRITE 1.
+ENDIF.

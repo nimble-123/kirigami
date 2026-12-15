@@ -15,7 +15,7 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 [![License: MIT](https://img.shields.io/badge/license-MIT-9A4F00)](#license)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024-1A1B26?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![ABAP and CDS](https://img.shields.io/badge/ABAP%20%2B%20CDS-SAP__BASIS%207.50%20to%208.16-1A1B26)](#supported-files)
-[![Rules: 11](https://img.shields.io/badge/rules-11-9A4F00)](docs/rules/README.md)
+[![Rules: 40](https://img.shields.io/badge/rules-40-9A4F00)](docs/rules/README.md)
 [![Homebrew](https://img.shields.io/badge/brew-nimble--123%2Ftap-9A4F00?logo=homebrew&logoColor=white)](#install)
 [![crates.io](https://img.shields.io/crates/v/abap-kirigami?color=9A4F00&logo=rust&logoColor=white&label=crates.io)](https://crates.io/crates/abap-kirigami)
 [![Open VSX](https://img.shields.io/open-vsx/v/nimble-123/kirigami?color=9A4F00&label=Open%20VSX)](https://open-vsx.org/extension/nimble-123/kirigami)
@@ -35,7 +35,7 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 
 ## Why kirigami
 
-- **Fast.** The public corpus of 4,933 files and 517,000 lines of ABAP and CDS runs through all rules in about 0.5 s, process start-up included (release build, 4 cores). Lexing, parsing and rules run in parallel per file.
+- **Fast.** The public corpus of 4,933 files and 517,000 lines of ABAP and CDS runs through all rules in about 0.7 s, process start-up included (release build, 4 cores). Lexing, parsing and rules run in parallel per file.
 - **Familiar rules.** Rule IDs, options and messages follow abaplint, and the profiles follow [abaplint-clean-code](https://github.com/mbtools/abaplint-clean-code). `kirigami import` turns an existing `abaplint.json` into a `kirigami.toml`. Where kirigami deliberately differs, [docs/rules/](docs/rules/README.md#abweichungen-von-abaplint) says so.
 - **A full syntax tree.** A lossless, error-tolerant parser for ABAP and the CDS family (DDLS, DDLX, DCL, BDEF, SRVD) gives every rule the whole tree. A file with a syntax error is still checked; the error is a finding with its exact position.
 - **Fixes what is safe to fix.** `kirigami fix` applies the rules' fixes and is idempotent: a second run changes nothing. `kirigami fix --diff` shows beforehand what would change.
@@ -119,14 +119,14 @@ severity = "warning"
 
 ## Rules
 
-Eleven rules from all of abaplint's areas, each in its own file. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
+40 rules, each in its own file, among them every rule of the abaplint-clean-code profile "clean" that current abaplint still has. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
 
 | Group | Rules |
 | --- | --- |
-| Syntax | `parser_error`, `cds_parser_error`, `bdef_parser_error`, `begin_end_names` (fix), `implement_methods` (fix) |
-| Styleguide | `line_length`, `method_length`, `obsolete_statement` (fix) |
-| Whitespace | `sequential_blank` (fix) |
-| Other | `preferred_compare_operator` (fix), `unreachable_code` |
+| Syntax | `bdef_parser_error`, `begin_end_names` (fix), `cds_parser_error`, `check_transformation_exists`, `global_class`, `identical_form_names`, `implement_methods` (fix), `inline_data_old_versions`, `main_file_contents`, `message_exists`, `mix_returning`, `parser_error`, `superclass_final` |
+| Styleguide | `avoid_use` (fix), `commented_code` (fix), `constructor_visibility_public`, `empty_line_in_statement` (fix), `empty_structure`, `exporting` (fix), `functional_writing` (fix), `if_in_if` (fix), `line_length`, `max_one_statement` (fix), `method_length`, `nesting`, `obsolete_statement` (fix), `use_new` (fix) |
+| Whitespace | `indentation` (fix), `sequential_blank` (fix) |
+| Other | `ambiguous_statement`, `description_empty`, `empty_statement` (fix), `form_tables_obsolete`, `msag_consistency`, `preferred_compare_operator` (fix), `rfc_error_handling`, `short_case`, `tabl_enhancement_category`, `unreachable_code`, `when_others_last` |
 
 ## Integrations
 

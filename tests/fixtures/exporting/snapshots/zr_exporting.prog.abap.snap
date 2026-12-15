@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/exporting/zr_exporting.prog.abap
+---
+3:13-3:22 exporting The EXPORTING keyword can be omitted
+  fix (safe): Remove EXPORTING
+    -lo->method( EXPORTING iv_a = 1 ).
+    +lo->method( iv_a = 1 ).

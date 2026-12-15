@@ -143,3 +143,229 @@ pub fn report_cds_parse_error(
         _ => {}
     }
 }
+
+/// Whether the file is ABAP with a syntax error (or not ABAP at all).
+/// abaplint builds no structure for such files, so structure-based rules
+/// skip them.
+pub fn has_syntax_errors(cx: &crate::Context<'_>) -> bool {
+    match cx.file.source {
+        crate::Source::Abap(parse) => !parse.errors().is_empty(),
+        _ => true,
+    }
+}
+
+/// Whether the statement opens a loop: `LOOP`, `DO`, `WHILE`, a `SELECT`
+/// loop, a `WITH` loop or `PROVIDE`.
+pub fn starts_loop(stmt: &Statement) -> bool {
+    match stmt.kind() {
+        K::LoopStmt | K::LoopAtScreenStmt | K::DoStmt | K::WhileStmt | K::ProvideStmt => true,
+        K::SelectStmt => stmt.block().is_some_and(|b| b.kind() == K::SelectBlock),
+        K::WithStmt => stmt.block().is_some_and(|b| b.kind() == K::WithBlock),
+        _ => false,
+    }
+}
+
+/// Whether the statement closes a loop.
+pub fn ends_loop(stmt: &Statement) -> bool {
+    matches!(
+        stmt.kind(),
+        K::EndLoopStmt
+            | K::EndDoStmt
+            | K::EndWhileStmt
+            | K::EndSelectStmt
+            | K::EndWithStmt
+            | K::EndProvideStmt
+    )
+}
+
+/// The span of the first token of a statement as written out (the chain
+/// head's for a chain part).
+pub fn first_token_span(stmt: &Statement) -> Span {
+    stmt.first_token()
+        .map_or_else(|| node_span(stmt.syntax()), |t| token_span(&t))
+}
+
+/// The direct child tokens of a node that are no trivia.
+pub fn direct_tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
+    node.children_with_tokens()
+        .filter_map(|e| e.into_token())
+        .filter(|t| !t.kind().is_trivia())
+}
+
+/// Whether a statement has the keyword as a direct token.
+pub fn has_direct_keyword(stmt: &Statement, word: &str) -> bool {
+    direct_keyword(stmt.syntax(), word).is_some()
+}
+
+/// The nodes of `kind` under `root` that have no ancestor of the same
+/// kind, like abaplint's `findAllStructures`, which does not look into a
+/// match.
+pub fn outermost(root: &SyntaxNode, kind: K) -> Vec<SyntaxNode> {
+    let mut out = Vec::new();
+    let mut walk = root.preorder();
+    while let Some(event) = walk.next() {
+        if let rowan::WalkEvent::Enter(n) = event {
+            if n.kind() == kind {
+                out.push(n);
+                walk.skip_subtree();
+            } else if n.kind().is_statement() {
+                walk.skip_subtree();
+            }
+        }
+    }
+    out
+}
+
+/// The tokens of a statement as abaplint's `concatTokens` joins them: one
+/// blank where the source has space between two tokens, none otherwise.
+pub fn concat_tokens(stmt: &Statement) -> String {
+    join_tokens(&stmt.tokens())
+}
+
+/// Tokens joined like [`concat_tokens`].
+pub fn join_tokens(tokens: &[SyntaxToken]) -> String {
+    let mut out = String::new();
+    let mut prev_end = None;
+    for t in tokens {
+        let r = t.text_range();
+        if prev_end.is_some_and(|e| r.start() > e) {
+            out.push(' ');
+        }
+        out.push_str(t.text());
+        prev_end = Some(r.end());
+    }
+    out
+}
+
+/// The significant tokens of a node, without trivia and pragmas.
+pub fn node_tokens(node: &SyntaxNode) -> Vec<SyntaxToken> {
+    node.descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .filter(|t| !t.kind().is_trivia() && !matches!(t.kind(), K::Pragma | K::Opaque))
+        .collect()
+}
+
+/// The text of a node joined like [`concat_tokens`].
+pub fn concat_node(node: &SyntaxNode) -> String {
+    join_tokens(&node_tokens(node))
+}
+
+/// The comment right after a statement, before any other statement, on the
+/// same or a later line: what abaplint sees as the next statement if it is
+/// a comment.
+pub fn next_comment(stmt: &Statement) -> Option<SyntaxToken> {
+    let last = stmt.period().or_else(|| stmt.syntax().last_token())?;
+    let mut t = last.next_token();
+    while let Some(tok) = t {
+        match tok.kind() {
+            K::Whitespace | K::Newline => t = tok.next_token(),
+            k if k.is_comment() => return Some(tok),
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// The definition of the global class of the file's object, if the file
+/// belongs to a class pool.
+pub fn global_class<'r>(cx: &crate::Context<'r>) -> Option<&'r kirigami_semantic::info::ClassDef> {
+    let registry = cx.registry;
+    let object = registry.object_of(cx.file.id)?;
+    let obj = registry.object(object);
+    if obj.object_type != "CLAS" {
+        return None;
+    }
+    registry
+        .files_of(object)
+        .find_map(|(_, info)| info.class(&obj.name))
+}
+
+/// The definition of a global class of the run by name.
+pub fn find_global_class<'r>(
+    registry: &'r kirigami_semantic::Registry,
+    name: &str,
+) -> Option<&'r kirigami_semantic::info::ClassDef> {
+    let object = registry.find("CLAS", name)?;
+    registry
+        .files_of(object)
+        .find_map(|(_, info)| info.class(name))
+}
+
+/// Whether a class is an exception class, as abaplint decides it: its
+/// topmost superclass known in the run is named `cx_…` (or `/ns/cx_…`).
+pub fn is_exception_class(
+    registry: &kirigami_semantic::Registry,
+    def: &kirigami_semantic::info::ClassDef,
+) -> bool {
+    if def.name.is("CX_ROOT") {
+        return true;
+    }
+    let Some(mut superclass) = def.superclass.clone() else {
+        return false;
+    };
+    for _ in 0..10 {
+        let Some(sup) = find_global_class(registry, &superclass) else {
+            break;
+        };
+        match &sup.superclass {
+            Some(s) => superclass = s.clone(),
+            None => break,
+        }
+    }
+    let lower = superclass.to_ascii_lowercase();
+    let plain = lower.starts_with("cx_") || lower.get(1..).is_some_and(|r| r.starts_with("cx_"));
+    let namespaced = lower.starts_with('/') && lower.get(2..).is_some_and(|r| r.contains("/cx_"));
+    plain || namespaced
+}
+
+/// The comment after a statement on the same line.
+pub fn trailing_comment(stmt: &Statement) -> Option<SyntaxToken> {
+    let last = stmt.period().or_else(|| stmt.syntax().last_token())?;
+    let mut t = last.next_token();
+    while let Some(tok) = t {
+        match tok.kind() {
+            K::Whitespace => t = tok.next_token(),
+            k if k.is_comment() => return Some(tok),
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// A token of [`green_tokens`]: kind, start offset, text and the kind of
+/// the node that holds it.
+pub struct FlatToken<'t> {
+    pub kind: K,
+    pub start: u32,
+    pub text: &'t str,
+    pub parent: K,
+}
+
+/// Calls `f` for every token under `root` in order, on the green tree:
+/// much cheaper than `descendants_with_tokens`, which builds a cursor for
+/// every element. For rules that look at the token stream.
+pub fn green_tokens(root: &SyntaxNode, mut f: impl FnMut(FlatToken<'_>)) {
+    use kirigami_parser::abap::Abap;
+    use rowan::{Language, NodeOrToken};
+    fn walk(node: &rowan::GreenNodeData, offset: &mut u32, f: &mut dyn FnMut(FlatToken<'_>)) {
+        let parent = Abap::kind_from_raw(node.kind());
+        for child in node.children() {
+            match child {
+                NodeOrToken::Node(n) => walk(n, offset, f),
+                NodeOrToken::Token(t) => {
+                    let text = t.text();
+                    f(FlatToken {
+                        kind: Abap::kind_from_raw(t.kind()),
+                        start: *offset,
+                        text,
+                        parent,
+                    });
+                    *offset += text.len() as u32;
+                }
+            }
+        }
+    }
+    let mut offset: u32 = root.text_range().start().into();
+    let green = root.green();
+    walk(green, &mut offset, &mut f);
+}

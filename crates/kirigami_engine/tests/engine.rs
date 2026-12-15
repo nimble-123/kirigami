@@ -119,7 +119,10 @@ fn dependencies_are_not_checked() {
     let config = Config::default_for(".");
     let mut dep = input("deps/zr.prog.abap", BROKEN);
     dep.dependency = true;
-    let report = check(&config, vec![dep, input("zr2.prog.abap", "WRITE 'x'.\n")]);
+    let report = check(
+        &config,
+        vec![dep, input("zr2.prog.abap", "REPORT zr2.\nWRITE 'x'.\n")],
+    );
     assert_eq!(report.files.len(), 1);
     assert!(report.diagnostics.is_empty());
 }

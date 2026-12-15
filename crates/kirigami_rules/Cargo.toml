@@ -14,6 +14,7 @@ categories = ["development-tools"]
 abap-syntax.workspace = true
 kirigami-parser.workspace = true
 kirigami-semantic.workspace = true
+regex.workspace = true
 rowan.workspace = true
 serde.workspace = true
 toml.workspace = true

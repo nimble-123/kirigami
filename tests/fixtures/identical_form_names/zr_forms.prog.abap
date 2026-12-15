@@ -1,0 +1,7 @@
+REPORT zr_forms.
+FORM foo.
+ENDFORM.
+FORM bar.
+ENDFORM.
+FORM foo.
+ENDFORM.

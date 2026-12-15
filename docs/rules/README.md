@@ -4,17 +4,46 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 
 | Regel | Gruppe | Standard | recommended | clean | Fix |
 |---|---|---|---|---|---|
-| `bdef_parser_error` | Syntax | error | ✓ | | |
+| `ambiguous_statement` | Sonstige | warning | ✓ | ✓ |  |
+| `avoid_use` | Styleguide | warning |  | ✓ | ✓ |
+| `bdef_parser_error` | Syntax | error | ✓ |  |  |
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
-| `cds_parser_error` | Syntax | error | ✓ | | |
+| `cds_parser_error` | Syntax | error | ✓ |  |  |
+| `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
+| `commented_code` | Styleguide | warning |  | ✓ | ✓ |
+| `constructor_visibility_public` | Styleguide | warning |  | ✓ |  |
+| `description_empty` | Sonstige | warning |  | ✓ |  |
+| `empty_line_in_statement` | Styleguide | warning |  | ✓ | ✓ |
+| `empty_statement` | Sonstige | warning | ✓ | ✓ | ✓ |
+| `empty_structure` | Styleguide | warning |  | ✓ |  |
+| `exporting` | Styleguide | warning |  | ✓ | ✓ |
+| `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
+| `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
+| `global_class` | Syntax | error | ✓ | ✓ |  |
+| `identical_form_names` | Syntax | error | ✓ | ✓ |  |
+| `if_in_if` | Styleguide | warning |  | ✓ | ✓ |
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
-| `line_length` | Styleguide | warning | ✓ | ✓ | |
-| `method_length` | Styleguide | warning | | ✓ | |
+| `indentation` | Whitespace | warning |  | ✓ | ✓ |
+| `inline_data_old_versions` | Syntax | error |  | ✓ |  |
+| `line_length` | Styleguide | warning | ✓ | ✓ |  |
+| `main_file_contents` | Syntax | error | ✓ | ✓ |  |
+| `max_one_statement` | Styleguide | warning |  | ✓ | ✓ |
+| `message_exists` | Syntax | error | ✓ | ✓ |  |
+| `method_length` | Styleguide | warning |  | ✓ |  |
+| `mix_returning` | Syntax | warning |  | ✓ |  |
+| `msag_consistency` | Sonstige | error | ✓ | ✓ |  |
+| `nesting` | Styleguide | warning |  | ✓ |  |
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
-| `parser_error` | Syntax | error | ✓ | ✓ | |
-| `preferred_compare_operator` | Sonstige | warning | | ✓ | ✓ |
+| `parser_error` | Syntax | error | ✓ | ✓ |  |
+| `preferred_compare_operator` | Sonstige | warning |  | ✓ | ✓ |
+| `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
-| `unreachable_code` | Sonstige | error | ✓ | ✓ | |
+| `short_case` | Sonstige | warning |  | ✓ |  |
+| `superclass_final` | Syntax | error | ✓ | ✓ |  |
+| `tabl_enhancement_category` | Sonstige | warning |  | ✓ |  |
+| `unreachable_code` | Sonstige | error | ✓ | ✓ |  |
+| `use_new` | Styleguide | warning |  | ✓ | ✓ |
+| `when_others_last` | Sonstige | warning |  | ✓ |  |
 
 Den Schweregrad setzt abaplint für jede Regel auf `error`; kirigami unterscheidet Syntaxregeln (`error`) von Stilregeln (`warning`). Der Inhalt der Befunde ist davon nicht berührt.
 
@@ -33,3 +62,8 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `method_length` | Ein Makroaufruf zählt als eine Anweisung, der SQLScript-Rumpf einer AMDP-Methode zählt nicht als ABAP-Anweisungen. | abaplint expandiert Makros und zerlegt SQLScript wie ABAP; kirigami expandiert keine Makros (Issue #63). |
 | alle Regeln | Keine Befunde aus Makro-Rümpfen; abaplint meldet sie an der Aufrufstelle. Generierte Objekte (`[skip_generated]`) werden standardmäßig übersprungen, bei abaplint nur, wenn `global.skipGenerated…` gesetzt ist. | Makros: Issue #63. Befunde in generiertem Code lassen sich nicht beheben. |
 | `unreachable_code` | `RAISE RESUMABLE EXCEPTION` beendet den Block nicht. | Nach der Behandlung kann die Ausführung hinter der Anweisung weitergehen; abaplint hat das als offenen Punkt. |
+| `superclass_final` | Eine Oberklasse, die weder im Objekt noch als globale Klasse im Projekt oder in den Abhängigkeiten liegt, wird nicht gemeldet. | abaplint meldet ohne SAP-Standardobjekte `cx_static_check` und ähnliche als „not found“; kirigami ist bei unbekannten Objekten tolerant. |
+| `description_empty` | Ohne XML-Datei wird auf der Hauptdatei der Klasse gemeldet. | abaplint meldet auf der ersten Datei des Objekts, deren Reihenfolge vom Dateisystem abhängt. |
+| `message_exists` | Jede statische Angabe von Nachrichtenklasse und -nummer wird geprüft, auch in Includes und hinter Stellen, die abaplints Typprüfung nicht versteht. | abaplint sammelt die Verweise in seiner Syntaxprüfung und hört beim ersten Fehler auf (ohne SAP-Abhängigkeiten oft früh); kirigami braucht dafür keine Typanalyse. |
+| `commented_code` | Zeilen aus Prosa, die abaplints Parser zufällig als Anweisung liest (oder umgekehrt), können abweichen; die Zerlegung in Anweisungen folgt sonst abaplint. | Beide Werkzeuge raten, ob ein Kommentar Code ist; die Grenzfälle stehen in `corpus/parity-exceptions.toml`. |
+| `avoid_use` | Die Optionen `execSQL`, `kernelCall`, `communication` und `endselect` aus älteren abaplint-Versionen gibt es nicht. | Die gepinnte abaplint-Version kennt sie ebenfalls nicht mehr; `kirigami import` meldet sie. |

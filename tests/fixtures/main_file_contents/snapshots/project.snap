@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zr_wrong.prog.abap 1:8-1:16 main_file_contents Main file must have specific contents: REPORT or PROGRAM name must match filename

@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zr_messages.prog.abap 1:31-1:39 message_exists Message class "zmissing" not found
+zr_messages.prog.abap 4:9-4:13 message_exists Message 002, expected 2 WITH parameters
+zr_messages.prog.abap 5:9-5:13 message_exists Message number "009" not found in class "ZMSG"
+zr_messages.prog.abap 6:9-6:13 message_exists Message class "ZUNKNOWN" not found
+zr_messages.prog.abap 8:9-8:11 message_exists Message number "009" not found in class "ZMSG"
+zr_messages.prog.abap 11:40-11:44 message_exists Message 001, expected 0 WITH parameters
