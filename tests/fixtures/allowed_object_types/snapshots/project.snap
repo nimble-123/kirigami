@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zbar_t_01.tabl.xml 1:1-1:1 allowed_object_types Object type TABL not allowed, except for names matching ^zfoo_t_01$
+zprog.prog.abap 1:1-1:1 allowed_object_types Object type PROG not allowed

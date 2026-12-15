@@ -4,12 +4,21 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 
 | Regel | Gruppe | Standard | recommended | clean | Fix |
 |---|---|---|---|---|---|
+| `7bit_ascii` | Other | warning |  |  |  |
 | `abapdoc` | Styleguide | warning |  |  |  |
+| `abapdoc_empty` | Other | warning |  |  |  |
+| `abapdoc_html_tag` | Other | warning |  |  |  |
+| `abapdoc_leading_at` | Other | warning |  |  |  |
+| `abapdoc_parameter_names` | Other | warning |  |  |  |
+| `abapdoc_short_link` | Other | warning |  |  | ✓ |
+| `abapdoc_shorttext_length` | Other | warning |  |  |  |
+| `add_test_attributes` | Other | warning |  |  |  |
 | `aff_and_xml` | Syntax | error | ✓ |  |  |
 | `align_parameters` | Styleguide | warning |  |  | ✓ |
 | `align_pseudo_comments` | Whitespace | warning |  |  | ✓ |
 | `align_type_expressions` | Whitespace | warning |  |  | ✓ |
 | `allowed_object_naming` | Syntax | error | ✓ |  |  |
+| `allowed_object_types` | Other | warning |  |  |  |
 | `ambiguous_statement` | Sonstige | warning | ✓ | ✓ |  |
 | `avoid_use` | Styleguide | warning |  | ✓ | ✓ |
 | `bdef_check_syntax` | Syntax | error | ✓ |  |  |

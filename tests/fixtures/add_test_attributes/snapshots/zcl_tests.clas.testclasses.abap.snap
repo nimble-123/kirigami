@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/add_test_attributes/zcl_tests.clas.testclasses.abap
+---
+1:1-1:47 add_test_attributes Add DURATION
+1:1-1:47 add_test_attributes Add RISK LEVEL
+11:1-11:62 add_test_attributes Add RISK LEVEL

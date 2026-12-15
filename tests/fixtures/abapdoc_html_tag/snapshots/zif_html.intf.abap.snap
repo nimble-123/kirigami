@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/abapdoc_html_tag/zif_html.intf.abap
+---
+1:16-1:20 abapdoc_html_tag HTML tag <fs> is not supported in ABAP Doc, write &lt;fs&gt;
+3:18-3:24 abapdoc_html_tag HTML tag <name> is not supported in ABAP Doc, write &lt;name&gt;
+4:40-4:52 abapdoc_html_tag HTML tag <html:style> is not supported in ABAP Doc, write &lt;html:style&gt;

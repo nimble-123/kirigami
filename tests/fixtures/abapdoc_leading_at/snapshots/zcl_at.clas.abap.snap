@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/abapdoc_leading_at/zcl_at.clas.abap
+---
+4:5-4:41 abapdoc_leading_at A command was expected after ABAP Doc symbol "@", move the "@" away from the start of the line

@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/abapdoc_short_link/zif_link.intf.abap
+---
+2:21-2:29 abapdoc_short_link Use short form of ABAP Doc link, remove "zif_link"
+  fix (safe): Use the short form
+    -  "! Same as {@link zif_link.data:bar}, {@link intf:zif_link.data:bar} and {@link clas:zif_link.data:bar}
+    +  "! Same as {@link .data:bar}, {@link intf:zif_link.data:bar} and {@link clas:zif_link.data:bar}
+2:48-2:61 abapdoc_short_link Use short form of ABAP Doc link, remove "intf:zif_link"
+  fix (safe): Use the short form
+    -  "! Same as {@link zif_link.data:bar}, {@link intf:zif_link.data:bar} and {@link clas:zif_link.data:bar}
+    +  "! Same as {@link zif_link.data:bar}, {@link .data:bar} and {@link clas:zif_link.data:bar}
