@@ -455,18 +455,26 @@ impl Rule for Indentation {
             if expected > 0.0 && expected != col {
                 let spaces = (expected - 1.0) as usize;
                 out.push((Span::new(line_start, first_start), spaces, first_start));
-                if out.len() >= max {
-                    break;
-                }
             }
             previous_checked = Some(chain);
         }
 
-        for (span, spaces, start) in out {
-            let fix = Fix::safe(
-                format!("Indent by {spaces} spaces"),
-                vec![TextEdit::replace(span, " ".repeat(spaces))],
-            );
+        // Only `max` findings are reported, as in abaplint; their fix
+        // corrects every line, so that `kirigami fix` is done in one run
+        // however many lines are off.
+        let all: Vec<TextEdit> = out
+            .iter()
+            .map(|(span, spaces, _)| TextEdit::replace(*span, " ".repeat(*spaces)))
+            .collect();
+        for &(span, spaces, start) in out.iter().take(max) {
+            let fix = if out.len() > 1 {
+                Fix::safe("Fix the indentation of the file", all.clone())
+            } else {
+                Fix::safe(
+                    format!("Indent by {spaces} spaces"),
+                    vec![TextEdit::replace(span, " ".repeat(spaces))],
+                )
+            };
             cx.report_with_fix(
                 Span::new(start, start),
                 format!("Indentation problem, expected {spaces} spaces"),
