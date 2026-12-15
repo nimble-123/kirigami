@@ -1,0 +1,22 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/preferred_parameter_ignored/zpp.prog.abap
+---
+4:5-8:35 preferred_parameter_ignored PREFERRED PARAMETER is ignored while val is not optional
+  fix (safe): Declare the parameters OPTIONAL
+    -        val   TYPE string
+    +        val   TYPE string OPTIONAL
+9:5-13:35 preferred_parameter_ignored PREFERRED PARAMETER is ignored while val is not optional
+  fix (safe): Declare the parameters OPTIONAL
+    -        val   TYPE string
+    +        val   TYPE string OPTIONAL
+28:5-34:30 preferred_parameter_ignored PREFERRED PARAMETER is ignored while val is not optional
+  fix (safe): Declare the parameters OPTIONAL
+    -        val           TYPE string
+    +        val           TYPE string OPTIONAL
+35:5-42:19 preferred_parameter_ignored PREFERRED PARAMETER is ignored while val is not optional
+  fix (safe): Declare the parameters OPTIONAL
+    -        VALUE(val) TYPE string
+    -        other TYPE i
+    +        VALUE(val) TYPE string OPTIONAL
+    +        other TYPE i OPTIONAL
