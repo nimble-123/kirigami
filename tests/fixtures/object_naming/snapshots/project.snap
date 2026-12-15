@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+ycl_wrong.clas.abap 1:1-1:1 object_naming Object name does not match pattern ^ZC(L|X): YCL_WRONG
+yhello.prog.abap 1:1-1:1 object_naming Object name does not match pattern ^Z: YHELLO

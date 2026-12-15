@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/names_no_dash/zr_dashes.prog.abap
+---
+3:13-3:14 names_no_dash No dash allowed in FORM and DATA names
+4:17-4:18 names_no_dash No dash allowed in FORM and DATA names
+5:6-5:9 names_no_dash No dash allowed in FORM and DATA names
+7:9-7:10 names_no_dash No dash allowed in FORM and DATA names
+9:8-9:9 names_no_dash No dash allowed in FORM and DATA names

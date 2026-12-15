@@ -15,11 +15,14 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `bdef_parser_error` | Syntax | error | ✓ |  |  |
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
 | `call_transaction_authority_check` | Styleguide | warning |  |  |  |
+| `cds_association_name` | Naming | warning |  |  |  |
+| `cds_naming` | Naming | warning |  |  |  |
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
 | `change_if_to_case` | Styleguide | warning |  |  |  |
 | `check_comments` | Styleguide | warning |  |  |  |
 | `check_include` | Syntax | error | ✓ |  |  |
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
+| `class_attribute_names` | Naming | warning |  |  |  |
 | `cloud_types` | Syntax | error | ✓ |  |  |
 | `colon_missing_space` | Whitespace | warning |  |  | ✓ |
 | `commented_code` | Styleguide | warning |  | ✓ | ✓ |
@@ -38,6 +41,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `exporting` | Styleguide | warning |  | ✓ | ✓ |
 | `final_newline` | Whitespace | warning |  |  | ✓ |
 | `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
+| `function_module_parameter_names` | Naming | warning |  |  |  |
 | `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
 | `global_class` | Syntax | error | ✓ | ✓ |  |
 | `identical_form_names` | Syntax | error | ✓ | ✓ |  |
@@ -51,15 +55,20 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `line_break_style` | Whitespace | warning |  |  |  |
 | `line_length` | Styleguide | warning | ✓ | ✓ |  |
 | `line_only_punc` | Styleguide | warning |  |  | ✓ |
+| `local_class_naming` | Naming | warning |  |  |  |
 | `local_testclass_consistency` | Syntax | error | ✓ |  |  |
+| `local_variable_names` | Naming | warning |  |  |  |
+| `macro_naming` | Naming | warning |  |  |  |
 | `main_file_contents` | Syntax | error | ✓ | ✓ |  |
 | `max_one_method_parameter_per_line` | Whitespace | warning |  |  | ✓ |
 | `max_one_statement` | Styleguide | warning |  | ✓ | ✓ |
 | `message_exists` | Syntax | error | ✓ | ✓ |  |
 | `method_implemented_twice` | Syntax | error | ✓ |  |  |
 | `method_length` | Styleguide | warning |  | ✓ |  |
+| `method_parameter_names` | Naming | warning |  |  |  |
 | `mix_returning` | Syntax | warning |  | ✓ |  |
 | `msag_consistency` | Sonstige | error | ✓ | ✓ |  |
+| `names_no_dash` | Naming | warning |  |  |  |
 | `nesting` | Styleguide | warning |  | ✓ |  |
 | `newline_between_methods` | Whitespace | warning |  |  | ✓ |
 | `no_chained_assignment` | Styleguide | warning |  |  | ✓ |
@@ -68,6 +77,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `no_mandt_in_database_operations` | Syntax | error |  |  |  |
 | `no_prefixes` | Styleguide | warning |  |  |  |
 | `no_public_attributes` | Styleguide | warning |  |  |  |
+| `object_naming` | Naming | warning |  |  |  |
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
 | `omit_receiving` | Styleguide | warning |  |  | ✓ |
 | `parser_bad_exceptions` | Syntax | error | ✓ |  |  |
@@ -87,6 +97,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `prefix_is_current_class` | Styleguide | warning |  |  | ✓ |
 | `reduce_procedural_code` | Styleguide | warning |  |  |  |
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
+| `selection_screen_naming` | Naming | warning |  |  |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
 | `short_case` | Sonstige | warning |  | ✓ |  |
 | `space_before_colon` | Whitespace | warning |  |  | ✓ |
@@ -95,6 +106,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `start_at_tab` | Styleguide | warning |  |  |  |
 | `superclass_final` | Syntax | error | ✓ | ✓ |  |
 | `tabl_enhancement_category` | Sonstige | warning |  | ✓ |  |
+| `types_naming` | Naming | warning |  |  |  |
 | `unnecessary_loop_guard` | Styleguide | warning |  |  | ✓ |
 | `unreachable_code` | Sonstige | error | ✓ | ✓ |  |
 | `use_bool_expression` | Styleguide | warning |  |  | ✓ |

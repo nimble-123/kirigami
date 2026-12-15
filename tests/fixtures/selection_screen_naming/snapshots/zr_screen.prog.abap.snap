@@ -1,0 +1,10 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/selection_screen_naming/zr_screen.prog.abap
+---
+4:12-4:15 selection_screen_naming Selection-Screen variable name does not match pattern ^P_.+$: bad
+6:16-6:20 selection_screen_naming Selection-Screen variable name does not match pattern ^S_.+$: date
+7:53-7:58 selection_screen_naming Selection-Screen variable name does not match pattern ^SC_.+$: title
+10:33-10:36 selection_screen_naming Selection-Screen variable name does not match pattern ^SC_.+$: cmt
+11:35-11:38 selection_screen_naming Selection-Screen variable name does not match pattern ^SC_.+$: btn
+14:40-14:44 selection_screen_naming Selection-Screen variable name does not match pattern ^SC_.+$: tabs

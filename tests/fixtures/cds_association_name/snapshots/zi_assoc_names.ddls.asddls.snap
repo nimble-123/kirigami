@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/cds_association_name/zi_assoc_names.ddls.asddls
+---
+4:38-4:41 cds_association_name CDS association name "Bad" should start with an underscore

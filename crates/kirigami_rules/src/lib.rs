@@ -23,6 +23,7 @@
 
 mod context;
 mod meta;
+pub mod naming;
 mod settings;
 pub mod util;
 

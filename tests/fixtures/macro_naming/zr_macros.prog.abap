@@ -1,0 +1,13 @@
+REPORT zr_macros.
+
+DEFINE _good.
+  WRITE &1.
+END-OF-DEFINITION.
+
+DEFINE bad.
+  WRITE &1.
+END-OF-DEFINITION.
+
+DEFINE ins-lg.
+  WRITE &1.
+END-OF-DEFINITION.

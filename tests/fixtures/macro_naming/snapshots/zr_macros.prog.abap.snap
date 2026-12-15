@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/macro_naming/zr_macros.prog.abap
+---
+7:8-7:11 macro_naming Bad macro name naming, expected "^_.+$", got "bad"
+11:8-11:14 macro_naming Bad macro name naming, expected "^_.+$", got "ins-lg"

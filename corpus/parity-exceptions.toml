@@ -253,3 +253,31 @@ rule = "keyword_case"
 repo = "abap-platform-refscen-flight"
 path = "src/*/#dmo#bp_bookingsupplement_*.clas.locals_imp.abap"
 reason = "abaplint kennt `CLASS … DEFINITION DEFERRED FOR TESTING` nicht und prüft die Anweisung nicht; kirigami meldet dort einen Befund, der vom Budget von 10 Befunden je Datei abgeht, daher fehlt kirigami der letzte Befund von abaplint."
+
+[[exception]]
+id = "object-naming-file-order-clas-kirigami"
+side = "kirigami"
+rule = "object_naming"
+path = "**/*.clas.abap"
+reason = "abaplint meldet auf obj.getFiles()[0], dessen Reihenfolge von der Verzeichnisreihenfolge des Dateisystems abhängt; kirigami meldet stabil auf der Hauptdatei."
+
+[[exception]]
+id = "object-naming-file-order-intf-kirigami"
+side = "kirigami"
+rule = "object_naming"
+path = "**/*.intf.abap"
+reason = "Wie object-naming-file-order-clas-kirigami, für Interfaces."
+
+[[exception]]
+id = "object-naming-file-order-clas-abaplint"
+side = "abaplint"
+rule = "object_naming"
+path = "**/*.clas.*"
+reason = "Gegenstück zu object-naming-file-order-clas-kirigami: abaplint meldet dieselbe Klasse auf der XML-Datei oder einer Nebendatei."
+
+[[exception]]
+id = "object-naming-file-order-intf-abaplint"
+side = "abaplint"
+rule = "object_naming"
+path = "**/*.intf.*"
+reason = "Gegenstück zu object-naming-file-order-intf-kirigami."

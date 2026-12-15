@@ -1,0 +1,11 @@
+CLASS zcl_attr_names DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    DATA mv_good TYPE i.
+    DATA bad TYPE i.
+    CLASS-DATA gv_good TYPE i.
+    CLASS-DATA static_bad TYPE i.
+    CONSTANTS any_name TYPE i VALUE 1.
+ENDCLASS.
+
+CLASS zcl_attr_names IMPLEMENTATION.
+ENDCLASS.

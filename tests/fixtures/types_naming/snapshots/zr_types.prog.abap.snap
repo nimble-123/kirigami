@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/types_naming/zr_types.prog.abap
+---
+4:7-4:10 types_naming Bad TYPES naming, expected "^TY_.+$", got "bad"
+11:17-11:23 types_naming Bad TYPES naming, expected "^TY_.+$", got "struct"
+14:22-14:27 types_naming Bad TYPES naming, expected "^TY_.+$", got "color"
