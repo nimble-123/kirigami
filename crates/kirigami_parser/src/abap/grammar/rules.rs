@@ -258,6 +258,11 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
          | ENTITY <type>",
     ),
     (
+        "get_permissions_query",
+        None,
+        "ENTITY <type> [FROM <expr>] REQUEST <expr> RESULT <target>",
+    ),
+    (
         "eml_response",
         None,
         "(FAILED | REPORTED | MAPPED | RESULT | LINK) <target> | RESPONSE OF <type> <eml_response>+",
@@ -692,8 +697,17 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
         K::GetPfStatusStmt,
         "GET PF-STATUS <target> [PROGRAM <target>] [EXCLUDING <target>]",
     ),
-    (K::GetPermissionsStmt, "GET PERMISSIONS <any>+"),
-    (K::SetLocksStmt, "SET LOCKS <any>+"),
+    (
+        K::GetPermissionsStmt,
+        "GET PERMISSIONS [[FORWARDING] PRIVILEGED] \
+         [ONLY ((GLOBAL | INSTANCE) [FEATURES | AUTHORIZATION] | FEATURES | AUTHORIZATION | <dyn>)] \
+         (OF <type> <get_permissions_query>+ | OPERATIONS <expr> | <get_permissions_query>) \
+         (FAILED <target> | REPORTED <target>)*",
+    ),
+    (
+        K::SetLocksStmt,
+        "SET LOCKS OF <type> (ENTITY <type> FROM <expr>)+ (FAILED <target> | REPORTED <target>)*",
+    ),
     (K::GetNodeStmt, "GET <id> [LATE] [FIELDS <id>+]"),
     // ---- assignments and data processing -------------------------------
     (K::MoveStmt, "MOVE [EXACT] <expr> (TO | '?TO') <target>"),

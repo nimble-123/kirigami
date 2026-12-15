@@ -21,7 +21,7 @@ mod event;
 use abap_syntax::Span;
 use std::fmt;
 
-pub use rowan::{TextRange, TextSize, WalkEvent};
+pub use rowan::{NodeOrToken, TextRange, TextSize, WalkEvent};
 
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]

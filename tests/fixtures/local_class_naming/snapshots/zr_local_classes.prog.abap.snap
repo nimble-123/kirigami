@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/local_class_naming/zr_local_classes.prog.abap
+---
+5:7-5:13 local_class_naming Local class name does not match pattern ^LCL_.+$: helper
+9:7-9:12 local_class_naming Local class name does not match pattern ^LCX_.+$: error
+13:7-13:11 local_class_naming Local class name does not match pattern ^LTCL_.+$: test

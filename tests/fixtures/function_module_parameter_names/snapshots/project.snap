@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zfm_names.fugr.z_fm_names.abap 1:1-1:1 function_module_parameter_names Function module parameter name does not match pattern ^E._.+$: RESULT
+zfm_names.fugr.z_fm_names.abap 1:1-1:1 function_module_parameter_names Function module parameter name does not match pattern ^I._.+$: INPUT
+zfm_names.fugr.z_fm_names.abap 1:1-1:1 function_module_parameter_names Function module parameter name does not match pattern ^T._.+$: LINES

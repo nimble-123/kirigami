@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/method_parameter_names/zcl_param_names.clas.abap
+---
+9:17-9:18 method_parameter_names Method parameter name does not match pattern ^I._.+$: a
+10:17-10:19 method_parameter_names Method parameter name does not match pattern ^I._.+$: b
+11:17-11:18 method_parameter_names Method parameter name does not match pattern ^E._.+$: c
+12:16-12:17 method_parameter_names Method parameter name does not match pattern ^C._.+$: d
+13:23-13:29 method_parameter_names Method parameter name does not match pattern ^R._.+$: result

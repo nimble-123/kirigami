@@ -70,6 +70,26 @@ pub struct MethodDef {
     pub for_testing: bool,
     /// The section; in interfaces always public.
     pub visibility: Visibility,
+    /// `FOR EVENT … OF …`
+    pub event_handler: bool,
+    /// The typed parameters, without those of an event or RAP handler.
+    pub parameters: Vec<MethodParam>,
+}
+
+/// The direction of a method parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ParamDirection {
+    Importing,
+    Exporting,
+    Changing,
+    Returning,
+}
+
+/// A parameter of a method definition; the name without the escape `!`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MethodParam {
+    pub name: Ident,
+    pub direction: ParamDirection,
 }
 
 /// The section a component is declared in.
@@ -271,6 +291,60 @@ pub struct FileInfo {
     pub table_client_dependent: bool,
     /// The metadata of a class sets `<WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>`.
     pub with_unit_tests: bool,
+    /// The function modules of a function group (`FUNCTIONS`).
+    pub function_modules: Vec<FunctionModule>,
+}
+
+/// A function module as the function group's metadata defines it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct FunctionModule {
+    /// `FUNCNAME`, as written.
+    pub name: String,
+    /// The parameters: importing, changing, exporting, then tables.
+    pub parameters: Vec<(String, FmDirection)>,
+}
+
+/// The direction of a function module parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FmDirection {
+    Importing,
+    Changing,
+    Exporting,
+    Tables,
+}
+
+fn function_modules(text: &str) -> Vec<FunctionModule> {
+    let Some(functions) = crate::xml::element(text, "FUNCTIONS") else {
+        return Vec::new();
+    };
+    crate::xml::blocks(functions, "item")
+        .into_iter()
+        .map(|item| {
+            let mut parameters = Vec::new();
+            for (list, entry, direction) in [
+                ("IMPORT", "RSIMP", FmDirection::Importing),
+                ("CHANGING", "RSCHA", FmDirection::Changing),
+                ("EXPORT", "RSEXP", FmDirection::Exporting),
+                ("TABLES", "RSTBL", FmDirection::Tables),
+            ] {
+                let Some(list) = crate::xml::element(item, list) else {
+                    continue;
+                };
+                for p in crate::xml::blocks(list, entry) {
+                    if let Some(name) = xml_element(p, "PARAMETER") {
+                        parameters.push((crate::xml::unescape(name.trim()), direction));
+                    }
+                }
+            }
+            FunctionModule {
+                name: xml_element(item, "FUNCNAME")
+                    .unwrap_or("")
+                    .trim()
+                    .to_string(),
+                parameters,
+            }
+        })
+        .collect()
 }
 
 impl FileInfo {
@@ -293,6 +367,7 @@ impl FileInfo {
             module_pool: text.contains("<SUBC>M</SUBC>"),
             metadata: true,
             table_keys: table_keys(text),
+            function_modules: function_modules(text),
             dynpros: crate::xml::element(text, "DYNPROS")
                 .map(|d| {
                     crate::xml::blocks(d, "HEADER")
@@ -488,7 +563,77 @@ fn method_def(stmt: &Statement) -> Option<MethodDef> {
         default_fail: has_seq(&w, &["DEFAULT", "FAIL"]),
         for_testing: has_seq(&w, &["FOR", "TESTING"]),
         visibility: section_of(stmt),
+        event_handler: has_seq(&w, &["FOR", "EVENT"]),
+        // RAP handlers (`FOR MODIFY`, `FOR VALIDATE …`) declare their
+        // parameters in a syntax of their own
+        parameters: if w.windows(2).any(|p| p[0] == "FOR" && p[1] != "TESTING") {
+            Vec::new()
+        } else {
+            method_params(stmt)
+        },
     })
+}
+
+/// The parameters of `METHODS`: `Parameter` nodes after a direction
+/// keyword, and the name in `RETURNING VALUE( … )`.
+fn method_params(stmt: &Statement) -> Vec<MethodParam> {
+    let unescape = |t: &SyntaxToken| {
+        let mut id = Ident::of_token(t);
+        // the span keeps the `!`, where abaplint reports
+        if let Some(rest) = id.name.strip_prefix('!') {
+            id.name = rest.to_string();
+        }
+        id
+    };
+    let mut out = Vec::new();
+    let mut direction = None;
+    let mut returning = false;
+    for e in stmt.syntax().children_with_tokens() {
+        match e {
+            kirigami_parser::NodeOrToken::Token(t) if t.kind() == K::Keyword => {
+                returning = false;
+                direction = match t.text().to_ascii_uppercase().as_str() {
+                    "IMPORTING" => Some(ParamDirection::Importing),
+                    "EXPORTING" => Some(ParamDirection::Exporting),
+                    "CHANGING" => Some(ParamDirection::Changing),
+                    "RETURNING" => {
+                        returning = true;
+                        Some(ParamDirection::Returning)
+                    }
+                    "VALUE" if direction == Some(ParamDirection::Returning) => {
+                        returning = true;
+                        direction
+                    }
+                    "RAISING" | "EXCEPTIONS" => None,
+                    _ => direction,
+                };
+            }
+            kirigami_parser::NodeOrToken::Token(t) if t.kind() == K::Ident && returning => {
+                out.push(MethodParam {
+                    name: unescape(&t),
+                    direction: ParamDirection::Returning,
+                });
+                returning = false;
+            }
+            kirigami_parser::NodeOrToken::Node(n) if n.kind() == K::Parameter => {
+                let Some(direction) = direction else {
+                    continue;
+                };
+                let name = n
+                    .children_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .find(|t| t.kind() == K::Ident);
+                if let Some(t) = name {
+                    out.push(MethodParam {
+                        name: unescape(&t),
+                        direction,
+                    });
+                }
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 fn alias(stmt: &Statement) -> Option<Alias> {

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/cds_naming/zabstract.ddls.asddls
+---
+1:1-1:33 cds_naming CDS name "ZABSTRACT" should have one of the expected prefixes: ZD_

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/names_no_dash/zcl_dashes.clas.abap
+---
+3:10-3:12 names_no_dash No dash allowed in FORM and DATA names

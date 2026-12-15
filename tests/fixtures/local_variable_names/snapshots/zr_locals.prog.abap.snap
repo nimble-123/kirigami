@@ -1,0 +1,11 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/local_variable_names/zr_locals.prog.abap
+---
+7:8-7:11 local_variable_names Local variable name does not match pattern ^L._.+$: bad
+14:18-14:24 local_variable_names Local variable name does not match pattern ^L._.+$: struct
+18:13-18:18 local_variable_names Local variable name does not match pattern ^LC_.+$: limit
+23:17-23:22 local_variable_names Local variable name does not match pattern ^<L._.+>$: <row>
+24:8-24:14 local_variable_names Local variable name does not match pattern ^L._.+$: inline
+27:8-27:12 local_variable_names Local variable name does not match pattern ^L._.+$: itab
+28:39-28:45 local_variable_names Local variable name does not match pattern ^<L._.+>$: <line>

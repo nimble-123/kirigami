@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/cds_naming/zmy_view.ddls.asddls
+---
+1:1-1:28 cds_naming CDS name "ZMY_VIEW" should have one of the expected prefixes: ZI_, ZC_, ZR_, ZP_, ZA_, ZE_
