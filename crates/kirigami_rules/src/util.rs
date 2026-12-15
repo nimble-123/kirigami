@@ -509,3 +509,16 @@ pub fn chain_colons(root: &SyntaxNode) -> Vec<(SyntaxToken, usize)> {
         })
         .collect()
 }
+
+/// `MODIFY x FROM y` without additions, which abaplint reads as a database
+/// statement; kirigami's parser reads it as `MODIFY` of an internal table.
+pub fn is_plain_modify_from(node: &SyntaxNode) -> bool {
+    if node.kind() != K::ModifyInternalStmt {
+        return false;
+    }
+    let words: Vec<String> = direct_tokens(node)
+        .filter(|t| t.kind() == K::Keyword)
+        .map(|t| t.text().to_ascii_uppercase())
+        .collect();
+    words == ["MODIFY", "FROM"]
+}

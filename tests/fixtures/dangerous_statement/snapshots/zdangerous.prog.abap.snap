@@ -1,0 +1,10 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/dangerous_statement/zdangerous.prog.abap
+---
+5:1-5:34 dangerous_statement Potential dangerous statement INSERT REPORT
+6:1-6:52 dangerous_statement Potential dangerous statement GENERATE SUBROUTINE
+7:1-7:43 dangerous_statement Potential dangerous statement Dynamic SQL
+9:1-9:54 dangerous_statement Potential dangerous statement Dynamic SQL
+10:1-10:35 dangerous_statement Potential dangerous statement Dynamic SQL
+11:1-11:42 dangerous_statement Potential dangerous statement Dynamic SQL

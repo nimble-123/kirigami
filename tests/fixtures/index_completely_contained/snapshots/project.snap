@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+1:1-1:1 index_completely_contained Index "Z10" is completely contained in index "Z20"

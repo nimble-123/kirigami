@@ -842,6 +842,19 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     ),
     (K::ModifyScreenStmt, "MODIFY SCREEN [FROM <operand>]"),
     (
+        K::GenerateDynproStmt,
+        "GENERATE DYNPRO <expr> <expr> <expr> <expr> ID <expr> MESSAGE <target> (LINE <target> | WORD <target>)*",
+    ),
+    (K::DeleteDynproStmt, "DELETE DYNPRO <expr>"),
+    (
+        K::ExportDynproStmt,
+        "EXPORT DYNPRO <expr> <expr> <expr> <expr> ID <expr>",
+    ),
+    (
+        K::ImportDynproStmt,
+        "IMPORT DYNPRO <target> <target> <target> <target> ID <expr>",
+    ),
+    (
         K::DeleteInternalStmt,
         "DELETE (TABLE <target> (FROM <expr> [USING KEY <key_name>] | WITH TABLE KEY [<key_name> COMPONENTS] \
          (<operand> '=' <expr>)+) | ADJACENT DUPLICATES FROM <target> [USING KEY <key_name>] \

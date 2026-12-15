@@ -17,6 +17,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
 | `call_transaction_authority_check` | Styleguide | warning |  |  |  |
 | `cds_association_name` | Naming | warning |  |  |  |
+| `cds_legacy_view` | Upport | warning |  |  |  |
 | `cds_naming` | Naming | warning |  |  |  |
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
 | `change_if_to_case` | Styleguide | warning |  |  |  |
@@ -30,6 +31,8 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `constant_classes` | Styleguide | warning |  |  |  |
 | `constructor_visibility_public` | Styleguide | warning |  | ✓ |  |
 | `contains_tab` | Styleguide | warning |  |  | ✓ |
+| `dangerous_statement` | Security | warning |  |  |  |
+| `db_operation_in_loop` | Performance | warning |  |  |  |
 | `description_empty` | Sonstige | warning |  | ✓ |  |
 | `double_space` | Whitespace | warning |  |  | ✓ |
 | `dynpro_checks` | Syntax | error | ✓ |  |  |
@@ -41,6 +44,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `expand_macros` | Styleguide | warning |  |  |  |
 | `exporting` | Styleguide | warning |  | ✓ | ✓ |
 | `final_newline` | Whitespace | warning |  |  | ✓ |
+| `forbidden_kernel_write` | Security | warning |  |  |  |
 | `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
 | `function_module_parameter_names` | Naming | warning |  |  |  |
 | `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
@@ -50,6 +54,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
 | `in_statement_indentation` | Whitespace | warning |  |  | ✓ |
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
+| `index_completely_contained` | Performance | warning |  |  |  |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
 | `keep_single_parameter_on_one_line` | Styleguide | warning |  |  | ✓ |
 | `keyword_case` | Styleguide | warning |  |  | ✓ |
@@ -106,6 +111,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `space_before_dot` | Styleguide | warning |  |  | ✓ |
 | `sql_escape_host_variables` | Syntax | error |  |  | ✓ |
 | `start_at_tab` | Styleguide | warning |  |  |  |
+| `strict_sql` | Upport | warning |  |  | ✓ |
 | `superclass_final` | Syntax | error | ✓ | ✓ |  |
 | `tabl_enhancement_category` | Sonstige | warning |  | ✓ |  |
 | `types_naming` | Naming | warning |  |  |  |
@@ -164,3 +170,5 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `double_space` | Der Fix eines Befunds nach einem Schlüsselwort entfernt alle doppelten Leerzeichen nach Schlüsselwörtern der Anweisung. | abaplint meldet je Anweisung nur das erste; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
 | `in_statement_indentation` | Der Fix rückt alle zu wenig eingerückten Zeilen der Anweisung ein, nicht nur die gemeldete. | abaplint meldet je Anweisung nur die erste Zeile; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
 | `in_statement_indentation` | Anweisungen in Makrorümpfen werden nicht geprüft. | kirigami liest Makrorümpfe nicht als Anweisungen; abaplint prüft sie. |
+| `downport_unavailable` | Nicht übernommen. | Die Regel meldet Anweisungen, die sich nicht nach 7.02 zurückportieren lassen; kirigami unterstützt ab 7.50 (Non-Goal alte Releases). |
+| `strict_sql` | Der Fix nimmt das Leerzeichen vor dem verschobenen Teil mit. | abaplint lässt dort ein doppeltes Leerzeichen stehen. |

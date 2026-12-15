@@ -1,0 +1,14 @@
+REPORT zdangerous.
+DATA lv_tab TYPE string.
+DATA lt_tab TYPE STANDARD TABLE OF t100.
+BREAK-POINT.
+INSERT REPORT 'ZFOO' FROM lt_tab.
+GENERATE SUBROUTINE POOL lt_tab NAME DATA(lv_prog).
+SELECT * FROM (lv_tab) INTO TABLE @lt_tab.
+SELECT ('MSGNR') FROM (lv_tab) INTO TABLE @lt_tab.
+SELECT * FROM t100 INTO TABLE @lt_tab WHERE (lv_tab).
+MODIFY (lv_tab) FROM TABLE lt_tab.
+DELETE FROM (lv_tab) WHERE msgnr = '001'.
+SELECT * FROM t100 INTO TABLE @lt_tab.
+COMMIT WORK.
+ROLLBACK WORK.
