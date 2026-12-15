@@ -1,0 +1,4 @@
+REPORT zdwe51.
+DATA lv_where TYPE string.
+DATA rt TYPE STANDARD TABLE OF marc WITH DEFAULT KEY.
+SELECT * FROM marc WHERE (lv_where) INTO TABLE @rt.

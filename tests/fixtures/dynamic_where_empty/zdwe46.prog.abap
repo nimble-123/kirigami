@@ -1,0 +1,5 @@
+REPORT zdwe46.
+FORM foo USING iv_where TYPE string.
+  DATA rt TYPE STANDARD TABLE OF marc WITH DEFAULT KEY.
+  SELECT * FROM marc WHERE (iv_where) INTO TABLE @rt.
+ENDFORM.

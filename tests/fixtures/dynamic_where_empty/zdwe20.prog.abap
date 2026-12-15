@@ -1,0 +1,15 @@
+REPORT zdwe20.
+CLASS lcl DEFINITION.
+  PUBLIC SECTION.
+    METHODS read IMPORTING iv_matnr TYPE string.
+ENDCLASS.
+CLASS lcl IMPLEMENTATION.
+  METHOD read.
+    DATA lv_where TYPE string.
+    DATA rt TYPE STANDARD TABLE OF marc WITH DEFAULT KEY.
+    IF iv_matnr IS NOT INITIAL.
+      lv_where = |MATNR = @IV_MATNR|.
+    ENDIF.
+    SELECT * FROM marc WHERE (lv_where) INTO TABLE @rt.
+  ENDMETHOD.
+ENDCLASS.
