@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zsf_broken       a1b2c3d4e5f6a1b2c3d4e5f6f.sicf.xml 1:1-1:1 sicf_consistency Syntax error in class ZCL_SF_BROKEN
+zsf_missing      a1b2c3d4e5f6a1b2c3d4e5f6c.sicf.xml 1:1-1:1 sicf_consistency Handler class ZCL_SF_MISSING not found
+zsf_plain        a1b2c3d4e5f6a1b2c3d4e5f6e.sicf.xml 1:1-1:1 sicf_consistency Handler class ZCL_SF_PLAIN must implement IF_HTTP_EXTENSION
+zsf_skip         a1b2c3d4e5f6a1b2c3d4e5f60.sicf.xml 1:1-1:1 sicf_consistency Handler class ZCL_SF_SKIP not found

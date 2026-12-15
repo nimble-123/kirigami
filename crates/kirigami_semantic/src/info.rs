@@ -297,6 +297,10 @@ pub struct FileInfo {
     /// The keys of the selection texts of a program (`TPOOL` entries with
     /// `ID` `S`), in upper case.
     pub selection_texts: Vec<String>,
+    /// The URL of a MIME object (`SMIM`, `URL`), as written.
+    pub mime_url: Option<String>,
+    /// The MIME object is a folder (`<FOLDER>X</FOLDER>`).
+    pub mime_folder: bool,
 }
 
 /// A function module as the function group's metadata defines it.
@@ -423,6 +427,12 @@ impl FileInfo {
             class_category: xml_element(text, "CATEGORY").map(str::to_string),
             proxy: xml_element(text, "CLSPROXY").is_some_and(|v| v.chars().count() == 1),
             maintenance_area: xml_element(text, "AREA").map(str::to_ascii_uppercase),
+            mime_url: crate::xml::element(text, "asx:values")
+                .and_then(|v| crate::xml::element(v, "URL"))
+                .map(crate::xml::unescape),
+            mime_folder: crate::xml::element(text, "asx:values")
+                .and_then(|v| crate::xml::element(v, "FOLDER"))
+                .is_some_and(|f| f == "X"),
             selection_texts: crate::xml::element(text, "TPOOL")
                 .map(|t| {
                     crate::xml::blocks(t, "item")
