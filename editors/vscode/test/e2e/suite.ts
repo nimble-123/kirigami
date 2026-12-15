@@ -15,8 +15,13 @@ interface KirigamiApi {
   status(): StatusInfo;
 }
 
-const OBSOLETE = "REPORT zr.\r\nDATA a TYPE i.\r\nDATA b TYPE i.\r\nMOVE a TO b.\r\n";
-const CLEAN = "REPORT zr.\r\nDATA a TYPE i.\r\nDATA b TYPE i.\r\nb = a.\r\n";
+// A program whose REPORT name matches its file (main_file_contents), so
+// its only possible finding is the obsolete MOVE.
+function program(name: string, statement: string): string {
+  return `REPORT ${name}.\r\nDATA a TYPE i.\r\nDATA b TYPE i.\r\n${statement}\r\n`;
+}
+const OBSOLETE = (name: string) => program(name, "MOVE a TO b.");
+const CLEAN = (name: string) => program(name, "b = a.");
 
 let api: KirigamiApi;
 
@@ -72,12 +77,12 @@ const tests: Test[] = [
   [
     "reports a finding with the server's rule and a quick fix",
     async () => {
-      const doc = await openFile("z_obsolete.prog.abap", OBSOLETE);
+      const doc = await openFile("z_obsolete.prog.abap", OBSOLETE("z_obsolete"));
       const diags = await waitFor(() => {
         const d = kirigamiDiagnostics(doc);
         return d.length > 0 ? d : undefined;
       }, "diagnostics");
-      assert.equal(diags.length, 1);
+      assert.equal(diags.length, 1, JSON.stringify(diags.map((d) => String(d.code))));
       assert.equal(String(diags[0].code), "obsolete_statement");
       assert.equal(diags[0].range.start.line, 3);
       const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
@@ -88,14 +93,14 @@ const tests: Test[] = [
       const fix = actions.find((a) => a.kind?.value === "quickfix");
       assert.ok(fix?.edit, `no quick fix in ${JSON.stringify(actions.map((a) => a.title))}`);
       assert.ok(await vscode.workspace.applyEdit(fix.edit));
-      assert.equal(doc.getText(), CLEAN);
+      assert.equal(doc.getText(), CLEAN("z_obsolete"));
       await waitFor(() => (kirigamiDiagnostics(doc).length === 0 ? true : undefined), "the finding to go");
     },
   ],
   [
     "status bar counts the active file's findings",
     async () => {
-      await openFile("z_status.prog.abap", OBSOLETE);
+      await openFile("z_status.prog.abap", OBSOLETE("z_status"));
       const status = await waitFor(() => {
         const s = api.status();
         return s.file?.name === "z_status.prog.abap" && s.file.counts.warnings + s.file.counts.errors + s.file.counts.infos > 0
@@ -114,7 +119,7 @@ const tests: Test[] = [
   [
     "status bar shows a clean file as clean",
     async () => {
-      await openFile("z_clean.prog.abap", CLEAN);
+      await openFile("z_clean.prog.abap", CLEAN("z_clean"));
       await waitFor(() => (api.status().file?.name === "z_clean.prog.abap" ? true : undefined), "the clean file");
       // give the server a moment to publish (no findings: nothing changes)
       await new Promise((r) => setTimeout(r, 500));
