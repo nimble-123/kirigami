@@ -13,6 +13,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
 | `call_transaction_authority_check` | Styleguide | warning |  |  |  |
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
+| `check_comments` | Styleguide | warning |  |  |  |
 | `check_include` | Syntax | error | ✓ |  |  |
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
 | `cloud_types` | Syntax | error | ✓ |  |  |
@@ -21,6 +22,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `contains_tab` | Styleguide | warning |  |  | ✓ |
 | `description_empty` | Sonstige | warning |  | ✓ |  |
 | `dynpro_checks` | Syntax | error | ✓ |  |  |
+| `else_after_all_returns` | Styleguide | warning |  |  | ✓ |
 | `empty_line_in_statement` | Styleguide | warning |  | ✓ | ✓ |
 | `empty_statement` | Sonstige | warning | ✓ | ✓ | ✓ |
 | `empty_structure` | Styleguide | warning |  | ✓ |  |
@@ -48,6 +50,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `no_chained_assignment` | Styleguide | warning |  |  | ✓ |
 | `no_comments_between_methods` | Syntax | error | ✓ |  |  |
 | `no_mandt_in_database_operations` | Syntax | error |  |  |  |
+| `no_public_attributes` | Styleguide | warning |  |  |  |
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
 | `omit_receiving` | Styleguide | warning |  |  | ✓ |
 | `parser_bad_exceptions` | Syntax | error | ✓ |  |  |
@@ -58,7 +61,10 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `prefer_corresponding` | Styleguide | warning |  |  |  |
 | `prefer_insert_into_table` | Styleguide | warning |  |  | ✓ |
 | `prefer_is_not` | Styleguide | warning |  |  | ✓ |
+| `prefer_pragmas` | Styleguide | warning |  |  |  |
 | `prefer_raise_exception_new` | Styleguide | warning |  |  | ✓ |
+| `prefer_returning_to_exporting` | Styleguide | warning |  |  |  |
+| `prefer_string_template` | Styleguide | warning |  |  | ✓ |
 | `prefer_xsdbool` | Styleguide | warning |  |  | ✓ |
 | `preferred_compare_operator` | Sonstige | warning |  | ✓ | ✓ |
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
@@ -69,7 +75,9 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `start_at_tab` | Styleguide | warning |  |  |  |
 | `superclass_final` | Syntax | error | ✓ | ✓ |  |
 | `tabl_enhancement_category` | Sonstige | warning |  | ✓ |  |
+| `unnecessary_loop_guard` | Styleguide | warning |  |  | ✓ |
 | `unreachable_code` | Sonstige | error | ✓ | ✓ |  |
+| `use_bool_expression` | Styleguide | warning |  |  | ✓ |
 | `use_class_based_exceptions` | Styleguide | warning |  |  |  |
 | `use_line_exists` | Styleguide | warning |  |  |  |
 | `use_new` | Styleguide | warning |  | ✓ | ✓ |
@@ -109,3 +117,6 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `use_line_exists` | Die vier Anweisungen, in denen `sy-tabix` gesucht wird, zählen Kommentare nicht mit. | abaplint zählt Kommentarzeilen als Anweisungen im Fenster mit; eine Datenflussanalyse hat keines der Werkzeuge. |
 | `parser_702_chaining` | Nicht übernommen. | Die Regel prüft nur Release 7.02 und älter; kirigami unterstützt ab 7.50 (Non-Goal alte Releases). |
 | `indentation` | Der Fix jedes Befunds rückt die ganze Datei ein, auch Zeilen jenseits der höchstens `max_issues_per_file` gemeldeten. | Sonst bräuchte `kirigami fix` bei vielen falsch eingerückten Zeilen mehrere Läufe (QS-7); abaplints Quickfix korrigiert nur die eine Zeile. |
+| `else_after_all_returns` | Der Fix rückt den früheren ELSE-Zweig um eine Ebene aus, wenn das alte `ENDIF` allein in seiner Zeile steht. | abaplint lässt die Einrückung stehen; das Ergebnis soll ohne Formatter lesbar sein. |
+| `prefer_string_template` | Der Fix entfernt schließende Leerzeichen aus `'…'`-Literalen und übernimmt Templates ohne eingebettete Ausdrücke direkt. | `&&` ignoriert schließende Leerzeichen von Textliteralen, ein Template behält sie; abaplints Fix ändert dort das Ergebnis. |
+| `use_bool_expression` | Der Fix behält eine Inline-Deklaration `DATA( )` und fehlt, wenn im `IF` Kommentare stehen. | abaplints Fix lässt die Deklaration fallen (Syntaxfehler) und löscht Kommentare. |

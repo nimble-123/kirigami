@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_pragmas/zpragma.prog.abap
+---
+2:16-2:27 prefer_pragmas Prefer pragma NEEDED
+3:16-3:39 prefer_pragmas Prefer pragma NEEDED
+3:16-3:39 prefer_pragmas Prefer pragma NO_TEXT
+4:16-4:29 prefer_pragmas Prefer pragma SUBRC_OK
+8:13-8:24 prefer_pragmas Prefer pragma NO_TEXT

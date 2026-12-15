@@ -52,7 +52,7 @@ impl Rule for PreferXsdbool {
             };
             if !name.text().eq_ignore_ascii_case("boolc")
                 || second.kind() != K::ArgList
-                || !starts_outer_source(&path)
+                || !crate::util::starts_outer_source(&path, true)
             {
                 continue;
             }
@@ -64,42 +64,6 @@ impl Rule for PreferXsdbool {
             );
         }
     }
-}
-
-/// Whether the call begins an operand that is not part of another one:
-/// abaplint looks only at the outermost `Source` expressions of a
-/// statement.
-fn starts_outer_source(path: &kirigami_parser::abap::SyntaxNode) -> bool {
-    let mut cur = path.clone();
-    while let Some(parent) = cur.parent() {
-        let kind = parent.kind();
-        if kind.is_statement() {
-            return true;
-        }
-        match kind {
-            K::ComparisonExpr | K::LogicalExpr | K::NotExpr => return true,
-            K::BinaryExpr => {
-                let first = parent
-                    .children_with_tokens()
-                    .find(|e| !e.kind().is_trivia())
-                    .and_then(|e| e.into_node());
-                if first.as_ref() != Some(&cur) {
-                    return false;
-                }
-            }
-            K::NamedArg | K::ParamGroup => {}
-            K::ArgList => {
-                // the arguments of a method call statement
-                return parent
-                    .parent()
-                    .and_then(|owner| owner.parent())
-                    .is_some_and(|s| s.kind() == K::CallStmt);
-            }
-            _ => return false,
-        }
-        cur = parent;
-    }
-    false
 }
 
 declare_rule!(PreferXsdbool);
