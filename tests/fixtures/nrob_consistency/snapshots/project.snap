@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+znr_dom.nrob.xml 1:1-1:1 nrob_consistency Domain ZDO_MISSING not found
+znr_high.nrob.xml 1:1-1:1 nrob_consistency Percentage more than 50
