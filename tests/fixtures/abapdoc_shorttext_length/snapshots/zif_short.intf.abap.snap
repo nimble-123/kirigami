@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/abapdoc_shorttext_length/zif_short.intf.abap
+---
+2:3-2:105 abapdoc_shorttext_length Shorttext must not exceed 60 characters, found 61
+6:3-6:44 abapdoc_shorttext_length Shorttext must not exceed 60 characters, found 76

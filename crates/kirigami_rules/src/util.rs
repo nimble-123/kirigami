@@ -522,3 +522,53 @@ pub fn is_plain_modify_from(node: &SyntaxNode) -> bool {
         .collect();
     words == ["MODIFY", "FROM"]
 }
+
+/// One element of [`statement_stream`].
+#[derive(Debug, Clone)]
+pub enum StreamItem {
+    Comment(SyntaxToken),
+    Statement(SyntaxNode),
+}
+
+/// The statements and comments of `root` in abaplint's order: a comment
+/// counts as a statement of its own, and a comment inside a statement comes
+/// before that statement (abaplint's statement splitter emits it when it
+/// meets it, the statement at its period); a comment behind the period comes
+/// after it.
+pub fn statement_stream(root: &SyntaxNode) -> Vec<StreamItem> {
+    fn walk(node: &SyntaxNode, out: &mut Vec<StreamItem>) {
+        for child in node.children_with_tokens() {
+            match child {
+                rowan::NodeOrToken::Token(t) => {
+                    if t.kind().is_comment() {
+                        out.push(StreamItem::Comment(t));
+                    }
+                }
+                rowan::NodeOrToken::Node(n) if n.kind().is_statement() => {
+                    let end = n
+                        .descendants_with_tokens()
+                        .filter_map(|e| e.into_token())
+                        .filter(|t| !t.kind().is_trivia())
+                        .last()
+                        .map_or(0, |t| u32::from(t.text_range().end()));
+                    let mut after = Vec::new();
+                    for t in n.descendants_with_tokens().filter_map(|e| e.into_token()) {
+                        if t.kind().is_comment() {
+                            if u32::from(t.text_range().start()) < end {
+                                out.push(StreamItem::Comment(t));
+                            } else {
+                                after.push(StreamItem::Comment(t));
+                            }
+                        }
+                    }
+                    out.push(StreamItem::Statement(n));
+                    out.extend(after);
+                }
+                rowan::NodeOrToken::Node(n) => walk(&n, out),
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(root, &mut out);
+    out
+}

@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/7bit_ascii/zascii.prog.abap
+---
+2:8-2:9 7bit_ascii Contains non 7 bit ascii character
+4:12-4:13 7bit_ascii Dangling carriage return

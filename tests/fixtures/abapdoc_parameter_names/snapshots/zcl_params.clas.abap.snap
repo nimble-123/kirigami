@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/abapdoc_parameter_names/zcl_params.clas.abap
+---
+3:5-3:31 abapdoc_parameter_names ABAP Doc parameter "iv_bar" is not a parameter of method foo
+5:5-5:34 abapdoc_parameter_names ABAP Doc parameter "iv_foo" documented more than once
+9:5-9:32 abapdoc_parameter_names ABAP Doc parameter "other" is not a parameter of method on
+16:7-16:26 abapdoc_parameter_names ABAP Doc parameter "b" is not a parameter of method chained
+18:7-18:26 abapdoc_parameter_names ABAP Doc parameter "c" is not a parameter of method second
