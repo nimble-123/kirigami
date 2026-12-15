@@ -292,7 +292,7 @@ Kundencode wird nie eingecheckt. Alles im Repo ist öffentlicher Code mit klarer
 
 TypeScript mit `vscode-languageclient`, mit esbuild zu `dist/extension.js` gebündelt; das VSIX enthält keine `node_modules`.
 
-- **Start:** beim Öffnen eines Workspace mit `.abap`-Dateien oder `kirigami.toml`. Die Extension startet `kirigami --lsp` über stdio: `kirigami.path`, sonst das mitgelieferte `bin/kirigami[.exe]`, sonst `kirigami` aus dem `PATH`. Startet der Server nicht, erklärt eine Fehlermeldung die Einstellung.
+- **Start:** beim Öffnen eines Workspace mit `.abap`-Dateien oder `kirigami.toml`. Die Extension startet `kirigami --lsp` über stdio (ohne `transport`-Angabe, damit der Client kein `--stdio` anhängt; die CLI akzeptiert `--lsp --stdio` trotzdem, wie es Language Clients mit stdio-Transport übergeben): `kirigami.path`, sonst das mitgelieferte `bin/kirigami[.exe]`, sonst `kirigami` aus dem `PATH`. Startet der Server nicht, erklärt eine Fehlermeldung die Einstellung.
 - **Sprachen:** `abap` (`.abap`) und `abap-cds` (`.asddls`, `.asddlxs`, `.asdcls`, `.asbdef`, `.srvdsrv`); geprüft werden Dateien dieser Sprachen und die XML-Metadaten. Ein Dateiwächter meldet Änderungen an Quellen, Metadaten, `kirigami.toml` und `.gitignore` an den Server.
 - **Einstellungen:** `kirigami.path`, `kirigami.trace.server`. **Befehle:** „kirigami: Restart Server“, „kirigami: Show Output“. Eine Änderung von `kirigami.path` startet den Server neu.
 - **Icon:** `images/icon.png`, 256 px aus `docs/assets/logo-tile.svg`.

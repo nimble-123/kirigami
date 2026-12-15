@@ -7,7 +7,6 @@ import {
   LanguageClient,
   type LanguageClientOptions,
   type ServerOptions,
-  TransportKind,
 } from "vscode-languageclient/node";
 
 let client: LanguageClient | undefined;
@@ -29,8 +28,9 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
   const command = serverCommand(context);
   const serverOptions: ServerOptions = {
     command,
+    // No `transport`: the client then talks stdio without appending
+    // `--stdio`, so older binaries set in "kirigami.path" start too.
     args: ["--lsp"],
-    transport: TransportKind.stdio,
   };
   const clientOptions: LanguageClientOptions = {
     documentSelector: [
