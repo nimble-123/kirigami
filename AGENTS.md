@@ -20,4 +20,5 @@ kirigami wird weitgehend mit KI-Agenten entwickelt. Diese Regeln gelten für jed
 
 ## Konventionen
 - Diagramme ausschließlich mit dem [diagram-design Skill](https://github.com/cathrynlavery/diagram-design), abgelegt unter `docs/diagrams/`.
-- Dokumentation auf Deutsch.
+- Spezifikation und Dokumentation (PRD, ARCHITECTURE, DESIGN, ADRs, `docs/`) auf Deutsch.
+- README, Commit-Nachrichten, PR-Titel und PR-Beschreibungen auf Englisch, wie in origami (siehe [CONTRIBUTING.md](CONTRIBUTING.md)).

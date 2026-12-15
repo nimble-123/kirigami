@@ -7,17 +7,17 @@
   </picture>
 </h1>
 
-**Ein schneller Schnitt durch deinen ABAP-Code.**<br>
-Ein Linter für ABAP und die CDS-Familie, geschrieben in Rust, mit den Regeln von abaplint als Vorlage. Das Geschwister von [origami](https://github.com/nimble-123/origami): origami faltet den Code in Form, kirigami schneidet die Problemstellen heraus.
+**A quick cut through your ABAP code.**<br>
+A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as its model. The sibling of [origami](https://github.com/nimble-123/origami): origami folds code into shape, kirigami cuts out the trouble spots.
 
 [![CI](https://github.com/nimble-123/kirigami/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nimble-123/kirigami/actions/workflows/ci.yml)
-[![Release: noch keins](https://img.shields.io/badge/release-noch%20keins-9A4F00)](#installation)
-[![License: MIT](https://img.shields.io/badge/license-MIT-9A4F00)](#lizenz)
+[![Release: none yet](https://img.shields.io/badge/release-none%20yet-9A4F00)](#install)
+[![License: MIT](https://img.shields.io/badge/license-MIT-9A4F00)](#license)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024-1A1B26?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![ABAP und CDS](https://img.shields.io/badge/ABAP%20%2B%20CDS-SAP__BASIS%207.50%20bis%208.16-1A1B26)](#unterstützte-dateien)
-[![Regeln: 11](https://img.shields.io/badge/Regeln-11-9A4F00)](docs/rules/README.md)
+[![ABAP and CDS](https://img.shields.io/badge/ABAP%20%2B%20CDS-SAP__BASIS%207.50%20to%208.16-1A1B26)](#supported-files)
+[![Rules: 11](https://img.shields.io/badge/rules-11-9A4F00)](docs/rules/README.md)
 
-[Warum kirigami](#warum-kirigami) · [Installation](#installation) · [Nutzung](#nutzung) · [Regeln](#regeln) · [Integrationen](#integrationen) · [So funktioniert es](#so-funktioniert-es) · [Dokumente](#dokumente) · [Lizenz](#lizenz)
+[Why kirigami](#why-kirigami) · [Install](#install) · [Use](#use) · [Rules](#rules) · [Integrations](#integrations) · [How it works](#how-it-works) · [Documentation](#documentation) · [License](#license)
 
 </div>
 
@@ -25,69 +25,69 @@ Ein Linter für ABAP und die CDS-Familie, geschrieben in Rust, mit den Regeln vo
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/check-demo-dark.svg">
-  <img alt="kirigami src/ auf einer ABAP-Klasse: vier Befunde im Stil von rustc. implement_methods meldet die fehlende Methode reset, preferred_compare_operator das EQ, unreachable_code die Zuweisung nach RETURN und obsolete_statement das MOVE. Zu drei Befunden nennt eine help-Zeile den verfügbaren Fix. Am Ende: 2 errors, 2 warnings in 1 file." src="docs/assets/check-demo.svg" width="680">
+  <img alt="kirigami src/ on an ABAP class: four findings in the style of rustc. implement_methods reports the missing method reset, preferred_compare_operator the EQ, unreachable_code the assignment after RETURN and obsolete_statement the MOVE. For three findings a help line names the available fix. At the end: 2 errors, 2 warnings in 1 file." src="docs/assets/check-demo.svg" width="680">
 </picture>
 
 </div>
 
 > [!NOTE]
-> kirigami ist noch nicht veröffentlicht. Parser, Engine, die ersten Regeln und alle Integrationen stehen auf `main`; das erste Release 0.1.0 folgt nach dem Paritätstest gegen abaplint und der Performance-Baseline (Meilenstein M4). Bis dahin wird kirigami aus dem Quellcode gebaut.
+> kirigami is not released yet. The parser, the engine, the first rules and all integrations are on `main`; the first release, 0.1.0, follows after the parity test against abaplint and the performance baseline (milestone M4). Until then, build kirigami from source.
 
-## Warum kirigami
+## Why kirigami
 
-- **Schnell.** Der öffentliche Korpus mit 4.933 Dateien und 517.000 Zeilen ABAP und CDS läuft mit allen Regeln in rund 0,5 s durch, Start des Prozesses eingerechnet (Release-Build, 4 Kerne). Lexen, Parsen und Regeln laufen parallel je Datei.
-- **Vertraute Regeln.** Regel-IDs, Optionen und Meldungen folgen abaplint, die Profile orientieren sich an [abaplint-clean-code](https://github.com/mbtools/abaplint-clean-code). Eine vorhandene `abaplint.json` übersetzt `kirigami import` in eine `kirigami.toml`. Wo kirigami bewusst abweicht, steht es in [docs/rules/](docs/rules/README.md#abweichungen-von-abaplint).
-- **Ein vollständiger Syntaxbaum.** Ein verlustfreier, fehlertoleranter Parser für ABAP und die CDS-Familie (DDLS, DDLX, DCL, BDEF, SRVD) liefert jeder Regel den ganzen Baum. Eine Datei mit Syntaxfehler wird trotzdem geprüft; der Fehler ist ein Befund mit genauer Stelle.
-- **Repariert, was sicher geht.** `kirigami fix` wendet die Fixes der Regeln an und ist idempotent: ein zweiter Lauf ändert nichts. `kirigami fix --diff` zeigt vorher, was sich ändern würde.
-- **Überall dort, wo Code entsteht.** Terminal, VS Code über einen Language Server, GitHub Action mit Annotationen, SARIF für Code Scanning und ein MCP-Server für KI-Agenten, alles im selben Binary.
+- **Fast.** The public corpus of 4,933 files and 517,000 lines of ABAP and CDS runs through all rules in about 0.5 s, process start-up included (release build, 4 cores). Lexing, parsing and rules run in parallel per file.
+- **Familiar rules.** Rule IDs, options and messages follow abaplint, and the profiles follow [abaplint-clean-code](https://github.com/mbtools/abaplint-clean-code). `kirigami import` turns an existing `abaplint.json` into a `kirigami.toml`. Where kirigami deliberately differs, [docs/rules/](docs/rules/README.md#abweichungen-von-abaplint) says so.
+- **A full syntax tree.** A lossless, error-tolerant parser for ABAP and the CDS family (DDLS, DDLX, DCL, BDEF, SRVD) gives every rule the whole tree. A file with a syntax error is still checked; the error is a finding with its exact position.
+- **Fixes what is safe to fix.** `kirigami fix` applies the rules' fixes and is idempotent: a second run changes nothing. `kirigami fix --diff` shows beforehand what would change.
+- **Wherever code is written.** The terminal, VS Code through a language server, a GitHub Action with annotations, SARIF for code scanning and an MCP server for AI agents, all in the same binary.
 
-## Funktionen
+## Features
 
 | | |
 | --- | --- |
-| **ABAP** | Klassen, Interfaces, Reports, Funktionsgruppen, Dynpro-Ablauflogik; S/4HANA ab SAP_BASIS 7.50, Standard ABAP und ABAP Cloud. |
-| **CDS und RAP** | Data Definitions, Metadata Extensions, Access Controls, Behavior Definitions und Service Definitions werden geparst und geprüft. |
-| **Ausgaben** | `pretty` (wie rustc), `compact` (eine Zeile je Befund), `json`, `sarif`, `github` (Annotationen) und `agent` (kompakt mit nächstem Schritt). |
-| **Konfiguration** | `kirigami.toml` mit Profilen `recommended`, `clean` und `all`, Optionen und Schweregrad je Regel, Ausschlüsse im gitignore-Stil; die `.gitignore` wird beachtet. |
-| **Unterdrücken** | Pragmas und Pseudo-Kommentare wie bei abaplint. |
-| **Abhängigkeiten** | SAP-Standardobjekte als Ordner oder Git-Repo in der `kirigami.toml`; ohne sie gilt Unbekanntes nicht als Fehler. |
-| **Fixes** | `kirigami fix` auf der Kommandozeile, Quickfixes und „Fix all“ in VS Code, das Werkzeug `fix` im MCP-Server. |
+| **ABAP** | Classes, interfaces, reports, function groups, dynpro flow logic; S/4HANA from SAP_BASIS 7.50, Standard ABAP and ABAP Cloud. |
+| **CDS and RAP** | Data definitions, metadata extensions, access controls, behavior definitions and service definitions are parsed and checked. |
+| **Output** | `pretty` (like rustc), `compact` (one line per finding), `json`, `sarif`, `github` (annotations) and `agent` (compact, with a next step). |
+| **Configuration** | `kirigami.toml` with the profiles `recommended`, `clean` and `all`, options and severity per rule, gitignore-style excludes; `.gitignore` is respected. |
+| **Suppression** | Pragmas and pseudo comments, as in abaplint. |
+| **Dependencies** | SAP standard objects as a folder or Git repository in `kirigami.toml`; without them, unknown objects are not errors. |
+| **Fixes** | `kirigami fix` on the command line, quick fixes and "Fix all" in VS Code, the `fix` tool in the MCP server. |
 
-## Installation
+## Install
 
-Noch gibt es kein Release. Bis 0.1.0 wird kirigami aus dem Repository gebaut, mit der Rust-Version aus `rust-toolchain.toml` (rustup installiert sie automatisch):
+There is no release yet. Until 0.1.0, build kirigami from the repository with the Rust version from `rust-toolchain.toml` (rustup installs it automatically):
 
 ```sh
 git clone https://github.com/nimble-123/kirigami
 cd kirigami
-cargo install --path crates/kirigami_cli    # installiert das Binary kirigami
+cargo install --path crates/kirigami_cli    # installs the kirigami binary
 ```
 
-Ab dem ersten Release kommen diese Wege dazu (vorbereitet in [docs/releasing.md](docs/releasing.md)):
+From the first release on, these ways are added (prepared in [docs/releasing.md](docs/releasing.md)):
 
 ```sh
-brew install nimble-123/tap/kirigami   # macOS und Linux
-cargo install abap-kirigami            # jede Plattform mit Rust
+brew install nimble-123/tap/kirigami   # macOS and Linux
+cargo install abap-kirigami            # any platform with Rust
 ```
 
-Dazu Binaries für macOS, Linux und Windows mit `.sha256` und SBOM auf der Release-Seite, und die VS Code Extension im Marketplace und bei Open VSX.
+Plus binaries for macOS, Linux and Windows with `.sha256` and an SBOM on the release page, and the VS Code extension on the Marketplace and Open VSX.
 
-## Nutzung
+## Use
 
 ```sh
-kirigami                        # aktuelles Verzeichnis mit kirigami.toml oder Profil recommended
-kirigami src/ --format compact  # eine Zeile je Befund
+kirigami                        # current directory, with kirigami.toml or the recommended profile
+kirigami src/ --format compact  # one line per finding
 kirigami --format sarif > kirigami.sarif
-kirigami --format agent         # kompakt mit nächstem Schritt, für KI-Agenten
-kirigami fix                    # sichere Fixes anwenden
-kirigami fix --diff             # nur zeigen, was sich ändern würde
-kirigami import abaplint.json   # kirigami.toml aus einer vorhandenen abaplint.json
-kirigami rules                  # alle Regeln mit Gruppe, Schweregrad und Profilen
-kirigami rules line_length      # Doku und Standardkonfiguration einer Regel
+kirigami --format agent         # compact, with a next step, for AI agents
+kirigami fix                    # apply safe fixes
+kirigami fix --diff             # only show what would change
+kirigami import abaplint.json   # kirigami.toml from an existing abaplint.json
+kirigami rules                  # all rules with group, severity and profiles
+kirigami rules line_length      # documentation and default configuration of one rule
 cat zcl_foo.clas.abap | kirigami --stdin-filepath zcl_foo.clas.abap
 ```
 
-Konfiguration, gesucht ab dem ersten Pfad nach oben:
+Configuration, searched upwards from the first path:
 
 ```toml
 # kirigami.toml
@@ -99,7 +99,7 @@ length = 100
 severity = "warning"
 ```
 
-`kirigami fix --diff` auf der Klasse aus dem Bild oben:
+`kirigami fix --diff` on the class from the picture above:
 
 ```diff
  CLASS zcl_demo IMPLEMENTATION.
@@ -117,23 +117,23 @@ severity = "warning"
 +    lv_total = iv_count.
 ```
 
-## Regeln
+## Rules
 
-Elf Regeln aus allen Bereichen von abaplint, jede in einer eigenen Datei. Die vollständige Liste mit Profilen und Abweichungen steht in [docs/rules/README.md](docs/rules/README.md), der Katalog aller abaplint-Regeln als Vorlage in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
+Eleven rules from all of abaplint's areas, each in its own file. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
 
-| Gruppe | Regeln |
+| Group | Rules |
 | --- | --- |
-| Syntax | `parser_error`, `cds_parser_error`, `bdef_parser_error`, `begin_end_names` (Fix), `implement_methods` (Fix) |
-| Styleguide | `line_length`, `method_length`, `obsolete_statement` (Fix) |
-| Whitespace | `sequential_blank` (Fix) |
-| Sonstige | `preferred_compare_operator` (Fix), `unreachable_code` |
+| Syntax | `parser_error`, `cds_parser_error`, `bdef_parser_error`, `begin_end_names` (fix), `implement_methods` (fix) |
+| Styleguide | `line_length`, `method_length`, `obsolete_statement` (fix) |
+| Whitespace | `sequential_blank` (fix) |
+| Other | `preferred_compare_operator` (fix), `unreachable_code` |
 
-## Integrationen
+## Integrations
 
 <details>
 <summary><strong>VS Code</strong></summary>
 
-Die Extension in [editors/vscode](editors/vscode/README.md) bringt das Binary für ihre Plattform mit und startet `kirigami --lsp`. Befunde erscheinen beim Tippen, Quickfixes kommen aus den Regeln, „Fix all“ beim Speichern:
+The extension in [editors/vscode](editors/vscode/README.md) ships the binary for its platform and starts `kirigami --lsp`. Findings appear as you type, quick fixes come from the rules, and "Fix all" runs on save:
 
 ```json
 "editor.codeActionsOnSave": { "source.fixAll.kirigami": "explicit" }
@@ -153,91 +153,91 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: nimble-123/kirigami@v0.1.0   # ab dem ersten Release
+      - uses: nimble-123/kirigami@v0.1.0   # from the first release on
         with:
           paths: src
-          sarif: kirigami.sarif            # optional, für Code Scanning
+          sarif: kirigami.sarif            # optional, for code scanning
           fail-on: error                   # error | warning | info | never
 ```
 
-Befunde erscheinen als Annotationen im Pull Request. Optionen: [action.yml](action.yml).
+Findings appear as annotations in the pull request. Options: [action.yml](action.yml).
 
 </details>
 
 <details>
-<summary><strong>KI-Agenten</strong></summary>
+<summary><strong>AI agents</strong></summary>
 
 ```sh
 claude mcp add kirigami -- kirigami --mcp
 ```
 
-Der MCP-Server bietet `check` (Befunde für Dateien, Ordner oder Quelltext), `fix`, `rules` und `rule`. Ohne MCP liefert `--format agent` eine kompakte Ausgabe, die mit dem nächsten Schritt endet.
+The MCP server offers `check` (findings for files, folders or source text), `fix`, `rules` and `rule`. Without MCP, `--format agent` gives a compact output that ends with the next step.
 
 </details>
 
-## So funktioniert es
+## How it works
 
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ablauf-dark.svg">
-    <img alt="Ablauf eines Lint-Laufs: Dateien und kirigami.toml finden, je Datei parallel lexen und parsen, eine Registry aller Objekte samt Abhängigkeiten aufbauen, die Regeln in einem Durchlauf je Baum anwenden, nach Pragmas, Pseudo-Kommentaren und Ausschlüssen filtern und ausgeben: Terminal, JSON, SARIF, LSP, MCP, Fixes." src="docs/assets/ablauf.svg" width="860">
+    <img alt="Flow of a lint run: find files and kirigami.toml, lex and parse each file in parallel, build a registry of all objects and their dependencies, apply the rules in one pass per tree, filter by pragmas, pseudo comments and excludes, and output: terminal, JSON, SARIF, LSP, MCP, fixes." src="docs/assets/ablauf.svg" width="860">
   </picture>
 </div>
 
-- **Verlustfreier Lexer.** Jedes Byte der Eingabe ist ein Token oder Trivia (Leerraum, Kommentar). Daraus lässt sich die Datei exakt wiederherstellen, und Fixes ändern nur, was sie ändern sollen.
-- **Fehlertoleranter Parser.** Eine Grammatiktabelle für ABAP, eigene Parser für die CDS-Dialekte; der Baum ist auch bei Syntaxfehlern vollständig.
-- **Semantik.** abapGit-Dateinamen, Objekte und ihre Teile (etwa `locals_imp` einer Klasse) und ein Register aller Objekte im Projekt, damit Regeln über Dateien hinweg prüfen können.
-- **Regeln zur Compile-Zeit.** Jede Regel ist eine Datei und wird beim Bauen registriert ([ADR 0002](docs/adr/0002-regeln-zur-compile-zeit.md)); Fixtures je Regel sichern Befunde und Fixes ab.
-- **Geprüft am echten Code.** CI lässt Lexer, Parser, alle Regeln und alle Fixes über einen öffentlichen Korpus aus zehn Open-Source-Repos laufen: verlustfrei, ohne Absturz, ein zweiter Fix-Lauf ändert nichts. Dazu Fuzzing.
+- **Lossless lexer.** Every byte of the input is a token or trivia (whitespace, comment). The file can be restored from them exactly, and fixes change only what they are meant to change.
+- **Error-tolerant parser.** A grammar table for ABAP and dedicated parsers for the CDS dialects; the tree is complete even with syntax errors.
+- **Semantics.** abapGit file names, objects and their parts (such as a class's `locals_imp`), and a registry of all objects in the project, so that rules can check across files.
+- **Rules at compile time.** Each rule is one file and is registered at build time ([ADR 0002](docs/adr/0002-regeln-zur-compile-zeit.md)); fixtures per rule pin findings and fixes.
+- **Tested on real code.** CI runs the lexer, the parser, all rules and all fixes over a public corpus of ten open-source repositories: lossless, without a crash, and a second fix run changes nothing. Plus fuzzing.
 
-Die Bausteine im Einzelnen: [ARCHITECTURE.md](ARCHITECTURE.md) und [DESIGN.md](DESIGN.md).
+The building blocks in detail: [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).
 
-## Unterstützte Dateien
+## Supported files
 
-| abapGit-Datei | Sprache |
+| abapGit file | Language |
 |---|---|
-| `*.clas.abap` (auch `locals_def`, `locals_imp`, `testclasses`, `macros`), `*.intf.abap` | ABAP |
-| `*.prog.abap`, `*.fugr.*.abap` | ABAP (Reports, Funktionsgruppen) |
-| `*.screen_<nr>.abap` | Dynpro-Ablauflogik |
-| `*.ddls.asddls` | CDS Data Definitions |
-| `*.ddlx.asddlxs` | Metadata Extensions |
-| `*.dcls.asdcls` | Access Controls |
-| `*.bdef.asbdef` | Behavior Definitions |
-| `*.srvd.srvdsrv` | Service Definitions |
+| `*.clas.abap` (also `locals_def`, `locals_imp`, `testclasses`, `macros`), `*.intf.abap` | ABAP |
+| `*.prog.abap`, `*.fugr.*.abap` | ABAP (reports, function groups) |
+| `*.screen_<nr>.abap` | Dynpro flow logic |
+| `*.ddls.asddls` | CDS data definitions |
+| `*.ddlx.asddlxs` | Metadata extensions |
+| `*.dcls.asdcls` | Access controls |
+| `*.bdef.asbdef` | Behavior definitions |
+| `*.srvd.srvdsrv` | Service definitions |
 
-## Entwicklung
+## Development
 
 ```sh
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
-cargo xtask corpus fetch   # öffentlichen Korpus nach corpus/repos/ laden
-cargo xtask corpus lex     # Lexer über den Korpus: verlustfrei, fehlerfrei, Zeit
-cargo xtask corpus parse   # Parser über den Korpus: verlustfrei, ohne Syntaxfehler, Zeit
-cargo xtask corpus lint    # alle Regeln über den Korpus: kein internal_error, Befunde und Zeit je Regel
-cargo xtask corpus fix     # sichere Fixes über den Korpus: ein zweiter Lauf ändert nichts
-python3 docs/demo/build.py # Terminalbild im README neu erzeugen (nach cargo build --release)
+cargo xtask corpus fetch   # download the public corpus into corpus/repos/
+cargo xtask corpus lex     # lexer over the corpus: lossless, no errors, time
+cargo xtask corpus parse   # parser over the corpus: lossless, no syntax errors, time
+cargo xtask corpus lint    # all rules over the corpus: no internal_error, findings and time per rule
+cargo xtask corpus fix     # safe fixes over the corpus: a second run changes nothing
+python3 docs/demo/build.py # regenerate the terminal picture in this README (after cargo build --release)
 ```
 
-Spezifikationsgetrieben, siehe [AGENTS.md](AGENTS.md): Jede Arbeit beginnt mit einem GitHub Issue in einem Meilenstein, und jeder PR pflegt PRD, ARCHITECTURE und DESIGN mit, wenn sich Verhalten oder Struktur ändert. Die Dokumente enthalten keine Historie und kein Backlog.
+Specification-driven, see [AGENTS.md](AGENTS.md): every piece of work starts with a GitHub issue in a milestone, and every PR keeps PRD, ARCHITECTURE and DESIGN up to date when behaviour or structure changes. The documents hold no history and no backlog. Commit messages and PR titles are in English; the specification documents are in German.
 
-## Dokumente
+## Documentation
 
-| Dokument | Inhalt |
+| Document | Contents |
 |---|---|
-| [PRD.md](PRD.md) | Product Requirements: Problem, Zielgruppen, Ziele, Anforderungen, Abgrenzung |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Architektur nach arc42 |
-| [DESIGN.md](DESIGN.md) | Technisches Design: Komponenten, Datenmodelle, Schnittstellen |
-| [docs/adr/](docs/adr/) | Architekturentscheidungen (ADRs), referenziert aus arc42 Kap. 9 |
-| [docs/rules/](docs/rules/) | Regeln von kirigami mit Abweichungen zu abaplint, Regelkatalog (abaplint als Vorlage) |
-| [docs/diagrams/](docs/diagrams/) | Diagramme, alle mit dem diagram-design Skill erstellt |
-| [docs/testing/corpus.md](docs/testing/corpus.md) | Öffentlicher Test-Korpus |
-| [docs/brand.md](docs/brand.md) | Logo: Bildidee, Dateien, Farben, Regeln |
-| [docs/releasing.md](docs/releasing.md) | Release-Ablauf, Kanäle und Secrets |
-| [AGENTS.md](AGENTS.md) | Regeln für KI-Agenten |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Ablauf, PR-Titel, Labels |
-| [SECURITY.md](SECURITY.md) | Sicherheitslücken melden |
+| [PRD.md](PRD.md) | Product requirements: problem, audiences, goals, requirements, scope |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture following arc42 |
+| [DESIGN.md](DESIGN.md) | Technical design: components, data models, interfaces |
+| [docs/adr/](docs/adr/) | Architecture decision records, referenced from arc42 chapter 9 |
+| [docs/rules/](docs/rules/) | kirigami's rules with their differences from abaplint, and the rule catalog (abaplint as the model) |
+| [docs/diagrams/](docs/diagrams/) | Diagrams, all made with the diagram-design skill |
+| [docs/testing/corpus.md](docs/testing/corpus.md) | Public test corpus |
+| [docs/brand.md](docs/brand.md) | Logo: idea, files, colours, rules |
+| [docs/releasing.md](docs/releasing.md) | Release process, channels and secrets |
+| [AGENTS.md](AGENTS.md) | Rules for AI agents |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Workflow, PR titles, labels |
+| [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE). Die Regeln folgen inhaltlich [abaplint](https://github.com/abaplint/abaplint) (MIT); der Code von kirigami ist eigenständig.
+MIT, see [LICENSE](LICENSE). The rules follow [abaplint](https://github.com/abaplint/abaplint) (MIT) in content; kirigami's code is its own.
