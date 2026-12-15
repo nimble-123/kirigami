@@ -1,0 +1,2 @@
+INCLUDE zinc1.
+DATA b TYPE i.

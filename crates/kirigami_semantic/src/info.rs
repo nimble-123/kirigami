@@ -53,6 +53,8 @@ pub struct MethodDef {
     pub redefinition: bool,
     pub default_ignore: bool,
     pub default_fail: bool,
+    /// `FOR TESTING`
+    pub for_testing: bool,
 }
 
 /// `INTERFACES` in a class definition.
@@ -80,6 +82,8 @@ pub struct ClassDef {
     pub name: Ident,
     pub is_abstract: bool,
     pub for_testing: bool,
+    /// `DURATION …` or `RISK LEVEL …`
+    pub duration_or_risk: bool,
     /// `DEFINITION PUBLIC`: a global class.
     pub is_global: bool,
     pub is_final: bool,
@@ -118,6 +122,52 @@ fn xml_element<'t>(text: &'t str, tag: &str) -> Option<&'t str> {
     (!value.is_empty()).then_some(value)
 }
 
+/// A key field of a table, as far as the client check needs it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum TableKey {
+    /// `.INCLUDE` of the structure (`PRECFIELD`), in upper case.
+    Include(String),
+    /// A field: whether it is a client field (type `CLNT`, or data element
+    /// `MANDT` without type); `None` when the metadata does not say.
+    Field(Option<bool>),
+}
+
+fn table_keys(text: &str) -> Vec<TableKey> {
+    let mut out = Vec::new();
+    for field in crate::xml::blocks(text, "DD03P") {
+        if xml_element(field, "KEYFLAG") != Some("X") {
+            continue;
+        }
+        let name = xml_element(field, "FIELDNAME").unwrap_or("");
+        if name == ".INCLUDE" || name.starts_with(".INCLU-") {
+            let prec = xml_element(field, "PRECFIELD")
+                .unwrap_or("")
+                .to_ascii_uppercase();
+            out.push(TableKey::Include(prec));
+            continue;
+        }
+        let client = match xml_element(field, "DATATYPE") {
+            Some(t) => Some(t == "CLNT"),
+            None => xml_element(field, "ROLLNAME")
+                .is_some_and(|r| r.eq_ignore_ascii_case("MANDT"))
+                .then_some(true),
+        };
+        out.push(TableKey::Field(client));
+        break;
+    }
+    out
+}
+
+/// `INCLUDE name [IF FOUND]`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct IncludeRef {
+    /// In upper case.
+    pub name: String,
+    /// The statement.
+    pub span: Span,
+    pub if_found: bool,
+}
+
 /// What a file declares.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct FileInfo {
@@ -148,6 +198,21 @@ pub struct FileInfo {
     /// The ABAP source has syntax errors (set by the engine, which has the
     /// parse result).
     pub syntax_errors: bool,
+    /// The key fields of a table (`DD03P` with `KEYFLAG X`) up to the first
+    /// one that is no include.
+    pub table_keys: Vec<TableKey>,
+    /// The `INCLUDE` statements of an ABAP source.
+    pub includes: Vec<IncludeRef>,
+    /// The includes a function group lists (`INCLUDES`, `SOBJ_NAME`), in
+    /// upper case.
+    pub fugr_includes: Vec<String>,
+    /// The screen numbers of a program or function group (`DYNPROS`,
+    /// `HEADER`, `SCREEN`), padded to four digits.
+    pub dynpros: Vec<String>,
+    /// The table metadata sets `<CLIDEP>X</CLIDEP>`.
+    pub table_client_dependent: bool,
+    /// The metadata of a class sets `<WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>`.
+    pub with_unit_tests: bool,
 }
 
 impl FileInfo {
@@ -169,6 +234,26 @@ impl FileInfo {
             program_include: text.contains("<SUBC>I</SUBC>"),
             module_pool: text.contains("<SUBC>M</SUBC>"),
             metadata: true,
+            table_keys: table_keys(text),
+            dynpros: crate::xml::element(text, "DYNPROS")
+                .map(|d| {
+                    crate::xml::blocks(d, "HEADER")
+                        .into_iter()
+                        .map(|h| format!("{:0>4}", xml_element(h, "SCREEN").unwrap_or("")))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            fugr_includes: crate::xml::element(text, "INCLUDES")
+                .map(|i| {
+                    crate::xml::blocks(i, "SOBJ_NAME")
+                        .into_iter()
+                        .map(|n| n.trim().to_ascii_uppercase())
+                        .collect()
+                })
+                .unwrap_or_default(),
+            table_client_dependent: crate::xml::element(text, "DD02V")
+                .is_some_and(|d| xml_element(d, "CLIDEP") == Some("X")),
+            with_unit_tests: text.contains("<WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>"),
             messages: crate::xml::t100_messages(text),
             description: crate::xml::element(text, "VSEOCLASS")
                 .or_else(|| crate::xml::element(text, "VSEOINTERF"))
@@ -194,8 +279,31 @@ impl FileInfo {
                 _ => {}
             }
         }
+        info.includes = file
+            .syntax()
+            .descendants()
+            .filter(|n| n.kind() == K::IncludeStmt)
+            .filter_map(Statement::cast)
+            .filter_map(|stmt| include_ref(&stmt))
+            .collect();
         info
     }
+}
+
+fn include_ref(stmt: &Statement) -> Option<IncludeRef> {
+    let tokens = stmt.tokens();
+    let name = tokens.get(1)?.text().to_ascii_uppercase();
+    let words: Vec<String> = tokens
+        .iter()
+        .map(|t| t.text().to_ascii_uppercase())
+        .collect();
+    let start = span_of(tokens.first()?.text_range()).start;
+    let end = span_of(tokens.last()?.text_range()).end;
+    Some(IncludeRef {
+        name,
+        span: Span::new(start, end),
+        if_found: has_seq(&words, &["IF", "FOUND"]),
+    })
 }
 
 fn first_ident(stmt: &Statement) -> Option<Ident> {
@@ -251,6 +359,7 @@ fn method_def(stmt: &Statement) -> Option<MethodDef> {
         redefinition: w.iter().any(|x| x == "REDEFINITION"),
         default_ignore: has_seq(&w, &["DEFAULT", "IGNORE"]),
         default_fail: has_seq(&w, &["DEFAULT", "FAIL"]),
+        for_testing: has_seq(&w, &["FOR", "TESTING"]),
     })
 }
 
@@ -304,6 +413,7 @@ fn class_def(block: &Block) -> Option<ClassDef> {
             .filter_map(|e| e.into_token())
             .any(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("ABSTRACT")),
         for_testing: has_seq(&w, &["FOR", "TESTING"]),
+        duration_or_risk: w.iter().any(|x| x == "DURATION") || has_seq(&w, &["RISK", "LEVEL"]),
         is_global: is_public(&w),
         is_final: w.iter().any(|x| x == "FINAL"),
         superclass,

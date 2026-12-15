@@ -1,0 +1,36 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/sql_escape_host_variables/zr_escape.prog.abap
+---
+2:30-2:34 sql_escape_host_variables Escape SQL host variables
+  fix (safe): Escape with @
+    -SELECT * FROM ztab WHERE a = lv_a AND b IN lt_r AND c BETWEEN lv_1 AND lv_2 AND d = 'x' AND e = zcl=>c AND f = ls-f INTO TABLE lt_t.
+    +SELECT * FROM ztab WHERE a = @lv_a AND b IN @lt_r AND c BETWEEN @lv_1 AND @lv_2 AND d = 'x' AND e = @zcl=>c AND f = @ls-f INTO TABLE lt_t.
+2:128-2:132 sql_escape_host_variables Escape SQL host variables
+  fix (safe): Escape with @
+    -SELECT * FROM ztab WHERE a = lv_a AND b IN lt_r AND c BETWEEN lv_1 AND lv_2 AND d = 'x' AND e = zcl=>c AND f = ls-f INTO TABLE lt_t.
+    +SELECT * FROM ztab WHERE a = lv_a AND b IN lt_r AND c BETWEEN lv_1 AND lv_2 AND d = 'x' AND e = zcl=>c AND f = ls-f INTO TABLE @lt_t.
+3:39-3:43 sql_escape_host_variables Escape SQL host variables
+  fix (safe): Escape with @
+    -SELECT * FROM ztab FOR ALL ENTRIES IN lt_x WHERE a = lt_x-a INTO CORRESPONDING FIELDS OF TABLE lt_t.
+    +SELECT * FROM ztab FOR ALL ENTRIES IN @lt_x WHERE a = @lt_x-a INTO CORRESPONDING FIELDS OF TABLE lt_t.
+3:96-3:100 sql_escape_host_variables Escape SQL host variables
+  fix (safe): Escape with @
+    -SELECT * FROM ztab FOR ALL ENTRIES IN lt_x WHERE a = lt_x-a INTO CORRESPONDING FIELDS OF TABLE lt_t.
+    +SELECT * FROM ztab FOR ALL ENTRIES IN lt_x WHERE a = lt_x-a INTO CORRESPONDING FIELDS OF TABLE @lt_t.
+4:24-4:28 sql_escape_host_variables Escape SQL host variables
+  fix (safe): Escape with @
+    -INSERT ztab FROM TABLE lt_t.
+    +INSERT ztab FROM TABLE @lt_t.
+6:21-6:25 sql_escape_host_variables Escape SQL host variables
+  fix (safe): Escape with @
+    -UPDATE ztab SET a = lv_a WHERE b = lv_b.
+    +UPDATE ztab SET a = @lv_a WHERE b = @lv_b.
+7:25-7:29 sql_escape_host_variables Escape SQL host variables
+  fix (safe): Escape with @
+    -INSERT INTO ztab VALUES ls_t.
+    +INSERT INTO ztab VALUES @ls_t.
+8:49-8:53 sql_escape_host_variables Escape SQL host variables
+  fix (safe): Escape with @
+    -SELECT SINGLE a FROM ztab WHERE a = @lv_a INTO (lv_x).
+    +SELECT SINGLE a FROM ztab WHERE a = @lv_a INTO (@lv_x).

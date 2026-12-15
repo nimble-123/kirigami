@@ -47,7 +47,7 @@ impl Rule for ParserError {
                 let cds = cx
                     .file
                     .name
-                    .is_some_and(|n| matches!(n.language, Language::Cds(_) | Language::Xml));
+                    .is_some_and(|n| matches!(n.language, Language::Cds(_) | Language::Xml | Language::Json));
                 if !cds {
                     cx.report(Span::empty(0), format!("Cannot read the file: {e}"));
                 }

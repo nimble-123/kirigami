@@ -112,7 +112,7 @@ fn parse(input: Input) -> Parsed {
         Language::Abap => Tree::Abap(abap::parse(&text)),
         Language::FlowLogic => Tree::Abap(abap::parse_with(&text, abap::Mode::FlowLogic)),
         Language::Cds(d) => Tree::Cds(cds::parse(&text, d), d),
-        Language::Xml => Tree::Xml,
+        Language::Xml | Language::Json => Tree::Xml,
     };
     Parsed {
         input,
@@ -131,7 +131,7 @@ pub(crate) fn syntax_errors(path: &str, text: &SourceText) -> usize {
         Language::Abap => abap::parse(text).errors().len(),
         Language::FlowLogic => abap::parse_with(text, abap::Mode::FlowLogic).errors().len(),
         Language::Cds(d) => cds::parse(text, d).errors().len(),
-        Language::Xml => 0,
+        Language::Xml | Language::Json => 0,
     }
 }
 
@@ -148,6 +148,14 @@ fn entry(input: Input) -> Entry {
             syntax_errors: !parse.errors().is_empty(),
             ..FileInfo::of_abap(&parse.source_file())
         },
+        (None, Tree::Xml)
+            if parsed
+                .name
+                .as_ref()
+                .is_some_and(|n| n.language == Language::Json) =>
+        {
+            FileInfo::default()
+        }
         (None, Tree::Xml) => FileInfo::of_xml(parsed.text.text()),
         _ => FileInfo::default(),
     };
@@ -459,6 +467,7 @@ fn check_file(
         text,
         lines: &lines,
         source,
+        bom: p.text.has_bom(),
     };
     let rules = &config.rules;
     let mut runner = Runner {

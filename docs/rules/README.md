@@ -4,15 +4,20 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 
 | Regel | Gruppe | Standard | recommended | clean | Fix |
 |---|---|---|---|---|---|
+| `aff_and_xml` | Syntax | error | ✓ |  |  |
+| `allowed_object_naming` | Syntax | error | ✓ |  |  |
 | `ambiguous_statement` | Sonstige | warning | ✓ | ✓ |  |
 | `avoid_use` | Styleguide | warning |  | ✓ | ✓ |
 | `bdef_parser_error` | Syntax | error | ✓ |  |  |
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
+| `check_include` | Syntax | error | ✓ |  |  |
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
+| `cloud_types` | Syntax | error | ✓ |  |  |
 | `commented_code` | Styleguide | warning |  | ✓ | ✓ |
 | `constructor_visibility_public` | Styleguide | warning |  | ✓ |  |
 | `description_empty` | Sonstige | warning |  | ✓ |  |
+| `dynpro_checks` | Syntax | error | ✓ |  |  |
 | `empty_line_in_statement` | Styleguide | warning |  | ✓ | ✓ |
 | `empty_statement` | Sonstige | warning | ✓ | ✓ | ✓ |
 | `empty_structure` | Styleguide | warning |  | ✓ |  |
@@ -26,24 +31,31 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
 | `line_length` | Styleguide | warning | ✓ | ✓ |  |
+| `local_testclass_consistency` | Syntax | error | ✓ |  |  |
 | `main_file_contents` | Syntax | error | ✓ | ✓ |  |
 | `max_one_statement` | Styleguide | warning |  | ✓ | ✓ |
 | `message_exists` | Syntax | error | ✓ | ✓ |  |
+| `method_implemented_twice` | Syntax | error | ✓ |  |  |
 | `method_length` | Styleguide | warning |  | ✓ |  |
 | `mix_returning` | Syntax | warning |  | ✓ |  |
 | `msag_consistency` | Sonstige | error | ✓ | ✓ |  |
 | `nesting` | Styleguide | warning |  | ✓ |  |
+| `no_comments_between_methods` | Syntax | error | ✓ |  |  |
+| `no_mandt_in_database_operations` | Syntax | error |  |  |  |
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
+| `parser_bad_exceptions` | Syntax | error | ✓ |  |  |
 | `parser_error` | Syntax | error | ✓ | ✓ |  |
 | `preferred_compare_operator` | Sonstige | warning |  | ✓ | ✓ |
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
 | `short_case` | Sonstige | warning |  | ✓ |  |
+| `sql_escape_host_variables` | Syntax | error |  |  | ✓ |
 | `superclass_final` | Syntax | error | ✓ | ✓ |  |
 | `tabl_enhancement_category` | Sonstige | warning |  | ✓ |  |
 | `unreachable_code` | Sonstige | error | ✓ | ✓ |  |
 | `use_new` | Styleguide | warning |  | ✓ | ✓ |
 | `when_others_last` | Sonstige | warning |  | ✓ |  |
+| `xml_bom` | Syntax | error |  |  |  |
 
 Den Schweregrad setzt abaplint für jede Regel auf `error`; kirigami unterscheidet Syntaxregeln (`error`) von Stilregeln (`warning`). Der Inhalt der Befunde ist davon nicht berührt.
 
@@ -67,4 +79,7 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `message_exists` | Jede statische Angabe von Nachrichtenklasse und -nummer wird geprüft, auch in Includes und hinter Stellen, die abaplints Typprüfung nicht versteht. | abaplint sammelt die Verweise in seiner Syntaxprüfung und hört beim ersten Fehler auf (ohne SAP-Abhängigkeiten oft früh); kirigami braucht dafür keine Typanalyse. |
 | `commented_code` | Zeilen aus Prosa, die abaplints Parser zufällig als Anweisung liest (oder umgekehrt), können abweichen; die Zerlegung in Anweisungen folgt sonst abaplint. | Beide Werkzeuge raten, ob ein Kommentar Code ist; die Grenzfälle stehen in `corpus/parity-exceptions.toml`. |
 | `avoid_use` | Die Optionen `execSQL`, `kernelCall`, `communication` und `endselect` aus älteren abaplint-Versionen gibt es nicht. | Die gepinnte abaplint-Version kennt sie ebenfalls nicht mehr; `kirigami import` meldet sie. |
+| `xml_bom` | Kein Fix. | Die Fixes von kirigami arbeiten auf dem normalisierten Text ohne BOM. |
+| `dynpro_checks` | Die Meldung zu einer Bildschirmdatei ohne Dynpro nennt den Pfad, wie kirigami ihn ausgibt. | abaplint nennt den absoluten Pfad, der vom Rechner abhängt. |
+| `parser_702_chaining` | Nicht übernommen. | Die Regel prüft nur Release 7.02 und älter; kirigami unterstützt ab 7.50 (Non-Goal alte Releases). |
 | `indentation` | Der Fix jedes Befunds rückt die ganze Datei ein, auch Zeilen jenseits der höchstens `max_issues_per_file` gemeldeten. | Sonst bräuchte `kirigami fix` bei vielen falsch eingerückten Zeilen mehrere Läufe (QS-7); abaplints Quickfix korrigiert nur die eine Zeile. |

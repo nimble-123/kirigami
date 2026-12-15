@@ -1,0 +1,5 @@
+CLASS lcl DEFINITION.
+ENDCLASS.
+CLASS lcl IMPLEMENTATION.
+  " local classes are fine
+ENDCLASS.

@@ -10,6 +10,7 @@
 //!   rule threads in parallel.
 
 pub mod abapgit;
+pub mod includes;
 pub mod info;
 mod registry;
 pub mod xml;

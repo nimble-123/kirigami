@@ -15,7 +15,7 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 [![License: MIT](https://img.shields.io/badge/license-MIT-9A4F00)](#license)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024-1A1B26?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![ABAP and CDS](https://img.shields.io/badge/ABAP%20%2B%20CDS-SAP__BASIS%207.50%20to%208.16-1A1B26)](#supported-files)
-[![Rules: 40](https://img.shields.io/badge/rules-40-9A4F00)](docs/rules/README.md)
+[![Rules: 52](https://img.shields.io/badge/rules-52-9A4F00)](docs/rules/README.md)
 [![Homebrew](https://img.shields.io/badge/brew-nimble--123%2Ftap-9A4F00?logo=homebrew&logoColor=white)](#install)
 [![crates.io](https://img.shields.io/crates/v/abap-kirigami?color=9A4F00&logo=rust&logoColor=white&label=crates.io)](https://crates.io/crates/abap-kirigami)
 [![Open VSX](https://img.shields.io/open-vsx/v/nimble-123/kirigami?color=9A4F00&label=Open%20VSX)](https://open-vsx.org/extension/nimble-123/kirigami)
@@ -119,11 +119,11 @@ severity = "warning"
 
 ## Rules
 
-40 rules, each in its own file, among them every rule of the abaplint-clean-code profile "clean" that current abaplint still has. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
+52 rules, each in its own file, among them every rule of the abaplint-clean-code profile "clean" that current abaplint still has. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
 
 | Group | Rules |
 | --- | --- |
-| Syntax | `bdef_parser_error`, `begin_end_names` (fix), `cds_parser_error`, `check_transformation_exists`, `global_class`, `identical_form_names`, `implement_methods` (fix), `inline_data_old_versions`, `main_file_contents`, `message_exists`, `mix_returning`, `parser_error`, `superclass_final` |
+| Syntax | `aff_and_xml`, `allowed_object_naming`, `bdef_parser_error`, `begin_end_names` (fix), `cds_parser_error`, `check_include`, `check_transformation_exists`, `cloud_types`, `dynpro_checks`, `global_class`, `identical_form_names`, `implement_methods` (fix), `inline_data_old_versions`, `local_testclass_consistency`, `main_file_contents`, `message_exists`, `method_implemented_twice`, `mix_returning`, `no_comments_between_methods`, `no_mandt_in_database_operations`, `parser_bad_exceptions`, `parser_error`, `sql_escape_host_variables` (fix), `superclass_final`, `xml_bom` |
 | Styleguide | `avoid_use` (fix), `commented_code` (fix), `constructor_visibility_public`, `empty_line_in_statement` (fix), `empty_structure`, `exporting` (fix), `functional_writing` (fix), `if_in_if` (fix), `line_length`, `max_one_statement` (fix), `method_length`, `nesting`, `obsolete_statement` (fix), `use_new` (fix) |
 | Whitespace | `indentation` (fix), `sequential_blank` (fix) |
 | Other | `ambiguous_statement`, `description_empty`, `empty_statement` (fix), `form_tables_obsolete`, `msag_consistency`, `preferred_compare_operator` (fix), `rfc_error_handling`, `short_case`, `tabl_enhancement_category`, `unreachable_code`, `when_others_last` |

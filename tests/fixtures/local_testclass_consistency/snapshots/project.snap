@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_a.clas.abap 1:7-1:12 local_testclass_consistency Has testclass, but XML does not set <WITH_UNIT_TESTS>
+zcl_a.clas.locals_imp.abap 1:7-1:17 local_testclass_consistency Place local testclass "ltcl_wrong" in the testclass include
+zcl_b.clas.abap 1:7-1:12 local_testclass_consistency Has <WITH_UNIT_TESTS> set in XML, but no testclasses

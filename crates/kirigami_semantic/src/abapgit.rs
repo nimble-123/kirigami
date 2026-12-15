@@ -19,6 +19,8 @@ pub enum Language {
     Cds(Dialect),
     /// Metadata of an object (`*.xml`).
     Xml,
+    /// Metadata in the ABAP file format (`*.json`, AFF); only listed, not read.
+    Json,
 }
 
 impl Language {
@@ -85,6 +87,7 @@ pub fn classify(path: &str) -> Option<FileName> {
         "asbdef" => Language::Cds(Dialect::Bdef),
         "srvdsrv" => Language::Cds(Dialect::Srvd),
         "xml" => Language::Xml,
+        "json" => Language::Json,
         _ => return None,
     };
     Some(FileName {

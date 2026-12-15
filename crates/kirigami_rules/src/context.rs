@@ -28,6 +28,8 @@ pub struct File<'a> {
     pub text: &'a str,
     pub lines: &'a LineIndex<'a>,
     pub source: Source<'a>,
+    /// The bytes started with a UTF-8 byte order mark.
+    pub bom: bool,
 }
 
 /// A text change: replace `span` with `replacement`.

@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zinc1.prog.abap 1:1-1:14 check_include Cyclic INCLUDE, ZINC2
+zinc2.prog.abap 1:1-1:14 check_include Cyclic INCLUDE, ZINC1
+zmain.prog.abap 3:1-3:18 check_include Include ZNOTTHERE not found
+zmain.prog.abap 4:1-4:15 check_include Not possible to INCLUDE a main program, ZOTHER
+zunused.prog.abap 1:1-1:1 check_include INCLUDE not used anywhere
