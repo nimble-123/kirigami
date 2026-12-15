@@ -1,0 +1,36 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/align_type_expressions/zr_align_types.prog.abap
+---
+4:14-4:14 align_type_expressions Align TYPE expressions to column 18
+  fix (safe): Align the TYPE expressions
+    -         bar TYPE i,
+    +         bar     TYPE i,
+5:17-5:17 align_type_expressions Align TYPE expressions to column 18
+  fix (safe): Align the TYPE expressions
+    -         foobar TYPE i,
+    +         foobar  TYPE i,
+9:14-9:14 align_type_expressions Align TYPE expressions to column 15
+  fix (safe): Align the TYPE expressions
+    -           a TYPE i,
+    +           a  TYPE i,
+10:17-10:17 align_type_expressions Align TYPE expressions to column 15
+  fix (safe): Align the TYPE expressions
+    -           bb   TYPE i,
+    +           bb TYPE i,
+30:11-30:11 align_type_expressions Align TYPE expressions to column 21
+  fix (safe): Align the TYPE expressions
+    -      foo TYPE i
+    +      foo           TYPE i
+31:15-31:15 align_type_expressions Align TYPE expressions to column 21
+  fix (safe): Align the TYPE expressions
+    -      !foobar TYPE i
+    +      !foobar       TYPE i
+32:19-32:19 align_type_expressions Align TYPE expressions to column 21
+  fix (safe): Align the TYPE expressions
+    -      VALUE(x)    TYPE i
+    +      VALUE(x)      TYPE i
+37:16-37:16 align_type_expressions Align TYPE expressions to column 18
+  fix (safe): Align the TYPE expressions
+    -      VALUE(a) TYPE i
+    +      VALUE(a)   TYPE i

@@ -8,6 +8,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `aff_and_xml` | Syntax | error | ✓ |  |  |
 | `align_parameters` | Styleguide | warning |  |  | ✓ |
 | `align_pseudo_comments` | Whitespace | warning |  |  | ✓ |
+| `align_type_expressions` | Whitespace | warning |  |  | ✓ |
 | `allowed_object_naming` | Syntax | error | ✓ |  |  |
 | `ambiguous_statement` | Sonstige | warning | ✓ | ✓ |  |
 | `avoid_use` | Styleguide | warning |  | ✓ | ✓ |
@@ -47,6 +48,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `identical_form_names` | Syntax | error | ✓ | ✓ |  |
 | `if_in_if` | Styleguide | warning |  | ✓ | ✓ |
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
+| `in_statement_indentation` | Whitespace | warning |  |  | ✓ |
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
 | `keep_single_parameter_on_one_line` | Styleguide | warning |  |  | ✓ |
@@ -117,6 +119,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `whitespace_end` | Whitespace | warning |  |  | ✓ |
 | `xml_bom` | Syntax | error |  |  |  |
 | `xml_consistency` | Syntax | error | ✓ |  |  |
+| `xml_indentation` | Whitespace | warning |  |  | ✓ |
 
 Den Schweregrad setzt abaplint für jede Regel auf `error`; kirigami unterscheidet Syntaxregeln (`error`) von Stilregeln (`warning`). Der Inhalt der Befunde ist davon nicht berührt.
 
@@ -159,3 +162,5 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `align_parameters` | Der Fix richtet alle Parameter der Liste aus, nicht nur den gemeldeten. | abaplint meldet je Liste nur den ersten falsch ausgerichteten Parameter; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
 | `keep_single_parameter_on_one_line` | Kein Fix, wenn in der Parameterliste ein Kommentar steht. | abaplints Fix fügt die Liste zusammen und löscht den Kommentar. |
 | `double_space` | Der Fix eines Befunds nach einem Schlüsselwort entfernt alle doppelten Leerzeichen nach Schlüsselwörtern der Anweisung. | abaplint meldet je Anweisung nur das erste; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
+| `in_statement_indentation` | Der Fix rückt alle zu wenig eingerückten Zeilen der Anweisung ein, nicht nur die gemeldete. | abaplint meldet je Anweisung nur die erste Zeile; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |
+| `in_statement_indentation` | Anweisungen in Makrorümpfen werden nicht geprüft. | kirigami liest Makrorümpfe nicht als Anweisungen; abaplint prüft sie. |
