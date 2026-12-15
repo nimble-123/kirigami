@@ -22,3 +22,4 @@ kirigami wird weitgehend mit KI-Agenten entwickelt. Diese Regeln gelten für jed
 - Diagramme ausschließlich mit dem [diagram-design Skill](https://github.com/cathrynlavery/diagram-design), abgelegt unter `docs/diagrams/`.
 - Spezifikation und Dokumentation (PRD, ARCHITECTURE, DESIGN, ADRs, `docs/`) auf Deutsch.
 - README, Commit-Nachrichten, PR-Titel und PR-Beschreibungen auf Englisch, wie in origami (siehe [CONTRIBUTING.md](CONTRIBUTING.md)).
+- Squash-Merge mit ausdrücklich gesetzter Commit-Nachricht: Titel ist der PR-Titel mit `(#<Nummer>)`, der Text die PR-Beschreibung als lesbarer Klartext, ohne den Attributionsblock (HTML-Kommentar und kursive „Requested by“-Zeile) und ohne Markdown-Links. Die PR-Beschreibung selbst bleibt unverändert.

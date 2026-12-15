@@ -1,2 +1,5 @@
 # Fixtures bleiben Byte für Byte erhalten (Zeilenenden, BOM, ungültiges UTF-8).
 tests/fixtures/** -text
+
+# Die Dateien der Action-Tests bleiben mit LF, auch unter Windows.
+tests/action/** -text
