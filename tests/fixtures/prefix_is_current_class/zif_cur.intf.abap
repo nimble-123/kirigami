@@ -1,0 +1,5 @@
+INTERFACE zif_cur PUBLIC.
+  TYPES ty TYPE i.
+  METHODS m IMPORTING a TYPE zif_cur=>ty
+            RETURNING VALUE(r) TYPE REF TO zif_cur=>ty.
+ENDINTERFACE.

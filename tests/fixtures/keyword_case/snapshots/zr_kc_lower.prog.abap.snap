@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/keyword_case/zr_kc_lower.prog.abap
+---
+3:1-3:5 keyword_case Keyword should be lower case: "DATA"
+  fix (safe): Change the case
+    -DATA lv_count type i.
+    +data lv_count type i.
+7:1-7:6 keyword_case Keyword should be lower case: "ENDIF"
+  fix (safe): Change the case
+    -ENDIF.
+    +endif.

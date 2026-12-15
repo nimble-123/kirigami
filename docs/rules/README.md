@@ -40,6 +40,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
+| `keyword_case` | Styleguide | warning |  |  | ✓ |
 | `line_break_multiple_parameters` | Styleguide | warning |  |  | ✓ |
 | `line_length` | Styleguide | warning | ✓ | ✓ |  |
 | `line_only_punc` | Styleguide | warning |  |  | ✓ |
@@ -74,6 +75,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `prefer_string_template` | Styleguide | warning |  |  | ✓ |
 | `prefer_xsdbool` | Styleguide | warning |  |  | ✓ |
 | `preferred_compare_operator` | Sonstige | warning |  | ✓ | ✓ |
+| `prefix_is_current_class` | Styleguide | warning |  |  | ✓ |
 | `reduce_procedural_code` | Styleguide | warning |  |  |  |
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
@@ -130,3 +132,4 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `use_bool_expression` | Der Fix behält eine Inline-Deklaration `DATA( )` und fehlt, wenn im `IF` Kommentare stehen. | abaplints Fix lässt die Deklaration fallen (Syntaxfehler) und löscht Kommentare. |
 | `line_break_multiple_parameters` | Der Fix ersetzt die Leerzeichen vor dem Parameter durch den Zeilenumbruch. | abaplint fügt den Umbruch nur ein und lässt Leerzeichen am Zeilenende stehen. |
 | `expand_macros` | Kein Fix. | Der Fix bräuchte die Makro-Expansion (Issue #63). |
+| `keyword_case` | Der Fix eines Befunds ändert alle Tokens der Anweisung und bei Kettensätzen auch die der Kettenteile, die abaplint nicht eigens meldet. | abaplint meldet je Anweisung bzw. Kettenkopf nur einen Befund; ohne Sammel-Fix bräuchte `kirigami fix` mehrere Läufe. |

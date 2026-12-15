@@ -83,6 +83,13 @@ const CONSTRUCTOR_WORDS: &[&str] = &[
     "CONTROL",
     "MESSAGE",
     "EXACT",
+    "FROM",
+];
+
+/// Comparison operators written as words: after them `MESSAGE` is a name.
+const COMPARISON_WORDS: &[&str] = &[
+    "CS", "NS", "CP", "NP", "CO", "CN", "CA", "NA", "EQ", "NE", "LT", "GT", "LE", "GE", "IS", "IN",
+    "BETWEEN", "<>", "<", ">", "<=", ">=",
 ];
 
 /// Words that open a condition inside a constructor expression.
@@ -550,6 +557,9 @@ impl Matcher<'_> {
     fn constructor_body(&mut self) -> bool {
         self.nested(|p| {
             let mut condition = false;
+            // the word before: after BASE and FOR (but FOR GROUPS) comes an operand
+            let mut operand_next = false;
+            let mut first = true;
             loop {
                 let Some(t) = p.peek() else {
                     return false;
@@ -557,6 +567,8 @@ impl Matcher<'_> {
                 if t.kind == L::RParen {
                     return true;
                 }
+                let at_first = std::mem::replace(&mut first, false);
+                let after_operand_word = std::mem::replace(&mut operand_next, false);
                 if condition {
                     condition = false;
                     if !p.cond() {
@@ -603,11 +615,28 @@ impl Matcher<'_> {
                     p.complete(m, K::NamedArg);
                     continue;
                 }
+                // `CORRESPONDING #( b MAPPING FROM ENTITY USING CONTROL )`
+                if p.is_word(0, "MAPPING")
+                    && (p.is_word(1, "FROM") || p.is_word(1, "TO"))
+                    && p.is_word(2, "ENTITY")
+                {
+                    for _ in 0..3 {
+                        p.bump(K::Keyword);
+                    }
+                    if p.is_word(0, "USING") && p.is_word(1, "CONTROL") {
+                        p.bump(K::Keyword);
+                        p.bump(K::Keyword);
+                    }
+                    continue;
+                }
                 if let Some(w) = word
                     && one_of(w, CONSTRUCTOR_WORDS)
                     && !p.at_constructor()
+                    && !p.constructor_word_is_operand(after_operand_word, at_first)
                 {
                     condition = one_of(w, CONSTRUCTOR_CONDITIONS);
+                    operand_next = w.eq_ignore_ascii_case("BASE")
+                        || (w.eq_ignore_ascii_case("FOR") && !p.is_word(1, "GROUPS"));
                     p.bump(K::Keyword);
                     continue;
                 }
@@ -616,6 +645,23 @@ impl Matcher<'_> {
                 }
             }
         })
+    }
+
+    /// Whether a word of [`CONSTRUCTOR_WORDS`] at the cursor is a name:
+    /// right after `BASE` or `FOR`, called (`lines( t )`), with a component
+    /// (`key-a`), or alone in a row (`( message )`).
+    fn constructor_word_is_operand(&self, after_operand_word: bool, at_first: bool) -> bool {
+        if after_operand_word {
+            return true;
+        }
+        let next = self.nth(1).filter(|t| t.glued).map(|t| self.text_of(t));
+        if self.is_kind(1, L::LParen) && self.glued(1) {
+            return true;
+        }
+        if next.is_some_and(|n| matches!(n, "-" | "->" | "=>")) {
+            return true;
+        }
+        at_first && self.is_kind(1, L::RParen)
     }
 
     /// The argument list of a method call, from `(` to `)`.
@@ -632,6 +678,7 @@ impl Matcher<'_> {
                 } else if p.is_word(0, "MESSAGE")
                     && !p.is_kind(1, L::RParen)
                     && p.word(1) != Some("=")
+                    && !p.word(1).is_some_and(|w| one_of(w, COMPARISON_WORDS))
                 {
                     let before = p.mark();
                     p.bump(K::Keyword);
