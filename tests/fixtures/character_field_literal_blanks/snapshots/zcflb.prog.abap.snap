@@ -1,0 +1,53 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/character_field_literal_blanks/zcflb.prog.abap
+---
+5:6-5:9 character_field_literal_blanks Search pattern ' ' is empty, blanks of character field literals are ignored, it is found before the first character
+  fix (safe): Use a text string literal
+    -FIND ' ' IN lv_text.
+    +FIND ` ` IN lv_text.
+6:25-6:27 character_field_literal_blanks Search pattern '' is empty, blanks of character field literals are ignored, FIND ALL OCCURRENCES raises CX_SY_FIND_INFINITE_LOOP
+7:25-7:30 character_field_literal_blanks Search pattern space is empty, blanks of character field literals are ignored, FIND ALL OCCURRENCES IN TABLE with an empty pattern is not possible
+  fix (safe): Use a text string literal
+    -FIND ALL OCCURRENCES OF space IN TABLE lt_tab.
+    +FIND ALL OCCURRENCES OF ` ` IN TABLE lt_tab.
+8:28-8:31 character_field_literal_blanks Search pattern ' ' is empty, blanks of character field literals are ignored, REPLACE ALL OCCURRENCES raises CX_SY_REPLACE_INFINITE_LOOP
+  fix (safe): Use a text string literal
+    -REPLACE ALL OCCURRENCES OF ' ' IN lv_text WITH ''.
+    +REPLACE ALL OCCURRENCES OF ` ` IN lv_text WITH ''.
+9:39-9:43 character_field_literal_blanks Search pattern '  ' is empty, blanks of character field literals are ignored, it is found before the first character
+  fix (safe): Use a text string literal
+    -REPLACE FIRST OCCURRENCE OF SUBSTRING '  ' IN lv_text WITH 'x'.
+    +REPLACE FIRST OCCURRENCE OF SUBSTRING `  ` IN lv_text WITH 'x'.
+10:9-10:12 character_field_literal_blanks Search pattern ' ' is empty, blanks of character field literals are ignored, it is found before the first character
+  fix (safe): Use a text string literal
+    -REPLACE ' ' IN lv_text WITH 'x'.
+    +REPLACE ` ` IN lv_text WITH 'x'.
+14:11-14:19 character_field_literal_blanks Trailing blanks of 'Hello ' are ignored here, use a text string literal
+  fix (safe): Use a text string literal
+    -lv_text = 'Hello ' && lv_name.
+    +lv_text = `Hello ` && lv_name.
+15:22-15:31 character_field_literal_blanks Trailing blanks of ' world ' are ignored here, use a text string literal
+  fix (safe): Use a text string literal
+    -lv_text = lv_name && ' world ' && lv_name.
+    +lv_text = lv_name && ` world ` && lv_name.
+16:22-16:27 character_field_literal_blanks space is ignored here, use ` `
+  fix (safe): Use a text string literal
+    -lv_text = lv_name && space.
+    +lv_text = lv_name && ` `.
+17:13-17:21 character_field_literal_blanks Trailing blanks of 'it''s ' are ignored here, use a text string literal
+  fix (safe): Use a text string literal
+    -lv_text &&= 'it''s '.
+    +lv_text &&= `it's `.
+18:14-18:20 character_field_literal_blanks Trailing blanks of 'abc ' are ignored here, use a text string literal
+  fix (safe): Use a text string literal
+    -lv_text = |{ 'abc ' }{ lv_name }{ 'x ' WIDTH = 5 }|.
+    +lv_text = |{ `abc ` }{ lv_name }{ 'x ' WIDTH = 5 }|.
+19:13-19:17 character_field_literal_blanks Trailing blanks of 'a ' are ignored here, use a text string literal
+  fix (safe): Use a text string literal
+    -CONCATENATE 'a ' lv_name INTO lv_text.
+    +CONCATENATE `a ` lv_name INTO lv_text.
+21:21-21:26 character_field_literal_blanks space is ignored here, use ` `
+  fix (safe): Use a text string literal
+    -CONCATENATE lv_name space INTO lv_text SEPARATED BY ' '.
+    +CONCATENATE lv_name ` ` INTO lv_text SEPARATED BY ' '.
