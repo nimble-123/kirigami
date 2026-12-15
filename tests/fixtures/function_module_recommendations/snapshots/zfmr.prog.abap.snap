@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/function_module_recommendations/zfmr.prog.abap
+---
+2:15-2:28 function_module_recommendations Recommendation: Replace Function GUID_CREATE with: use CL_SYSTEM_UUID
+6:15-6:22 function_module_recommendations Recommendation: Replace Function ROUND with: use built in function: round()
+8:15-8:32 function_module_recommendations Recommendation: Replace Function POPUP_TO_DECIDE with: use POPUP_TO_CONFIRM

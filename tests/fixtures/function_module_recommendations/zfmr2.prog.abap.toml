@@ -1,0 +1,1 @@
+recommendations = [{ name = "Z_OWN", replace = "use something else" }, { name = "ROUND", replace = "later", from = "v758" }, { name = "GUID_CREATE", replace = "x", from = "v750" }]

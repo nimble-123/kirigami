@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/identical_conditions/zic3.prog.abap
+---
+2:1-2:36 identical_conditions Identical conditions: a = b
+2:4-2:7 identical_conditions Identical conditions: foo = bar
+6:1-6:10 identical_conditions Identical conditions: '1'
+12:4-12:7 identical_conditions Identical conditions: b = c

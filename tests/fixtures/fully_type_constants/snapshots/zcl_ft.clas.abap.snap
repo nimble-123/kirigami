@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/fully_type_constants/zcl_ft.clas.abap
+---
+7:51-7:66 fully_type_constants Fully type data definition, no implicit typing
+8:10-8:11 fully_type_constants Fully type data definition, no implicit typing
+10:36-10:40 fully_type_constants Fully type data definition, no implicit typing

@@ -65,10 +65,12 @@ const OBSOLETE: &str = "REPORT zr.\r\nDATA a TYPE i.\r\nDATA b TYPE i.\r\nMOVE a
 #[test]
 fn diagnostics_quickfixes_and_fix_all() {
     let dir = tempfile::tempdir().unwrap();
-    // the CRLF line breaks of the text would add a finding of line_break_style
+    // the CRLF line breaks of the text would add a finding of line_break_style,
+    // the MOVE before the first event one of implicit_start_of_selection
     std::fs::write(
         dir.path().join("kirigami.toml"),
-        "extends = \"all\"\n[rules.line_break_style]\nenabled = false\n",
+        "extends = \"all\"\n[rules.line_break_style]\nenabled = false\n\
+         [rules.implicit_start_of_selection]\nenabled = false\n",
     )
     .unwrap();
     let file = dir.path().join("zr.prog.abap");

@@ -1,0 +1,32 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/forbidden_pseudo_and_pragma/zfpp2.prog.abap
+---
+2:16-2:22 forbidden_pseudo_and_pragma Forbidden pseudo comment
+  fix (safe): Remove
+    -DATA i TYPE i. "#EC *
+    +DATA i TYPE i. 
+3:15-3:23 forbidden_pseudo_and_pragma Forbidden pragma
+  fix (safe): Remove
+    -DATA j TYPE i ##NEEDED. "#ec needed
+    +DATA j TYPE i . "#ec needed
+3:25-3:36 forbidden_pseudo_and_pragma Forbidden pseudo comment
+  fix (safe): Remove
+    -DATA j TYPE i ##NEEDED. "#ec needed
+    +DATA j TYPE i ##NEEDED. 
+4:1-4:19 forbidden_pseudo_and_pragma Forbidden pseudo comment
+  fix (safe): Remove
+    -* "#EC * full line
+    +
+5:16-5:24 forbidden_pseudo_and_pragma Forbidden pragma
+  fix (safe): Remove
+    -DATA: k TYPE i ##NEEDED,
+    +DATA: k TYPE i ,
+7:6-7:15 forbidden_pseudo_and_pragma Forbidden pragma
+  fix (safe): Remove
+    -DATA ##NO_TEXT: m TYPE i, n TYPE i.
+    +DATA : m TYPE i, n TYPE i.
+7:6-7:15 forbidden_pseudo_and_pragma Forbidden pragma
+  fix (safe): Remove
+    -DATA ##NO_TEXT: m TYPE i, n TYPE i.
+    +DATA : m TYPE i, n TYPE i.

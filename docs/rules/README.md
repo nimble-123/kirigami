@@ -57,6 +57,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `double_space` | Whitespace | warning |  |  | ✓ |
 | `dynpro_checks` | Syntax | error | ✓ |  |  |
 | `else_after_all_returns` | Styleguide | warning |  |  | ✓ |
+| `empty_event` | Other | warning |  |  |  |
 | `empty_line_in_statement` | Styleguide | warning |  | ✓ | ✓ |
 | `empty_statement` | Sonstige | warning | ✓ | ✓ | ✓ |
 | `empty_structure` | Styleguide | warning |  | ✓ |  |
@@ -67,16 +68,24 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `fm_global_parameters_obsolete` | Other | warning |  |  |  |
 | `forbidden_identifier` | Other | warning |  |  |  |
 | `forbidden_kernel_write` | Security | warning |  |  |  |
+| `forbidden_pseudo_and_pragma` | Other | warning |  |  | ✓ |
 | `forbidden_statement` | Other | warning |  |  |  |
 | `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
+| `fully_type_constants` | Other | warning |  |  |  |
+| `fully_type_itabs` | Other | warning |  |  |  |
 | `function_module_parameter_names` | Naming | warning |  |  |  |
+| `function_module_recommendations` | Other | warning |  |  |  |
 | `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
 | `generic_regex` | Other | warning |  |  |  |
 | `global_class` | Syntax | error | ✓ | ✓ |  |
+| `identical_conditions` | Other | warning |  |  |  |
+| `identical_contents` | Other | warning |  |  |  |
+| `identical_descriptions` | Other | warning |  |  |  |
 | `identical_form_names` | Syntax | error | ✓ | ✓ |  |
 | `identical_move` | Other | warning |  |  |  |
 | `if_in_if` | Styleguide | warning |  | ✓ | ✓ |
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
+| `implicit_start_of_selection` | Other | warning |  |  |  |
 | `in_statement_indentation` | Whitespace | warning |  |  | ✓ |
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `index_completely_contained` | Performance | warning |  |  |  |

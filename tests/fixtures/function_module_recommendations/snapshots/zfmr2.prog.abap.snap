@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/function_module_recommendations/zfmr2.prog.abap
+---
+2:15-2:28 function_module_recommendations Recommendation: Replace Function GUID_CREATE with: x
+6:15-6:22 function_module_recommendations Recommendation: Replace Function ROUND with: later
+7:15-7:22 function_module_recommendations Recommendation: Replace Function Z_OWN with: use something else

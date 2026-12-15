@@ -163,8 +163,9 @@ fn rules_lists_and_documents_rules() {
         .code(2);
 }
 
-const OBSOLETE: &str = "REPORT zr.\nDATA a TYPE i.\nDATA b TYPE i.\nMOVE a TO b.\n";
-const FIXED: &str = "REPORT zr.\nDATA a TYPE i.\nDATA b TYPE i.\nb = a.\n";
+const OBSOLETE: &str =
+    "REPORT zr.\nDATA a TYPE i.\nDATA b TYPE i.\nSTART-OF-SELECTION.\n  MOVE a TO b.\n";
+const FIXED: &str = "REPORT zr.\nDATA a TYPE i.\nDATA b TYPE i.\nSTART-OF-SELECTION.\n  b = a.\n";
 const ALL: &str = "extends = \"all\"\n";
 
 #[test]
@@ -194,8 +195,8 @@ fn fix_diff_prints_and_writes_nothing() {
     let out = stdout(kirigami().args(["fix", "--diff"]), dir.path(), 1);
     assert_eq!(
         out,
-        "--- a/src/zr.prog.abap\n+++ b/src/zr.prog.abap\n@@ -1,4 +1,4 @@\n REPORT zr.\n \
-         DATA a TYPE i.\n DATA b TYPE i.\n-MOVE a TO b.\n+b = a.\n"
+        "--- a/src/zr.prog.abap\n+++ b/src/zr.prog.abap\n@@ -2,4 +2,4 @@\n DATA a TYPE i.\n \
+         DATA b TYPE i.\n START-OF-SELECTION.\n-  MOVE a TO b.\n+  b = a.\n"
     );
     let text = std::fs::read_to_string(dir.path().join("src/zr.prog.abap")).unwrap();
     assert_eq!(text, OBSOLETE);
@@ -233,7 +234,7 @@ fn agent_format_names_the_next_step() {
     let out = stdout(kirigami().args(["--format", "agent"]), dir.path(), 0);
     assert_eq!(
         out,
-        "src/zr.prog.abap:4:1: warning obsolete_statement: Statement \"MOVE\" is obsolete\n  \
+        "src/zr.prog.abap:5:3: warning obsolete_statement: Statement \"MOVE\" is obsolete\n  \
          | MOVE a TO b.\n  next: Replace with an assignment (safe fix; `kirigami fix` applies it)\n\
          0 errors, 1 warning in 1 file\n"
     );

@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_a.clas.xml 1:1-1:39 identical_descriptions Identical description: ZCL_B
+zcl_b.clas.xml 1:1-1:39 identical_descriptions Identical description: ZCL_A
+zdo_a.doma.xml 1:1-1:39 identical_descriptions Identical description: ZDO_B
+zdo_b.doma.xml 1:1-1:39 identical_descriptions Identical description: ZDO_A
+zfg.fugr.xml 1:1-1:39 identical_descriptions FUGR ZFG contains function modules with identical descriptions

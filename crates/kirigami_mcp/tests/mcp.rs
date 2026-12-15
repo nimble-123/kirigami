@@ -23,7 +23,8 @@ fn tool(server: &mut Server, name: &str, arguments: Value) -> (String, bool) {
     )
 }
 
-const OBSOLETE: &str = "REPORT zr.\nDATA a TYPE i.\nDATA b TYPE i.\nMOVE a TO b.\n";
+const OBSOLETE: &str =
+    "REPORT zr.\nDATA a TYPE i.\nDATA b TYPE i.\nSTART-OF-SELECTION.\n  MOVE a TO b.\n";
 
 #[test]
 fn handshake_and_tool_list() {
@@ -82,7 +83,7 @@ fn check_and_fix_source_and_files() {
     );
     assert!(!is_error);
     assert!(
-        text.contains("zr.prog.abap:4:1: warning obsolete_statement"),
+        text.contains("zr.prog.abap:5:3: warning obsolete_statement"),
         "{text}"
     );
     assert!(text.contains("next: Replace with an assignment"), "{text}");
