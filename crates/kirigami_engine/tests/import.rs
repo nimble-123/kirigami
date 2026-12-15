@@ -51,7 +51,8 @@ fn an_abaplint_configuration_is_translated() {
     );
 
     let warnings = imported.warnings.join("\n");
-    assert!(warnings.contains("syntax.errorNamespace"), "{warnings}");
+    assert!(!warnings.contains("syntax.errorNamespace"), "{warnings}");
+    assert_eq!(config.settings.error_namespace.as_str(), "^(Z|Y)");
     assert!(
         warnings.contains("rules.method_length.unknownOption = 1"),
         "{warnings}"

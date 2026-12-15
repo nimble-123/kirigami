@@ -1,0 +1,2 @@
+REPORT zr_ok.
+WRITE 1.

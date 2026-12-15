@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/empty_structure/zr_empty_structure.prog.abap
+---
+3:1-3:5 empty_structure Empty block, add code: Loop
+5:1-5:3 empty_structure Empty block, add code: If
+7:1-7:6 empty_structure Empty block, add code: While
+9:1-9:3 empty_structure Empty block, add code: Do
+11:1-11:4 empty_structure Empty block, add code: Try

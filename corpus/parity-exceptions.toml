@@ -85,3 +85,77 @@ repo = "abap-cheat-sheets"
 path = "src/zcl_demo_abap_error_handling.clas.abap"
 line = 1117
 reason = "Hinter RAISE RESUMABLE EXCEPTION kann die Ausführung nach der Behandlung weitergehen; kirigami meldet den Code dahinter nicht (siehe docs/rules/README.md)."
+
+[[exception]]
+id = "superclass-final-unknown-superclass"
+side = "abaplint"
+rule = "superclass_final"
+message = "not found"
+reason = "Ohne SAP-Standardobjekte als Abhängigkeit kennt abaplint Oberklassen wie cx_static_check oder cl_abap_behavior_handler nicht und meldet sie; kirigami ist bei unbekannten Objekten tolerant (wie implement_methods)."
+
+[[exception]]
+id = "commented-code-prose-abaplint"
+side = "abaplint"
+rule = "commented_code"
+repo = "abap-cheat-sheets"
+path = "src/zcl_demo_abap_*.clas.abap"
+reason = "Prosa, die abaplints Parser zufällig als Anweisung liest (`Among them: …, field symbols,` als Kettensatz FIELD, `SELECT ...` als SELECT-Schleife); kirigami liest sie als Text."
+
+[[exception]]
+id = "commented-code-prose-kirigami"
+side = "kirigami"
+rule = "commented_code"
+path = "src/zcl_demo_abap_objects.clas.locals_imp.abap"
+line = 458
+reason = "Prosa, die kirigamis toleranterer Parser als Anweisung liest (`Methods for setting and getting a time stamp.` als RAP-Methode); abaplint liest sie als Text."
+
+[[exception]]
+id = "commented-code-check-template"
+side = "kirigami"
+rule = "commented_code"
+path = "src/zdmo_cl_rap_node.clas.testclasses.abap"
+line = 349
+reason = "kirigami liest `check |…|.` als CHECK mit Prädikat; abaplint verlangt eine Bedingung."
+
+[[exception]]
+id = "description-empty-file-order-kirigami"
+side = "kirigami"
+rule = "description_empty"
+message = "class XML file not found"
+path = "**/*.clas.abap"
+reason = "Ohne XML meldet abaplint auf obj.getFiles()[0], und die Reihenfolge der Dateien hängt von der Verzeichnisreihenfolge des Dateisystems ab; kirigami meldet stabil auf der Hauptdatei."
+
+[[exception]]
+id = "description-empty-file-order-abaplint"
+side = "abaplint"
+rule = "description_empty"
+message = "class XML file not found"
+path = "**/*.clas.*.abap"
+reason = "Gegenstück zu description-empty-file-order-kirigami: abaplint meldet dieselbe Klasse auf einer Nebendatei (testclasses, locals_imp …)."
+
+[[exception]]
+id = "message-exists-syntax-stop-abapgit"
+side = "kirigami"
+rule = "message_exists"
+repo = "abapGit"
+path = "src/zcx_abapgit_exception.clas.testclasses.abap"
+reason = "abaplint sammelt Nachrichtenverweise in seiner Syntaxprüfung; die bricht hier vorher ab (unbekannte Typen ohne SAP-Abhängigkeiten, Includes nur über ihr Rahmenprogramm), daher prüft abaplint diese Anweisungen nicht. kirigami prüft jede statische Angabe."
+issue = 79
+
+[[exception]]
+id = "message-exists-syntax-stop-abap2xlsx-demos"
+side = "kirigami"
+rule = "message_exists"
+repo = "abap2xlsx-demos"
+path = "src/zdemo_excel_outputopt_incl.prog.abap"
+reason = "abaplint sammelt Nachrichtenverweise in seiner Syntaxprüfung; die bricht hier vorher ab (unbekannte Typen ohne SAP-Abhängigkeiten, Includes nur über ihr Rahmenprogramm), daher prüft abaplint diese Anweisungen nicht. kirigami prüft jede statische Angabe."
+issue = 79
+
+[[exception]]
+id = "message-exists-syntax-stop-abap-sdk-for-azure"
+side = "kirigami"
+rule = "message_exists"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zrest/*.prog.abap"
+reason = "abaplint sammelt Nachrichtenverweise in seiner Syntaxprüfung; die bricht hier vorher ab (unbekannte Typen ohne SAP-Abhängigkeiten, Includes nur über ihr Rahmenprogramm), daher prüft abaplint diese Anweisungen nicht. kirigami prüft jede statische Angabe."
+issue = 79

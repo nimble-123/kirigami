@@ -144,7 +144,10 @@ struct Entry {
 fn entry(input: Input) -> Entry {
     let parsed = parse(input);
     let info = match (&parsed.error, &parsed.tree) {
-        (None, Tree::Abap(parse)) => FileInfo::of_abap(&parse.source_file()),
+        (None, Tree::Abap(parse)) => FileInfo {
+            syntax_errors: !parse.errors().is_empty(),
+            ..FileInfo::of_abap(&parse.source_file())
+        },
         (None, Tree::Xml) => FileInfo::of_xml(parsed.text.text()),
         _ => FileInfo::default(),
     };
@@ -422,6 +425,18 @@ struct Checked {
     foreign: Vec<(usize, Finding)>,
 }
 
+/// Whether the ABAP of a file is checked: that of classes, interfaces,
+/// programs, function groups and type pools, and of files without an abapGit
+/// name.
+fn is_abap_object(name: Option<&kirigami_semantic::FileName>) -> bool {
+    name.is_none_or(|n| {
+        matches!(
+            n.object_type.as_str(),
+            "CLAS" | "INTF" | "PROG" | "FUGR" | "TYPE"
+        )
+    })
+}
+
 fn check_file(
     config: &Config,
     dispatch: &Dispatch,
@@ -457,6 +472,9 @@ fn check_file(
         runner.run(i, |r, cx| r.check_file(cx));
     }
     match source {
+        // abaplint checks the ABAP of classes, interfaces, programs, function
+        // groups and type pools; other objects (Web Dynpro, …) are left out
+        Source::Abap(_) if !is_abap_object(p.name.as_ref()) => {}
         Source::Abap(parse) => {
             let root = parse.source_file();
             for &i in &dispatch.abap {

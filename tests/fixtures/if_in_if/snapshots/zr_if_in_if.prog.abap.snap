@@ -1,0 +1,13 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/if_in_if/zr_if_in_if.prog.abap
+---
+3:1-3:3 if_in_if IF in IF. Use IF cond1 AND cond2 instead
+15:1-15:5 if_in_if Change ELSE part to ELSEIF
+  fix (safe): Change ELSE part to ELSEIF
+    -ELSE.
+    -  IF lv = 2.
+    -    WRITE lv.
+    -  ENDIF.
+    +ELSEIF lv = 2.
+    +    WRITE lv.

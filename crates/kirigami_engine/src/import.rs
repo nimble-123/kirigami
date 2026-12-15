@@ -292,6 +292,11 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
                     }
                     s => w.unsupported(format!("syntax.version = {s}")),
                 },
+                "errorNamespace" => match v.as_str() {
+                    Some(ns) if ns == kirigami_rules::DEFAULT_ERROR_NAMESPACE => {}
+                    Some(ns) => w.line(format!("error_namespace = {}", quote(ns))),
+                    None => w.unsupported("syntax.errorNamespace".to_string()),
+                },
                 other => w.unsupported(format!("syntax.{other}")),
             }
         }

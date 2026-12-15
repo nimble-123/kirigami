@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/form_tables_obsolete/zr_tables.prog.abap
+---
+2:18-2:24 form_tables_obsolete FORM TABLES parameters are obsolete

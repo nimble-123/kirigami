@@ -80,6 +80,9 @@ pub struct ClassDef {
     pub name: Ident,
     pub is_abstract: bool,
     pub for_testing: bool,
+    /// `DEFINITION PUBLIC`: a global class.
+    pub is_global: bool,
+    pub is_final: bool,
     pub superclass: Option<String>,
     pub interfaces: Vec<Implementing>,
     pub methods: Vec<MethodDef>,
@@ -99,6 +102,8 @@ pub struct ClassImpl {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct InterfaceDef {
     pub name: Ident,
+    /// `INTERFACE … PUBLIC`: a global interface.
+    pub is_global: bool,
     pub interfaces: Vec<String>,
     pub methods: Vec<MethodDef>,
     pub aliases: Vec<Alias>,
@@ -128,6 +133,21 @@ pub struct FileInfo {
     /// The function group of a maintenance view object (`TOBJ`, `<AREA>`),
     /// in upper case.
     pub maintenance_area: Option<String>,
+    /// The metadata of a program says it is a module pool (`<SUBC>M</SUBC>`).
+    pub module_pool: bool,
+    /// The description of a class or interface (`VSEOCLASS` or
+    /// `VSEOINTERF`, `DESCRIPT`); empty if the element has none, `None`
+    /// without such an element.
+    pub description: Option<String>,
+    /// The file is object metadata (`*.xml`).
+    pub metadata: bool,
+    /// The names of the forms the file defines, in order.
+    pub forms: Vec<Ident>,
+    /// The messages of a message class (`T100`), in order.
+    pub messages: Vec<crate::xml::T100Message>,
+    /// The ABAP source has syntax errors (set by the engine, which has the
+    /// parse result).
+    pub syntax_errors: bool,
 }
 
 impl FileInfo {
@@ -147,6 +167,12 @@ impl FileInfo {
     pub fn of_xml(text: &str) -> FileInfo {
         FileInfo {
             program_include: text.contains("<SUBC>I</SUBC>"),
+            module_pool: text.contains("<SUBC>M</SUBC>"),
+            metadata: true,
+            messages: crate::xml::t100_messages(text),
+            description: crate::xml::element(text, "VSEOCLASS")
+                .or_else(|| crate::xml::element(text, "VSEOINTERF"))
+                .map(|v| crate::xml::element(v, "DESCRIPT").unwrap_or("").to_string()),
             class_category: xml_element(text, "CATEGORY").map(str::to_string),
             proxy: xml_element(text, "CLSPROXY").is_some_and(|v| v.chars().count() == 1),
             maintenance_area: xml_element(text, "AREA").map(str::to_ascii_uppercase),
@@ -162,6 +188,9 @@ impl FileInfo {
                 K::ClassDefinitionBlock => info.classes.extend(class_def(&block)),
                 K::ClassImplementationBlock => info.implementations.extend(class_impl(&block)),
                 K::InterfaceBlock => info.interfaces.extend(interface_def(&block)),
+                K::FormBlock => info
+                    .forms
+                    .extend(block.opener().as_ref().and_then(first_ident)),
                 _ => {}
             }
         }
@@ -189,6 +218,14 @@ fn words(stmt: &Statement) -> Vec<String> {
         .iter()
         .map(|t| t.text().to_ascii_uppercase())
         .collect()
+}
+
+/// `PUBLIC` that is not `CREATE PUBLIC`.
+fn is_public(words: &[String]) -> bool {
+    words
+        .iter()
+        .enumerate()
+        .any(|(i, w)| w == "PUBLIC" && (i == 0 || words[i - 1] != "CREATE"))
 }
 
 fn has_seq(words: &[String], seq: &[&str]) -> bool {
@@ -267,6 +304,8 @@ fn class_def(block: &Block) -> Option<ClassDef> {
             .filter_map(|e| e.into_token())
             .any(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("ABSTRACT")),
         for_testing: has_seq(&w, &["FOR", "TESTING"]),
+        is_global: is_public(&w),
+        is_final: w.iter().any(|x| x == "FINAL"),
         superclass,
         interfaces: Vec::new(),
         methods: Vec::new(),
@@ -304,6 +343,7 @@ fn interface_def(block: &Block) -> Option<InterfaceDef> {
     let opener = block.opener()?;
     let mut def = InterfaceDef {
         name: first_ident(&opener)?,
+        is_global: is_public(&words(&opener)),
         interfaces: Vec::new(),
         methods: Vec::new(),
         aliases: Vec::new(),

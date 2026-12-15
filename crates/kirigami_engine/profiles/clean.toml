@@ -7,18 +7,78 @@
 # abaplint.json; was dort fehlt, ist leer und wirkt wie `false`. Deshalb
 # stehen hier die abgeschalteten Optionen ausdrücklich.
 
+[rules.ambiguous_statement]
+
+[rules.avoid_use]
+break = false
+default_key = false
+describe_lines = false
+export_to_database = false
+export_to_memory = false
+test_seams = false
+
 [rules.begin_end_names]
+
+[rules.check_transformation_exists]
+
+[rules.commented_code]
+allow_include_in_fugr = false
+
+[rules.constructor_visibility_public]
+
+[rules.description_empty]
+
+[rules.empty_line_in_statement]
+allow_chained = true
+
+[rules.empty_statement]
+
+[rules.empty_structure]
+loop_allow_if_subrc = false
+try = false
+when = false
+
+[rules.exporting]
+
+[rules.form_tables_obsolete]
+
+[rules.functional_writing]
+
+[rules.global_class]
+
+[rules.identical_form_names]
+
+[rules.if_in_if]
 
 [rules.implement_methods]
 
+[rules.indentation]
+ignore_exceptions = false
+
+[rules.inline_data_old_versions]
+
 [rules.line_length]
 length = 120
+
+[rules.main_file_contents]
+
+[rules.max_one_statement]
+
+[rules.message_exists]
+check_placeholders = false
 
 [rules.method_length]
 statements = 25
 error_when_empty = false
 check_forms = false
 check_function_modules = false
+
+[rules.mix_returning]
+
+[rules.msag_consistency]
+numeric_parameters = false
+
+[rules.nesting]
 
 # das Profil schaltet nur diese 8 Prüfungen ein: refresh, compute, add,
 # subtract, multiply, move, divide, requested
@@ -56,7 +116,21 @@ get_reference = false
 [rules.preferred_compare_operator]
 bad_operators = ["EQ", "NE", "GE", "GT", "LT", "LE"]
 
+[rules.rfc_error_handling]
+error_message = false
+starting_new_task = false
+
 [rules.sequential_blank]
 lines = 3
 
+[rules.short_case]
+
+[rules.superclass_final]
+
+[rules.tabl_enhancement_category]
+
 [rules.unreachable_code]
+
+[rules.use_new]
+
+[rules.when_others_last]

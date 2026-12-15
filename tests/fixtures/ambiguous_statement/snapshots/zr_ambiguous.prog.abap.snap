@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/ambiguous_statement/zr_ambiguous.prog.abap
+---
+4:1-4:25 ambiguous_statement Ambiguous statement. Use explicit syntax.
+5:1-5:25 ambiguous_statement Ambiguous statement. Use explicit syntax.
+8:1-8:15 ambiguous_statement Ambiguous statement. Use explicit syntax.

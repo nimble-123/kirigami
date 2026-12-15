@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/when_others_last/zr_when_others.prog.abap
+---
+4:3-4:7 when_others_last WHEN OTHERS should be the last branch in a CASE statement.

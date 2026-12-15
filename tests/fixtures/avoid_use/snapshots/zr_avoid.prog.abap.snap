@@ -1,0 +1,19 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/avoid_use/zr_avoid.prog.abap
+---
+2:1-2:11 avoid_use Avoid use of DEFINE
+5:1-5:13 avoid_use Avoid use of BREAK/BREAK-POINT
+  fix (safe): Remove break-point
+    -BREAK-POINT.
+6:1-6:12 avoid_use Avoid use of BREAK/BREAK-POINT
+  fix (safe): Remove break-point
+    -BREAK user.
+10:1-10:19 avoid_use Avoid use of STATICS
+11:39-11:46 avoid_use Avoid use of DEFAULT KEY
+12:1-12:28 avoid_use Avoid use of DESCRIBE LINES, use lines() instead
+  fix (safe): Use lines( )
+    -DESCRIBE TABLE lt LINES lv.
+    +lv = lines( lt ).
+13:1-13:28 avoid_use Avoid use of EXPORT TO MEMORY
+14:1-14:13 avoid_use Avoid use of TEST-SEAM

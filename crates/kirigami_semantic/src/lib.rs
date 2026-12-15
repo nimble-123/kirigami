@@ -12,6 +12,7 @@
 pub mod abapgit;
 pub mod info;
 mod registry;
+pub mod xml;
 
 pub use abapgit::{FileName, Language};
 pub use info::FileInfo;

@@ -1,0 +1,8 @@
+CLASS zcl_public DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    METHODS constructor.
+ENDCLASS.
+CLASS zcl_public IMPLEMENTATION.
+  METHOD constructor.
+  ENDMETHOD.
+ENDCLASS.

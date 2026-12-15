@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+1:1-1:1 msag_consistency Expected placeholder &1 in message 004
+1:1-1:1 msag_consistency Message class invalid: Message number must be 3 digits: message 01
+1:1-1:1 msag_consistency Message text empty: message 003
+1:1-1:1 msag_consistency Messages must be sorted by number in the XML, message 003 comes after 01

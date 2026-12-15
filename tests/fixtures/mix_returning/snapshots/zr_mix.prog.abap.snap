@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/mix_returning/zr_mix.prog.abap
+---
+4:5-4:12 mix_returning Don't mix RETURNING and EXPORTING/CHANGING parameters in a single method.

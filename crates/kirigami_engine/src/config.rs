@@ -89,6 +89,7 @@ struct RawConfig {
     extends: Option<String>,
     version: Option<String>,
     cloud: Option<bool>,
+    error_namespace: Option<String>,
     #[serde(default)]
     exclude: Vec<String>,
     #[serde(default)]
@@ -272,6 +273,10 @@ impl Config {
             config.settings.version = v.parse::<Version>().map_err(ConfigError::new)?;
         }
         config.settings.cloud = raw.cloud.unwrap_or(false);
+        if let Some(ns) = &raw.error_namespace {
+            config.settings.error_namespace =
+                kirigami_rules::Namespace::new(ns).map_err(ConfigError::new)?;
+        }
         config.exclude_matcher = matcher(&raw.exclude, "exclude")?;
         config.exclude = raw.exclude;
         config.skip_generated = raw.skip_generated;

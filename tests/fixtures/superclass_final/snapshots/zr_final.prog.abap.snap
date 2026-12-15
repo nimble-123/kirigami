@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/superclass_final/zr_final.prog.abap
+---
+6:7-6:14 superclass_final Superclasses cannot be FINAL
