@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unnecessary_pragma/zcl_up.clas.abap
+---
+3:32-3:41 unnecessary_pragma There is no text, NO_TEXT can be removed
+  fix (safe): Remove the pragma
+    -    CONSTANTS c TYPE i VALUE 1 ##NO_TEXT.
+    +    CONSTANTS c TYPE i VALUE 1 .
+8:32-8:41 unnecessary_pragma There is no text, NO_TEXT can be removed
+  fix (safe): Remove the pragma
+    -    CONSTANTS d TYPE i VALUE 1 ##NO_TEXT.
+    +    CONSTANTS d TYPE i VALUE 1 .
