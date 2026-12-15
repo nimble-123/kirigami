@@ -1,1 +1,5 @@
 extends = "clean"
+
+# The demo has no class XML file; keep the picture on the findings in the code.
+[rules.description_empty]
+enabled = false
