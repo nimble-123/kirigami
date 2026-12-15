@@ -336,7 +336,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (
         K::SelectOptionsStmt,
         "SELECT-OPTIONS <id> FOR <operand> (NO-EXTENSION | NO INTERVALS | OBLIGATORY \
-         | DEFAULT <expr> [TO <expr>] [OPTION <id>] [SIGN <id>] | MEMORY ID <id> \
+         | DEFAULT <expr> [TO <expr>] [OPTION (EQ | NE | CP | NP | GE | LT | LE | GT | BT | NB | <id>)] [SIGN (I | E | <id>)] | MEMORY ID <id> \
          | MATCHCODE OBJECT <id> | MODIF ID <id> | LOWER CASE | NO-DISPLAY \
          | VISIBLE LENGTH <expr> | HELP-REQUEST | VALUE-REQUEST [FOR (LOW | HIGH)] \
          | NO DATABASE SELECTION)*",
@@ -382,7 +382,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (
         K::MethodStmt,
         "METHOD <meth_name> [BY (DATABASE (PROCEDURE | FUNCTION | GRAPH WORKSPACE) \
-         FOR <id> LANGUAGE <id> (OPTIONS (READ-ONLY | DETERMINISTIC | SUPPRESS SYNTAX ERRORS \
+         FOR (HDB | <id>) LANGUAGE (SQLSCRIPT | SQL | LLANG | GRAPH | <id>) (OPTIONS (READ-ONLY | DETERMINISTIC | SUPPRESS SYNTAX ERRORS \
          | CDS SESSION CLIENT (CURRENT | DEPENDENT | <id>))+ | USING <type>+)* \
          | KERNEL MODULE <any>+)]",
     ),
@@ -1138,7 +1138,7 @@ pub(crate) const MORE_RULES: &[(&str, Option<K>, &str)] = &[
         None,
         "IN (CHARACTER | BYTE) MODE | (RESPECTING | IGNORING) CASE | MATCH COUNT <target> \
          | MATCH OFFSET <target> | MATCH LENGTH <target> | MATCH LINE <target> \
-         | RESULTS <target> | SUBMATCHES (!(MATCH | RESULTS | IN) <target>)+ \
+         | RESULTS <target> | SUBMATCHES (!(MATCH | RESULTS | IN | RESPECTING | IGNORING) <target>)+ \
          | FROM <expr> | TO <expr>",
     ),
     (

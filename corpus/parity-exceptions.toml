@@ -210,3 +210,46 @@ rule = "no_prefixes"
 repo = "ABAP-SDK-for-Azure"
 path = "src/zrest/zrest_tables_archive_form.prog.abap"
 reason = "`MESSAGE … WITH DATA(x)` ist kein gültiges ABAP (WITH erwartet Operanden); abaplint liest `DATA( … )` dort als Aufruf, kirigami als Inline-Deklaration."
+
+[[exception]]
+id = "keyword-case-message-with-inline-data"
+side = "abaplint"
+rule = "keyword_case"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zrest/zrest_tables_archive_form.prog.abap"
+reason = "`MESSAGE … WITH DATA(x)` ist kein gültiges ABAP; abaplint liest `DATA` dort als Bezeichner, kirigami als Schlüsselwort der Inline-Deklaration."
+
+[[exception]]
+id = "keyword-case-dynamic-where"
+side = "abaplint"
+rule = "keyword_case"
+repo = "abap-cheat-sheets"
+path = "src/zcl_demo_abap_dynamic_prog.clas.abap"
+message = "\"WHERE\""
+reason = "abaplint liest in `MODIFY itab … TRANSPORTING … WHERE (cond)` das WHERE als Komponentennamen der TRANSPORTING-Liste; kirigami als Schlüsselwort."
+
+[[exception]]
+id = "keyword-case-transporting-all-fields"
+side = "abaplint"
+rule = "keyword_case"
+repo = "abap-cheat-sheets"
+path = "src/zcl_demo_abap_internal_tables.clas.abap"
+line = 1141
+reason = "abaplint liest in `READ TABLE … TRANSPORTING ALL FIELDS` das ALL als Komponentennamen; kirigami als Schlüsselwort."
+
+[[exception]]
+id = "keyword-case-sql-cast"
+side = "abaplint"
+rule = "keyword_case"
+repo = "abap-cheat-sheets"
+path = "src/zcl_demo_abap_sql.clas.abap"
+line = 1668
+reason = "abaplint liest `CAST( '-' AS CHAR( 4 ) )` in der Feldliste als Funktionsaufruf mit Namen CAST; kirigami als SQL-Ausdruck."
+
+[[exception]]
+id = "keyword-case-budget-deferred-for-testing"
+side = "abaplint"
+rule = "keyword_case"
+repo = "abap-platform-refscen-flight"
+path = "src/*/#dmo#bp_bookingsupplement_*.clas.locals_imp.abap"
+reason = "abaplint kennt `CLASS … DEFINITION DEFERRED FOR TESTING` nicht und prüft die Anweisung nicht; kirigami meldet dort einen Befund, der vom Budget von 10 Befunden je Datei abgeht, daher fehlt kirigami der letzte Befund von abaplint."

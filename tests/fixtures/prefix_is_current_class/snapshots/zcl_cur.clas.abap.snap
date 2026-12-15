@@ -1,0 +1,28 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefix_is_current_class/zcl_cur.clas.abap
+---
+4:27-4:36 prefix_is_current_class Reference to current class can be omitted: "ZCL_CUR=>"
+  fix (safe): Remove the class prefix
+    -    CLASS-DATA value TYPE zcl_cur=>ty.
+    +    CLASS-DATA value TYPE ty.
+5:55-5:64 prefix_is_current_class Reference to current class can be omitted: "ZCL_CUR=>"
+  fix (safe): Remove the class prefix
+    -    CLASS-METHODS helper RETURNING VALUE(result) TYPE zcl_cur=>ty.
+    +    CLASS-METHODS helper RETURNING VALUE(result) TYPE ty.
+14:14-14:23 prefix_is_current_class Reference to current class can be omitted: "ZCL_CUR=>"
+  fix (safe): Remove the class prefix
+    -    result = zcl_cur=>value.
+    +    result = value.
+17:5-17:14 prefix_is_current_class Reference to current class can be omitted: "ZCL_CUR=>"
+  fix (safe): Remove the class prefix
+    -    zcl_cur=>helper( ).
+    +    helper( ).
+18:5-18:9 prefix_is_current_class Omit 'me->' in instance calls
+  fix (safe): Remove me->
+    -    me->run( ).
+    +    run( ).
+28:5-28:9 prefix_is_current_class Omit 'me->' in instance calls
+  fix (safe): Remove me->
+    -    me->run( ).
+    +    run( ).

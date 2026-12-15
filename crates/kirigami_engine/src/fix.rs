@@ -50,16 +50,37 @@ impl FixOutcome {
 #[derive(Debug, Default)]
 struct EditSet {
     edits: Vec<TextEdit>,
+    /// The spans of `edits`, start to end; at most one per start, as edits
+    /// with the same start overlap.
+    spans: BTreeMap<u32, u32>,
 }
 
 impl EditSet {
+    /// Whether the edit overlaps one in the set. Two edits overlap when
+    /// their ranges intersect or when they start at the same offset (two
+    /// insertions there have no defined order).
     fn overlaps(&self, edit: &TextEdit) -> bool {
-        self.edits.iter().any(|e| {
-            let (a, b) = (e.span, edit.span);
-            // two insertions at the same offset have no defined order
-            (a.start < b.end && b.start < a.end)
-                || (a.start == b.start && (a.is_empty() || b.is_empty()))
-        })
+        let b = edit.span;
+        if self.spans.contains_key(&b.start) {
+            return true;
+        }
+        // the taken spans do not overlap, so only the neighbours matter
+        let before = self
+            .spans
+            .range(..b.start)
+            .next_back()
+            .is_some_and(|(_, &end)| b.start < end);
+        let after = self
+            .spans
+            .range(b.start + 1..)
+            .next()
+            .is_some_and(|(&start, _)| start < b.end);
+        before || after
+    }
+
+    fn insert(&mut self, edit: TextEdit) {
+        self.spans.insert(edit.span.start, edit.span.end);
+        self.edits.push(edit);
     }
 
     /// Takes the fix if none of its edits overlaps an edit taken before.
@@ -69,9 +90,11 @@ impl EditSet {
             if self.overlaps(e) || own.overlaps(e) {
                 return false;
             }
-            own.edits.push(e.clone());
+            own.insert(e.clone());
         }
-        self.edits.extend(own.edits);
+        for e in own.edits {
+            self.insert(e);
+        }
         true
     }
 }

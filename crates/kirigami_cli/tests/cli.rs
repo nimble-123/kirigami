@@ -243,7 +243,7 @@ fn agent_format_names_the_next_step() {
 fn import_writes_a_kirigami_toml_and_keeps_existing_files() {
     let dir = project(&[(
         "abaplint.json",
-        r#"{"rules": {"line_length": {"length": 100}, "keyword_case": true}}"#,
+        r#"{"rules": {"line_length": {"length": 100}, "parser_702_chaining": true}}"#,
     )]);
     let out = kirigami()
         .arg("import")

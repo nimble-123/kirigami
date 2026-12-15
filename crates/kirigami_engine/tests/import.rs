@@ -19,7 +19,7 @@ const ABAPLINT: &str = r#"{
     "method_length": { "statements": 100, "unknownOption": 1 },
     "obsolete_statement": true,
     "sequential_blank": false,
-    "keyword_case": true, /* not in kirigami */
+    "parser_702_chaining": true, /* not in kirigami */
   }
 }"#;
 
@@ -62,7 +62,7 @@ fn an_abaplint_configuration_is_translated() {
         "{warnings}"
     );
     assert!(
-        imported.toml.contains("# keyword_case"),
+        imported.toml.contains("# parser_702_chaining"),
         "{}",
         imported.toml
     );
