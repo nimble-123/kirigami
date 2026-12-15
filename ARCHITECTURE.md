@@ -41,7 +41,7 @@ kirigami ist ein Linter für ABAP und die CDS-Familie, geschrieben in Rust. Er p
 - Releases mit release-please; Veröffentlichung auf crates.io, GitHub Releases, Homebrew-Tap und VS Code Marketplace.
 
 ### 2.3 Konventionen
-- Dokumentation auf Deutsch.
+- Dokumentation auf Deutsch; README, Commit-Nachrichten und PRs auf Englisch.
 - Architekturentscheidungen als ADR in `docs/adr/`.
 - Diagramme mit dem diagram-design Skill und dem Profil [`kirigami`](docs/diagrams/style-kirigami.md).
 

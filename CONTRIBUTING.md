@@ -1,27 +1,27 @@
-# Mitarbeit an kirigami
+# Contributing to kirigami
 
-Lies zuerst [AGENTS.md](AGENTS.md); die Regeln dort gelten für Menschen und Agenten gleichermaßen.
+Read [AGENTS.md](AGENTS.md) first; its rules apply to people and agents alike.
 
-## Ablauf
+## Workflow
 
-1. Jede Arbeit beginnt mit einem Issue (Vorlagen: Fehler, Abweichung zu abaplint, Regel, Funktion), mit genau einem `type:`-Label, mindestens einem `area:`-Label und einem Meilenstein.
-2. Ein Branch je Issue, ein PR je Branch. Der PR schließt sein Issue (`Closes #123`).
-3. Ändert sich Verhalten oder Struktur, pflegt derselbe PR [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md) und [DESIGN.md](DESIGN.md) mit.
-4. PRs werden per Squash gemergt, sobald die CI grün ist.
+1. Every piece of work starts with an issue (templates: bug, difference from abaplint, rule, feature), with exactly one `type:` label, at least one `area:` label and a milestone.
+2. One branch per issue, one PR per branch. The PR closes its issue (`Closes #123`).
+3. If behaviour or structure changes, the same PR updates [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).
+4. PRs are squash-merged once CI is green.
 
-## PR-Titel
+## Commits and PR titles
 
-Der Titel wird zum Commit auf `main` und speist release-please. Er ist ein [Conventional Commit](https://www.conventionalcommits.org/de/): `typ(scope): was sich ändert`, im Imperativ.
+Commit messages, PR titles and PR descriptions are written in English. The PR title becomes the commit on `main` and feeds release-please, and the PR description becomes its body. The title is a [Conventional Commit](https://www.conventionalcommits.org/en/): `type(scope): what changes`, in the imperative mood, for example `feat(rules): add rule keyword_case`.
 
-| Typ | Wann | Im Changelog |
+| Type | When | In the changelog |
 |---|---|---|
-| `feat` | Neue Funktion oder Regel | ja |
-| `fix` | Fehlerbehebung, auch falsche Befunde | ja |
-| `perf` | Schneller, ohne Verhaltensänderung | ja |
-| `refactor`, `test`, `docs`, `build`, `ci`, `chore` | Alles andere | nein |
+| `feat` | New feature or rule | yes |
+| `fix` | Bug fix, including wrong findings | yes |
+| `perf` | Faster, without a change in behaviour | yes |
+| `refactor`, `test`, `docs`, `build`, `ci`, `chore` | Everything else | no |
 
-Scopes: `syntax`, `parser`, `semantic`, `rules`, `engine`, `cli`, `lsp`, `mcp`, `vscode`, `action`, `xtask`, `prd`, `arch`, `design`, `adr`, `agents`, `release`, `deps`, `deps-dev`, `main`. Ein Breaking Change bekommt ein `!` nach dem Scope.
+Scopes: `syntax`, `parser`, `semantic`, `rules`, `engine`, `cli`, `lsp`, `mcp`, `vscode`, `action`, `xtask`, `prd`, `arch`, `design`, `adr`, `agents`, `release`, `deps`, `deps-dev`, `main`. A breaking change gets a `!` after the scope.
 
-## Kundencode
+## Customer code
 
-Kein Kundencode im Repo, auch nicht in Issues oder Fixtures. Beispiele sind selbst geschrieben oder stammen aus öffentlichen Repos mit klarer Lizenz.
+No customer code in the repository, not in issues or fixtures either. Examples are written by hand or come from public repositories with a clear licence.

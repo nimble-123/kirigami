@@ -1,23 +1,23 @@
 <!--
-Der Titel wird beim Squash-Merge zum Commit auf main und muss ein Conventional Commit sein:
-typ(scope): was sich ändert, im Imperativ. Siehe CONTRIBUTING.md.
+Write the title and description in English. On squash merge the title becomes the commit on main
+and must be a Conventional Commit: type(scope): what changes, in the imperative mood. See CONTRIBUTING.md.
 -->
 
-## Zusammenfassung
+## Summary
 
-Was ändert sich und warum. Issue verlinken (`Closes #123`), PRD-IDs nennen (z. B. FR-11).
+What changes and why. Link the issue (`Closes #123`) and name the PRD IDs (for example FR-11).
 
-## Nachweis
+## Evidence
 
-Woran man sieht, dass es funktioniert: Tests, Fixtures, Korpus- oder Paritätslauf, vorher und nachher.
+How you can tell it works: tests, fixtures, corpus or parity run, before and after.
 
-## Dokumente
+## Documents
 
-- [ ] PRD, ARCHITECTURE und DESIGN beschreiben den neuen Stand (oder sind nicht betroffen)
-- [ ] Keine Historie und kein Backlog in den Dokumenten
+- [ ] PRD, ARCHITECTURE and DESIGN describe the new state (or are not affected)
+- [ ] No history and no backlog in the documents
 
-## Risiko
+## Risk
 
-**Umkehrbar:** ja oder nein. Lässt sich die Änderung nach einem Release zurücknehmen?
+**Reversible:** yes or no. Can the change be taken back after a release?
 
-**Reichweite:** was sich sonst ändert und für wen (Befunde, Konfiguration, CLI-Vertrag, Ausgabeformate, nur Doku …).
+**Reach:** what else changes and for whom (findings, configuration, CLI contract, output formats, docs only …).
