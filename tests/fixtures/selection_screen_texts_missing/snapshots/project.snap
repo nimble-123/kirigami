@@ -1,0 +1,10 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zsst.prog.abap 2:12-2:17 selection_screen_texts_missing Selection text missing for "P_ONE"
+zsst.prog.abap 5:16-5:21 selection_screen_texts_missing Selection text missing for "S_ONE"
+zsst.prog.abap 9:13-9:18 selection_screen_texts_missing Selection text missing for "P_CH1"
+zsst_inc.prog.abap 1:12-1:17 selection_screen_texts_missing Selection text missing for "P_INC", zsst.prog.abap
+zsst_inc2.prog.abap 1:12-1:18 selection_screen_texts_missing Selection text missing for "P_INC2", zsst.prog.abap
+zsst_inc2.prog.abap 1:12-1:18 selection_screen_texts_missing Selection text missing for "P_INC2", zsst2.prog.abap
+zsst_inc2.prog.abap 2:12-2:18 selection_screen_texts_missing Selection text missing for "P_ONE2", zsst2.prog.abap

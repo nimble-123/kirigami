@@ -294,6 +294,9 @@ pub struct FileInfo {
     pub with_unit_tests: bool,
     /// The function modules of a function group (`FUNCTIONS`).
     pub function_modules: Vec<FunctionModule>,
+    /// The keys of the selection texts of a program (`TPOOL` entries with
+    /// `ID` `S`), in upper case.
+    pub selection_texts: Vec<String>,
 }
 
 /// A function module as the function group's metadata defines it.
@@ -420,6 +423,16 @@ impl FileInfo {
             class_category: xml_element(text, "CATEGORY").map(str::to_string),
             proxy: xml_element(text, "CLSPROXY").is_some_and(|v| v.chars().count() == 1),
             maintenance_area: xml_element(text, "AREA").map(str::to_ascii_uppercase),
+            selection_texts: crate::xml::element(text, "TPOOL")
+                .map(|t| {
+                    crate::xml::blocks(t, "item")
+                        .into_iter()
+                        .filter(|i| xml_element(i, "ID") == Some("S"))
+                        .filter_map(|i| xml_element(i, "KEY"))
+                        .map(|k| crate::xml::unescape(k).to_uppercase())
+                        .collect()
+                })
+                .unwrap_or_default(),
             ..FileInfo::default()
         }
     }

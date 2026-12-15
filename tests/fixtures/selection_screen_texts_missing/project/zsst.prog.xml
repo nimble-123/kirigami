@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_PROG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <PROGDIR>
+    <NAME>ZSST</NAME>
+    <SUBC>1</SUBC>
+   </PROGDIR>
+   <TPOOL>
+    <item>
+     <ID>R</ID>
+     <ENTRY>Program</ENTRY>
+    </item>
+    <item><ID>S</ID><KEY>P_TWO</KEY><ENTRY>        Text</ENTRY><LENGTH>12</LENGTH></item>
+    <item><ID>S</ID><KEY>p_ch2</KEY><ENTRY>        Text</ENTRY><LENGTH>12</LENGTH></item>
+    <item><ID>S</ID><KEY>P_ONE2</KEY><ENTRY>        Text</ENTRY><LENGTH>12</LENGTH></item>
+   </TPOOL>
+  </asx:values>
+ </asx:abap>
+</abapGit>

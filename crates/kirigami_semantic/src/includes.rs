@@ -146,6 +146,11 @@ impl IncludeGraph {
         graph
     }
 
+    /// The files that include the file directly.
+    pub fn includers(&self, file: FileId) -> &[FileId] {
+        self.edges.get(&file).map_or(&[], Vec::as_slice)
+    }
+
     /// The findings at the `INCLUDE` statements of a file.
     pub fn issues(&self, file: FileId) -> &[(Span, String)] {
         self.issues.get(&file).map_or(&[], Vec::as_slice)
