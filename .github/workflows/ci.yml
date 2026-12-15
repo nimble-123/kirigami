@@ -117,8 +117,8 @@ jobs:
         working-directory: tools/parity
       - run: cargo run --release --locked -p xtask -- bench
 
-  # VS Code Extension: Typen, Bündel und ein VSIX mit dem Binary dieses
-  # Commits; die Extension startet es mit --lsp (FR-35).
+  # VS Code Extension: Typen, Unit-Tests, Bündel, ein VSIX mit dem Binary
+  # dieses Commits und End-to-End-Tests in einem echten VS Code (FR-35).
   vscode:
     runs-on: ubuntu-latest
     defaults:
@@ -132,6 +132,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: npm ci
       - run: npm run check
+      - run: npm test
       - run: npm run build
       - run: cargo build --locked -p abap-kirigami
         working-directory: .
@@ -150,6 +151,10 @@ jobs:
               | timeout 10 bin/kirigami $args | grep -q '"name":"kirigami"' \
               || { echo "::error::kirigami $args does not answer initialize"; exit 1; }
           done
+      # A real VS Code starts the bundled binary through the extension:
+      # diagnostics, quick fix, status bar, restart, wrong kirigami.path.
+      - name: End-to-end tests in VS Code
+        run: xvfb-run -a npm run test:e2e
 
   # Die GitHub Action (action.yml) mit dem Binary dieses Commits auf
   # tests/action: Annotationen, SARIF und Zählungen (FR-32).

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "rootDir": ".",
+    "outDir": "out-test",
+    "noEmit": false
+  },
+  "include": ["src/binary.ts", "src/status.ts", "test/*.test.ts"]
+}
