@@ -55,6 +55,8 @@ pub struct MethodDef {
     pub default_fail: bool,
     /// `FOR TESTING`
     pub for_testing: bool,
+    /// The section; in interfaces always public.
+    pub visibility: Visibility,
 }
 
 /// The section a component is declared in.
@@ -438,6 +440,7 @@ fn method_def(stmt: &Statement) -> Option<MethodDef> {
         default_ignore: has_seq(&w, &["DEFAULT", "IGNORE"]),
         default_fail: has_seq(&w, &["DEFAULT", "FAIL"]),
         for_testing: has_seq(&w, &["FOR", "TESTING"]),
+        visibility: section_of(stmt),
     })
 }
 

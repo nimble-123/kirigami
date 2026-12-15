@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/change_if_to_case/basic.prog.abap
+---
+4:1-4:15 change_if_to_case Change IF to CASE
+7:1-7:14 change_if_to_case Change IF to CASE
+29:3-29:14 change_if_to_case Change IF to CASE

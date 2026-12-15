@@ -1,0 +1,10 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/abapdoc/zcl_doc.clas.abap
+---
+6:13-6:25 abapdoc Missing ABAP Doc for method undocumented
+8:13-8:22 abapdoc Missing ABAP Doc for method empty_doc
+10:13-10:22 abapdoc Empty tag(s) in ABAP Doc for method empty_tag ("! <P CLASS="SHORTTEXT SYNCHRONIZED"></P>)
+12:7-12:17 abapdoc Missing ABAP Doc for method split_line
+13:13-13:24 abapdoc Missing ABAP Doc for method constructor
+15:20-15:29 abapdoc Missing ABAP Doc for method chained_a

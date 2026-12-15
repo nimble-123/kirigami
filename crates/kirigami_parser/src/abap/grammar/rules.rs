@@ -519,7 +519,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     ),
     (
         K::RaiseEventStmt,
-        "RAISE EVENT <meth_name> [EXPORTING (<id> '=' <expr>)+]",
+        "RAISE EVENT <meth_name> [<param_groups>]",
     ),
     (K::RaiseStmt, "RAISE <id>"),
     (

@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/reduce_procedural_code/basic.prog.abap
+---
+5:1-5:11 reduce_procedural_code Reduce procedural code, max 10 statements
