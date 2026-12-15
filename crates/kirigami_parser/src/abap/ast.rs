@@ -255,7 +255,31 @@ impl Statement {
             .flat_map(|h| tokens_of(&h))
             .filter(|t| t.kind() == K::Pragma)
             .collect();
+        // a pragma between the head and the colon (`DATA ##NEEDED: a, b.`)
+        if let Some(chain) = self.chain() {
+            out.extend(
+                chain
+                    .syntax()
+                    .children_with_tokens()
+                    .take_while(|e| e.kind() != K::Colon)
+                    .filter_map(|e| e.into_token())
+                    .filter(|t| t.kind() == K::Pragma),
+            );
+        }
         out.extend(tokens_of(&self.0).filter(|t| t.kind() == K::Pragma));
+        // a pragma behind the last token of a chain part (`b TYPE i ##NEEDED.`)
+        if self.chain().is_some() {
+            let mut next = self.0.next_sibling_or_token();
+            while let Some(e) = next {
+                if matches!(e.kind(), K::Comma | K::Period) || e.as_node().is_some() {
+                    break;
+                }
+                if let Some(t) = e.as_token().filter(|t| t.kind() == K::Pragma) {
+                    out.push(t.clone());
+                }
+                next = e.next_sibling_or_token();
+            }
+        }
         out
     }
 

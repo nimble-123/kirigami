@@ -94,7 +94,7 @@ Benannte Regeln können ihre Treffer in einen Knoten fassen (`Declaration`, `Typ
 
 - Jedes Zeichen der Quelle steht genau einmal im Baum: `tree.to_string()` ergibt den normalisierten Text.
 - Leerraum und Kommentare vor einer Anweisung gehören zu ihrem Elternknoten, vor ihr. Ein Kommentar am Ende der Zeile, auf der ein Knoten endet, gehört in diesen Knoten; so trägt eine Anweisung ihren Zeilenendkommentar.
-- Pragmas und Pseudo-Kommentare stehen als Tokens an ihrer Stelle; opake Rümpfe (AMDP, `EXEC SQL`, Makrodefinitionen) als ein `Opaque`-Token.
+- Pragmas und Pseudo-Kommentare stehen als Tokens an ihrer Stelle; opake Rümpfe (AMDP, `EXEC SQL`, Makrodefinitionen) als ein `Opaque`-Token. Ein Kommentar am Zeilenende gehört zum Knoten davor (der Anweisung); ein Pragma, hinter dem die Anweisung weitergeht, steht außerhalb des Knotens davor (`METHOD run ##NEEDED.`: nicht im `Name`). `Statement::pragmas` liefert die Pragmas der Anweisung, bei Kettensätzen auch die des Kopfs und die hinter dem Teil.
 - Wörter, die der Lexer zusammenhält (`ls_struc-comp`, `a+5(2)`), trennt der Parser in Tokens mit `Dash` bzw. `Operator`.
 
 ### 3.4 ABAP: Modi

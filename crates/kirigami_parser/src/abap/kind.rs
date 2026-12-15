@@ -218,6 +218,8 @@ kinds! {
         MethodStmt,
         EndMethodStmt,
         FormStmt,
+        /// `FORM … DEFINITION`, an obsolete declaration without a body.
+        FormDefinitionStmt,
         EndFormStmt,
         FunctionStmt,
         EndFunctionStmt,

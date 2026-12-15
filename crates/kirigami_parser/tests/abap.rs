@@ -286,3 +286,22 @@ fn a_keyword_with_a_glued_parenthesis_is_a_method_call() {
     }
     assert!(kinds("REFRESH itab.\n").contains(&K::RefreshStmt));
 }
+
+#[test]
+fn a_pragma_behind_a_name_is_outside_the_name() {
+    let t = tree("CLASS lcl IMPLEMENTATION.\n  METHOD run ##NEEDED.\n  ENDMETHOD.\nENDCLASS.\n");
+    assert!(
+        t.contains("          Name\n            Ident \"run\"\n          Pragma \"##NEEDED\""),
+        "{t}"
+    );
+}
+
+#[test]
+fn obsolete_forms_and_occurences() {
+    assert_clean("FORM f DEFINITION USING p.\n");
+    assert!(kinds("FORM f DEFINITION.\n").contains(&K::FormDefinitionStmt));
+    assert_clean("FORM f IMPLEMENTATION.\nENDFORM.\n");
+    assert_clean("REPLACE ALL OCCURENCES OF 'a' IN s WITH 'b'.\n");
+    assert_clean("FIND FIRST OCCURENCE OF 'a' IN s.\n");
+    assert_clean("CALL TRANSFORMATION id SOURCE x = y RESULT XML r OBJECTS o = p.\n");
+}

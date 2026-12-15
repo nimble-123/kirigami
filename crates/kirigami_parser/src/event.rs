@@ -134,23 +134,40 @@ impl Builder<'_> {
     }
 
     /// Emits blanks and comments that follow on the same line, if there is a
-    /// comment: a comment behind a statement belongs to the statement.
+    /// comment and nothing else follows on that line: a comment behind a
+    /// statement belongs to the statement, a pragma between a name and the
+    /// rest of the statement (`METHOD run ##NEEDED.`) does not belong to
+    /// the name.
     fn line_end_comments(&mut self) {
         let mut until = None;
+        let mut line_ends = true;
         for p in self.pieces.get(self.piece..).unwrap_or(&[]) {
             if p.span.end <= self.cursor {
                 continue;
             }
             if p.kind == self.whitespace {
+                if p.span.text(self.text).contains('\n') {
+                    line_ends = true;
+                    break;
+                }
                 continue;
             }
             if self.comments.contains(&p.kind) {
                 until = Some(p.span.end);
+                line_ends = false;
                 continue;
             }
             break;
         }
-        if let Some(end) = until {
+        // a comment runs to the end of its line; a pragma may be followed
+        // by more of the statement
+        let last_ends_line = until.is_some_and(|end| {
+            self.text[end as usize..]
+                .chars()
+                .next()
+                .is_none_or(|c| c == '\n' || c == '\r')
+        });
+        if let Some(end) = until.filter(|_| line_ends || last_ends_line) {
             self.gap(end);
         }
     }

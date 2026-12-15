@@ -390,7 +390,11 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     // ---- procedures ----------------------------------------------------
     (
         K::FormStmt,
-        "FORM <id> ((TABLES | USING | CHANGING) <form_param>+ | RAISING (RESUMABLE ^'(' ^<type> ^')' | <type>)+)*",
+        "FORM <id> (IMPLEMENTATION | ((TABLES | USING | CHANGING) <form_param>+ | RAISING (RESUMABLE ^'(' ^<type> ^')' | <type>)+)*)",
+    ),
+    (
+        K::FormDefinitionStmt,
+        "FORM <id> DEFINITION ((TABLES | USING | CHANGING) <form_param>+ | RAISING (RESUMABLE ^'(' ^<type> ^')' | <type>)+)*",
     ),
     (K::EndFormStmt, "ENDFORM"),
     (K::FunctionStmt, "FUNCTION <id>"),
@@ -1115,7 +1119,7 @@ pub(crate) const MORE_RULES: &[(&str, Option<K>, &str)] = &[
     (
         "replace_find",
         None,
-        "[FIRST OCCURRENCE OF | ALL OCCURRENCES OF] [SUBSTRING | REGEX | PCRE] !SECTION <expr>",
+        "[FIRST (OCCURRENCE | OCCURENCE) OF | ALL (OCCURRENCES | OCCURENCES) OF] [SUBSTRING | REGEX | PCRE] !SECTION <expr>",
     ),
     ("section", None, "(OFFSET <expr> | LENGTH <expr>)+"),
     (

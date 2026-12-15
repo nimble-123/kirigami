@@ -248,13 +248,11 @@ impl ObsoleteStatement {
                     None => cx.report(span, message),
                 }
             }
-            K::FormStmt => {
-                if self.form_definition && direct_word(node, "DEFINITION").is_some() {
-                    cx.report(span, "FORM DEFINITION");
-                }
-                if self.form_implementation && any_word(node, "IMPLEMENTATION").is_some() {
-                    cx.report(span, "FORM IMPLEMENTATION");
-                }
+            K::FormDefinitionStmt => simple(cx, self.form_definition, "FORM DEFINITION"),
+            K::FormStmt
+                if self.form_implementation && direct_word(node, "IMPLEMENTATION").is_some() =>
+            {
+                cx.report(span, "FORM IMPLEMENTATION");
             }
             _ => {}
         }
