@@ -1,0 +1,18 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zum.prog.abap 12:8-12:10 unused_macros Unused macro definition: m4
+  fix (safe): Remove the macro
+    -DEFINE m4.
+    -  WRITE &1.
+    -END-OF-DEFINITION.
+zum.prog.abap 15:8-15:11 unused_macros Unused macro definition: ins
+  fix (safe): Remove the macro
+    -DEFINE ins-lg.
+    -  WRITE 'x'.
+    -END-OF-DEFINITION.
+zum_inc.prog.abap 4:8-4:18 unused_macros Unused macro definition: inc_unused
+  fix (safe): Remove the macro
+    -DEFINE inc_unused.
+    -  WRITE &1.
+    -END-OF-DEFINITION.

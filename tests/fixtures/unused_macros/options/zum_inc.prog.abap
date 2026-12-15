@@ -1,0 +1,6 @@
+DEFINE inc_used.
+  WRITE &1.
+END-OF-DEFINITION.
+DEFINE inc_unused.
+  WRITE &1.
+END-OF-DEFINITION.
