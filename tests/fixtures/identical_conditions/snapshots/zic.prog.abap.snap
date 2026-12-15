@@ -1,0 +1,15 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/identical_conditions/zic.prog.abap
+---
+2:1-2:36 identical_conditions Identical conditions: a = b
+2:4-2:7 identical_conditions Identical conditions: foo = bar
+6:1-6:10 identical_conditions Identical conditions: '1'
+10:4-10:25 identical_conditions Comparison is always true, ls_new-id is compared with itself
+12:4-12:14 identical_conditions Comparison is always true, a is compared with itself
+12:4-12:7 identical_conditions Identical conditions: b = c
+16:7-16:12 identical_conditions Comparison is always true, a is compared with itself
+23:14-23:19 identical_conditions Comparison is always false, a is compared with itself
+24:4-24:16 identical_conditions Comparison is always true, <fs> is compared with itself
+26:4-26:19 identical_conditions Comparison is always true, ref->* is compared with itself
+30:4-30:13 identical_conditions Comparison is always true, Foo is compared with itself

@@ -1,0 +1,18 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/identical_conditions/zic2.prog.abap
+---
+4:4-4:16 identical_conditions Comparison is always true, <fs> is compared with itself
+6:14-6:19 identical_conditions Comparison is always false, a is compared with itself
+7:4-7:5 identical_conditions Identical conditions: a IS INITIAL
+13:18-13:23 identical_conditions Comparison is always true, a is compared with itself
+13:18-13:19 identical_conditions Identical conditions: a = a
+13:27-13:32 identical_conditions Comparison is always true, a is compared with itself
+15:7-15:12 identical_conditions Comparison is always true, a is compared with itself
+17:42-17:47 identical_conditions Comparison is always true, i is compared with itself
+18:12-18:17 identical_conditions Comparison is always true, a is compared with itself
+21:4-21:29 identical_conditions Comparison is always true, itab[ 1 ]-x is compared with itself
+27:4-27:17 identical_conditions Comparison is always false, a is compared with itself
+29:7-29:8 identical_conditions Identical conditions: a = b
+40:4-40:5 identical_conditions Identical conditions: a = b
+46:4-46:25 identical_conditions Comparison is always true, abap_true is compared with itself

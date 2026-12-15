@@ -16,8 +16,14 @@ async function main(): Promise<void> {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "kirigami-e2e-"));
   // workspaceContains activation is evaluated at startup, as in a real
   // abapGit repository.
-  // the test texts use CRLF line breaks, which line_break_style would report
-  fs.writeFileSync(path.join(workspace, "kirigami.toml"), 'extends = "all"\n[rules.line_break_style]\nenabled = false\n');
+  // the test texts use CRLF line breaks, which line_break_style would report,
+  // and statements before any event, which implicit_start_of_selection would
+  fs.writeFileSync(
+    path.join(workspace, "kirigami.toml"),
+    'extends = "all"\n' +
+      "[rules.line_break_style]\nenabled = false\n" +
+      "[rules.implicit_start_of_selection]\nenabled = false\n",
+  );
   fs.writeFileSync(path.join(workspace, "zseed.prog.abap"), "REPORT zseed.\r\n");
   try {
     await runTests({

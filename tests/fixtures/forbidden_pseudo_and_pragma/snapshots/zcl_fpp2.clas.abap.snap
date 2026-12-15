@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/forbidden_pseudo_and_pragma/zcl_fpp2.clas.abap
+---
+6:13-6:19 forbidden_pseudo_and_pragma Forbidden pseudo comment
+  fix (safe): Remove
+    -  METHOD x. "#EC *
+    +  METHOD x. 
+7:19-7:27 forbidden_pseudo_and_pragma Forbidden pragma
+  fix (safe): Remove
+    -    DATA b TYPE i ##NEEDED.
+    +    DATA b TYPE i .

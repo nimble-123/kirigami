@@ -1,0 +1,2 @@
+pragmas = ["##NEEDED"]
+ignore_global_class_definition = true

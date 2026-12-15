@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/fully_type_constants/zft2.prog.abap
+---
+2:11-2:13 fully_type_constants Fully type constant definition, no implicit typing
+5:3-5:4 fully_type_constants Fully type constant definition, no implicit typing

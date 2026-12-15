@@ -1,0 +1,2 @@
+pseudo = ["\"#EC NEEDED", "\"#EC *"]
+pragmas = ["##needed", "##NO_TEXT"]

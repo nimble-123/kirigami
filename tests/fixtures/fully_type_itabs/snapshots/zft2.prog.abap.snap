@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/fully_type_itabs/zft2.prog.abap
+---
+23:10-23:14 fully_type_itabs Specify table type
+24:10-24:14 fully_type_itabs Specify table key
+28:11-28:15 fully_type_itabs Specify table key
+29:10-29:14 fully_type_itabs Specify table key
+36:11-36:15 fully_type_itabs Specify table key
+44:13-44:17 fully_type_itabs Specify table type
+49:14-49:18 fully_type_itabs Specify table key
+53:11-53:15 fully_type_itabs Specify table type

@@ -251,9 +251,10 @@ pub struct FileInfo {
     pub maintenance_area: Option<String>,
     /// The metadata of a program says it is a module pool (`<SUBC>M</SUBC>`).
     pub module_pool: bool,
-    /// The description of a class or interface (`VSEOCLASS` or
-    /// `VSEOINTERF`, `DESCRIPT`); empty if the element has none, `None`
-    /// without such an element.
+    /// The description of a class or interface (`DESCRIPT` of `VSEOCLASS`
+    /// or `VSEOINTERF`; empty if the element has none, `None` without such
+    /// an element), of a domain or data element (`DDTEXT` of `DD01V` or
+    /// `DD04V`).
     pub description: Option<String>,
     /// The original language of a class or interface (`LANGU` in the same
     /// element).
@@ -304,6 +305,8 @@ pub struct FunctionModule {
     pub parameters: Vec<(String, FmDirection)>,
     /// `GLOBAL_FLAG`: the obsolete global parameters.
     pub global_parameters: bool,
+    /// `SHORT_TEXT`, the description.
+    pub short_text: Option<String>,
 }
 
 /// The direction of a function module parameter.
@@ -346,6 +349,7 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
                 parameters,
                 global_parameters: xml_element(item, "GLOBAL_FLAG")
                     .is_some_and(|f| f.trim() == "X"),
+                short_text: xml_element(item, "SHORT_TEXT").map(crate::xml::unescape),
             }
         })
         .collect()
@@ -402,7 +406,13 @@ impl FileInfo {
                 .unwrap_or_default(),
             description: crate::xml::element(text, "VSEOCLASS")
                 .or_else(|| crate::xml::element(text, "VSEOINTERF"))
-                .map(|v| crate::xml::element(v, "DESCRIPT").unwrap_or("").to_string()),
+                .map(|v| crate::xml::element(v, "DESCRIPT").unwrap_or("").to_string())
+                .or_else(|| {
+                    crate::xml::element(text, "DD01V")
+                        .or_else(|| crate::xml::element(text, "DD04V"))
+                        .and_then(|v| crate::xml::element(v, "DDTEXT"))
+                        .map(crate::xml::unescape)
+                }),
             language: crate::xml::element(text, "VSEOCLASS")
                 .or_else(|| crate::xml::element(text, "VSEOINTERF"))
                 .and_then(|v| crate::xml::element(v, "LANGU"))

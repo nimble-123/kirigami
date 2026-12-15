@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/fully_type_constants/zft.prog.abap
+---
+2:11-2:13 fully_type_constants Fully type constant definition, no implicit typing
+5:3-5:4 fully_type_constants Fully type constant definition, no implicit typing
+8:6-8:8 fully_type_constants Fully type data definition, no implicit typing
+9:6-9:8 fully_type_constants Fully type data definition, no implicit typing
+13:3-13:4 fully_type_constants Fully type data definition, no implicit typing
+16:7-16:9 fully_type_constants Fully type type definition, no implicit typing
+17:7-17:9 fully_type_constants Fully type type definition, no implicit typing
+33:6-33:8 fully_type_constants Fully type data definition, no implicit typing

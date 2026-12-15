@@ -572,3 +572,100 @@ pub fn statement_stream(root: &SyntaxNode) -> Vec<StreamItem> {
     walk(root, &mut out);
     out
 }
+
+/// How abaplint's `Any` structure sees a top-level item of a program, as
+/// the selection-event rules (`implicit_start_of_selection`, `empty_event`)
+/// read it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TopLevel {
+    /// A selection-screen or list event such as `START-OF-SELECTION`.
+    Event(SyntaxNode),
+    /// A statement or control structure of abaplint's `Normal` structure;
+    /// the node is its first statement.
+    Normal(SyntaxNode),
+    /// A declaration (`DATA`, `TYPES`, `INCLUDE`, `DEFINE` …): skipped.
+    Declaration,
+    /// Anything else, such as `REPORT`, `FORM … ENDFORM` or a class.
+    Other,
+}
+
+/// The top-level items of a file in order, chains split into their parts;
+/// comments and empty statements are left out.
+pub fn top_level_items(root: &SyntaxNode) -> Vec<TopLevel> {
+    let mut out = Vec::new();
+    for child in root.children() {
+        if child.kind() == K::ChainStmt {
+            for part in child.children().filter(|n| n.kind().is_statement()) {
+                out.extend(classify_top_level(&part));
+            }
+        } else {
+            out.extend(classify_top_level(&child));
+        }
+    }
+    out
+}
+
+fn classify_top_level(node: &SyntaxNode) -> Option<TopLevel> {
+    let kind = node.kind();
+    if kind == K::EmptyStmt || kind.is_comment() || kind.is_trivia() {
+        return None;
+    }
+    Some(match kind {
+        K::StartOfSelectionStmt
+        | K::GetNodeStmt
+        | K::AtSelectionScreenStmt
+        | K::AtLineSelectionStmt
+        | K::AtUserCommandStmt
+        | K::EndOfSelectionStmt
+        | K::InitializationStmt
+        | K::TopOfPageStmt
+        | K::LoadOfProgramStmt
+        | K::EndOfPageStmt => TopLevel::Event(node.clone()),
+        K::ClassLocalFriendsStmt
+        | K::ClassDeferredStmt
+        | K::ReportStmt
+        | K::ProgramStmt
+        | K::ParametersStmt
+        | K::InterfaceDeferredStmt
+        | K::SelectionScreenStmt
+        | K::SelectOptionsStmt
+        | K::ControlsStmt
+        | K::TypePoolsStmt
+        | K::TypePoolStmt
+        | K::FunctionPoolStmt
+        | K::FormBlock
+        | K::ModuleBlock
+        | K::FunctionBlock
+        | K::InterfaceBlock
+        | K::ClassDefinitionBlock
+        | K::ClassImplementationBlock => TopLevel::Other,
+        K::CheckStmt
+            if Statement::cast(node.clone()).is_some_and(|s| {
+                s.tokens()
+                    .get(1)
+                    .is_some_and(|t| t.text().eq_ignore_ascii_case("SELECT-OPTIONS"))
+            }) =>
+        {
+            TopLevel::Other
+        }
+        K::TypesStmt
+        | K::DataStmt
+        | K::ConstantsStmt
+        | K::StaticsStmt
+        | K::FieldSymbolStmt
+        | K::RangesStmt
+        | K::TablesStmt
+        | K::IncludeStmt
+        | K::IncludeTypeStmt
+        | K::DefineBlock => TopLevel::Declaration,
+        _ if kind.is_statement() => TopLevel::Normal(node.clone()),
+        _ => {
+            let first = node.descendants().find(|n| n.kind().is_statement())?;
+            if classify_top_level(&first) == Some(TopLevel::Declaration) {
+                TopLevel::Declaration
+            } else {
+                TopLevel::Normal(first)
+            }
+        }
+    })
+}

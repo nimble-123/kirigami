@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zee5.prog.abap 2:1-2:20 empty_event Empty event
+zee5.prog.abap 4:1-4:18 empty_event Empty event
+zise2.prog.abap 2:1-2:16 empty_event Empty event
+zise2.prog.abap 5:1-5:13 empty_event Empty event
+zise2.prog.abap 7:1-7:21 empty_event Empty event
+zise2.prog.abap 9:1-9:20 empty_event Empty event
