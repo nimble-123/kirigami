@@ -1,0 +1,4 @@
+mapping = [
+  { domain = "zstatus", class = "zcl_status", use_exact_type = true, constant_for_domain_name = "domain_name" },
+  { domain = "zmissing", class = "zcl_missing" },
+]
