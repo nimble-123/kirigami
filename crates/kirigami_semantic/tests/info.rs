@@ -70,6 +70,18 @@ fn program_xml_marks_includes() {
 }
 
 #[test]
+fn metadata_of_generated_objects() {
+    let class =
+        FileInfo::of_xml("<VSEOCLASS><CATEGORY>10</CATEGORY><CLSPROXY>X</CLSPROXY></VSEOCLASS>");
+    assert_eq!(class.class_category.as_deref(), Some("10"));
+    assert!(class.proxy);
+    let tobj = FileInfo::of_xml("<TVDIR><AREA>zfg_view</AREA></TVDIR>");
+    assert_eq!(tobj.maintenance_area.as_deref(), Some("ZFG_VIEW"));
+    let plain = FileInfo::of_xml("<VSEOCLASS><CLSPROXY/></VSEOCLASS>");
+    assert!(!plain.proxy && plain.class_category.is_none());
+}
+
+#[test]
 fn registry_gives_infos_of_all_files_of_an_object() {
     let mut b = RegistryBuilder::default();
     let main = info("CLASS zcl_a DEFINITION PUBLIC.\nENDCLASS.\n");

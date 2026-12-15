@@ -1,0 +1,463 @@
+//! `cargo xtask parity`: the parity test against abaplint (PRD G1, NFR-05).
+//!
+//! The pinned abaplint (`tools/parity`) and kirigami check every repository
+//! of the corpus with the same `abaplint.json` (`corpus/parity/`): abaplint
+//! reads it directly, kirigami through `kirigami import`, which is tested
+//! along the way. Findings are compared by rule, file and line. A finding
+//! that only one tool reports must match an entry of
+//! `corpus/parity-exceptions.toml`; an entry that matches nothing is an
+//! error too, so the list stays current.
+
+use crate::corpus::{Repo, glob, inputs_in, manifest};
+use crate::root;
+use kirigami_engine::{Config, check, import};
+use serde::Deserialize;
+use serde_json::Value;
+use std::collections::{BTreeMap, HashMap};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{Duration, Instant};
+
+/// The configuration both tools run with.
+const CONFIG: &str = "corpus/parity/abaplint.json";
+const EXCEPTIONS: &str = "corpus/parity-exceptions.toml";
+/// The language version of the run; the profile's own is older than
+/// S/4HANA.
+const VERSION: &str = "v816";
+/// Where the configuration is written for abaplint, in each repository.
+const CONFIG_IN_REPO: &str = "abaplint.parity.json";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Side {
+    Abaplint,
+    Kirigami,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Exceptions {
+    exception: Vec<Exception>,
+}
+
+/// A known, explained difference.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Exception {
+    id: String,
+    /// The tool that reports the finding alone.
+    side: Side,
+    rule: Option<String>,
+    /// A part of the message of that tool.
+    message: Option<String>,
+    repo: Option<String>,
+    /// A glob on the path in the repository.
+    path: Option<String>,
+    line: Option<u32>,
+    /// The line calls a macro defined in the same file.
+    #[serde(default)]
+    macro_call: bool,
+    /// The method, form or function module that begins at the line calls
+    /// a macro defined in the same file.
+    #[serde(default)]
+    block_calls_macro: bool,
+    /// abaplint reports a parser error in the file.
+    #[serde(default)]
+    abaplint_parser_error: bool,
+    #[allow(dead_code, reason = "documents the entry; read by people")]
+    reason: String,
+    #[allow(dead_code, reason = "documents the entry; read by people")]
+    issue: Option<u32>,
+}
+
+/// A finding reduced to what both tools have in common.
+#[derive(Debug, Clone)]
+struct Finding {
+    rule: String,
+    path: String,
+    line: u32,
+    message: String,
+}
+
+type Key = (String, String, u32);
+
+fn key(f: &Finding) -> Key {
+    (f.rule.clone(), f.path.clone(), f.line)
+}
+
+/// One repository to compare: its directory and the files to check.
+struct Target {
+    name: String,
+    dir: PathBuf,
+    include: Vec<String>,
+    exclude: Vec<String>,
+}
+
+fn targets(path: Option<&str>) -> Result<Vec<Target>, String> {
+    if let Some(p) = path {
+        let dir = std::path::absolute(p).map_err(|e| format!("{p}: {e}"))?;
+        return Ok(vec![Target {
+            name: dir
+                .file_name()
+                .map_or("project".into(), |n| n.to_string_lossy().into_owned()),
+            dir,
+            include: vec!["src/**".into()],
+            exclude: Vec::new(),
+        }]);
+    }
+    Ok(manifest()?
+        .repo
+        .into_iter()
+        .map(|r: Repo| Target {
+            dir: root().join("corpus/repos").join(&r.name),
+            name: r.name,
+            include: r.include,
+            exclude: r.exclude,
+        })
+        .collect())
+}
+
+/// The binary of the pinned abaplint, installed with `npm ci` if needed.
+fn abaplint() -> Result<PathBuf, String> {
+    let tools = root().join("tools/parity");
+    let bin = tools.join(if cfg!(windows) {
+        "node_modules/.bin/abaplint.cmd"
+    } else {
+        "node_modules/.bin/abaplint"
+    });
+    if !bin.exists() {
+        let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
+        let status = Command::new(npm)
+            .args(["ci", "--no-audit", "--no-fund"])
+            .current_dir(&tools)
+            .status()
+            .map_err(|e| format!("npm: {e}; abaplint needs Node.js"))?;
+        if !status.success() {
+            return Err("npm ci in tools/parity failed".into());
+        }
+    }
+    Ok(bin)
+}
+
+/// The configuration for abaplint: the profile with the language version
+/// of the run and only the rules kirigami has.
+fn abaplint_config() -> Result<Value, String> {
+    let path = root().join(CONFIG);
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut json: Value = serde_json::from_str(&import::strip_json_comments(&text))
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    json["syntax"]["version"] = Value::from(VERSION);
+    if let Some(rules) = json.get_mut("rules").and_then(Value::as_object_mut) {
+        rules.retain(|id, _| kirigami_rules::find(id).is_some());
+    }
+    Ok(json)
+}
+
+/// The path of a finding relative to the repository, with `/`.
+fn relative(dir: &Path, file: &str) -> String {
+    let file = file.replace('\\', "/");
+    let dir = dir.to_string_lossy().replace('\\', "/");
+    file.strip_prefix(&dir)
+        .unwrap_or(&file)
+        .trim_start_matches(['/', '.'])
+        .to_string()
+}
+
+fn run_abaplint(
+    bin: &Path,
+    t: &Target,
+    config: &Value,
+) -> Result<(Vec<Finding>, Duration), String> {
+    let file = t.dir.join(CONFIG_IN_REPO);
+    std::fs::write(&file, config.to_string()).map_err(|e| format!("{}: {e}", file.display()))?;
+    let start = Instant::now();
+    let out = Command::new(bin)
+        .args([CONFIG_IN_REPO, "--format", "json"])
+        .current_dir(&t.dir)
+        .output()
+        .map_err(|e| format!("abaplint: {e}"))?;
+    let elapsed = start.elapsed();
+    let _ = std::fs::remove_file(&file);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let last = stdout
+        .lines()
+        .rev()
+        .find(|l| l.starts_with('['))
+        .ok_or_else(|| {
+            format!(
+                "abaplint gave no JSON for {}: {}",
+                t.name,
+                String::from_utf8_lossy(&out.stderr)
+            )
+        })?;
+    let issues: Vec<Value> =
+        serde_json::from_str(last).map_err(|e| format!("abaplint JSON for {}: {e}", t.name))?;
+    let findings = issues
+        .iter()
+        .map(|i| Finding {
+            rule: i["key"].as_str().unwrap_or("").to_string(),
+            path: relative(&t.dir, i["file"].as_str().unwrap_or("")),
+            line: i["start"]["row"].as_u64().unwrap_or(0) as u32,
+            message: i["description"].as_str().unwrap_or("").to_string(),
+        })
+        .collect();
+    Ok((findings, elapsed))
+}
+
+fn run_kirigami(t: &Target, toml: &str) -> Result<(Vec<Finding>, Duration), String> {
+    let config = Config::from_toml(toml, &t.dir).map_err(|e| format!("imported config: {e}"))?;
+    let inputs = inputs_in(&t.dir, &t.include, &t.exclude)?;
+    let start = Instant::now();
+    let report = check(&config, inputs);
+    let elapsed = start.elapsed();
+    let findings = report
+        .diagnostics
+        .iter()
+        .map(|d| Finding {
+            rule: d.rule.to_string(),
+            path: report.files[d.file].rel.clone(),
+            line: d.start.line,
+            message: d.message.clone(),
+        })
+        .collect();
+    Ok((findings, elapsed))
+}
+
+/// Lines and macro names of the files of a repository, read on demand.
+#[derive(Default)]
+struct Sources {
+    files: HashMap<String, (Vec<String>, Vec<String>)>,
+}
+
+impl Sources {
+    fn get(&mut self, dir: &Path, path: &str) -> &(Vec<String>, Vec<String>) {
+        self.files.entry(path.to_string()).or_insert_with(|| {
+            let text = std::fs::read(dir.join(path))
+                .map(|b| String::from_utf8_lossy(&b).into_owned())
+                .unwrap_or_default();
+            let lines: Vec<String> = text.lines().map(str::to_string).collect();
+            let macros = lines
+                .iter()
+                .filter_map(|l| {
+                    let mut words = l.split_whitespace();
+                    words
+                        .next()
+                        .filter(|w| w.eq_ignore_ascii_case("DEFINE"))
+                        .and_then(|_| words.next())
+                        .map(|n| n.trim_end_matches('.').to_ascii_lowercase())
+                })
+                .collect();
+            (lines, macros)
+        })
+    }
+
+    fn calls_macro(&mut self, dir: &Path, path: &str, line: u32) -> bool {
+        let (lines, macros) = self.get(dir, path);
+        lines
+            .get(line.saturating_sub(1) as usize)
+            .is_some_and(|l| macros.contains(&first_word(l)))
+    }
+
+    fn block_calls_macro(&mut self, dir: &Path, path: &str, line: u32) -> bool {
+        let (lines, macros) = self.get(dir, path);
+        lines
+            .iter()
+            .skip(line as usize)
+            .map(|l| first_word(l))
+            .take_while(|w| !matches!(w.as_str(), "endmethod" | "endform" | "endfunction"))
+            .any(|w| macros.contains(&w))
+    }
+}
+
+/// The first word of a line in lower case, without `.`, `:` and `,`.
+fn first_word(line: &str) -> String {
+    line.trim_start()
+        .chars()
+        .take_while(|c| !c.is_whitespace() && !matches!(c, '.' | ':' | ','))
+        .collect::<String>()
+        .to_ascii_lowercase()
+}
+
+struct Difference<'f> {
+    side: Side,
+    finding: &'f Finding,
+}
+
+/// The findings only one tool reports, and per rule the number both report.
+fn differences<'f>(
+    a: &'f [Finding],
+    k: &'f [Finding],
+) -> (Vec<Difference<'f>>, HashMap<&'f str, usize>) {
+    let mut left: HashMap<Key, Vec<&Finding>> = HashMap::new();
+    for f in k {
+        left.entry(key(f)).or_default().push(f);
+    }
+    let mut out = Vec::new();
+    let mut same = HashMap::new();
+    for f in a {
+        match left.get_mut(&key(f)).and_then(Vec::pop) {
+            Some(_) => *same.entry(f.rule.as_str()).or_default() += 1,
+            None => out.push(Difference {
+                side: Side::Abaplint,
+                finding: f,
+            }),
+        }
+    }
+    for fs in left.into_values() {
+        out.extend(fs.into_iter().map(|f| Difference {
+            side: Side::Kirigami,
+            finding: f,
+        }));
+    }
+    out.sort_by(|x, y| {
+        (x.side, &x.finding.path, x.finding.line, &x.finding.rule).cmp(&(
+            y.side,
+            &y.finding.path,
+            y.finding.line,
+            &y.finding.rule,
+        ))
+    });
+    (out, same)
+}
+
+fn matches(
+    e: &Exception,
+    repo: &str,
+    d: &Difference<'_>,
+    parser_errors: &[String],
+    sources: &mut Sources,
+    dir: &Path,
+) -> bool {
+    let f = d.finding;
+    e.side == d.side
+        && e.rule.as_ref().is_none_or(|r| *r == f.rule)
+        && e.message
+            .as_ref()
+            .is_none_or(|m| f.message.contains(m.as_str()))
+        && e.repo.as_ref().is_none_or(|r| r == repo)
+        && e.path.as_ref().is_none_or(|p| glob(p, &f.path))
+        && e.line.is_none_or(|l| l == f.line)
+        && (!e.abaplint_parser_error || parser_errors.contains(&f.path))
+        && (!e.macro_call || sources.calls_macro(dir, &f.path, f.line))
+        && (!e.block_calls_macro || sources.block_calls_macro(dir, &f.path, f.line))
+}
+
+#[derive(Default)]
+struct Counts {
+    same: usize,
+    explained: usize,
+    open: usize,
+}
+
+pub fn run(path: Option<&str>) -> Result<(), String> {
+    let bin = abaplint()?;
+    let config = abaplint_config()?;
+    let imported = import(&config.to_string()).map_err(|e| e.to_string())?;
+    let exceptions: Exceptions = {
+        let p = root().join(EXCEPTIONS);
+        let text = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+        toml::from_str(&text).map_err(|e| format!("{}: {e}", p.display()))?
+    };
+    let mut used = vec![0usize; exceptions.exception.len()];
+    let mut per_rule: BTreeMap<String, Counts> = BTreeMap::new();
+    let mut open = Vec::new();
+    let (mut time_a, mut time_k) = (Duration::ZERO, Duration::ZERO);
+
+    for t in targets(path)? {
+        if !t.dir.is_dir() {
+            return Err(format!(
+                "{} is missing; run `cargo xtask corpus fetch`",
+                t.dir.display()
+            ));
+        }
+        let (a, ta) = run_abaplint(&bin, &t, &config)?;
+        let (k, tk) = run_kirigami(&t, &imported.toml)?;
+        time_a += ta;
+        time_k += tk;
+        let parser_errors: Vec<String> = a
+            .iter()
+            .filter(|f| f.rule == "parser_error" || f.rule == "structure")
+            .map(|f| f.path.clone())
+            .collect();
+        let mut sources = Sources::default();
+        let (diffs, same) = differences(&a, &k);
+        for f in a.iter().chain(&k) {
+            per_rule.entry(f.rule.clone()).or_default();
+        }
+        for (rule, n) in same {
+            per_rule.entry(rule.to_string()).or_default().same += n;
+        }
+        for d in &diffs {
+            let hit = exceptions
+                .exception
+                .iter()
+                .position(|e| matches(e, &t.name, d, &parser_errors, &mut sources, &t.dir));
+            let c = per_rule.entry(d.finding.rule.clone()).or_default();
+            match hit {
+                Some(i) => {
+                    used[i] += 1;
+                    c.explained += 1;
+                }
+                None => {
+                    c.open += 1;
+                    let who = match d.side {
+                        Side::Abaplint => "only abaplint",
+                        Side::Kirigami => "only kirigami",
+                    };
+                    open.push(format!(
+                        "{}/{}:{}: {who}: {} {}",
+                        t.name, d.finding.path, d.finding.line, d.finding.rule, d.finding.message
+                    ));
+                }
+            }
+        }
+        eprintln!(
+            "{:<30} abaplint {:>5} ({:>6.0} ms)  kirigami {:>5} ({:>5.0} ms)",
+            t.name,
+            a.len(),
+            ta.as_secs_f64() * 1e3,
+            k.len(),
+            tk.as_secs_f64() * 1e3
+        );
+    }
+
+    println!(
+        "{:<28} {:>6} {:>10} {:>6}",
+        "rule", "same", "explained", "open"
+    );
+    for (rule, c) in &per_rule {
+        println!("{rule:<28} {:>6} {:>10} {:>6}", c.same, c.explained, c.open);
+    }
+    println!(
+        "time: abaplint {:.1} s, kirigami {:.2} s (engine only)",
+        time_a.as_secs_f64(),
+        time_k.as_secs_f64()
+    );
+    for (e, n) in exceptions.exception.iter().zip(&used) {
+        println!("exception {:<32} {n:>5}", e.id);
+    }
+    for o in &open {
+        eprintln!("{o}");
+    }
+    let unused: Vec<&str> = exceptions
+        .exception
+        .iter()
+        .zip(&used)
+        .filter(|(_, n)| **n == 0)
+        .map(|(e, _)| e.id.as_str())
+        .collect();
+    if path.is_none() && !unused.is_empty() {
+        return Err(format!(
+            "exceptions that match nothing: {}",
+            unused.join(", ")
+        ));
+    }
+    if open.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "{} unexplained differences to abaplint",
+            open.len()
+        ))
+    }
+}

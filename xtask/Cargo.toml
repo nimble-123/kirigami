@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Developer tasks for kirigami: corpus"
+description = "Developer tasks for kirigami: corpus and parity"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,7 +11,9 @@ publish = false
 abap-syntax.workspace = true
 kirigami-engine.workspace = true
 kirigami-parser.workspace = true
+kirigami-rules.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 toml.workspace = true
 
 [lints]

@@ -6,7 +6,9 @@
 //! switches off every rule of that profile the file does not enable; with
 //! `applyUnspecifiedRules` it extends `all`. Severities default to `error`
 //! as in abaplint. Options are renamed from camelCase to snake_case and
-//! kept if the kirigami rule knows them. What cannot be carried over is
+//! kept if the kirigami rule knows them. abaplint replaces a rule's
+//! defaults with the object in the file, so a boolean option the object
+//! leaves out is off there and is written as `false`. What cannot be carried over is
 //! written as a comment into the file and returned as a warning.
 
 use crate::config::{Config, Profile};
@@ -208,6 +210,17 @@ fn severity(value: &Value) -> Option<&'static str> {
     }
 }
 
+/// abaplint's `global.skipGenerated…` switches and their keys in
+/// `[skip_generated]`.
+const SKIP_GENERATED: &[(&str, &str)] = &[
+    ("skipGeneratedGatewayClasses", "gateway_classes"),
+    ("skipGeneratedPersistentClasses", "persistent_classes"),
+    ("skipGeneratedFunctionGroups", "function_groups"),
+    ("skipGeneratedProxyClasses", "proxy_classes"),
+    ("skipGeneratedProxyInterfaces", "proxy_interfaces"),
+    ("skipGeneratedBOPFInterfaces", "bopf_interfaces"),
+];
+
 struct Writer {
     out: String,
     warnings: Vec<String>,
@@ -286,8 +299,14 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
 
     // global
     let mut exclude = Vec::new();
+    // abaplint skips generated objects only when asked to, kirigami by default
+    let mut skip: BTreeMap<&str, bool> = SKIP_GENERATED.iter().map(|(_, k)| (*k, false)).collect();
     if let Some(global) = global {
         for (key, v) in global {
+            if let Some((_, name)) = SKIP_GENERATED.iter().find(|(a, _)| a == key) {
+                skip.insert(name, v.as_bool().unwrap_or(false));
+                continue;
+            }
             match key.as_str() {
                 "exclude" => {
                     exclude.extend(v.as_array().into_iter().flatten().filter_map(Value::as_str))
@@ -303,6 +322,15 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
     if !exclude.is_empty() {
         let list: Vec<String> = exclude.iter().map(|e| quote(e)).collect();
         w.line(format!("exclude = [{}]", list.join(", ")));
+    }
+    if skip.values().any(|on| !on) {
+        w.line("");
+        w.line("[skip_generated]");
+        for (_, name) in SKIP_GENERATED {
+            if !skip[name] {
+                w.line(format!("{name} = false"));
+            }
+        }
     }
 
     // dependencies
@@ -449,6 +477,15 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
                                 w.line(format!("{name} = {tv}"));
                             }
                             accepted.insert(name, tv);
+                        }
+                    }
+                }
+                // `"rule": true` keeps the defaults; an object replaces them
+                if v.is_object() {
+                    for (name, default) in &defaults {
+                        let given = options.keys().any(|k| snake_case(k) == *name);
+                        if !given && *default == toml::Value::Boolean(true) {
+                            w.line(format!("{name} = false"));
                         }
                     }
                 }

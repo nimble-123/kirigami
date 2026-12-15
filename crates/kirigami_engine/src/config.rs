@@ -94,7 +94,42 @@ struct RawConfig {
     #[serde(default)]
     dependencies: BTreeMap<String, RawDependency>,
     #[serde(default)]
+    skip_generated: SkipGenerated,
+    #[serde(default)]
     rules: BTreeMap<String, toml::Table>,
+}
+
+/// Generated objects that are not checked (`[skip_generated]`), as
+/// abaplint's `global.skipGenerated…`. All are skipped by default; their
+/// files still feed the registry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SkipGenerated {
+    /// Gateway classes: `*_MPC` and `*_DPC` of the push model, SADL exposure.
+    pub gateway_classes: bool,
+    /// Persistent classes and their agents (class category 10 and 11).
+    pub persistent_classes: bool,
+    /// Function groups of maintenance views (the area of a `TOBJ`).
+    pub function_groups: bool,
+    /// Proxy classes (`CLSPROXY` in the metadata).
+    pub proxy_classes: bool,
+    /// Proxy interfaces (`CLSPROXY` in the metadata).
+    pub proxy_interfaces: bool,
+    /// BOPF constants interfaces (`INTERFACES /bobf/if_lib_constants`).
+    pub bopf_interfaces: bool,
+}
+
+impl Default for SkipGenerated {
+    fn default() -> SkipGenerated {
+        SkipGenerated {
+            gateway_classes: true,
+            persistent_classes: true,
+            function_groups: true,
+            proxy_classes: true,
+            proxy_interfaces: true,
+            bopf_interfaces: true,
+        }
+    }
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -171,6 +206,7 @@ pub struct Config {
     pub settings: Settings,
     pub exclude: Vec<String>,
     pub dependencies: Vec<Dependency>,
+    pub skip_generated: SkipGenerated,
     /// The enabled rules, sorted by ID.
     pub rules: Vec<ActiveRule>,
     exclude_matcher: Option<Gitignore>,
@@ -190,6 +226,7 @@ impl Config {
             settings: Settings::default(),
             exclude: Vec::new(),
             dependencies: Vec::new(),
+            skip_generated: SkipGenerated::default(),
             rules: Vec::new(),
             exclude_matcher: None,
         }
@@ -237,6 +274,7 @@ impl Config {
         config.settings.cloud = raw.cloud.unwrap_or(false);
         config.exclude_matcher = matcher(&raw.exclude, "exclude")?;
         config.exclude = raw.exclude;
+        config.skip_generated = raw.skip_generated;
         for (name, dep) in raw.dependencies {
             config.dependencies.push(match (dep.path, dep.git) {
                 (Some(path), None) => Dependency::Path {

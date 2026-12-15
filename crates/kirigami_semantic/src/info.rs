@@ -104,6 +104,15 @@ pub struct InterfaceDef {
     pub aliases: Vec<Alias>,
 }
 
+/// The trimmed text of the first `<tag>…</tag>` in a metadata file.
+fn xml_element<'t>(text: &'t str, tag: &str) -> Option<&'t str> {
+    let open = format!("<{tag}>");
+    let start = text.find(&open)? + open.len();
+    let end = start + text[start..].find("</")?;
+    let value = text[start..end].trim();
+    (!value.is_empty()).then_some(value)
+}
+
 /// What a file declares.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct FileInfo {
@@ -112,6 +121,13 @@ pub struct FileInfo {
     pub interfaces: Vec<InterfaceDef>,
     /// The metadata of a program says it is an include (`<SUBC>I</SUBC>`).
     pub program_include: bool,
+    /// The class category from the metadata (`<CATEGORY>10</CATEGORY>`).
+    pub class_category: Option<String>,
+    /// The metadata marks a proxy class or interface (`<CLSPROXY>X</CLSPROXY>`).
+    pub proxy: bool,
+    /// The function group of a maintenance view object (`TOBJ`, `<AREA>`),
+    /// in upper case.
+    pub maintenance_area: Option<String>,
 }
 
 impl FileInfo {
@@ -131,6 +147,9 @@ impl FileInfo {
     pub fn of_xml(text: &str) -> FileInfo {
         FileInfo {
             program_include: text.contains("<SUBC>I</SUBC>"),
+            class_category: xml_element(text, "CATEGORY").map(str::to_string),
+            proxy: xml_element(text, "CLSPROXY").is_some_and(|v| v.chars().count() == 1),
+            maintenance_area: xml_element(text, "AREA").map(str::to_ascii_uppercase),
             ..FileInfo::default()
         }
     }

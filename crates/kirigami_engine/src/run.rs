@@ -239,13 +239,17 @@ impl Workspace {
         }
         let registry = builder.build();
         let dispatch = Dispatch::new(&config.rules);
-        let wanted =
-            |p: &Parsed| !p.input.dependency && only.is_none_or(|o| o.contains(&p.input.path));
+        let skipped = crate::generated::skipped(&registry, config.skip_generated);
+        let wanted = |id: usize, p: &Parsed| {
+            !p.input.dependency
+                && only.is_none_or(|o| o.contains(&p.input.path))
+                && registry.object_of(id).is_none_or(|o| !skipped.contains(&o))
+        };
         let per_file: Vec<Checked> = self
             .entries
             .par_iter()
             .enumerate()
-            .filter(|(_, e)| wanted(&e.parsed))
+            .filter(|(id, e)| wanted(*id, &e.parsed))
             .map(|(id, e)| check_file(config, &dispatch, &registry, id, &e.parsed))
             .collect();
         assemble(config, per_file)

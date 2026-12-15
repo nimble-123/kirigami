@@ -62,6 +62,22 @@ jobs:
       - run: cargo run --release --locked -p xtask -- corpus lint
       - run: cargo run --release --locked -p xtask -- corpus fix
 
+  # Paritätstest gegen die gepinnte abaplint-Version (tools/parity) auf dem
+  # öffentlichen Korpus mit dem Profil clean; jede Abweichung muss in
+  # corpus/parity-exceptions.toml begründet sein (PRD G1, NFR-05).
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo xtask corpus fetch
+      - run: npm ci --no-audit --no-fund
+        working-directory: tools/parity
+      - run: cargo run --release --locked -p xtask -- parity
+
   # VS Code Extension: Typen, Bündel und ein VSIX mit dem Binary dieses
   # Commits; die Extension startet es mit --lsp (FR-35).
   vscode:
