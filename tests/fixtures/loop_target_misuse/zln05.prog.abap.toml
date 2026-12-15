@@ -1,0 +1,4 @@
+nested_loop = true
+into_field_symbol = false
+used_after_loop = false
+reassigned_in_loop = false

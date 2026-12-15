@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/loop_target_misuse/zlr02.prog.abap
+---
+17:3-17:21 loop_target_misuse UNASSIGN <ls_row> inside the LOOP that assigns it, the field symbol of a running loop must not be bound to anything else

@@ -261,7 +261,7 @@ fn items(body: &SyntaxNode) -> Vec<SyntaxNode> {
 
 /// Whether a token at `i` is a component name (after `-`, `->`, `=>`).
 fn is_component(tokens: &[SyntaxToken], i: usize) -> bool {
-    i > 0 && matches!(tokens[i - 1].text(), "-" | "->" | "=>")
+    i > 0 && matches!(tokens[i - 1].kind(), K::Dash | K::Selector)
 }
 
 struct Analysis<'a> {

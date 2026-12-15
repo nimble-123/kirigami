@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/loop_target_misuse/zla11.prog.abap
+---
+18:3-18:21 loop_target_misuse <ls_row> is used outside the check of sy-subrc, when the READ TABLE fails it is not assigned or points to an earlier row

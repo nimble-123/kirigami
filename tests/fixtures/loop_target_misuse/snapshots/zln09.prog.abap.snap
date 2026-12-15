@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/loop_target_misuse/zln09.prog.abap
+---
+14:3-14:38 loop_target_misuse Inner LOOP reuses <ls_inline>, the target of the enclosing LOOP, which is used after the inner ENDLOOP and then holds a row of the inner table
