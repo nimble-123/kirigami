@@ -19,7 +19,8 @@ static META: Meta = Meta {
                   `FUNCTION`s; inline declarations `DATA(...)` are not checked. One finding \
                   per routine, at the first definition after another statement. Routines \
                   with a macro definition are skipped. The fix moves the definition behind \
-                  the last definition at the top.",
+                  the last definition at the top, together with all later definitions of the
+                  routine.",
     bad_example: "FORM foo.\n  WRITE 'hello'.\n  DATA int TYPE i.\nENDFORM.",
     good_example: "FORM foo.\n  DATA int TYPE i.\n  WRITE 'hello'.\nENDFORM.",
     pragma: None,
@@ -168,29 +169,47 @@ struct Walk<'a> {
     text: &'a str,
     mode: Mode,
     move_to: u32,
+    /// The definitions after other statements, in order; the first is
+    /// reported.
+    moves: Vec<Move>,
 }
 
-struct Found {
-    span: Span,
-    fix: Option<Vec<TextEdit>>,
+enum Move {
+    Statement(Statement),
+    /// A `BEGIN OF … END OF`; `false` if it ends with a comma, then it is
+    /// not moved.
+    Structure(Vec<Statement>, bool),
+}
+
+impl Move {
+    fn first(&self) -> &Statement {
+        match self {
+            Move::Statement(s) => s,
+            Move::Structure(stmts, _) => &stmts[0],
+        }
+    }
+
+    fn movable(&self) -> bool {
+        !matches!(self, Move::Structure(_, false))
+    }
+
+    fn chain(&self) -> Option<SyntaxNode> {
+        self.first().chain().map(|c| c.syntax().clone())
+    }
 }
 
 impl Walk<'_> {
-    fn walk(&mut self, node: &SyntaxNode) -> Option<Found> {
+    /// Walks the items; `false` once a macro definition stops the walk.
+    fn walk(&mut self, node: &SyntaxNode) -> bool {
         for item in items(node) {
             match item {
                 Item::Structure(stmts) => {
-                    let (first, last) = (&stmts[0], &stmts[stmts.len() - 1]);
                     if self.mode == Mode::After {
-                        let fix = terminator(last)
-                            .filter(|t| t.kind() == K::Period)
-                            .map(|_| self.structure_fix(&stmts));
-                        return Some(Found {
-                            span: statement_span(first),
-                            fix,
-                        });
+                        let movable = terminator(&stmts[stmts.len() - 1]).is_some_and(|t| t.kind() == K::Period);
+                        self.moves.push(Move::Structure(stmts, movable));
+                    } else {
+                        self.move_to = end_of(&stmts[stmts.len() - 1]);
                     }
-                    self.move_to = end_of(last);
                 }
                 Item::Statement(stmt)
                     if DEFINITIONS.contains(&stmt.kind())
@@ -199,10 +218,7 @@ impl Walk<'_> {
                 {
                     if self.mode == Mode::After {
                         if !is_inline_data(&stmt) {
-                            return Some(Found {
-                                span: statement_span(&stmt),
-                                fix: Some(self.statement_fix(&stmt)),
-                            });
+                            self.moves.push(Move::Statement(stmt));
                         }
                     } else {
                         self.move_to = end_of(&stmt);
@@ -210,7 +226,7 @@ impl Walk<'_> {
                 }
                 Item::Macro => {
                     self.mode = Mode::Ignore;
-                    return None;
+                    return false;
                 }
                 Item::Statement(stmt)
                     if matches!(stmt.kind(), K::FormStmt | K::MethodStmt | K::FunctionStmt) => {}
@@ -220,13 +236,13 @@ impl Walk<'_> {
                     }
                 }
                 Item::Nested(n) => {
-                    if let Some(found) = self.walk(&n) {
-                        return Some(found);
+                    if !self.walk(&n) {
+                        return false;
                     }
                 }
             }
         }
-        None
+        true
     }
 
     fn indentation(&self, stmt: &Statement) -> String {
@@ -235,21 +251,74 @@ impl Walk<'_> {
         " ".repeat(self.text[line_start..start].chars().count())
     }
 
-    fn statement_fix(&self, stmt: &Statement) -> Vec<TextEdit> {
-        let insert = format!("\n{}{}.", self.indentation(stmt), concat_tokens(stmt));
-        let mut edits = vec![TextEdit::insert(self.move_to, insert)];
-        edits.push(delete_part(self.text, stmt));
-        edits
-    }
-
-    fn structure_fix(&self, stmts: &[Statement]) -> Vec<TextEdit> {
-        let lines: Vec<String> = stmts.iter().map(|s| format!("{}.", concat_tokens(s))).collect();
-        let first = statement_span(&stmts[0]).start;
-        let last = end_of(&stmts[stmts.len() - 1]);
-        vec![
-            TextEdit::insert(self.move_to, format!("\n{}", lines.join("\n"))),
-            crate::util::delete_statement(self.text, Span::new(first, last)),
-        ]
+    /// One fix that moves every later definition too, so that one `fix`
+    /// leaves no finding behind; `None` if the reported one cannot move.
+    fn fix(&self) -> Option<Vec<TextEdit>> {
+        if !self.moves.first()?.movable() {
+            return None;
+        }
+        // a chain is deleted whole if all its parts move, else only its
+        // first moving part moves now
+        let mut taken: Vec<&Move> = Vec::new();
+        let mut chains: Vec<SyntaxNode> = Vec::new();
+        for m in self.moves.iter().filter(|m| m.movable()) {
+            match m.chain() {
+                Some(chain) if chains.contains(&chain) => {}
+                Some(chain) => {
+                    chains.push(chain);
+                    taken.push(m);
+                }
+                None => taken.push(m),
+            }
+        }
+        let mut whole = Vec::new();
+        for chain in &chains {
+            let parts = chain.children().filter(|n| n.kind().is_statement()).count();
+            let moved: usize = self
+                .moves
+                .iter()
+                .filter(|m| m.movable() && m.chain().as_ref() == Some(chain))
+                .map(|m| match m {
+                    Move::Statement(_) => 1,
+                    Move::Structure(stmts, _) => stmts.len(),
+                })
+                .sum();
+            if moved == parts {
+                whole.push(chain.clone());
+            }
+        }
+        let mut insert = String::new();
+        let mut edits = Vec::new();
+        for m in self.moves.iter().filter(|m| m.movable()) {
+            let chain = m.chain();
+            let in_whole = chain.as_ref().is_some_and(|c| whole.contains(c));
+            if !in_whole && !taken.iter().any(|t| std::ptr::eq(*t, m)) {
+                continue;
+            }
+            match m {
+                Move::Statement(stmt) => {
+                    insert.push_str(&format!("\n{}{}.", self.indentation(stmt), concat_tokens(stmt)));
+                    if !in_whole {
+                        edits.push(delete_part(self.text, stmt));
+                    }
+                }
+                Move::Structure(stmts, _) => {
+                    for s in stmts {
+                        insert.push_str(&format!("\n{}.", concat_tokens(s)));
+                    }
+                    if !in_whole {
+                        let first = statement_span(&stmts[0]).start;
+                        let last = end_of(&stmts[stmts.len() - 1]);
+                        edits.push(crate::util::delete_statement(self.text, Span::new(first, last)));
+                    }
+                }
+            }
+        }
+        for chain in &whole {
+            edits.push(crate::util::delete_statement(self.text, node_span(chain)));
+        }
+        edits.push(TextEdit::insert(self.move_to, insert));
+        Some(edits)
     }
 }
 
@@ -302,16 +371,18 @@ impl Rule for DefinitionsTop {
                 text: cx.text(),
                 mode: Mode::Definition,
                 move_to: end_of(&first),
+                moves: Vec::new(),
             };
-            if let Some(found) = walk.walk(&routine) {
-                match found.fix {
-                    Some(edits) => cx.report_with_fix(
-                        found.span,
-                        "Reorder definitions to top of routine",
-                        Fix::safe("Move the definition to the top", edits),
-                    ),
-                    None => cx.report(found.span, "Reorder definitions to top of routine"),
-                }
+            walk.walk(&routine);
+            let Some(reported) = walk.moves.first() else { continue };
+            let span = statement_span(reported.first());
+            match walk.fix() {
+                Some(edits) => cx.report_with_fix(
+                    span,
+                    "Reorder definitions to top of routine",
+                    Fix::safe("Move the definitions to the top", edits),
+                ),
+                None => cx.report(span, "Reorder definitions to top of routine"),
             }
         }
     }

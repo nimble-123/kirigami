@@ -3,7 +3,7 @@ source: crates/kirigami_engine/tests/fixtures.rs
 input_file: tests/fixtures/definitions_top/zdt11.prog.abap
 ---
 5:7-5:39 definitions_top Reorder definitions to top of routine
-  fix (safe): Move the definition to the top
+  fix (safe): Move the definitions to the top
     -  CASE 2.
     -    WHEN '(export'.
     -      DATA lv_export_name TYPE string.

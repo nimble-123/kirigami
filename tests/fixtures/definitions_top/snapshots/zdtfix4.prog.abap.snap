@@ -3,7 +3,7 @@ source: crates/kirigami_engine/tests/fixtures.rs
 input_file: tests/fixtures/definitions_top/zdtfix4.prog.abap
 ---
 8:1-8:32 definitions_top Reorder definitions to top of routine
-  fix (safe): Move the definition to the top
+  fix (safe): Move the definitions to the top
     -  WRITE 'moo'.
     -DATA temp109 TYPE my_structure.
     +DATA temp109 TYPE my_structure.

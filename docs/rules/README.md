@@ -253,4 +253,4 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `check_text_elements` | Die Meldung nennt das Rahmenprogramm mit seinem abapGit-Dateinamen. | abaplint nennt den Pfad der Datei, der vom Arbeitsverzeichnis abhängt. |
 | `sicf_consistency` | Prüft alle Handler-Klassen eines Dienstes. | abaplint liest bei mehreren Handlern keine Namen. |
 | `forbidden_addition` | Ein unbekannter Anweisungsname oder eine leere Zusatzangabe treffen nichts. | abaplint bricht mit einem Konfigurationsfehler ab; kirigami meldet Konfigurationsfehler beim Laden, nicht je Regel. |
-| `definitions_top` | Der Fix für `BEGIN OF … END OF` schreibt jede Anweisung auf eine eigene Zeile und trennt nur an den Kommas der Kette. | abaplint ersetzt jedes Komma des Textes, auch in Literalen, und setzt Strukturen ohne Kette in eine Zeile. |
+| `definitions_top` | Der Fix verschiebt alle späteren Definitionen der Routine auf einmal, eine Kette ganz, und schreibt bei `BEGIN OF … END OF` jede Anweisung auf eine eigene Zeile. | abaplint verschiebt je Lauf eine Definition und ersetzt jedes Komma des Textes, auch in Literalen; so braucht `fix` keine weiteren Läufe. |
