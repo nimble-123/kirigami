@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_xsdbool/zbool2.prog.abap
+---
+4:4-4:9 prefer_xsdbool Prefer xsdbool over boolc
+  fix (safe): Use xsdbool
+    -m( boolc( 1 = 2 ) ).
+    +m( xsdbool( 1 = 2 ) ).
+7:5-7:10 prefer_xsdbool Prefer xsdbool over boolc
+  fix (safe): Use xsdbool
+    -x = boolc( 1 = 2 ) + 1.
+    +x = xsdbool( 1 = 2 ) + 1.

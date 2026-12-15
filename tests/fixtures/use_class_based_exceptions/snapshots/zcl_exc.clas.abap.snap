@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/use_class_based_exceptions/zcl_exc.clas.abap
+---
+3:16-3:26 use_class_based_exceptions Use class based exceptions
+4:41-4:51 use_class_based_exceptions Use class based exceptions

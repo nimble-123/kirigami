@@ -11,17 +11,20 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `bdef_check_syntax` | Syntax | error | ✓ |  |  |
 | `bdef_parser_error` | Syntax | error | ✓ |  |  |
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
+| `call_transaction_authority_check` | Styleguide | warning |  |  |  |
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
 | `check_include` | Syntax | error | ✓ |  |  |
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
 | `cloud_types` | Syntax | error | ✓ |  |  |
 | `commented_code` | Styleguide | warning |  | ✓ | ✓ |
 | `constructor_visibility_public` | Styleguide | warning |  | ✓ |  |
+| `contains_tab` | Styleguide | warning |  |  | ✓ |
 | `description_empty` | Sonstige | warning |  | ✓ |  |
 | `dynpro_checks` | Syntax | error | ✓ |  |  |
 | `empty_line_in_statement` | Styleguide | warning |  | ✓ | ✓ |
 | `empty_statement` | Sonstige | warning | ✓ | ✓ | ✓ |
 | `empty_structure` | Styleguide | warning |  | ✓ |  |
+| `exit_or_check` | Styleguide | warning |  |  | ✓ |
 | `exporting` | Styleguide | warning |  | ✓ | ✓ |
 | `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
 | `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
@@ -32,6 +35,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
 | `line_length` | Styleguide | warning | ✓ | ✓ |  |
+| `line_only_punc` | Styleguide | warning |  |  | ✓ |
 | `local_testclass_consistency` | Syntax | error | ✓ |  |  |
 | `main_file_contents` | Syntax | error | ✓ | ✓ |  |
 | `max_one_statement` | Styleguide | warning |  | ✓ | ✓ |
@@ -41,20 +45,26 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `mix_returning` | Syntax | warning |  | ✓ |  |
 | `msag_consistency` | Sonstige | error | ✓ | ✓ |  |
 | `nesting` | Styleguide | warning |  | ✓ |  |
+| `no_chained_assignment` | Styleguide | warning |  |  | ✓ |
 | `no_comments_between_methods` | Syntax | error | ✓ |  |  |
 | `no_mandt_in_database_operations` | Syntax | error |  |  |  |
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
 | `parser_bad_exceptions` | Syntax | error | ✓ |  |  |
 | `parser_error` | Syntax | error | ✓ | ✓ |  |
 | `parser_missing_space` | Syntax | error | ✓ |  |  |
+| `prefer_is_not` | Styleguide | warning |  |  | ✓ |
+| `prefer_xsdbool` | Styleguide | warning |  |  | ✓ |
 | `preferred_compare_operator` | Sonstige | warning |  | ✓ | ✓ |
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
 | `short_case` | Sonstige | warning |  | ✓ |  |
+| `space_before_dot` | Styleguide | warning |  |  | ✓ |
 | `sql_escape_host_variables` | Syntax | error |  |  | ✓ |
+| `start_at_tab` | Styleguide | warning |  |  |  |
 | `superclass_final` | Syntax | error | ✓ | ✓ |  |
 | `tabl_enhancement_category` | Sonstige | warning |  | ✓ |  |
 | `unreachable_code` | Sonstige | error | ✓ | ✓ |  |
+| `use_class_based_exceptions` | Styleguide | warning |  |  |  |
 | `use_new` | Styleguide | warning |  | ✓ | ✓ |
 | `when_others_last` | Sonstige | warning |  | ✓ |  |
 | `xml_bom` | Syntax | error |  |  |  |
@@ -86,5 +96,8 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `dynpro_checks` | Die Meldung zu einer Bildschirmdatei ohne Dynpro nennt den Pfad, wie kirigami ihn ausgibt. | abaplint nennt den absoluten Pfad, der vom Rechner abhängt. |
 | `bdef_check_syntax` | Eine Entität gilt als vorhanden, wenn eine Datendefinition des Laufs sie per Objektname, Entitätsname oder `@AbapCatalog.sqlViewName` definiert. | Wie abaplints DDIC-Suche, ohne Typanalyse. |
 | `xml_consistency` | Die Meldung „XML parser error“ beschreibt den Fehler mit eigenen Worten (bei falschem End-Tag wie abaplint); die Optionen `*_severity` gelten nur, wenn gesetzt, sonst der Schweregrad der Regel. „Interface matching XML name not found“ prüft die Interfaces der Hauptdatei ohne Syntaxfehler. | abaplint nutzt den Validator von fast-xml-parser und setzt die Schweregrade fest auf `error`; die Interface-Definition kennt abaplint erst nach seiner Syntaxprüfung. |
+| `contains_tab` | Der Fix ersetzt jeden Tabulator durch `spaces` Leerzeichen. | abaplints Quickfix ersetzt den ganzen Bereich vom ersten bis zum letzten Tabulator der Zeile, auch den Code dazwischen. |
+| `no_chained_assignment`, `exit_or_check` | Die Fixes rücken die neuen Zeilen wie die Anweisung ein. | abaplint beginnt die Folgezeilen in Spalte 1. |
+| `start_at_tab` | Der SQLScript-Rumpf einer AMDP-Methode wird nicht geprüft; Makrorümpfe schon, wie abaplint sie in Anweisungen zerlegt. | abaplint zerlegt auch AMDP-Rümpfe wie ABAP. |
 | `parser_702_chaining` | Nicht übernommen. | Die Regel prüft nur Release 7.02 und älter; kirigami unterstützt ab 7.50 (Non-Goal alte Releases). |
 | `indentation` | Der Fix jedes Befunds rückt die ganze Datei ein, auch Zeilen jenseits der höchstens `max_issues_per_file` gemeldeten. | Sonst bräuchte `kirigami fix` bei vielen falsch eingerückten Zeilen mehrere Läufe (QS-7); abaplints Quickfix korrigiert nur die eine Zeile. |

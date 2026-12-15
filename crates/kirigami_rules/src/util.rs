@@ -369,3 +369,70 @@ pub fn green_tokens(root: &SyntaxNode, mut f: impl FnMut(FlatToken<'_>)) {
     let green = root.green();
     walk(green, &mut offset, &mut f);
 }
+
+/// What [`opaque_tokens`] tells apart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpaqueKind {
+    /// `.` or `,` on its own.
+    Punctuation,
+    Comment,
+    Other,
+}
+
+/// The tokens of an opaque text (a macro body, an AMDP body) as abaplint's
+/// lexer splits ABAP: words separated by whitespace, string literals,
+/// comments, and `.` or `,` at the end of a word as tokens of their own.
+/// Offsets are relative to the text.
+pub fn opaque_tokens(text: &str) -> Vec<(usize, usize, OpaqueKind)> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    let mut line_start = true;
+    while i < bytes.len() {
+        let c = bytes[i];
+        if c == b'\n' {
+            line_start = true;
+            i += 1;
+            continue;
+        }
+        if c.is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        let at_line_start = line_start;
+        line_start = false;
+        if c == b'"' || (c == b'*' && at_line_start && (start == 0 || bytes[start - 1] == b'\n')) {
+            while i < bytes.len() && bytes[i] != b'\n' {
+                i += 1;
+            }
+            out.push((start, i - start, OpaqueKind::Comment));
+            continue;
+        }
+        // a word, with string literals inside
+        while i < bytes.len() && !bytes[i].is_ascii_whitespace() {
+            match bytes[i] {
+                q @ (b'\'' | b'`' | b'|') => {
+                    i += 1;
+                    while i < bytes.len() && bytes[i] != q && bytes[i] != b'\n' {
+                        i += 1;
+                    }
+                    i = (i + 1).min(bytes.len());
+                }
+                b'"' => break,
+                _ => i += 1,
+            }
+        }
+        let word = &text[start..i];
+        let last = word.as_bytes().last().copied();
+        if word.len() > 1 && matches!(last, Some(b'.' | b',')) {
+            out.push((start, word.len() - 1, OpaqueKind::Other));
+            out.push((i - 1, 1, OpaqueKind::Punctuation));
+        } else if matches!(word, "." | ",") {
+            out.push((start, 1, OpaqueKind::Punctuation));
+        } else {
+            out.push((start, word.len(), OpaqueKind::Other));
+        }
+    }
+    out
+}
