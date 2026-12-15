@@ -1,2 +1,20 @@
 # Performance-Baseline von `cargo xtask bench` je Betriebssystem
 # (NFR-01). Zeiten in ms; `--write-baseline` schreibt die Werte neu.
+
+[linux]
+corpus_ms = 666.0
+editor_max_ms = 12.0
+editor_median_ms = 3.2
+heap_bytes_per_line = 468.0
+lines_per_s = 776243.0
+parallel_speedup = 2.1
+speedup_vs_abaplint = 46.0
+
+[macos]
+corpus_ms = 955.0
+editor_max_ms = 22.9
+editor_median_ms = 3.6
+heap_bytes_per_line = 458.0
+lines_per_s = 541329.0
+parallel_speedup = 2.3
+speedup_vs_abaplint = 31.0
