@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_raise_exception_new/zraise.prog.abap
+---
+2:1-2:27 prefer_raise_exception_new Prefer RAISE EXCEPTION NEW to RAISE EXCEPTION TYPE
+  fix (safe): Use RAISE EXCEPTION NEW
+    -RAISE EXCEPTION TYPE cx_a.
+    +RAISE EXCEPTION NEW cx_a( ).
+3:1-3:49 prefer_raise_exception_new Prefer RAISE EXCEPTION NEW to RAISE EXCEPTION TYPE
+  fix (safe): Use RAISE EXCEPTION NEW
+    -RAISE EXCEPTION TYPE cx_a EXPORTING a = 1 b = 2.
+    +RAISE EXCEPTION NEW cx_a( a = 1 b = 2 ).
