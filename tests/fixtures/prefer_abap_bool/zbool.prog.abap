@@ -1,0 +1,8 @@
+REPORT zbool.
+DATA a TYPE xfeld.
+DATA: b TYPE flag, c TYPE abap_bool.
+TYPES ty TYPE boole_d.
+CONSTANTS d TYPE sap_bool VALUE 'X'.
+FIELD-SYMBOLS <e> TYPE flag.
+DATA t TYPE STANDARD TABLE OF flag WITH EMPTY KEY.
+DATA f TYPE c LENGTH 1.

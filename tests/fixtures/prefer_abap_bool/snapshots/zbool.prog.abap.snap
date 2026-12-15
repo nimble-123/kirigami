@@ -1,0 +1,28 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_abap_bool/zbool.prog.abap
+---
+2:13-2:18 prefer_abap_bool Use abap_bool instead of XFELD
+  fix (safe): Use abap_bool
+    -DATA a TYPE xfeld.
+    +DATA a TYPE abap_bool.
+3:14-3:18 prefer_abap_bool Use abap_bool instead of FLAG
+  fix (safe): Use abap_bool
+    -DATA: b TYPE flag, c TYPE abap_bool.
+    +DATA: b TYPE abap_bool, c TYPE abap_bool.
+4:15-4:22 prefer_abap_bool Use abap_bool instead of BOOLE_D
+  fix (safe): Use abap_bool
+    -TYPES ty TYPE boole_d.
+    +TYPES ty TYPE abap_bool.
+5:18-5:26 prefer_abap_bool Use abap_bool instead of SAP_BOOL
+  fix (safe): Use abap_bool
+    -CONSTANTS d TYPE sap_bool VALUE 'X'.
+    +CONSTANTS d TYPE abap_bool VALUE 'X'.
+6:24-6:28 prefer_abap_bool Use abap_bool instead of FLAG
+  fix (safe): Use abap_bool
+    -FIELD-SYMBOLS <e> TYPE flag.
+    +FIELD-SYMBOLS <e> TYPE abap_bool.
+7:31-7:35 prefer_abap_bool Use abap_bool instead of FLAG
+  fix (safe): Use abap_bool
+    -DATA t TYPE STANDARD TABLE OF flag WITH EMPTY KEY.
+    +DATA t TYPE STANDARD TABLE OF abap_bool WITH EMPTY KEY.

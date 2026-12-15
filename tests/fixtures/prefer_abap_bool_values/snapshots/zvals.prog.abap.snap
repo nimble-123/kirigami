@@ -1,0 +1,48 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/prefer_abap_bool_values/zvals.prog.abap
+---
+5:8-5:11 prefer_abap_bool_values Use abap_true instead of 'X'
+  fix (safe): Use abap_true
+    -flag = 'X'.
+    +flag = abap_true.
+6:8-6:11 prefer_abap_bool_values Use abap_false instead of ' '
+  fix (safe): Use abap_false
+    -flag = ' '.
+    +flag = abap_false.
+9:8-9:11 prefer_abap_bool_values Use abap_true instead of 'X'
+  fix (safe): Use abap_true
+    -<fs> = 'X'.
+    +<fs> = abap_true.
+10:38-10:41 prefer_abap_bool_values Use abap_true instead of 'X'
+  fix (safe): Use abap_true
+    -flag = COND #( WHEN other = 'A' THEN 'X' ELSE ' ' ).
+    +flag = COND #( WHEN other = 'A' THEN abap_true ELSE ' ' ).
+10:47-10:50 prefer_abap_bool_values Use abap_false instead of ' '
+  fix (safe): Use abap_false
+    -flag = COND #( WHEN other = 'A' THEN 'X' ELSE ' ' ).
+    +flag = COND #( WHEN other = 'A' THEN 'X' ELSE abap_false ).
+11:38-11:41 prefer_abap_bool_values Use abap_true instead of 'X'
+  fix (safe): Use abap_true
+    -flag = SWITCH #( other WHEN 'A' THEN 'X' WHEN 'B' THEN ' ' ELSE abap_false ).
+    +flag = SWITCH #( other WHEN 'A' THEN abap_true WHEN 'B' THEN ' ' ELSE abap_false ).
+11:56-11:59 prefer_abap_bool_values Use abap_false instead of ' '
+  fix (safe): Use abap_false
+    -flag = SWITCH #( other WHEN 'A' THEN 'X' WHEN 'B' THEN ' ' ELSE abap_false ).
+    +flag = SWITCH #( other WHEN 'A' THEN 'X' WHEN 'B' THEN abap_false ELSE abap_false ).
+12:25-12:28 prefer_abap_bool_values Use abap_true instead of 'X'
+  fix (safe): Use abap_true
+    -flag = xsdbool( other = 'X' ).
+    +flag = xsdbool( other = abap_true ).
+13:11-13:14 prefer_abap_bool_values Use abap_true instead of 'X'
+  fix (safe): Use abap_true
+    -IF flag = 'X'.
+    +IF flag = abap_true.
+14:8-14:11 prefer_abap_bool_values Use abap_false instead of ' '
+  fix (safe): Use abap_false
+    -ELSEIF ' ' = flag OR other = 'X'.
+    +ELSEIF abap_false = flag OR other = 'X'.
+16:36-16:39 prefer_abap_bool_values Use abap_true instead of 'X'
+  fix (safe): Use abap_true
+    -IF flag = abap_true AND NOT flag = 'X'.
+    +IF flag = abap_true AND NOT flag = abap_true.
