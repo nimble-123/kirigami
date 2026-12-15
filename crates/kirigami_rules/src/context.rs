@@ -30,6 +30,9 @@ pub struct File<'a> {
     pub source: Source<'a>,
     /// The bytes started with a UTF-8 byte order mark.
     pub bom: bool,
+    /// The first line (from 0) that ended with a carriage return in the
+    /// input.
+    pub cr_line: Option<u32>,
 }
 
 /// A text change: replace `span` with `replacement`.

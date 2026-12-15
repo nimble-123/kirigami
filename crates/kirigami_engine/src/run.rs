@@ -471,6 +471,7 @@ fn check_file(
         lines: &lines,
         source,
         bom: p.text.has_bom(),
+        cr_line: p.text.cr_line(),
     };
     let rules = &config.rules;
     let mut runner = Runner {

@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/align_pseudo_comments/zr_pseudo.prog.abap
+---
+4:15-4:26 align_pseudo_comments Align pseudo comment to column 61
+  fix (safe): Align the pseudo comment
+    -lv_a = 'abc'. "#EC NOTEXT
+    +lv_a = 'abc'.                                               "#EC NOTEXT
+6:54-6:69 align_pseudo_comments Align pseudo comment to column 57
+  fix (safe): Align the pseudo comment
+    -lv_a = 'abcdef'.                                     "#EC CI_NOORDER
+    +lv_a = 'abcdef'.                                        "#EC CI_NOORDER

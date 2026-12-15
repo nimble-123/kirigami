@@ -65,7 +65,12 @@ const OBSOLETE: &str = "REPORT zr.\r\nDATA a TYPE i.\r\nDATA b TYPE i.\r\nMOVE a
 #[test]
 fn diagnostics_quickfixes_and_fix_all() {
     let dir = tempfile::tempdir().unwrap();
-    std::fs::write(dir.path().join("kirigami.toml"), "extends = \"all\"\n").unwrap();
+    // the CRLF line breaks of the text would add a finding of line_break_style
+    std::fs::write(
+        dir.path().join("kirigami.toml"),
+        "extends = \"all\"\n[rules.line_break_style]\nenabled = false\n",
+    )
+    .unwrap();
     let file = dir.path().join("zr.prog.abap");
     std::fs::write(&file, OBSOLETE).unwrap();
     let root = path_to_uri(dir.path()).unwrap();

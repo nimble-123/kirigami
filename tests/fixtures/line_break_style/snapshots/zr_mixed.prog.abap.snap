@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/line_break_style/zr_mixed.prog.abap
+---
+2:1-2:11 line_break_style Line contains carriage return

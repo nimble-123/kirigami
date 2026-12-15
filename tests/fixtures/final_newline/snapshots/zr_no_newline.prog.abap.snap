@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/final_newline/zr_no_newline.prog.abap
+---
+2:11-2:11 final_newline Add newline at end of file
+  fix (safe): Add a newline

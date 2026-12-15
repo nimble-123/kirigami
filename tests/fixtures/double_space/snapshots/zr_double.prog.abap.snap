@@ -1,0 +1,28 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/double_space/zr_double.prog.abap
+---
+3:6-3:7 double_space Remove double space
+  fix (safe): Remove the double space
+    -DATA  lv_a TYPE i.
+    +DATA lv_a TYPE i.
+5:15-5:16 double_space Remove double space
+  fix (safe): Remove the double space
+    -lv_a = lines(  VALUE string_table( ) ).
+    +lv_a = lines( VALUE string_table( ) ).
+6:18-6:19 double_space Remove double space
+  fix (safe): Remove the double space
+    -lv_b = abs( lv_a  ).
+    +lv_b = abs( lv_a ).
+7:8-7:9 double_space Remove double space
+  fix (safe): Remove the double space
+    -lv_b =  1.
+    +lv_b = 1.
+9:7-9:8 double_space Remove double space
+  fix (safe): Remove the double space
+    -ENDIF  .
+    +ENDIF .
+10:8-10:9 double_space Remove double space
+  fix (safe): Remove the double space
+    -WRITE:  lv_a.
+    +WRITE: lv_a.

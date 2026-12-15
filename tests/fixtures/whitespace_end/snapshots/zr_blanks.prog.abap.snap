@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/whitespace_end/zr_blanks.prog.abap
+---
+1:18-1:20 whitespace_end Remove whitespace at end of line
+  fix (safe): Remove the whitespace
+    -REPORT zr_blanks.  
+    +REPORT zr_blanks.
+4:10-4:13 whitespace_end Remove whitespace at end of line
+  fix (safe): Remove the whitespace
+    -* comment   
+    +* comment
