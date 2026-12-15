@@ -15,7 +15,7 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 [![License: MIT](https://img.shields.io/badge/license-MIT-9A4F00)](#license)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024-1A1B26?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![ABAP and CDS](https://img.shields.io/badge/ABAP%20%2B%20CDS-SAP__BASIS%207.50%20to%208.16-1A1B26)](#supported-files)
-[![Rules: 116](https://img.shields.io/badge/rules-116-9A4F00)](docs/rules/README.md)
+[![Rules: 122](https://img.shields.io/badge/rules-122-9A4F00)](docs/rules/README.md)
 [![Homebrew](https://img.shields.io/badge/brew-nimble--123%2Ftap-9A4F00?logo=homebrew&logoColor=white)](#install)
 [![crates.io](https://img.shields.io/crates/v/abap-kirigami?color=9A4F00&logo=rust&logoColor=white&label=crates.io)](https://crates.io/crates/abap-kirigami)
 [![Open VSX](https://img.shields.io/open-vsx/v/nimble-123/kirigami?color=9A4F00&label=Open%20VSX)](https://open-vsx.org/extension/nimble-123/kirigami)
@@ -119,7 +119,7 @@ severity = "warning"
 
 ## Rules
 
-116 rules, each in its own file, among them every rule of the abaplint-clean-code profile "clean" that current abaplint still has. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
+122 rules, each in its own file, among them every rule of the abaplint-clean-code profile "clean" that current abaplint still has. The full list with profiles and differences from abaplint is in [docs/rules/README.md](docs/rules/README.md), and the catalog of all abaplint rules, kirigami's model, in [docs/rules/abaplint-catalog.md](docs/rules/abaplint-catalog.md).
 
 | Group | Rules |
 | --- | --- |
@@ -127,6 +127,9 @@ severity = "warning"
 | Styleguide | `abapdoc`, `align_parameters` (fix), `avoid_use` (fix), `call_transaction_authority_check`, `change_if_to_case`, `check_comments`, `commented_code` (fix), `constant_classes`, `constructor_visibility_public`, `contains_tab` (fix), `else_after_all_returns` (fix), `empty_line_in_statement` (fix), `empty_structure`, `exit_or_check` (fix), `expand_macros`, `exporting` (fix), `functional_writing` (fix), `if_in_if` (fix), `keep_single_parameter_on_one_line` (fix), `keyword_case` (fix), `line_break_multiple_parameters` (fix), `line_length`, `line_only_punc` (fix), `max_one_statement` (fix), `method_length`, `nesting`, `no_chained_assignment` (fix), `no_inline_in_optional_branches`, `no_prefixes`, `no_public_attributes`, `obsolete_statement` (fix), `omit_receiving` (fix), `prefer_abap_bool` (fix), `prefer_abap_bool_values` (fix), `prefer_corresponding`, `prefer_insert_into_table` (fix), `prefer_is_not` (fix), `prefer_pragmas`, `prefer_raise_exception_new` (fix), `prefer_returning_to_exporting`, `prefer_string_template` (fix), `prefer_xsdbool` (fix), `prefix_is_current_class` (fix), `reduce_procedural_code`, `space_before_dot` (fix), `start_at_tab`, `unnecessary_loop_guard` (fix), `use_bool_expression` (fix), `use_class_based_exceptions`, `use_line_exists`, `use_new` (fix) |
 | Naming | `cds_association_name`, `cds_naming`, `class_attribute_names`, `function_module_parameter_names`, `local_class_naming`, `local_variable_names`, `macro_naming`, `method_parameter_names`, `names_no_dash`, `object_naming`, `selection_screen_naming`, `types_naming` |
 | Whitespace | `align_pseudo_comments` (fix), `align_type_expressions` (fix), `colon_missing_space` (fix), `double_space` (fix), `final_newline` (fix), `in_statement_indentation` (fix), `indentation` (fix), `line_break_style`, `max_one_method_parameter_per_line` (fix), `newline_between_methods` (fix), `sequential_blank` (fix), `space_before_colon` (fix), `whitespace_end` (fix), `xml_indentation` (fix) |
+| Performance | `db_operation_in_loop`, `index_completely_contained` |
+| Security | `dangerous_statement`, `forbidden_kernel_write` |
+| Upport | `cds_legacy_view`, `strict_sql` (fix) |
 | Other | `ambiguous_statement`, `description_empty`, `empty_statement` (fix), `form_tables_obsolete`, `msag_consistency`, `preferred_compare_operator` (fix), `rfc_error_handling`, `short_case`, `tabl_enhancement_category`, `unreachable_code`, `when_others_last` |
 
 ## Integrations

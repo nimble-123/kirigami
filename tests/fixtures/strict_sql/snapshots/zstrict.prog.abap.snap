@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/strict_sql/zstrict.prog.abap
+---
+3:1-3:7 strict_sql INTO/APPENDING must be last in strict SQL
+  fix (safe): Move to the end
+    -SELECT * FROM t100 INTO TABLE @lt_tab WHERE msgnr = '001'.
+    +SELECT * FROM t100 WHERE msgnr = '001' INTO TABLE @lt_tab.
+4:1-4:7 strict_sql INTO/APPENDING must be last in strict SQL
+  fix (safe): Move to the end
+    -SELECT * FROM t100 INTO TABLE @lt_tab BYPASSING BUFFER WHERE msgnr = '001'.
+    +SELECT * FROM t100 BYPASSING BUFFER WHERE msgnr = '001' INTO TABLE @lt_tab.

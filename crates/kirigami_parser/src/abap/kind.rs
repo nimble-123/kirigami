@@ -454,6 +454,10 @@ kinds! {
         FieldsStmt,
         AssignmentStmt,
         CallStmt,
+        GenerateDynproStmt,
+        DeleteDynproStmt,
+        ExportDynproStmt,
+        ImportDynproStmt,
     }
 }
 
