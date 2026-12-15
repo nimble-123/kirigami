@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/catch_and_raise/zcatch.prog.abap
+---
+4:3-4:41 catch_and_raise Caught exception is immediately re-raised, CATCH block has no effect
+10:3-10:31 catch_and_raise Caught exception is immediately re-raised, CATCH block has no effect

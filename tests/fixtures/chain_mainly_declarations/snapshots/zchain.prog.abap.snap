@@ -1,0 +1,23 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/chain_mainly_declarations/zchain.prog.abap
+---
+5:3-5:7 chain_mainly_declarations Chain mainly declarations
+  fix (safe): Unchain
+    -  CALL METHOD: bar, baz.
+    +  CALL METHOD bar.
+    +  CALL METHOD baz.
+6:1-6:5 chain_mainly_declarations Chain mainly declarations
+  fix (safe): Unchain
+    -CALL METHOD:
+    -  foo,
+    -  "comment
+    -  qux.
+    +CALL METHOD foo.
+    +  "comment
+    +CALL METHOD qux.
+11:1-11:8 chain_mainly_declarations Chain mainly declarations
+  fix (safe): Unchain
+    -PERFORM: one, two.
+    +PERFORM one.
+    +PERFORM two.

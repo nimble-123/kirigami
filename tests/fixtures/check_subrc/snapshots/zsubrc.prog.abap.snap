@@ -1,0 +1,37 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/check_subrc/zsubrc.prog.abap
+---
+5:1-5:36 check_subrc Check sy-subrc
+  fix (unsafe): Add ##SUBRC_OK
+    -SELECT SINGLE * FROM t100 INTO @ls.
+    +SELECT SINGLE * FROM t100 INTO @ls ##SUBRC_OK.
+12:1-12:31 check_subrc Check sy-subrc
+  fix (unsafe): Add ##SUBRC_OK
+    -READ TABLE lt INDEX 1 INTO ls.
+    +READ TABLE lt INDEX 1 INTO ls ##SUBRC_OK.
+17:1-17:23 check_subrc Check sy-subrc
+  fix (unsafe): Add ##SUBRC_OK
+    -ASSIGN ('LS') TO <fs>.
+    +ASSIGN ('LS') TO <fs> ##SUBRC_OK.
+18:1-18:50 check_subrc Check sy-subrc
+  fix (unsafe): Add ##SUBRC_OK
+    -ASSIGN COMPONENT 'MSGNR' OF STRUCTURE ls TO <fs>.
+    +ASSIGN COMPONENT 'MSGNR' OF STRUCTURE ls TO <fs> ##SUBRC_OK.
+24:1-24:52 check_subrc Check sy-subrc
+  fix (unsafe): Add ##SUBRC_OK
+    -INSERT t100 FROM TABLE lt ACCEPTING DUPLICATE KEYS.
+    +INSERT t100 FROM TABLE lt ACCEPTING DUPLICATE KEYS ##SUBRC_OK.
+25:1-25:21 check_subrc Check sy-subrc
+  fix (unsafe): Add ##SUBRC_OK
+    -MODIFY t100 FROM ls.
+    +MODIFY t100 FROM ls ##SUBRC_OK.
+27:1-27:19 check_subrc Check sy-subrc
+  fix (unsafe): Add ##SUBRC_OK
+    -FIND 'a' IN 'abc'.
+    +FIND 'a' IN 'abc' ##SUBRC_OK.
+29:1-29:41 check_subrc Check sy-subrc
+  fix (unsafe): Add ##SUBRC_OK
+    -CALL FUNCTION 'X' EXCEPTIONS OTHERS = 1.
+    +CALL FUNCTION 'X' EXCEPTIONS OTHERS = 1 ##SUBRC_OK.
+34:1-34:56 check_subrc Check sy-subrc

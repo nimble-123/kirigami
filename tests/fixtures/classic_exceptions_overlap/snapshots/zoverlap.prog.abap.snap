@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/classic_exceptions_overlap/zoverlap.prog.abap
+---
+6:5-6:26 classic_exceptions_overlap Exception overlap, 1
+14:40-14:41 classic_exceptions_overlap Exception overlap, 2
+15:23-15:24 classic_exceptions_overlap Exception overlap, 4
