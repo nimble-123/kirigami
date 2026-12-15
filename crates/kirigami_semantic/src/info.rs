@@ -302,6 +302,8 @@ pub struct FunctionModule {
     pub name: String,
     /// The parameters: importing, changing, exporting, then tables.
     pub parameters: Vec<(String, FmDirection)>,
+    /// `GLOBAL_FLAG`: the obsolete global parameters.
+    pub global_parameters: bool,
 }
 
 /// The direction of a function module parameter.
@@ -342,6 +344,8 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
                     .trim()
                     .to_string(),
                 parameters,
+                global_parameters: xml_element(item, "GLOBAL_FLAG")
+                    .is_some_and(|f| f.trim() == "X"),
             }
         })
         .collect()

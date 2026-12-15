@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/definitions_in_module/zmodule.prog.abap
+---
+4:3-4:37 definitions_in_module Definitions inside MODULE are global, move them outside the module
+4:3-5:18 definitions_in_module Definitions inside MODULE are global, move them outside the module
+6:3-6:19 definitions_in_module Definitions inside MODULE are global, move them outside the module
+7:3-7:30 definitions_in_module Definitions inside MODULE are global, move them outside the module
+9:3-9:17 definitions_in_module Definitions inside MODULE are global, move them outside the module
