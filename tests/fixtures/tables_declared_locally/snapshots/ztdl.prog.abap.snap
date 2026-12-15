@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/tables_declared_locally/ztdl.prog.abap
+---
+4:3-4:15 tables_declared_locally Declare TABLES globaly
+9:5-9:17 tables_declared_locally Declare TABLES globaly

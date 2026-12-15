@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/try_without_catch/ztwc.prog.abap
+---
+3:3-3:6 try_without_catch A TRY block must have a corresponding CATCH or CLEANUP block.
+21:5-21:8 try_without_catch A TRY block must have a corresponding CATCH or CLEANUP block.
