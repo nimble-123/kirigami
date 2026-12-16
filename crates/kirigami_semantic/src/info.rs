@@ -248,6 +248,120 @@ pub struct IncludeRef {
     pub if_found: bool,
 }
 
+/// The kind of a data definition.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum CdsKind {
+    /// `define view entity … as select`
+    ViewEntity,
+    /// `define view … as select` (DDIC-based)
+    View,
+    /// `define [root] view entity … as projection on`
+    Projection,
+    /// Abstract and custom entities, table functions, hierarchies, …
+    #[default]
+    Other,
+}
+
+/// What a data definition defines, for the checks of other data
+/// definitions.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct CdsInfo {
+    pub kind: CdsKind,
+    /// `define root …`
+    pub root: bool,
+    /// `define writable …`
+    pub writable: bool,
+    /// The fields of the result, in upper case: the alias, else the last
+    /// name of a path (the first for `redirected to`), the name of a
+    /// virtual element; without associations.
+    pub fields: Vec<String>,
+    /// Associations among the elements, in upper case.
+    pub exposed_associations: Vec<String>,
+    /// The declared parameters, as written.
+    pub parameters: Vec<String>,
+    /// The targets of compositions and associations `to parent`, in upper
+    /// case.
+    pub bo_targets: Vec<String>,
+    /// The definition has a composition or an association `to parent`.
+    pub bo_part: bool,
+}
+
+fn cds_words(node: &kirigami_parser::cds::SyntaxNode) -> impl Iterator<Item = String> + use<> {
+    node.children_with_tokens()
+        .filter_map(kirigami_parser::NodeOrToken::into_token)
+        .filter(|t| !t.kind().is_trivia())
+        .map(|t| t.text().to_ascii_uppercase())
+}
+
+impl CdsInfo {
+    pub fn of(def: &kirigami_parser::cds::ast::Definition) -> CdsInfo {
+        use kirigami_parser::cds::ast::AstNode as _;
+        use kirigami_parser::cds::SyntaxKind as C;
+        let node = def.syntax();
+        let projection = node.children().any(|n| n.kind() == C::ProjectionSource);
+        let kind = match def.kind() {
+            C::ViewEntityDef | C::ViewDef if projection => CdsKind::Projection,
+            C::ViewEntityDef => CdsKind::ViewEntity,
+            C::ViewDef => CdsKind::View,
+            _ => CdsKind::Other,
+        };
+        let head: Vec<String> = cds_words(node).take_while(|w| w != "AS" && w != "{").collect();
+        let mut info = CdsInfo {
+            kind,
+            root: def.is_root(),
+            writable: head.iter().any(|w| w == "WRITABLE"),
+            ..CdsInfo::default()
+        };
+        let associations: Vec<String> = def
+            .associations()
+            .filter_map(|a| a.name())
+            .map(|n| n.to_ascii_uppercase())
+            .collect();
+        for a in def.associations() {
+            let words: Vec<String> = cds_words(a.syntax()).collect();
+            let parent = words.iter().any(|w| w == "PARENT");
+            if a.is_composition() || parent {
+                info.bo_part = true;
+                if let Some(t) = a.target() {
+                    info.bo_targets.push(t.to_ascii_uppercase());
+                }
+            }
+        }
+        for e in def.elements() {
+            let redirected = e.syntax().children().any(|n| n.kind() == C::RedirectedTo);
+            let name = e.alias().or_else(|| {
+                let expr = e.syntax().children().find(|n| n.kind() == C::PathExpr)?;
+                let names: Vec<String> = expr
+                    .children_with_tokens()
+                    .filter_map(kirigami_parser::NodeOrToken::into_token)
+                    .filter(|t| matches!(t.kind(), C::Ident | C::DollarIdent))
+                    .map(|t| t.text().to_string())
+                    .collect();
+                if redirected { names.first().cloned() } else { names.last().cloned() }
+            });
+            let Some(name) = name else { continue };
+            let upper = name.to_ascii_uppercase();
+            if associations.contains(&upper) {
+                info.exposed_associations.push(upper);
+            } else {
+                info.fields.push(upper);
+            }
+        }
+        if let Some(list) = node.children().find(|n| n.kind() == C::ParamList) {
+            for p in list.children().filter(|n| n.kind() == C::Param) {
+                if let Some(t) = p
+                    .children_with_tokens()
+                    .filter_map(kirigami_parser::NodeOrToken::into_token)
+                    .find(|t| t.kind() == C::Ident)
+                {
+                    info.parameters.push(t.text().to_string());
+                }
+            }
+        }
+        info
+    }
+}
+
 /// What a file declares.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct FileInfo {
@@ -317,6 +431,8 @@ pub struct FileInfo {
     pub cds_entity: Option<String>,
     /// `@AbapCatalog.sqlViewName` of a data definition, in upper case.
     pub cds_sql_view: Option<String>,
+    /// What a data definition without parser errors defines.
+    pub cds: Option<CdsInfo>,
     /// The table metadata sets `<CLIDEP>X</CLIDEP>`.
     pub table_client_dependent: bool,
     /// The metadata of a class sets `<WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>`.
@@ -701,6 +817,7 @@ impl FileInfo {
                     .to_ascii_uppercase()
             }),
             cds_sql_view: sql_view,
+            cds: Some(CdsInfo::of(&def)),
             ..FileInfo::default()
         }
     }

@@ -157,7 +157,13 @@ fn entry(input: Input) -> Entry {
             FileInfo::default()
         }
         (None, Tree::Xml) => FileInfo::of_xml(parsed.text.text()),
-        (None, Tree::Cds(parse, cds::Dialect::Ddls)) => FileInfo::of_cds(&parse.source_file()),
+        (None, Tree::Cds(parse, cds::Dialect::Ddls)) => {
+            let mut info = FileInfo::of_cds(&parse.source_file());
+            if !parse.errors().is_empty() {
+                info.cds = None;
+            }
+            info
+        }
         _ => FileInfo::default(),
     };
     Entry { parsed, info }
