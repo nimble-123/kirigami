@@ -3,3 +3,4 @@ source: crates/kirigami_engine/tests/fixtures.rs
 input_file: tests/fixtures/method_length/zr_forms.prog.abap
 ---
 2:1-2:12 method_length Empty FORM
+7:1-7:12 method_length Reduce FORM length to max 5 statements, currently 7

@@ -99,6 +99,26 @@ struct Parsed {
     text: SourceText,
     error: Option<DecodeError>,
     tree: Tree,
+    /// The source with its macro calls expanded, if it has any; the rules
+    /// and the registry see this one (see [`abap::macros`]).
+    expanded: Option<Expanded>,
+}
+
+struct Expanded {
+    expansion: abap::macros::Expansion,
+    text: SourceText,
+    parse: abap::Parse,
+}
+
+impl Parsed {
+    /// The text and ABAP tree the rules check.
+    fn checked(&self) -> (&SourceText, Option<&abap::Parse>) {
+        match (&self.expanded, &self.tree) {
+            (Some(e), _) => (&e.text, Some(&e.parse)),
+            (None, Tree::Abap(p)) => (&self.text, Some(p)),
+            (None, _) => (&self.text, None),
+        }
+    }
 }
 
 fn parse(input: Input) -> Parsed {
@@ -114,12 +134,27 @@ fn parse(input: Input) -> Parsed {
         Language::Cds(d) => Tree::Cds(cds::parse(&text, d), d),
         Language::Xml | Language::Json => Tree::Xml,
     };
+    let expanded = match (&tree, language) {
+        (Tree::Abap(parse), Language::Abap) if error.is_none() => {
+            abap::macros::expand(text.text(), parse).map(|expansion| {
+                let text = SourceText::from_normalized(expansion.text().to_string());
+                let parse = abap::parse(&text);
+                Expanded {
+                    expansion,
+                    text,
+                    parse,
+                }
+            })
+        }
+        _ => None,
+    };
     Parsed {
         input,
         name,
         text,
         error,
         tree,
+        expanded,
     }
 }
 
@@ -144,10 +179,13 @@ struct Entry {
 fn entry(input: Input) -> Entry {
     let parsed = parse(input);
     let info = match (&parsed.error, &parsed.tree) {
-        (None, Tree::Abap(parse)) => FileInfo {
-            syntax_errors: !parse.errors().is_empty(),
-            ..FileInfo::of_abap(&parse.source_file())
-        },
+        (None, Tree::Abap(_)) => {
+            let parse = parsed.checked().1.expect("ABAP is parsed");
+            FileInfo {
+                syntax_errors: !parse.errors().is_empty(),
+                ..FileInfo::of_abap(&parse.source_file())
+            }
+        }
         (None, Tree::Xml)
             if parsed
                 .name
@@ -284,13 +322,22 @@ impl Workspace {
                 && only.is_none_or(|o| o.contains(&p.input.path))
                 && registry.object_of(id).is_none_or(|o| !skipped.contains(&o))
         };
-        let per_file: Vec<Checked> = self
+        let mut per_file: Vec<Checked> = self
             .entries
             .par_iter()
             .enumerate()
             .filter(|(id, e)| wanted(*id, &e.parsed))
             .map(|(id, e)| check_file(config, &dispatch, registry, &skipped, id, &e.parsed))
             .collect();
+        for checked in &mut per_file {
+            checked.foreign = std::mem::take(&mut checked.foreign)
+                .into_iter()
+                .filter_map(|(target, f)| match &self.entries[target].parsed.expanded {
+                    Some(e) => from_expansion(f, &e.expansion).map(|f| (target, f)),
+                    None => Some((target, f)),
+                })
+                .collect();
+        }
         assemble(config, per_file)
     }
 }
@@ -462,85 +509,60 @@ fn check_file(
     id: usize,
     p: &Parsed,
 ) -> Checked {
-    let text = p.text.text();
-    let lines = LineIndex::new(text);
-    let source = match (&p.error, &p.tree) {
-        (Some(e), _) => Source::Unreadable(e),
-        (None, Tree::Abap(parse)) => Source::Abap(parse),
-        (None, Tree::Cds(parse, d)) => Source::Cds(parse, *d),
-        (None, Tree::Xml) => Source::Xml,
-    };
-    let file = File {
-        id,
-        path: &p.input.path,
-        name: p.name.as_ref(),
-        text,
-        lines: &lines,
-        source,
-        bom: p.text.has_bom(),
-        cr_line: p.text.cr_line(),
-    };
     let rules = &config.rules;
-    let mut runner = Runner {
-        rules,
-        skip: rules.iter().map(|r| r.excludes(&p.input.rel)).collect(),
-        failed: Vec::new(),
-        cx: {
-            let mut cx = Context::new(file, registry, &config.settings);
-            cx.skipped = Some(skipped);
-            cx
-        },
+    let excluded: Vec<bool> = rules.iter().map(|r| r.excludes(&p.input.rel)).collect();
+    let (mut findings, mut failed) = match &p.expanded {
+        None => run_rules(config, dispatch, registry, skipped, id, p, false, &excluded),
+        Some(e) => {
+            // rules of the layout see the source, the others its expansion
+            let layout: Vec<bool> = rules.iter().map(|r| r.entry.meta.checks_layout()).collect();
+            let skip = |want: bool| -> Vec<bool> {
+                excluded
+                    .iter()
+                    .zip(&layout)
+                    .map(|(x, l)| *x || *l != want)
+                    .collect()
+            };
+            let (mut findings, mut failed) = run_rules(
+                config,
+                dispatch,
+                registry,
+                skipped,
+                id,
+                p,
+                false,
+                &skip(true),
+            );
+            let (more, more_failed) = run_rules(
+                config,
+                dispatch,
+                registry,
+                skipped,
+                id,
+                p,
+                true,
+                &skip(false),
+            );
+            findings.extend(more.into_iter().filter_map(|f| match f.file {
+                Some(_) => Some(f),
+                None => from_expansion(f, &e.expansion),
+            }));
+            failed.extend(more_failed);
+            (findings, failed)
+        }
     };
-
-    for &i in &dispatch.files {
-        runner.run(i, |r, cx| r.check_file(cx));
-    }
-    match source {
-        // abaplint checks the ABAP of classes, interfaces, programs, function
-        // groups and type pools; other objects (Web Dynpro, …) are left out
-        Source::Abap(_) if !is_abap_object(p.name.as_ref()) => {}
-        Source::Abap(parse) => {
-            let root = parse.source_file();
-            for &i in &dispatch.abap {
-                runner.run(i, |r, cx| r.check_abap(&root, cx));
-            }
-            if dispatch.walks() {
-                for node in parse.syntax().descendants() {
-                    let kind = node.kind();
-                    for &i in &dispatch.nodes[kind as usize] {
-                        runner.run(i, |r, cx| r.check_node(&node, cx));
-                    }
-                    if kind.is_statement()
-                        && !dispatch.statements.is_empty()
-                        && let Some(stmt) = Statement::cast(node.clone())
-                    {
-                        for &i in &dispatch.statements {
-                            runner.run(i, |r, cx| r.check_statement(&stmt, cx));
-                        }
-                    }
-                }
-            }
-        }
-        Source::Cds(parse, _) => {
-            let root = parse.source_file();
-            for &i in &dispatch.cds {
-                runner.run(i, |r, cx| r.check_cds(&root, cx));
-            }
-        }
-        Source::Xml | Source::Unreadable(_) => {}
-    }
-
-    let failed = std::mem::take(&mut runner.failed);
-    let (foreign, mut findings): (Vec<Finding>, Vec<Finding>) = runner
-        .cx
-        .into_findings()
+    failed.sort();
+    let (foreign, local): (Vec<Finding>, Vec<Finding>) = std::mem::take(&mut findings)
         .into_iter()
         .partition(|f| f.file.is_some());
+    findings = local;
     let foreign = foreign
         .into_iter()
         .filter_map(|f| f.file.map(|target| (target, f)))
         .collect();
-    if let Source::Abap(parse) = source {
+    let text = p.text.text();
+    let lines = LineIndex::new(text);
+    if let (None, Tree::Abap(parse)) = (&p.error, &p.tree) {
         findings.retain(|f| {
             let meta = rules
                 .iter()
@@ -590,4 +612,120 @@ fn check_file(
         diagnostics,
         foreign,
     }
+}
+
+/// Runs the rules not in `skip` on a file, on its source or (with
+/// `expanded`) on its source with the macro calls expanded; the findings
+/// and the rules that failed.
+#[allow(clippy::too_many_arguments)]
+fn run_rules(
+    config: &Config,
+    dispatch: &Dispatch,
+    registry: &Registry,
+    skipped: &std::collections::HashSet<kirigami_semantic::ObjectId>,
+    id: usize,
+    p: &Parsed,
+    expanded: bool,
+    skip: &[bool],
+) -> (Vec<Finding>, Vec<(usize, String)>) {
+    let (text, parse) = match (&p.expanded, expanded) {
+        (Some(e), true) => (&e.text, Some(&e.parse)),
+        _ => (
+            &p.text,
+            match &p.tree {
+                Tree::Abap(parse) => Some(parse),
+                _ => None,
+            },
+        ),
+    };
+    let text = text.text();
+    let lines = LineIndex::new(text);
+    let source = match (&p.error, &p.tree, parse) {
+        (Some(e), _, _) => Source::Unreadable(e),
+        (None, Tree::Abap(_), Some(parse)) => Source::Abap(parse),
+        (None, Tree::Cds(parse, d), _) => Source::Cds(parse, *d),
+        (None, _, _) => Source::Xml,
+    };
+    let file = File {
+        id,
+        path: &p.input.path,
+        name: p.name.as_ref(),
+        text,
+        lines: &lines,
+        source,
+        bom: p.text.has_bom(),
+        cr_line: p.text.cr_line(),
+    };
+    let rules = &config.rules;
+    let mut runner = Runner {
+        rules,
+        skip: skip.to_vec(),
+        failed: Vec::new(),
+        cx: {
+            let mut cx = Context::new(file, registry, &config.settings);
+            cx.skipped = Some(skipped);
+            cx
+        },
+    };
+
+    for &i in &dispatch.files {
+        runner.run(i, |r, cx| r.check_file(cx));
+    }
+    match source {
+        // abaplint checks the ABAP of classes, interfaces, programs, function
+        // groups and type pools; other objects (Web Dynpro, …) are left out
+        Source::Abap(_) if !is_abap_object(p.name.as_ref()) => {}
+        Source::Abap(parse) => {
+            let root = parse.source_file();
+            for &i in &dispatch.abap {
+                runner.run(i, |r, cx| r.check_abap(&root, cx));
+            }
+            if dispatch.walks() {
+                for node in parse.syntax().descendants() {
+                    let kind = node.kind();
+                    for &i in &dispatch.nodes[kind as usize] {
+                        runner.run(i, |r, cx| r.check_node(&node, cx));
+                    }
+                    if kind.is_statement()
+                        && !dispatch.statements.is_empty()
+                        && let Some(stmt) = Statement::cast(node.clone())
+                    {
+                        for &i in &dispatch.statements {
+                            runner.run(i, |r, cx| r.check_statement(&stmt, cx));
+                        }
+                    }
+                }
+            }
+        }
+        Source::Cds(parse, _) => {
+            let root = parse.source_file();
+            for &i in &dispatch.cds {
+                runner.run(i, |r, cx| r.check_cds(&root, cx));
+            }
+        }
+        Source::Xml | Source::Unreadable(_) => {}
+    }
+    let failed = std::mem::take(&mut runner.failed);
+    (runner.cx.into_findings(), failed)
+}
+
+/// Maps a finding in the expanded text of a file back to its source. A
+/// finding in the expansion of a macro call is reported at the call, as
+/// abaplint does, without a fix; a fix that changes an expansion is
+/// dropped.
+fn from_expansion(mut f: Finding, e: &abap::macros::Expansion) -> Option<Finding> {
+    let (span, in_macro) = e.map_span(f.span);
+    if in_macro {
+        f.fix = None;
+    } else if let Some(fix) = &mut f.fix {
+        if fix.edits.iter().any(|t| e.touches(t.span)) {
+            f.fix = None;
+        } else {
+            for t in &mut fix.edits {
+                t.span = e.map_span(t.span).0;
+            }
+        }
+    }
+    f.span = span;
+    Some(f)
 }

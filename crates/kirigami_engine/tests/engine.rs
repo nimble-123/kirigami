@@ -331,3 +331,44 @@ fn a_workspace_update_changes_what_other_files_see() {
     w.remove("zif_a.intf.abap");
     assert!(w.check(&config, Some(&only)).diagnostics.is_empty());
 }
+
+#[test]
+fn findings_in_macro_expansions_are_reported_at_the_call() {
+    let config = Config::from_toml(
+        "[rules.preferred_compare_operator]\n[rules.line_length]\nlength = 30\n",
+        ".",
+    )
+    .unwrap();
+    let src = "REPORT zr.\nDEFINE check.\n  IF &1 EQ 1.\n  ENDIF.\nEND-OF-DEFINITION.\nDATA x TYPE i.\ncheck x.\nIF x EQ 2.\nENDIF.\n";
+    let report = check(&config, vec![input("zr.prog.abap", src)]);
+    let found: Vec<(&str, u32, &str)> = report
+        .diagnostics
+        .iter()
+        .map(|d| (d.rule, d.start.line, &src[d.span.range()]))
+        .collect();
+    // the body is checked at the call, the comparison after it where it is;
+    // the expansion's lines are no lines of the source
+    assert_eq!(
+        found,
+        vec![
+            ("preferred_compare_operator", 7, "check x"),
+            ("preferred_compare_operator", 8, "EQ"),
+        ]
+    );
+    let call = report
+        .diagnostics
+        .iter()
+        .find(|d| d.start.line == 7)
+        .unwrap();
+    assert!(call.fix.is_none());
+    let after = report
+        .diagnostics
+        .iter()
+        .find(|d| d.start.line == 8)
+        .unwrap();
+    let fix = after
+        .fix
+        .as_ref()
+        .expect("the fix outside the expansion stays");
+    assert_eq!(&src[fix.edits[0].span.range()], "EQ");
+}

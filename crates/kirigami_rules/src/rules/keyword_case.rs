@@ -11,7 +11,7 @@ static META: Meta = Meta {
     id: "keyword_case",
     title: "Keyword case",
     group: Group::Styleguide,
-    tags: &[Tag::Styleguide, Tag::SingleFile, Tag::Quickfix],
+    tags: &[Tag::Styleguide, Tag::SingleFile, Tag::Quickfix, Tag::Layout],
     severity: Severity::Warning,
     description: "Reports statements with keywords not in the configured case (`style`, upper \
                   by default) or identifiers not in lower case; one finding per statement, the \

@@ -12,7 +12,7 @@ static META: Meta = Meta {
     id: "line_only_punc",
     title: "Line containing only punctuation",
     group: Group::Styleguide,
-    tags: &[Tag::Styleguide, Tag::Quickfix, Tag::SingleFile],
+    tags: &[Tag::Styleguide, Tag::Quickfix, Tag::SingleFile, Tag::Layout],
     severity: Severity::Warning,
     description: "Reports lines that contain only `.` or `).`, optionally followed by a \
                   comment. The fix moves them to the end of the line before, unless that line \

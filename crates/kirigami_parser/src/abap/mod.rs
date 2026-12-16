@@ -21,6 +21,7 @@ mod blocks;
 mod expr;
 mod grammar;
 mod kind;
+pub mod macros;
 mod matcher;
 mod sql;
 
