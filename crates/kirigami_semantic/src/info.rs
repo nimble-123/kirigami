@@ -311,6 +311,74 @@ pub struct FileInfo {
     pub macro_calls: Vec<String>,
     /// What an ABAP source declares and which names it mentions where.
     pub symbols: crate::symbols::Symbols,
+    /// The dictionary objects that the dictionary object of this metadata
+    /// refers to by name (domain, data elements, included tables, row
+    /// type, view tables), in upper case, as `DOMA NAME` or `* NAME`.
+    pub ddic_refs: Vec<String>,
+}
+
+/// The prefix of the [`FileInfo::mention_keys`] of dictionary references.
+pub const DDIC_PREFIX: &str = "%D ";
+
+impl FileInfo {
+    /// The names the registry indexes for this file: the members and types
+    /// an ABAP source mentions and, with [`DDIC_PREFIX`], the dictionary
+    /// objects metadata refers to.
+    pub fn mention_keys(&self) -> Vec<String> {
+        let mut out: Vec<String> = self.symbols.member_names().into_iter().map(str::to_string).collect();
+        out.extend(self.ddic_refs.iter().map(|r| format!("{DDIC_PREFIX}{r}")));
+        out
+    }
+}
+
+/// The dictionary objects a dictionary object's metadata refers to:
+/// `DOMA NAME` for the domain of a data element, `* NAME` for the other
+/// references, which name no domain.
+fn ddic_refs(text: &str) -> Vec<String> {
+    let mut out = std::collections::BTreeSet::new();
+    let mut add = |kind: &str, v: Option<&str>| {
+        if let Some(v) = v {
+            let v = crate::xml::unescape(v).trim().to_ascii_uppercase();
+            if !v.is_empty() {
+                out.insert(format!("{kind} {v}"));
+            }
+        }
+    };
+    for b in crate::xml::blocks(text, "DD04V") {
+        match xml_element(b, "REFKIND") {
+            Some("D") => add("DOMA", xml_element(b, "DOMNAME")),
+            Some("R") => add("*", xml_element(b, "DOMNAME")),
+            _ => {}
+        }
+    }
+    for (block, fields) in [
+        ("DD03P", &["ROLLNAME", "PRECFIELD", "CHECKTABLE"][..]),
+        ("DD40V", &["ROWTYPE"][..]),
+        ("DD26V", &["TABNAME"][..]),
+        ("DD27P", &["TABNAME", "ROLLNAME"][..]),
+        ("DD26E", &["TABNAME"][..]),
+    ] {
+        for b in crate::xml::blocks(text, block) {
+            for f in fields {
+                add("*", xml_element(b, f));
+            }
+        }
+    }
+    // the parameter types of function modules
+    for block in ["RSIMP", "RSEXP", "RSCHA", "RSTBL"] {
+        for b in crate::xml::blocks(text, block) {
+            for f in ["TYP", "DBFIELD", "DBSTRUCT"] {
+                add("*", xml_element(b, f).map(|v| v.split('-').next().unwrap_or(v)));
+            }
+        }
+    }
+    // the table of a maintenance and transport object
+    for b in crate::xml::blocks(text, "OBJH") {
+        if xml_element(b, "OBJECTTYPE") == Some("S") {
+            add("*", xml_element(b, "OBJECTNAME"));
+        }
+    }
+    out.into_iter().collect()
 }
 
 /// A macro definition (`DEFINE`).
@@ -426,6 +494,7 @@ impl FileInfo {
     /// What object metadata (`*.xml`) says.
     pub fn of_xml(text: &str) -> FileInfo {
         FileInfo {
+            ddic_refs: ddic_refs(text),
             program_include: text.contains("<SUBC>I</SUBC>"),
             module_pool: text.contains("<SUBC>M</SUBC>"),
             metadata: true,

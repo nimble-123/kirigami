@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zud_lonely.doma.xml 1:1-1:1 unused_ddic DOMA ZUD_LONELY not statically referenced
+zud_unused.dtel.xml 1:1-1:1 unused_ddic DTEL ZUD_UNUSED not statically referenced

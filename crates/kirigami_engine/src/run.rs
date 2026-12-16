@@ -283,7 +283,7 @@ impl Workspace {
             .par_iter()
             .enumerate()
             .filter(|(id, e)| wanted(*id, &e.parsed))
-            .map(|(id, e)| check_file(config, &dispatch, registry, id, &e.parsed))
+            .map(|(id, e)| check_file(config, &dispatch, registry, &skipped, id, &e.parsed))
             .collect();
         assemble(config, per_file)
     }
@@ -452,6 +452,7 @@ fn check_file(
     config: &Config,
     dispatch: &Dispatch,
     registry: &Registry,
+    skipped: &std::collections::HashSet<kirigami_semantic::ObjectId>,
     id: usize,
     p: &Parsed,
 ) -> Checked {
@@ -478,7 +479,11 @@ fn check_file(
         rules,
         skip: rules.iter().map(|r| r.excludes(&p.input.rel)).collect(),
         failed: Vec::new(),
-        cx: Context::new(file, registry, &config.settings),
+        cx: {
+            let mut cx = Context::new(file, registry, &config.settings);
+            cx.skipped = Some(skipped);
+            cx
+        },
     };
 
     for &i in &dispatch.files {

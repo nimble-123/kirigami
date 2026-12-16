@@ -100,6 +100,8 @@ pub struct Context<'a> {
     pub file: File<'a>,
     pub registry: &'a Registry,
     pub settings: &'a Settings,
+    /// The generated objects the run does not check (`[skip_generated]`).
+    pub skipped: Option<&'a std::collections::HashSet<kirigami_semantic::ObjectId>>,
     rule: &'static str,
     findings: Vec<Finding>,
 }
@@ -110,9 +112,15 @@ impl<'a> Context<'a> {
             file,
             registry,
             settings,
+            skipped: None,
             rule: "",
             findings: Vec::new(),
         }
+    }
+
+    /// Whether the run skips the object as generated.
+    pub fn is_skipped(&self, object: kirigami_semantic::ObjectId) -> bool {
+        self.skipped.is_some_and(|s| s.contains(&object))
     }
 
     /// Sets the rule whose findings follow; called by the engine.
