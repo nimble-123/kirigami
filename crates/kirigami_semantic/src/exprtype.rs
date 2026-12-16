@@ -438,8 +438,14 @@ impl<'t, 'r> FileTyper<'t, 'r> {
                     first = 3;
                 }
                 if first == 3 && !is_args(elements.get(3)) {
-                    return Type::void(&name);
-                }
+                    // `intf~attr` of the own class
+                    let (intf, attr) = name.split_once('~').unwrap_or_default();
+                    ty = match self.typer.member(intf, attr, false) {
+                        Some((_, d)) => self.typer.decl_type(d),
+                        None => return Type::void(&name),
+                    };
+                    i = 3;
+                } else
                 if is_args(elements.get(first)) {
                     // a function or method of the own class
                     i = first + 1;
@@ -514,7 +520,16 @@ impl<'t, 'r> FileTyper<'t, 'r> {
                     let Some(m) = elements.get(i + 1).and_then(ident) else {
                         return Type::void("member");
                     };
-                    let m = upper(&m);
+                    let mut m = upper(&m);
+                    // `ref->intf~member`
+                    let mut skip = 0;
+                    if sel(elements.get(i + 2)).as_deref() == Some("~")
+                        && let Some(n) = elements.get(i + 3).and_then(ident)
+                    {
+                        m = format!("{m}~{}", upper(&n));
+                        skip = 2;
+                    }
+                    i += skip;
                     match &ty {
                         Type::ObjectRef(c) => {
                             let c = c.to_string();

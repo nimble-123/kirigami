@@ -439,7 +439,7 @@ impl<'r> Typer<'r> {
     }
 
     /// The parameters of a method of a class or interface, also inherited
-    /// or of an interface (`ZIF~M`); aliases are not followed.
+    /// or of an interface (`ZIF~M`), also through aliases.
     pub fn method_parameters(&self, class: &str, method: &str) -> Option<Vec<(FileId, &'r Decl)>> {
         let method = method.to_ascii_uppercase();
         if let Some((intf, rest)) = method.split_once('~') {
@@ -455,8 +455,34 @@ impl<'r> Typer<'r> {
             if !found.is_empty() || self.defines_method(&c, &method) {
                 return Some(found);
             }
+            if let Some(component) = self.alias(&c, &method) {
+                return self.method_parameters(&c.name, &component);
+            }
         }
         None
+    }
+
+    /// `ALIASES name FOR intf~component` of a class or interface: the
+    /// component in upper case.
+    fn alias(&self, class: &ClassInfo, name: &str) -> Option<String> {
+        class.files.iter().find_map(|f| {
+            let info = self.registry.info(*f);
+            let classes = info
+                .classes
+                .iter()
+                .filter(|c| c.name.name.eq_ignore_ascii_case(&class.name))
+                .flat_map(|c| c.aliases.iter());
+            let interfaces = info
+                .interfaces
+                .iter()
+                .filter(|i| i.name.name.eq_ignore_ascii_case(&class.name))
+                .flat_map(|i| i.aliases.iter());
+            classes
+                .chain(interfaces)
+                .find(|a| a.name.eq_ignore_ascii_case(name))
+                .map(|a| a.component.to_ascii_uppercase())
+                .filter(|c| c.contains('~'))
+        })
     }
 
     fn defines_method(&self, class: &ClassInfo, method: &str) -> bool {

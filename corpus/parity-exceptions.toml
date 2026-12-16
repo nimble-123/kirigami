@@ -480,3 +480,21 @@ rule = "constant_condition"
 abaplint_syntax_error = true
 reason = "abaplint prüft constant_condition nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77
+
+[[exception]]
+id = "single-use-expression-temp-abaplint-syntax-error"
+side = "kirigami"
+rule = "single_use_expression_temp"
+abaplint_syntax_error = true
+reason = "abaplint prüft single_use_expression_temp nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "single-use-expression-temp-integer-literal"
+side = "abaplint"
+rule = "single_use_expression_temp"
+repo = "open-abap"
+path = "src/unit/atdf/cl_abap_testdouble.clas.testclasses.abap"
+line = 236
+reason = "Der Syntaxbaum von kirigami führt eine Ganzzahl als einzelnes Token, nicht als Ausdruck; die Datenflussanalyse sieht `v = 5.` daher nicht als einfache Zuweisung."
+issue = 77

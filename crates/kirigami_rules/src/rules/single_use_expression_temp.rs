@@ -233,11 +233,12 @@ impl Checker<'_, '_, '_> {
             .block
             .ancestors()
             .find(|n| n.kind() == K::ClassImplementationBlock)?
-            .descendants()
-            .find(|n| n.kind() == K::Name)?
+            .children()
+            .find(|n| n.kind() == K::ClassImplementationStmt)?
+            .children_with_tokens()
+            .filter_map(NodeOrToken::into_token)
+            .find(|t| t.kind() == K::Ident)?
             .text()
-            .to_string()
-            .trim()
             .to_ascii_uppercase();
         Some((class, name))
     }
@@ -944,8 +945,15 @@ impl Checker<'_, '_, '_> {
                 if previous.is_some_and(|p| matches!(p.text(), "-" | "->" | "=>" | "~")) {
                     return false;
                 }
-                if crate::flow::next_significant(t).is_some_and(|n| n.text() == "(" || n.text() == "=>") {
+                if crate::flow::next_significant(t).is_some_and(|n| matches!(n.text(), "(" | "=>")) {
                     return false;
+                }
+                // `intf~meth( )` is a call, `intf~attr` an attribute
+                if let Some(n) = crate::flow::next_significant(t)
+                    && n.text() == "~"
+                {
+                    let after = crate::flow::next_significant(&n).and_then(|m| crate::flow::next_significant(&m));
+                    return after.is_none_or(|a| a.text() != "(");
                 }
                 true
             }
@@ -1094,25 +1102,6 @@ impl Checker<'_, '_, '_> {
     fn chainable(source: &SyntaxNode) -> bool {
         source.kind() == K::PathExpr
             || (source.kind() == K::ConstructorExpr && matches!(first_word(source).as_str(), "NEW" | "CAST"))
-    }
-
-    fn debug(&self, v: &Variable<'_>, temp: &Temp, read: &Occurrence, placement: Placement) {
-        let node = &self.p.statements[read.statement].node;
-        eprintln!(
-            "DBG kind={:?} next={:?}/{} simple={} type_matches={} indep={} exprtype={:?} decl={:?} data={} nwi={} ef={} ae={}",
-            self.kind(&temp.source),
-            self.p.next_executed(temp.write),
-            read.statement,
-            self.p.statements[read.statement].simple,
-            self.type_matches(v, temp, node, placement),
-            self.target_independent(&temp.source),
-            self.expression_type(&temp.source),
-            self.ft.decl_type(v.decl),
-            self.data_source(&temp.source).is_some(),
-            self.not_written_in(&temp.source, read.statement),
-            self.evaluated_first(node, &read.token),
-            self.always_evaluated(node, &read.token),
-        );
     }
 
     fn valid(&self, v: &Variable<'_>, temp: &Temp, read: &Occurrence, placement: Placement) -> bool {
@@ -1327,14 +1316,9 @@ impl Rule for SingleUseExpressionTemp {
                 for v in &p.locals {
                     let temp = if v.inline { checker.inline_temp(v) } else { None }.or_else(|| checker.declared_temp(v));
                     let Some(read) = v.reads().next() else { continue };
-                    let dbg = std::env::var("SUET").is_ok_and(|n| n.eq_ignore_ascii_case(&v.decl.name));
-                    if dbg { eprintln!("DBG temp={} occ={:?}", temp.is_some(), v.occurrences.iter().map(|o| (o.statement, o.kind)).collect::<Vec<_>>()); }
                     let Some(temp) = temp else { continue };
                     let node = &p.statements[read.statement].node;
-                    let placement = checker.placement(node, &read.token);
-                    if dbg { eprintln!("DBG placement={placement:?}"); }
-                    let Some(placement) = placement else { continue };
-                    if dbg { checker.debug(v, &temp, read, placement); }
+                    let Some(placement) = checker.placement(node, &read.token) else { continue };
                     if !checker.valid(v, &temp, read, placement) {
                         continue;
                     }
