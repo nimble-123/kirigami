@@ -13,6 +13,7 @@ import {
 import { resolveBinary, type ServerBinary } from "./binary";
 import {
   type Counts,
+  describeCounts,
   HOVER_COMMANDS,
   profileOf,
   type ServerState,
@@ -175,6 +176,37 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
   }
 }
 
+/** The answer of the server's `kirigami/lintWorkspace` request. */
+interface LintResult {
+  files: number;
+  errors: number;
+  warnings: number;
+  infos: number;
+}
+
+/**
+ * Checks every file of the workspace, not only the open ones, and shows the
+ * findings in the Problems panel. Only on demand: the command palette or
+ * the status bar hover.
+ */
+async function lintWorkspace(): Promise<LintResult | undefined> {
+  const running = client;
+  if (!running?.isRunning()) {
+    void vscode.window.showWarningMessage("kirigami: the language server is not running.");
+    return undefined;
+  }
+  const result = await vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Window, title: "kirigami: linting workspace" },
+    () => running.sendRequest<LintResult>("kirigami/lintWorkspace"),
+  );
+  await vscode.commands.executeCommand("workbench.actions.view.problems");
+  const findings = describeCounts(result);
+  void vscode.window.showInformationMessage(
+    `kirigami: ${result.files} ${result.files === 1 ? "file" : "files"} checked, ${findings}.`,
+  );
+  return result;
+}
+
 async function stop(): Promise<void> {
   const running = client;
   client = undefined;
@@ -191,7 +223,8 @@ async function stop(): Promise<void> {
 export async function activate(context: vscode.ExtensionContext): Promise<KirigamiApi> {
   item = vscode.window.createStatusBarItem("kirigami.status", vscode.StatusBarAlignment.Right, 100);
   item.name = "kirigami";
-  item.command = "kirigami.showOutput";
+  // the findings, not the server log: the log stays one hover link away
+  item.command = "kirigami.showProblems";
   item.show();
   context.subscriptions.push(
     item,
@@ -200,6 +233,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<Kiriga
       await start(context);
     }),
     vscode.commands.registerCommand("kirigami.showOutput", () => output?.show()),
+    vscode.commands.registerCommand("kirigami.showProblems", () =>
+      vscode.commands.executeCommand("workbench.actions.view.problems"),
+    ),
+    vscode.commands.registerCommand("kirigami.lintWorkspace", () => lintWorkspace()),
     vscode.commands.registerCommand("kirigami.openConfig", async () => {
       const file = configFile();
       if (file) {

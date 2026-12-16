@@ -21,15 +21,15 @@ test("text follows the server state", () => {
   assert.equal(statusText(info({ state: "starting" })), "$(sync~spin) kirigami");
   assert.equal(statusText(info({ state: "failed" })), "$(error) kirigami");
   assert.equal(statusText(info({ state: "stopped" })), "$(circle-slash) kirigami");
-  assert.equal(statusText(info()), "$(check-all) kirigami");
+  assert.equal(statusText(info()), "$(kirigami-logo) kirigami");
 });
 
 test("text counts the active file's findings by their worst severity", () => {
   const file = (counts: typeof none) => info({ file: { name: "z.prog.abap", counts } });
-  assert.equal(statusText(file(none)), "$(check) kirigami");
-  assert.equal(statusText(file({ errors: 0, warnings: 0, infos: 2 })), "$(info) kirigami 2");
-  assert.equal(statusText(file({ errors: 0, warnings: 3, infos: 1 })), "$(warning) kirigami 4");
-  assert.equal(statusText(file({ errors: 1, warnings: 3, infos: 0 })), "$(error) kirigami 4");
+  assert.equal(statusText(file(none)), "$(kirigami-logo) kirigami");
+  assert.equal(statusText(file({ errors: 0, warnings: 0, infos: 2 })), "$(kirigami-logo) kirigami $(info) 2");
+  assert.equal(statusText(file({ errors: 0, warnings: 3, infos: 1 })), "$(kirigami-logo) kirigami $(warning) 4");
+  assert.equal(statusText(file({ errors: 1, warnings: 3, infos: 0 })), "$(kirigami-logo) kirigami $(error) 4");
 });
 
 test("counts read as words", () => {
@@ -54,6 +54,8 @@ test("the hover shows version, file, workspace, configuration and binary", () =>
   assert.match(hover, /`\/ext\/bin\/kirigami` \(shipped with the extension\)/);
   assert.match(hover, /\(command:kirigami\.restartServer\)/);
   assert.match(hover, /\(command:kirigami\.showOutput\)/);
+  assert.match(hover, /\[Show problems\]\(command:kirigami\.showProblems\)/);
+  assert.match(hover, /Lint workspace\]\(command:kirigami\.lintWorkspace\)/);
 });
 
 test("the hover of a failed server shows why and no version", () => {

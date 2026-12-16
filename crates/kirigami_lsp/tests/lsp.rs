@@ -143,3 +143,79 @@ fn diagnostics_quickfixes_and_fix_all() {
     c.notify("exit", Value::Null);
     thread.join().unwrap().unwrap();
 }
+
+#[test]
+fn lint_workspace_publishes_every_file() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("kirigami.toml"),
+        "extends = \"all\"\nexclude = [\"skip/\"]\n[rules.line_break_style]\nenabled = false\n\
+         [rules.implicit_start_of_selection]\nenabled = false\n",
+    )
+    .unwrap();
+    std::fs::create_dir(dir.path().join("skip")).unwrap();
+    let obsolete = dir.path().join("zr.prog.abap");
+    let clean = dir.path().join("zc.prog.abap");
+    let skipped = dir.path().join("skip").join("zs.prog.abap");
+    std::fs::write(&obsolete, OBSOLETE).unwrap();
+    std::fs::write(&skipped, OBSOLETE.replace("zr", "zs")).unwrap();
+    let root = path_to_uri(dir.path()).unwrap();
+    let uri = |p: &std::path::Path| path_to_uri(p).unwrap().as_str().to_string();
+
+    let (server, client) = Connection::memory();
+    let thread = std::thread::spawn(move || serve(server));
+    let mut c = Client {
+        conn: client,
+        next: 0,
+    };
+    c.request(
+        "initialize",
+        json!({ "capabilities": {}, "workspaceFolders": [{ "uri": root.as_str(), "name": "w" }] }),
+    );
+    c.notify("initialized", json!({}));
+
+    // written after the start without a file event: the request reads the
+    // disk again
+    std::fs::write(
+        &clean,
+        "REPORT zc.\r\nDATA a TYPE i.\r\nDATA b TYPE i.\r\nb = a.\r\n",
+    )
+    .unwrap();
+
+    c.next += 1;
+    let id = RequestId::from(c.next);
+    c.conn
+        .sender
+        .send(Message::Request(Request::new(
+            id.clone(),
+            "kirigami/lintWorkspace".into(),
+            Value::Null,
+        )))
+        .unwrap();
+    let mut published = std::collections::HashMap::new();
+    let result = loop {
+        match c.receive() {
+            Message::Notification(n) if n.method == "textDocument/publishDiagnostics" => {
+                let d = n.params["diagnostics"].as_array().unwrap().clone();
+                published.insert(n.params["uri"].as_str().unwrap().to_string(), d);
+            }
+            Message::Response(r) if r.id == id => break r.response_result.expect("a result"),
+            _ => {}
+        }
+    };
+    assert_eq!(result["files"], 2);
+    let findings = &published[&uri(&obsolete)];
+    assert_eq!(findings.len(), 1, "{findings:?}");
+    assert_eq!(findings[0]["code"], "obsolete_statement");
+    assert!(published[&uri(&clean)].is_empty());
+    assert!(!published.contains_key(&uri(&skipped)), "{published:?}");
+    let total: u64 = ["errors", "warnings", "infos"]
+        .iter()
+        .map(|k| result[k].as_u64().unwrap())
+        .sum();
+    assert_eq!(total, 1, "{result}");
+
+    c.request("shutdown", Value::Null);
+    c.notify("exit", Value::Null);
+    thread.join().unwrap().unwrap();
+}
