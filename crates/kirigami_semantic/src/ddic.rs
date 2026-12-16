@@ -394,7 +394,9 @@ impl<'r> Ddic<'r> {
                         Ddic::text_to_type(datatype, leng, decimals, name)
                     }
                     other => {
-                        return Type::unknown(format!("Table Type, unknown kind \"{other}\"{name}"));
+                        return Type::unknown(format!(
+                            "Table Type, unknown kind \"{other}\"{name}"
+                        ));
                     }
                 };
                 let kind = match accessmode.as_str() {

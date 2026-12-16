@@ -214,7 +214,8 @@ fn name_of(node: &SyntaxNode) -> Option<String> {
     )
 }
 
-fn opener_name(block: &SyntaxNode) -> Option<String> {
+/// The name a block opens with (`CLASS x`, `METHOD y`), in upper case.
+pub fn opener_name(block: &SyntaxNode) -> Option<String> {
     let opener = block.children().find(|n| n.kind().is_statement())?;
     name_of(&opener).or_else(|| first_ident(&opener).map(|t| upper(&t)))
 }

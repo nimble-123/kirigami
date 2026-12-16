@@ -63,6 +63,8 @@ pub struct Constant {
 pub struct MethodDef {
     pub name: Ident,
     pub is_abstract: bool,
+    /// `CLASS-METHODS`
+    pub is_static: bool,
     pub redefinition: bool,
     pub default_ignore: bool,
     pub default_fail: bool,
@@ -777,6 +779,7 @@ fn method_def(stmt: &Statement) -> Option<MethodDef> {
     Some(MethodDef {
         name: name_node(stmt)?,
         is_abstract: w.iter().any(|x| x == "ABSTRACT"),
+        is_static: w.iter().any(|x| x == "CLASS-METHODS"),
         redefinition: w.iter().any(|x| x == "REDEFINITION"),
         default_ignore: has_seq(&w, &["DEFAULT", "IGNORE"]),
         default_fail: has_seq(&w, &["DEFAULT", "FAIL"]),

@@ -12,6 +12,7 @@
 pub mod abapgit;
 pub mod builtin;
 pub mod ddic;
+pub mod exprtype;
 pub mod includes;
 pub mod info;
 mod registry;

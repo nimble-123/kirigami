@@ -273,6 +273,43 @@ impl<'r> Typer<'r> {
         })
     }
 
+    /// The definition of a method in a class, its superclasses or
+    /// interfaces (`ZIF~M`), with the name of the class or interface
+    /// that defines it.
+    pub fn method_def(
+        &self,
+        class: &str,
+        method: &str,
+    ) -> Option<(String, crate::info::MethodDef)> {
+        let method = method.to_ascii_uppercase();
+        if let Some((intf, rest)) = method.split_once('~') {
+            return self.method_def(intf, rest);
+        }
+        for c in self.lineage(class) {
+            for f in &c.files {
+                let info = self.registry.info(*f);
+                let methods = info
+                    .class(&c.name)
+                    .map(|d| &d.methods)
+                    .or_else(|| info.interface(&c.name).map(|i| &i.methods));
+                if let Some(m) = methods.and_then(|ms| ms.iter().find(|m| m.name.is(&method))) {
+                    return Some((c.name.clone(), m.clone()));
+                }
+                let aliases = info
+                    .class(&c.name)
+                    .map(|d| &d.aliases)
+                    .or_else(|| info.interface(&c.name).map(|i| &i.aliases));
+                if let Some(a) =
+                    aliases.and_then(|a| a.iter().find(|a| a.name.eq_ignore_ascii_case(&method)))
+                    && a.component.contains('~')
+                {
+                    return self.method_def(class, &a.component.to_ascii_uppercase());
+                }
+            }
+        }
+        None
+    }
+
     /// The type of the `RETURNING` parameter of a method.
     pub fn returning(&self, class: &str, method: &str) -> Option<Type> {
         let params = self.method_parameters(class, method)?;
