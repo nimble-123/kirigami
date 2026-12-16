@@ -53,7 +53,7 @@ fn single_target(target: &SyntaxNode) -> Option<SyntaxToken> {
 
 /// `CREATE OBJECT a [TYPE c] [EXPORTING ...].` without chain or pragmas:
 /// the target and the class.
-fn plain_create_object(node: &SyntaxNode) -> Option<(SyntaxNode, Option<SyntaxNode>)> {
+pub(crate) fn plain_create_object(node: &SyntaxNode) -> Option<(SyntaxNode, Option<SyntaxNode>)> {
     let stmt = Statement::cast(node.clone())?;
     if node.kind() != K::CreateObjectStmt || stmt.chain().is_some() || !stmt.pragmas().is_empty() {
         return None;

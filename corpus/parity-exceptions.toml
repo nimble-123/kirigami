@@ -683,3 +683,11 @@ rule = "redundant_conversion"
 abaplint_syntax_error = true
 reason = "abaplint prüft redundant_conversion nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77
+
+[[exception]]
+id = "clear-before-overwrite-abaplint-syntax-error"
+side = "kirigami"
+rule = "clear_before_overwrite"
+abaplint_syntax_error = true
+reason = "abaplint prüft clear_before_overwrite nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77

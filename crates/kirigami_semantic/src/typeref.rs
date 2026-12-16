@@ -200,6 +200,17 @@ pub fn of_type_spec(spec: &SyntaxNode, like: bool) -> TypeRef {
             None => TypeRef::Unknown,
         };
     }
+    if has("OCCURS")
+        && let Some(t) = target
+    {
+        return TypeRef::Table {
+            row: Box::new(named(t)),
+            kind: TableKind::Standard,
+            key: TableKey::Default,
+            range: false,
+            header_line: has("HEADER"),
+        };
+    }
     if has("TABLE") {
         let kind = if has("SORTED") {
             TableKind::Sorted
