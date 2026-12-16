@@ -788,6 +788,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (
         K::ConvertStmt,
         "CONVERT (TEXT <expr> INTO SORTABLE CODE <target> \
+         | KEY OF <type> FROM [TEMPORARY] <expr> TO <target> \
          | INVERTED-DATE <expr> INTO DATE <target> \
          | DATE <expr> INTO INVERTED-DATE <target> \
          | (DATE <expr> | TIME STAMP <expr> | TIME ZONE <expr> | TIME !(STAMP | ZONE) <expr> \
@@ -955,9 +956,10 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     ),
     (
         K::CommitEntitiesStmt,
-        "COMMIT ENTITIES [IN SIMULATION MODE] (BEGIN | END) | COMMIT ENTITIES [IN SIMULATION MODE] \
-         (RESPONSE OF <type> <eml_response>+ | RESPONSES (FAILED <target> | REPORTED <target>)+ \
-         | <eml_response>)*",
+        "COMMIT ENTITIES END \
+         | COMMIT ENTITIES [BEGIN] [IN SIMULATION MODE] [BEGIN] \
+         (RESPONSE OF <type> <eml_response>+ | RESPONSES [OF <operand>] \
+         | (FAILED | REPORTED) <target>)*",
     ),
     (K::RollbackEntitiesStmt, "ROLLBACK ENTITIES"),
     // ---- messages and lists --------------------------------------------
