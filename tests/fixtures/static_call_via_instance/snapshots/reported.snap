@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+8:19-8:21 static_call_via_instance Avoid calling static method via instance

@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/sy_tabix_after_read/zsta_program.prog.abap
+---
+7:3-7:17 sy_tabix_after_read sy-tabix read after READ TABLE without a sy-subrc check, it is no row index when nothing was found
+22:3-22:17 sy_tabix_after_read sy-tabix read after READ TABLE without a sy-subrc check, it is no row index when nothing was found

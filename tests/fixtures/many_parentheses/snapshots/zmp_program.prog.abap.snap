@@ -1,0 +1,37 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/many_parentheses/zmp_program.prog.abap
+---
+6:4-6:5 many_parentheses Too many parentheses, simple
+  fix (safe): Remove the parentheses
+    -IF ( a IS INITIAL ).
+    +IF a IS INITIAL.
+8:4-8:5 many_parentheses Too many parentheses, complex
+14:8-14:9 many_parentheses Too many parentheses, simple
+  fix (safe): Remove the parentheses
+    -IF NOT ( a = b ).
+    +IF NOT a = b.
+16:4-16:5 many_parentheses Parentheses can be removed
+20:9-20:10 many_parentheses Too many parentheses
+  fix (safe): Remove the parentheses
+    -x = a * ( b ).
+    +x = a * b.
+23:7-23:8 many_parentheses Too many parentheses
+  fix (safe): Remove the parentheses
+    -x = ( ( a ) ).
+    +x = ( a ).
+25:5-25:6 many_parentheses Too many parentheses
+  fix (safe): Remove the parentheses
+    -x = ( lines( t ) ).
+    +x = lines( t ).
+26:24-26:25 many_parentheses Too many parentheses, simple
+  fix (safe): Remove the parentheses
+    -LOOP AT t INTO w WHERE ( table_line = 1 ).
+    +LOOP AT t INTO w WHERE table_line = 1.
+28:1-28:7 many_parentheses Too many parentheses
+29:17-29:18 many_parentheses Too many parentheses, simple
+  fix (safe): Remove the parentheses
+    -lv_b = xsdbool( ( a <> b ) ).
+    +lv_b = xsdbool( a <> b ).
+30:17-30:18 many_parentheses Too many parentheses, complex
+31:7-31:8 many_parentheses Too many parentheses, complex

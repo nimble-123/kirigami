@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+2:9-2:16 literal_exceeds_target "ABCDE" has 5 characters, longer than c LENGTH 3

@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+2:25-2:30 forbidden_types Forbidden type: DATUM
+4:16-4:28 forbidden_types Forbidden type: ABAP_BOOLEAN
+6:9-6:25 forbidden_types Forbidden type: CX_AFF_SOMETHING

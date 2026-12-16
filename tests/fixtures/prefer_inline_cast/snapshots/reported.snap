@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+38:6-38:7 prefer_inline_cast Inline single-use CAST helper
+  fix (unsafe): Inline the CAST
+    -DATA(t) = CAST lcl( object ).
+    -target = t.
+    +target = CAST lcl( object ).

@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+7:10-7:12 inline_generic_source The fixed type STRING is used for the generic type CLIKE of "iv", declare "lv" with a type or use CONV
+  fix (safe): Name the type with CONV
+    -    DATA(lv) = iv.
+    +    DATA(lv) = CONV string( iv ).

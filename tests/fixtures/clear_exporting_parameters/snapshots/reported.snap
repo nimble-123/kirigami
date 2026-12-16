@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+7:17-7:26 clear_exporting_parameters EXPORTING parameter "ev_result" read before it is cleared or assigned

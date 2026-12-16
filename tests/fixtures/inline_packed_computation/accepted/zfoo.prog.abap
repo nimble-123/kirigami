@@ -1,0 +1,2 @@
+DATA a TYPE p LENGTH 8 DECIMALS 3.
+DATA(b) = a.

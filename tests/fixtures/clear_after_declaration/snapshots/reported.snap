@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+50:1-50:9 clear_after_declaration CLEAR of x, which is still initial
+  fix (safe): Remove the CLEAR
+    -CLEAR x.

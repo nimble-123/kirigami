@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+53:1-53:9 copy_chain Copy chain via v, assign src directly
+  fix (unsafe): Assign directly
+    -DATA v TYPE REF TO lcl.
+    -v = src.
+    -ref = v.
+    +ref = src.

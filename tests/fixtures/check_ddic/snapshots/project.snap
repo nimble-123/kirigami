@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcd_element.dtel.xml 1:1-1:1 check_ddic Unknown/un-resolveable type in ZCD_ELEMENT: ZCD_MISSING, lookupDomain
+zcd_table.tabl.xml 1:1-1:1 check_ddic Unknown/un-resolveable type in ZCD_TABLE: ZCD_NOPE not found, lookupDataElement

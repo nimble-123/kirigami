@@ -1,6 +1,6 @@
 //! `unnecessary_return`: `RETURN` at the end of a procedure.
 
-use crate::util::{StreamItem, delete_statement, has_syntax_errors, node_span, statement_span, statement_stream};
+use crate::util::{StreamItem, delete_statement, has_syntax_errors, node_span, statement_span};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -60,7 +60,7 @@ impl Rule for UnnecessaryReturn {
         if has_syntax_errors(cx) {
             return;
         }
-        let items = statement_stream(file.syntax());
+        let items = cx.statement_stream(file);
         let mut out = Vec::new();
         let mut counter = 0;
         for (i, item) in items.iter().enumerate() {

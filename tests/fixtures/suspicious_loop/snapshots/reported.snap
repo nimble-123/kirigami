@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+50:1-50:17 suspicious_loop WHILE condition never changes, the loop body does not write lv_i, the loop runs zero times or forever

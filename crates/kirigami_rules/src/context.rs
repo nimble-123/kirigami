@@ -1,9 +1,13 @@
 //! What a rule sees of a file, and what it reports.
 
+use crate::flow::Procedure;
 use crate::settings::Settings;
+use crate::util::StreamItem;
 use abap_syntax::{DecodeError, LineIndex, Severity, Span};
 use kirigami_parser::{abap, cds};
+use kirigami_semantic::typing::Typer;
 use kirigami_semantic::{FileId, FileName, Registry};
+use std::rc::Rc;
 
 /// The parsed content of a file.
 #[derive(Debug, Clone, Copy)]
@@ -100,8 +104,25 @@ pub struct Context<'a> {
     pub file: File<'a>,
     pub registry: &'a Registry,
     pub settings: &'a Settings,
+    /// The generated objects the run does not check (`[skip_generated]`).
+    pub skipped: Option<&'a std::collections::HashSet<kirigami_semantic::ObjectId>>,
     rule: &'static str,
     findings: Vec<Finding>,
+    cache: Cache<'a>,
+}
+
+/// Analyses of the file that several rules share; built on first use.
+#[derive(Default)]
+struct Cache<'a> {
+    procedures: std::cell::OnceCell<Rc<Vec<Procedure<'a>>>>,
+    stream: std::cell::OnceCell<Rc<Vec<StreamItem>>>,
+    typer: std::cell::OnceCell<Typer<'a>>,
+}
+
+impl std::fmt::Debug for Cache<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Cache").finish_non_exhaustive()
+    }
 }
 
 impl<'a> Context<'a> {
@@ -110,9 +131,47 @@ impl<'a> Context<'a> {
             file,
             registry,
             settings,
+            skipped: None,
             rule: "",
             findings: Vec::new(),
+            cache: Cache::default(),
         }
+    }
+
+    /// The data flow of the methods, forms and function modules of the
+    /// file, built once for all rules.
+    pub fn procedures(&self, file: &abap::ast::SourceFile) -> Rc<Vec<Procedure<'a>>> {
+        let registry: &'a Registry = self.registry;
+        let info = registry.info(self.file.id);
+        self.cache
+            .procedures
+            .get_or_init(|| Rc::new(Procedure::all(file, info)))
+            .clone()
+    }
+
+    /// The type resolver of the file, with its cache shared by all rules.
+    pub fn typer(&self) -> &Typer<'a> {
+        let settings: &'a Settings = self.settings;
+        self.cache.typer.get_or_init(|| {
+            Typer::new(self.registry, self.file.id, move |n: &str| {
+                settings.error_namespace.contains(n)
+            })
+        })
+    }
+
+    /// The statements and comments of the file in abaplint's order
+    /// ([`crate::util::statement_stream`]), built once for all rules.
+    pub fn statement_stream(&self, file: &abap::ast::SourceFile) -> Rc<Vec<StreamItem>> {
+        use abap::ast::AstNode as _;
+        self.cache
+            .stream
+            .get_or_init(|| Rc::new(crate::util::statement_stream(file.syntax())))
+            .clone()
+    }
+
+    /// Whether the run skips the object as generated.
+    pub fn is_skipped(&self, object: kirigami_semantic::ObjectId) -> bool {
+        self.skipped.is_some_and(|s| s.contains(&object))
     }
 
     /// Sets the rule whose findings follow; called by the engine.

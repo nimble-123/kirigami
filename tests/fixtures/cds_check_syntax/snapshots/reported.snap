@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+ztarget.ddls.asddls 3:3-3:15 cds_check_syntax CDS field "MissingField" not found in "ZSOURCE"

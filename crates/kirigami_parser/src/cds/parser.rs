@@ -509,12 +509,15 @@ impl<'a> Parser<'a> {
             any = true;
         }
         let mut connector = false;
-        while self.is_any_word(0, &["of", "many", "one", "exactly", "zero", "or", "to"]) {
+        while self.is_any_word(
+            0,
+            &["of", "many", "one", "exact", "exactly", "zero", "or", "to"],
+        ) {
             // `to T`, `to parent T`, `of T` end the cardinality; the
             // connector itself stays outside of it.
             let w = self.word(0).unwrap_or_default().to_ascii_lowercase();
             let target_follows = self.kind(1) == Some(L::Ident)
-                && !self.is_any_word(1, &["many", "one", "exactly", "zero", "to"]);
+                && !self.is_any_word(1, &["many", "one", "exact", "exactly", "zero", "to"]);
             if (w == "of" || w == "to") && target_follows {
                 connector = true;
                 break;

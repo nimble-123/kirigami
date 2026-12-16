@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zfoobar.prog.abap 3:60-3:63 sql_value_conversion MSGNR: Integer to CHAR conversion

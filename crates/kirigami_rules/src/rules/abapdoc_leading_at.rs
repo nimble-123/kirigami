@@ -1,10 +1,10 @@
 //! `abapdoc_leading_at`: ABAP Doc lines starting with `@` but no command.
 
-use crate::util::{StreamItem, statement_stream, token_span};
+use crate::util::{StreamItem, token_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
-use kirigami_parser::abap::ast::{AstNode, SourceFile};
+use kirigami_parser::abap::ast::SourceFile;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
@@ -48,7 +48,7 @@ impl Rule for AbapdocLeadingAt {
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
         let mut out = Vec::new();
         let mut definition = false;
-        for item in statement_stream(file.syntax()) {
+        for item in cx.statement_stream(file).iter().cloned() {
             match item {
                 StreamItem::Statement(n) if matches!(n.kind(), K::ClassDefinitionStmt | K::InterfaceStmt) => {
                     definition = true;

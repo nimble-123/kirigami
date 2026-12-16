@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+52:1-52:12 clear_before_overwrite CLEAR of t137, which is overwritten before it is read
+  fix (safe): Remove the CLEAR
+    -CLEAR t137.

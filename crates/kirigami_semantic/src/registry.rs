@@ -72,6 +72,28 @@ impl Registry {
             .copied()
     }
 
+    /// The data definition that defines the entity or `@AbapCatalog.sqlViewName`
+    /// of the name, and whether it was found by its entity name.
+    pub fn find_cds(&self, name: &str) -> Option<(ObjectId, bool)> {
+        let upper = name.to_ascii_uppercase();
+        self.objects
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| o.object_type == "DDLS")
+            .find_map(|(i, _)| {
+                let id: ObjectId = i;
+                self.files_of(id).find_map(|(_, info)| {
+                    if info.cds_entity.as_deref() == Some(upper.as_str()) {
+                        Some((id, true))
+                    } else if info.cds_sql_view.as_deref() == Some(upper.as_str()) {
+                        Some((id, false))
+                    } else {
+                        None
+                    }
+                })
+            })
+    }
+
     /// The object a file belongs to.
     pub fn object_of(&self, file: FileId) -> Option<ObjectId> {
         self.file_object.get(&file).copied()
@@ -91,23 +113,14 @@ impl Registry {
         self.include_graph = std::sync::OnceLock::new();
         let project = self.is_project_file(file);
         if project {
-            let old: Vec<String> = self
-                .info(file)
-                .symbols
-                .member_names()
-                .into_iter()
-                .map(str::to_string)
-                .collect();
+            let old = self.info(file).mention_keys();
             for name in &old {
                 if let Some(files) = self.mentions.get_mut(name) {
                     files.remove(&file);
                 }
             }
-            for name in info.symbols.member_names() {
-                self.mentions
-                    .entry(name.to_string())
-                    .or_default()
-                    .insert(file);
+            for name in info.mention_keys() {
+                self.mentions.entry(name).or_default().insert(file);
             }
         }
         if info == FileInfo::default() {
@@ -123,8 +136,9 @@ impl Registry {
     }
 
     /// The project files that may mention a member (attribute, method
-    /// parameter) or type pool type called `name` (upper case, see
-    /// `Decl::key`): free, or after `->`, `=>` or `~`.
+    /// parameter) or type called `name` (upper case, see `Decl::key`), free
+    /// or after `->`, `=>` or `~`, and the metadata that refers to a
+    /// dictionary object (`DDIC_PREFIX` and the name).
     pub fn files_mentioning(&self, name: &str) -> impl Iterator<Item = FileId> + '_ {
         self.mentions.get(name).into_iter().flatten().copied()
     }
@@ -211,8 +225,8 @@ impl RegistryBuilder {
         let mut mentions: HashMap<String, std::collections::BTreeSet<FileId>> = HashMap::new();
         for (file, info) in &reg.infos {
             if reg.is_project_file(*file) {
-                for name in info.symbols.member_names() {
-                    mentions.entry(name.to_string()).or_default().insert(*file);
+                for name in info.mention_keys() {
+                    mentions.entry(name).or_default().insert(*file);
                 }
             }
         }

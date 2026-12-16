@@ -1,0 +1,226 @@
+# kirigami.toml, imported from abaplint.json by `kirigami import`.
+# abaplint runs only the rules it names; so does this file.
+
+extends = "recommended"
+error_namespace = ""
+# not imported: syntax.globalConstants
+# not imported: syntax.globalMacros
+version = "v753"
+# not imported: global.files = "/src/**/*.*": name the folders to check on the command line
+
+[skip_generated]
+proxy_classes = false
+proxy_interfaces = false
+bopf_interfaces = false
+
+[rules.aff_and_xml]
+enabled = false
+
+[rules.allowed_object_naming]
+enabled = false
+
+[rules.ambiguous_statement]
+severity = "error"
+
+[rules.avoid_use]
+severity = "error"
+# not imported: rules.avoid_use.communication = true
+# not imported: rules.avoid_use.endselect = true
+# not imported: rules.avoid_use.execSQL = true
+# not imported: rules.avoid_use.kernelCall = true
+break = false
+default_key = false
+describe_lines = false
+export_to_database = false
+export_to_memory = false
+test_seams = false
+
+[rules.bdef_check_syntax]
+enabled = false
+
+[rules.bdef_parser_error]
+enabled = false
+
+[rules.begin_end_names]
+severity = "error"
+
+[rules.cds_parser_error]
+enabled = false
+
+[rules.check_include]
+enabled = false
+
+[rules.check_transformation_exists]
+severity = "error"
+
+[rules.cloud_types]
+enabled = false
+
+[rules.commented_code]
+severity = "error"
+allow_include_in_fugr = false
+
+[rules.constructor_visibility_public]
+severity = "error"
+
+[rules.description_empty]
+severity = "error"
+
+[rules.dynpro_checks]
+enabled = false
+
+[rules.empty_line_in_statement]
+severity = "error"
+allow_chained = true
+
+[rules.empty_statement]
+severity = "error"
+
+[rules.empty_structure]
+severity = "error"
+loop_allow_if_subrc = false
+try = false
+when = false
+
+[rules.exporting]
+severity = "error"
+
+[rules.form_tables_obsolete]
+severity = "error"
+
+[rules.functional_writing]
+severity = "error"
+
+[rules.global_class]
+severity = "error"
+
+[rules.identical_form_names]
+severity = "error"
+
+[rules.if_in_if]
+severity = "error"
+
+[rules.implement_methods]
+severity = "error"
+
+[rules.indentation]
+severity = "error"
+ignore_exceptions = false
+
+[rules.inline_data_old_versions]
+severity = "error"
+
+[rules.line_length]
+severity = "error"
+
+[rules.local_testclass_consistency]
+enabled = false
+
+[rules.main_file_contents]
+severity = "error"
+
+[rules.max_one_statement]
+severity = "error"
+
+[rules.message_exists]
+severity = "error"
+check_placeholders = false
+
+[rules.method_implemented_twice]
+enabled = false
+
+[rules.method_length]
+severity = "error"
+statements = 25
+check_forms = false
+check_function_modules = false
+error_when_empty = false
+
+[rules.mix_returning]
+severity = "error"
+
+[rules.msag_consistency]
+severity = "error"
+numeric_parameters = false
+
+[rules.nesting]
+severity = "error"
+
+[rules.no_comments_between_methods]
+enabled = false
+
+[rules.obsolete_statement]
+severity = "error"
+call_transformation = false
+client_specified = false
+common_part = false
+communication = false
+exit_from_sql = false
+field_groups = false
+field_symbol_structure = false
+form_definition = false
+form_implementation = false
+free_memory = false
+get_reference = false
+load = false
+loop_extract = false
+occurences = false
+occurs = false
+pack = false
+parameter = false
+ranges = false
+regex = false
+replace_into = false
+select_without_into = false
+set_extended = false
+sort_by_fs = false
+sort_extract = false
+translate = false
+type_pools = false
+with_header_line = false
+
+[rules.parser_bad_exceptions]
+enabled = false
+
+[rules.parser_error]
+severity = "error"
+
+[rules.parser_missing_space]
+enabled = false
+
+[rules.preferred_compare_operator]
+severity = "error"
+bad_operators = ["EQ", "NE", "GE", "GT", "LT", "LE"]
+
+[rules.rfc_error_handling]
+severity = "error"
+error_message = false
+starting_new_task = false
+
+[rules.sequential_blank]
+severity = "error"
+lines = 3
+
+[rules.short_case]
+severity = "error"
+
+[rules.superclass_final]
+severity = "error"
+
+[rules.tabl_enhancement_category]
+severity = "error"
+
+[rules.unreachable_code]
+severity = "error"
+
+[rules.use_new]
+severity = "error"
+
+[rules.when_others_last]
+severity = "error"
+
+[rules.xml_consistency]
+enabled = false
+
+# Rules of abaplint that kirigami does not have yet:
+# breakpoint check_variables local_testclass_location

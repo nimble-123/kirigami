@@ -1,11 +1,11 @@
 //! `abapdoc_empty`: ABAP Doc that documents nothing.
 
-use crate::util::{StreamItem, statement_stream, token_span};
+use crate::util::{StreamItem, token_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxKind as K;
 use kirigami_parser::abap::SyntaxToken;
-use kirigami_parser::abap::ast::{AstNode, SourceFile};
+use kirigami_parser::abap::ast::SourceFile;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
@@ -67,7 +67,7 @@ impl Rule for AbapdocEmpty {
         let mut out = Vec::new();
         let mut definition = false;
         let mut block: Vec<SyntaxToken> = Vec::new();
-        for item in statement_stream(file.syntax()) {
+        for item in cx.statement_stream(file).iter().cloned() {
             let kind = match item {
                 StreamItem::Comment(t) if t.text().starts_with("\"!") => {
                     if let Some(last) = block.last()

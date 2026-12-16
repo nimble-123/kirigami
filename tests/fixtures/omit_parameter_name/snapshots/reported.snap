@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+12:17-12:23 omit_parameter_name Omit default parameter name "IMP"
+  fix (safe): Omit the parameter name
+    -  lcl_bar=>bar( imp = 2 ).
+    +  lcl_bar=>bar( 2 ).

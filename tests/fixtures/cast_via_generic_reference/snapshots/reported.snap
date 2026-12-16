@@ -1,0 +1,11 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+53:9-53:20 cast_via_generic_reference Cast iref directly instead of via t49
+  fix (unsafe): Cast iref directly
+    -    DATA t49 TYPE REF TO object.
+    -    t49 = iref.
+    -    TRY.
+    -        t46 ?= t49.
+    +    TRY.
+    +        t46 ?= iref.

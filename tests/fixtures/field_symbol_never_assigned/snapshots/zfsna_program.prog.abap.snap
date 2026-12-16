@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/field_symbol_never_assigned/zfsna_program.prog.abap
+---
+9:11-9:17 field_symbol_never_assigned Field symbol <attr> is never assigned in this form
+23:9-23:12 field_symbol_never_assigned Field symbol <c> is never assigned in this form

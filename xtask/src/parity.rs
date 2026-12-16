@@ -68,6 +68,10 @@ struct Exception {
     /// object of the file: rules that need the syntax check skip it.
     #[serde(default)]
     abaplint_syntax_error: bool,
+    /// The message names an object of the repository with an error of
+    /// abaplint's syntax check: abaplint treats its types as unknown.
+    #[serde(default)]
+    abaplint_syntax_error_named: bool,
     /// The run (`clean` or `all`) the entry is for; both without it.
     profile: Option<String>,
     #[allow(dead_code, reason = "documents the entry; read by people")]
@@ -371,6 +375,40 @@ struct Difference<'f> {
     finding: &'f Finding,
 }
 
+/// Rules whose abaplint findings repeat: abaplint checks each object with
+/// the scopes it uses, so `unknown_types` reports a parameter of an
+/// interface again for every class that implements it, each time at the
+/// interface. kirigami reports it once; the repeats are left out.
+const REPEATING_RULES: &[&str] = &["unknown_types"];
+
+fn without_repeats(findings: Vec<Finding>) -> Vec<Finding> {
+    let mut seen = HashSet::new();
+    findings
+        .into_iter()
+        .filter(|f| {
+            !REPEATING_RULES.contains(&f.rule.as_str())
+                || seen.insert((
+                    f.rule.clone(),
+                    f.path.clone(),
+                    f.line,
+                    unqualified(&f.message),
+                ))
+        })
+        .collect()
+}
+
+/// The message without the interface of a type name: abaplint reports a
+/// type of an interface as `"ZIF~TY"` for the implementing class and as
+/// `"TY"` for the interface itself.
+fn unqualified(message: &str) -> String {
+    match (message.find('"'), message.find('~')) {
+        (Some(q), Some(t)) if q < t && !message[q + 1..t].contains('"') => {
+            format!("{}{}", &message[..=q], &message[t + 1..])
+        }
+        _ => message.to_string(),
+    }
+}
+
 /// The findings only one tool reports, and per rule the number both report.
 fn differences<'f>(
     a: &'f [Finding],
@@ -382,7 +420,23 @@ fn differences<'f>(
     }
     let mut out = Vec::new();
     let mut same = HashMap::new();
+    // findings whose messages begin with the same word pair up first, so
+    // that of several findings on one line the one kirigami lacks stays a
+    // difference
+    let mut rest = Vec::new();
     for f in a {
+        let bucket = left.get_mut(&key(f));
+        match bucket.and_then(|b| {
+            let i = b
+                .iter()
+                .position(|k| first_word(&k.message) == first_word(&f.message))?;
+            Some(b.swap_remove(i))
+        }) {
+            Some(_) => *same.entry(f.rule.as_str()).or_default() += 1,
+            None => rest.push(f),
+        }
+    }
+    for f in rest {
         match left.get_mut(&key(f)).and_then(Vec::pop) {
             Some(_) => *same.entry(f.rule.as_str()).or_default() += 1,
             None => out.push(Difference {
@@ -437,8 +491,20 @@ fn matches(
         && (!e.abaplint_parser_error || errors.parser.contains(&f.path))
         && (!e.abaplint_syntax_error
             || object_key(&f.path).is_some_and(|k| errors.syntax.contains(&k)))
+        && (!e.abaplint_syntax_error_named || names_erroneous_object(&f.message, errors.syntax))
         && (!e.macro_call || sources.calls_macro(dir, &f.path, f.line))
         && (!e.block_calls_macro || sources.block_calls_macro(dir, &f.path, f.line))
+}
+
+/// Whether a message names an object with abaplint syntax errors.
+fn names_erroneous_object(message: &str, syntax: &HashSet<(String, String)>) -> bool {
+    message
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '/'))
+        .filter(|w| !w.is_empty())
+        .any(|w| {
+            let w = w.to_ascii_uppercase();
+            syntax.iter().any(|(_, name)| name.eq_ignore_ascii_case(&w))
+        })
 }
 
 #[derive(Default)]
@@ -550,6 +616,7 @@ fn run_profile(
             syntax: &syntax_errors,
         };
         let mut sources = Sources::default();
+        let a = without_repeats(a);
         let (diffs, same) = differences(&a, &k);
         for f in a.iter().chain(&k) {
             per_rule.entry(f.rule.clone()).or_default();

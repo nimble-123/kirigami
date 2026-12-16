@@ -63,7 +63,7 @@ impl Rule for ClassicExceptionsOverlap {
                     rowan::NodeOrToken::Node(n) if n.kind() == K::NamedArg && !done => {
                         let Some(seen) = list.as_mut() else { continue };
                         let tokens: Vec<_> = n
-                            .children_with_tokens()
+                            .descendants_with_tokens()
                             .filter_map(|e| e.into_token())
                             .filter(|t| !t.kind().is_trivia())
                             .collect();

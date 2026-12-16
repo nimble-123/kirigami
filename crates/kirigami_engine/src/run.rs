@@ -157,7 +157,13 @@ fn entry(input: Input) -> Entry {
             FileInfo::default()
         }
         (None, Tree::Xml) => FileInfo::of_xml(parsed.text.text()),
-        (None, Tree::Cds(parse, cds::Dialect::Ddls)) => FileInfo::of_cds(&parse.source_file()),
+        (None, Tree::Cds(parse, cds::Dialect::Ddls)) => {
+            let mut info = FileInfo::of_cds(&parse.source_file());
+            if !parse.errors().is_empty() {
+                info.cds = None;
+            }
+            info
+        }
         _ => FileInfo::default(),
     };
     Entry { parsed, info }
@@ -283,7 +289,7 @@ impl Workspace {
             .par_iter()
             .enumerate()
             .filter(|(id, e)| wanted(*id, &e.parsed))
-            .map(|(id, e)| check_file(config, &dispatch, registry, id, &e.parsed))
+            .map(|(id, e)| check_file(config, &dispatch, registry, &skipped, id, &e.parsed))
             .collect();
         assemble(config, per_file)
     }
@@ -452,6 +458,7 @@ fn check_file(
     config: &Config,
     dispatch: &Dispatch,
     registry: &Registry,
+    skipped: &std::collections::HashSet<kirigami_semantic::ObjectId>,
     id: usize,
     p: &Parsed,
 ) -> Checked {
@@ -478,7 +485,11 @@ fn check_file(
         rules,
         skip: rules.iter().map(|r| r.excludes(&p.input.rel)).collect(),
         failed: Vec::new(),
-        cx: Context::new(file, registry, &config.settings),
+        cx: {
+            let mut cx = Context::new(file, registry, &config.settings);
+            cx.skipped = Some(skipped);
+            cx
+        },
     };
 
     for &i in &dispatch.files {

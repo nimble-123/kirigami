@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+1:1-1:41 use_message_class Use a message class (SE91) instead of inline text or variable

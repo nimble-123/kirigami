@@ -11,7 +11,8 @@
 # Repo), `line`, `macro_call` (die Zeile ruft ein Makro aus derselben
 # Datei), `abaplint_parser_error` (abaplint meldet in der Datei einen
 # Parser-Fehler), `abaplint_syntax_error` (abaplints Syntaxprüfung meldet im
-# Objekt der Datei einen Fehler).
+# Objekt der Datei einen Fehler), `abaplint_syntax_error_named` (die Meldung
+# nennt ein Objekt, in dem abaplints Syntaxprüfung einen Fehler meldet).
 
 [[exception]]
 id = "abaplint-parser-gap"
@@ -341,3 +342,370 @@ repo = "abapGit"
 path = "src/objects/ecatt/zif_abapgit_ecatt.intf.abap"
 reason = "Die Typen werden nur in Klassen verwendet, deren Syntaxprüfung in abaplint abbricht (fehlende SAP-Abhängigkeiten); abaplint sieht dort keine Verweise, kirigami schon."
 issue = 79
+
+[[exception]]
+id = "unknown-types-abaplint-syntax-error"
+side = "abaplint"
+rule = "unknown_types"
+abaplint_syntax_error = true
+reason = "Bricht abaplints Syntaxprüfung in einem Objekt ab (im Korpus fehlen die SAP-Abhängigkeiten, z. B. cx_static_check), gelten dessen Typen in abaplint als unbekannt; kirigami ist bei SAP-Objekten ohne Abhängigkeit tolerant."
+issue = 79
+
+[[exception]]
+id = "unknown-types-names-object-with-syntax-error"
+side = "abaplint"
+rule = "unknown_types"
+abaplint_syntax_error_named = true
+reason = "Die Meldung nennt ein Objekt, dessen Syntaxprüfung in abaplint abbricht (fehlende SAP-Abhängigkeiten): abaplint hält es für unbekannt, kirigami kennt es."
+issue = 79
+
+[[exception]]
+id = "unknown-types-skipped-by-abaplint"
+side = "kirigami"
+rule = "unknown_types"
+abaplint_syntax_error = true
+reason = "abaplint meldet in Objekten mit Fehlern seiner Syntaxprüfung nur, was bis zum ersten Fehler aufgelöst ist; kirigami prüft das ganze Objekt."
+issue = 79
+
+[[exception]]
+id = "use-message-class-abaplint-syntax-error"
+side = "abaplint"
+rule = "use_message_class"
+abaplint_syntax_error = true
+reason = "In Objekten mit Fehlern von abaplints Syntaxprüfung kennt abaplint die Typen der Variablen nicht und hält auch Ausnahmeobjekte für Texte; kirigami kennt den Typ."
+issue = 79
+
+[[exception]]
+id = "omit-parameter-name-abaplint-syntax-error"
+side = "kirigami"
+rule = "omit_parameter_name"
+abaplint_syntax_error = true
+reason = "In Objekten mit Fehlern von abaplints Syntaxprüfung löst abaplint Methodenaufrufe nach dem ersten Fehler nicht mehr auf; kirigami schon."
+issue = 79
+
+[[exception]]
+id = "uncaught-exception-abaplint-syntax-error"
+side = "kirigami"
+rule = "uncaught_exception"
+abaplint_syntax_error = true
+reason = "abaplint prüft uncaught_exception nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet (im Korpus meist fehlende SAP-Abhängigkeiten wie cx_static_check); kirigami prüft diese Objekte."
+issue = 79
+
+[[exception]]
+id = "unhandled-classic-exception-abaplint-syntax-error"
+side = "kirigami"
+rule = "unhandled_classic_exception"
+abaplint_syntax_error = true
+reason = "abaplint prüft unhandled_classic_exception nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
+
+[[exception]]
+id = "unused-methods-abaplint-syntax-error"
+side = "kirigami"
+rule = "unused_methods"
+abaplint_syntax_error = true
+reason = "abaplint prüft unused_methods nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
+
+[[exception]]
+id = "cyclic-oo-through-object-with-syntax-error"
+side = "kirigami"
+rule = "cyclic_oo"
+abaplint_syntax_error_named = true
+reason = "Der Zyklus läuft über ein Objekt, in dem abaplints Syntaxprüfung einen Fehler meldet (meist fehlende SAP-Abhängigkeiten); abaplint nimmt die Verweise solcher Objekte nicht in den Graphen, kirigami schon."
+issue = 79
+
+[[exception]]
+id = "clear-after-declaration-abaplint-syntax-error"
+side = "kirigami"
+rule = "clear_after_declaration"
+abaplint_syntax_error = true
+reason = "abaplint prüft clear_after_declaration nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
+
+[[exception]]
+id = "prefer-inline-abaplint-syntax-error"
+side = "kirigami"
+rule = "prefer_inline"
+abaplint_syntax_error = true
+reason = "abaplint prüft prefer_inline nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
+
+[[exception]]
+id = "copy-of-initial-variable-abaplint-syntax-error"
+side = "kirigami"
+rule = "copy_of_initial_variable"
+abaplint_syntax_error = true
+reason = "abaplint prüft copy_of_initial_variable nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
+
+[[exception]]
+id = "constant-condition-abaplint-syntax-error"
+side = "kirigami"
+rule = "constant_condition"
+abaplint_syntax_error = true
+reason = "abaplint prüft constant_condition nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "single-use-expression-temp-abaplint-syntax-error"
+side = "kirigami"
+rule = "single_use_expression_temp"
+abaplint_syntax_error = true
+reason = "abaplint prüft single_use_expression_temp nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-abooksol"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "abap-platform-rap110"
+path = "src/zrap110_abooksol.tabl.xml"
+reason = "Die Tabelle wird nur in einer Klasse gelesen, in der abaplints Syntaxprüfung einen Fehler meldet (Oberklasse cl_abap_behavior_saver fehlt ohne Abhängigkeiten); abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-etravsol"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "abap-platform-rap110"
+path = "src/zrap110_etravsol.tabl.xml"
+reason = "Die Tabelle wird nur in einer Klasse gelesen, in der abaplints Syntaxprüfung einen Fehler meldet (Oberklasse cl_abap_behavior_saver fehlt ohne Abhängigkeiten); abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unsecure-fae-abaplint-syntax-error"
+side = "kirigami"
+rule = "unsecure_fae"
+abaplint_syntax_error = true
+reason = "abaplint prüft unsecure_fae nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "select-single-full-key-abaplint-syntax-error"
+side = "kirigami"
+rule = "select_single_full_key"
+abaplint_syntax_error = true
+reason = "abaplint prüft select_single_full_key nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "literal-exceeds-target-abaplint-syntax-error"
+side = "kirigami"
+rule = "literal_exceeds_target"
+abaplint_syntax_error = true
+reason = "abaplint prüft literal_exceeds_target nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "slow-parameter-passing-abaplint-syntax-error"
+side = "kirigami"
+rule = "slow_parameter_passing"
+abaplint_syntax_error = true
+reason = "abaplint prüft slow_parameter_passing nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "try-cast-empty-catch-abaplint-syntax-error"
+side = "kirigami"
+rule = "try_cast_empty_catch"
+abaplint_syntax_error = true
+reason = "abaplint prüft try_cast_empty_catch nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "copy-chain-abaplint-syntax-error"
+side = "kirigami"
+rule = "copy_chain"
+abaplint_syntax_error = true
+reason = "abaplint prüft copy_chain nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "unnecessary-copy-abaplint-syntax-error"
+side = "kirigami"
+rule = "unnecessary_copy"
+abaplint_syntax_error = true
+reason = "abaplint prüft unnecessary_copy nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-zadf-format-type"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zadf_format_type.dtel.xml"
+reason = "Das Objekt wird nur in zcl_adf_service verwendet, wo abaplints Syntaxprüfung einen Fehler meldet; abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-zadf-tt-egrid-schema"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zadf_service_eventgrid/zadf_tt_egrid_schema.ttyp.xml"
+reason = "Das Objekt wird nur in zcl_adf_service_eventgrid verwendet, wo abaplints Syntaxprüfung einen Fehler meldet; abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-zadf-t-file-list"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zadf_service_files/zadf_t_file_list.ttyp.xml"
+reason = "Das Objekt wird nur in zcl_adf_service_files verwendet, wo abaplints Syntaxprüfung einen Fehler meldet; abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-zadf-token-exp"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zadf_token_exp.tabl.xml"
+reason = "Das Objekt wird nur in zcl_adf_service_aad verwendet, wo abaplints Syntaxprüfung einen Fehler meldet; abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unknown-types-interface-parameter-from-implementing-class"
+side = "abaplint"
+rule = "unknown_types"
+path = "**/*.intf.abap"
+message = "Variable \""
+reason = "abaplint meldet Parameter einer Interface-Methode zusätzlich als Variable aus dem Lauf jeder implementierenden Klasse ohne Syntaxfehler (am Interface-Parameter); kirigami meldet den Parameter nur einmal im Interface."
+
+[[exception]]
+id = "unknown-types-function-module-parameters"
+side = "abaplint"
+rule = "unknown_types"
+repo = "abap-platform-refscen-flight"
+path = "src/**/*.fugr.*.abap"
+message = "Variable \""
+reason = "kirigami typisiert die Parameter von Funktionsbausteinen (Schnittstelle im FUGR-XML) und Inline-Deklarationen in der IMPORTING-Liste eines Methodenaufrufs noch nicht; abaplint meldet ihre unbekannten Typen."
+
+[[exception]]
+id = "unknown-types-function-module-parameter-unknown-to-kirigami"
+side = "kirigami"
+rule = "unknown_types"
+repo = "open-abap"
+path = "src/fugr/openabap.fugr.system_callstack.abap"
+line = 8
+reason = "kirigami kennt den Funktionsbaustein-Parameter CALLSTACK (Schnittstelle im FUGR-XML) noch nicht und hält LIKE LINE OF callstack für unbekannt."
+
+[[exception]]
+id = "unknown-types-select-inline-declaration"
+side = "abaplint"
+rule = "unknown_types"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zrest/*_archive_f01.prog.abap"
+message = "lookupDataElement"
+reason = "kirigami typisiert Inline-Deklarationen in SELECT … INTO TABLE @DATA(…) noch nicht aus der Feldliste; abaplint meldet das unbekannte Datenelement MANDT der Tabellenfelder."
+
+[[exception]]
+id = "unknown-types-reference-to-structure-with-unknown-include"
+side = "abaplint"
+rule = "unknown_types"
+repo = "abapGit"
+path = "src/objects/**/zif_abapgit_*.intf.abap"
+message = " not found, lookup"
+reason = "Eine Struktur mit unbekanntem INCLUDE TYPE ist in abaplint als Ganzes unbekannt, daher meldet abaplint zusätzlich jede Verwendung des Typs; kirigami meldet nur die Typdeklarationen."
+
+[[exception]]
+id = "prefer-inline-open-abap-datadescr-this"
+side = "kirigami"
+rule = "prefer_inline"
+repo = "open-abap"
+path = "src/rtti/cl_abap_datadescr.clas.abap"
+reason = "abaplint meldet in is_compatible nur die Variablen lo_other_line und lt_other, nicht die gleich gebauten lo_this_line und lt_this; kirigami behandelt beide Paare gleich."
+
+[[exception]]
+id = "prefer-inline-open-abap-sxml-spaces"
+side = "abaplint"
+rule = "prefer_inline"
+repo = "open-abap"
+path = "src/sxml/cl_sxml_string_reader.clas.locals_imp.abap"
+line = 731
+reason = "kirigami hält die erste Zuweisung (Verkettung mit Attributen von cl_abap_char_utilities) für das Lesen eines void-Typs und meldet die Variable nicht; abaplint meldet sie. Nur im Kontext dieses Objekts, in einem Minimalbeispiel melden beide."
+
+[[exception]]
+id = "use-message-class-chain-without-space"
+side = "kirigami"
+rule = "use_message_class"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf_demo/zadf_demo_get_list_blob.prog.abap"
+line = 85
+reason = "In `MESSAGE:lv_str TYPE 'E'.` fehlt das Leerzeichen nach dem Doppelpunkt; abaplint erkennt die Anweisung darum nicht als MESSAGE."
+
+[[exception]]
+id = "alias-never-reassigned-abaplint-syntax-error"
+side = "kirigami"
+rule = "alias_never_reassigned"
+abaplint_syntax_error = true
+reason = "abaplint prüft alias_never_reassigned nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "boolean-flag-via-if-abaplint-syntax-error"
+side = "kirigami"
+rule = "boolean_flag_via_if"
+abaplint_syntax_error = true
+reason = "abaplint prüft boolean_flag_via_if nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "bound-check-after-create-abaplint-syntax-error"
+side = "kirigami"
+rule = "bound_check_after_create"
+abaplint_syntax_error = true
+reason = "abaplint prüft bound_check_after_create nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "select-performance-star-abaplint-syntax-error"
+side = "abaplint"
+rule = "select_performance"
+message = "SELECT *"
+abaplint_syntax_error = true
+reason = "abaplint zählt die Spalten der Tabelle nur über die Referenzen seiner Syntaxprüfung; bricht sie im Objekt vorher ab, kennt es die Tabelle nicht und meldet SELECT * auch bei wenigen Spalten. kirigami zählt die Spalten aus den Metadaten."
+issue = 77
+
+[[exception]]
+id = "redundant-conversion-abaplint-syntax-error"
+side = "kirigami"
+rule = "redundant_conversion"
+abaplint_syntax_error = true
+reason = "abaplint prüft redundant_conversion nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "clear-before-overwrite-abaplint-syntax-error"
+side = "kirigami"
+rule = "clear_before_overwrite"
+abaplint_syntax_error = true
+reason = "abaplint prüft clear_before_overwrite nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "clear-exporting-parameters-abaplint-syntax-error"
+side = "kirigami"
+rule = "clear_exporting_parameters"
+abaplint_syntax_error = true
+reason = "abaplint prüft clear_exporting_parameters nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "cds-check-syntax-simple-type"
+side = "kirigami"
+rule = "cds_check_syntax"
+message = "/DMO/BT_DiscountPercentage"
+reason = "Der einfache Typ (DRTY, Datei .drty.acds) ist im Korpus vorhanden, kirigami liest DRTY-Dateien aber nicht und kennt den Typ daher nicht."
+issue = 77
+
+[[exception]]
+id = "select-performance-after-for-all-entries"
+side = "abaplint"
+rule = "select_performance"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zrest/zrest_monitor_archive_f01.prog.abap"
+message = "SELECT *"
+reason = "abaplint ordnet nach einem SELECT mit FOR ALL ENTRIES die Tabellenreferenzen späterer SELECT-Schleifen der Form einem anderen Gültigkeitsbereich zu, findet sie dort nicht und meldet SELECT * auch bei wenigen Spalten. kirigami zählt die Spalten aus den Metadaten."
+issue = 77

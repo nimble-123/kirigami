@@ -1,0 +1,1 @@
+check = ["^datum$", "^cx_aff_", "^abap_boolean$"]

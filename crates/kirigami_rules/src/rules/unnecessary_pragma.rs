@@ -1,6 +1,6 @@
 //! `unnecessary_pragma`: pragmas and pseudo comments without effect.
 
-use crate::util::{StreamItem, concat_tokens, statement_span, statement_stream, token_span};
+use crate::util::{StreamItem, concat_tokens, statement_span, token_span};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxKind as K;
@@ -56,8 +56,9 @@ impl Rule for UnnecessaryPragma {
     }
 
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
-        let items: Vec<Item> = statement_stream(file.syntax())
-            .into_iter()
+        let items: Vec<Item> = cx.statement_stream(file)
+            .iter()
+            .cloned()
             .filter_map(|i| match i {
                 StreamItem::Comment(t) => Some(Item::Comment(t.text().to_uppercase())),
                 StreamItem::Statement(n) => Statement::cast(n).map(Item::Statement),

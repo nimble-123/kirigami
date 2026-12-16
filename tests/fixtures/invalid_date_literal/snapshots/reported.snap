@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+1:25-1:35 invalid_date_literal "20240230" is no valid date (yyyymmdd)

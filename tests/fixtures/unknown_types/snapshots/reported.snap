@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+1:6-1:9 unknown_types Variable "FOO" contains unknown: ZINT4 not found, lookup

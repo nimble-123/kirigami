@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+50:1-50:9 copy_of_initial_variable v is always initial, use CLEAR
+  fix (unsafe): Use CLEAR
+    -DATA v TYPE REF TO lcl.
+    -ref = v.
+    +CLEAR ref.
