@@ -83,6 +83,56 @@ fn character_constant(source: &SyntaxNode) -> Option<String> {
     }
 }
 
+/// The value of a character constant of the file: `CONSTANTS c TYPE c
+/// LENGTH n VALUE '…'`, cut to its length.
+fn constant_value(ft: &kirigami_semantic::exprtype::FileTyper<'_, '_>, source: &SyntaxNode) -> Option<String> {
+    if source.kind() != K::PathExpr {
+        return None;
+    }
+    let tokens: Vec<SyntaxToken> = source
+        .children_with_tokens()
+        .filter(|e| !e.kind().is_trivia())
+        .map(NodeOrToken::into_token)
+        .collect::<Option<_>>()?;
+    let info = ft.typer.registry.info(ft.file);
+    let decl = match tokens.as_slice() {
+        [t] if t.kind() == K::Ident => info
+            .symbols
+            .decls
+            .iter()
+            .find(|d| d.refs.contains(&crate::util::token_span(t)))?,
+        [c, sep, t] if sep.text() == "=>" => {
+            let (file, d) = ft.typer.member(c.text(), t.text(), false)?;
+            if file != ft.file {
+                return None;
+            }
+            d
+        }
+        _ => return None,
+    };
+    if decl.kind != kirigami_semantic::symbols::DeclKind::Constant {
+        return None;
+    }
+    let Type::Char(length) = ft.decl_type(decl) else { return None };
+    let range = rowan::TextRange::new(decl.span.start.into(), decl.span.end.into());
+    let declaration = ft
+        .root
+        .covering_element(range)
+        .ancestors()
+        .find(|n| n.kind() == K::Declaration)?;
+    let elements: Vec<_> = declaration.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect();
+    let i = elements
+        .iter()
+        .position(|e| e.as_token().is_some_and(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("VALUE")))?;
+    let literal = elements.get(i + 1)?.as_node().filter(|n| n.kind() == K::Literal)?;
+    let token = single_token(literal)?;
+    if token.kind() != K::CharLiteral {
+        return None;
+    }
+    let text = text_literal(token.text())?;
+    Some(text.chars().take(length as usize).collect())
+}
+
 fn is_operand(source: &SyntaxNode, token: &SyntaxToken) -> bool {
     source.kind() == K::PathExpr && single_field(source).is_some_and(|t| &t == token)
 }
@@ -211,7 +261,7 @@ fn exclusive_values(
             };
             let mut comparison = None;
             for (subject, constant) in [(&left, &right), (&right, &left)] {
-                let Some(value) = character_constant(constant) else { continue };
+                let Some(value) = character_constant(constant).or_else(|| constant_value(ft, constant)) else { continue };
                 if !crate::flow::plain_target(subject) {
                     continue;
                 }

@@ -222,7 +222,9 @@ fn unwrap(paren: &SyntaxNode, inner: &SyntaxNode) -> (abap_syntax::Span, String)
 /// abaplint's `Source` holds as one child.
 fn single_operand(node: &SyntaxNode) -> bool {
     match node.kind() {
-        K::Literal | K::TemplateExpr => true,
+        // `-1` is an operator and a number to abaplint
+        K::Literal => !node.text().to_string().trim_start().starts_with('-'),
+        K::TemplateExpr => true,
         K::PathExpr => {
             let first = node
                 .descendants_with_tokens()

@@ -155,7 +155,7 @@ fn maps_exception_to_non_zero(stmt: &SyntaxNode) -> bool {
                 }
                 rowan::NodeOrToken::Node(n) if exceptions && n.kind() == K::NamedArg => {
                     let value = n
-                        .children_with_tokens()
+                        .descendants_with_tokens()
                         .filter_map(|e| e.into_token())
                         .filter(|t| !t.kind().is_trivia())
                         .skip_while(|t| t.kind() != K::Operator)

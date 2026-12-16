@@ -58,7 +58,8 @@ SourceFile
       PathExpr
         Ident \"a\"
       Operator \"+\"
-      Number \"1\"
+      Literal
+        Number \"1\"
     Period \".\"
 "
     );
@@ -187,14 +188,16 @@ SourceFile
         PathExpr
           Ident \"a\"
         Operator \"=\"
-        Number \"1\"
+        Literal
+          Number \"1\"
       Period \".\"
     Body
       AssignmentStmt
         PathExpr
           Ident \"x\"
         Operator \"=\"
-        Number \"1\"
+        Literal
+          Number \"1\"
 error 0..9: missing ENDIF
 error 17..17: statement is not closed with a period
 "

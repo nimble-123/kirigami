@@ -516,6 +516,21 @@ impl<'t, 'r> FileTyper<'t, 'r> {
                     };
                     i += 1;
                 }
+                NodeOrToken::Token(t)
+                    if t.kind() == K::Selector
+                        && t.text() == "->"
+                        && elements
+                            .get(i + 1)
+                            .and_then(|e| e.as_token())
+                            .is_some_and(|s| s.text() == "*") =>
+                {
+                    // `ref->*`
+                    ty = match &ty {
+                        Type::DataRef(inner) => (**inner).clone(),
+                        _ => return Type::void("deref"),
+                    };
+                    i += 2;
+                }
                 NodeOrToken::Token(t) if t.kind() == K::Selector && t.text() == "->" => {
                     let Some(m) = elements.get(i + 1).and_then(ident) else {
                         return Type::void("member");

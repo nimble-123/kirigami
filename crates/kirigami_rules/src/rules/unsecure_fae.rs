@@ -192,8 +192,11 @@ impl UnsecureFae {
             return false;
         }
         let ancestors: Vec<SyntaxNode> = statement.ancestors().skip(1).collect();
-        let Some(procedure) = ancestors.iter().find(|a| is_procedure(a)).cloned() else { return false };
-        let local = self.is_local(info, &procedure, name);
+        let in_procedure = ancestors.iter().any(is_procedure);
+        let Some(procedure) = ancestors.iter().find(|a| is_procedure(a)).or(ancestors.last()).cloned() else {
+            return false;
+        };
+        let local = in_procedure && self.is_local(info, &procedure, name);
         // from the statement outwards
         let mut child = statement.clone();
         for node in ancestors.iter() {
@@ -217,7 +220,7 @@ impl UnsecureFae {
                     return true;
                 }
             }
-            if node.kind() == K::Body && !node.ancestors().any(|a| is_loop(&a)) {
+            if node.kind() == K::Body && in_procedure && !node.ancestors().any(|a| is_loop(&a)) {
                 for sibling in node.children() {
                     if sibling == child {
                         break;

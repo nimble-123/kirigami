@@ -1,6 +1,7 @@
 //! `copy_chain`: a value copied through a local variable that is used only
 //! once, `v = src. x = v.`
 
+use crate::rules::single_use_expression_temp::{Checker, SourceKind};
 use crate::flow::{
     Procedure, identical_types, initial_declaration, is_reference, object_supported, plain_clear, plain_move,
     single_field,
@@ -255,26 +256,19 @@ impl Rule for CopyChain {
                     {
                         continue;
                     }
-                    // the source: another local variable, unchanged in between
+                    // the source: a local variable or private parameter, unchanged in between
+                    let checker = Checker { p: &p, ft, info };
                     let Some(src_token) = single_field(&src) else { continue };
-                    let Some(base) = p
-                        .locals
-                        .iter()
-                        .find(|o| o.occurrences.iter().any(|x| x.token == src_token))
-                    else {
-                        continue;
-                    };
-                    if std::ptr::eq(base.decl, v.decl)
-                        || base.escapes()
-                        || base.writes().any(|w| w.statement > wi && w.statement <= ri)
+                    let Some(data) = checker.data_source(&src) else { continue };
+                    let own = p.locals.iter().position(|o| std::ptr::eq(o.decl, v.decl));
+                    if data.kind != SourceKind::Local
+                        || data.base == own
+                        || !checker.unchanged_between(&data, wi, ri, &read.token)
                     {
                         continue;
                     }
                     let ty = ft.decl_type(v.decl);
-                    let source_type = ft.decl_type(base.decl);
-                    if source_type.is_generic() {
-                        continue;
-                    }
+                    let source_type = data.ty.clone();
                     let inline = use_target.descendants().any(|n| n.kind() == K::InlineDecl);
                     if !identical_types(&ty, &source_type)
                         && (inline || !is_reference(&ty) || !is_reference(&source_type))

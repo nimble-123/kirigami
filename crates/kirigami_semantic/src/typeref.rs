@@ -67,6 +67,20 @@ fn compact(node: &SyntaxNode) -> String {
         .collect()
 }
 
+/// A number token, or a literal of one.
+fn element_number(e: &kirigami_parser::abap::SyntaxElement) -> Option<u32> {
+    match e {
+        NodeOrToken::Token(t) => number(t),
+        NodeOrToken::Node(n) if n.kind() == K::Literal => n
+            .children_with_tokens()
+            .filter_map(NodeOrToken::into_token)
+            .find(|t| !t.kind().is_trivia())
+            .as_ref()
+            .and_then(number),
+        NodeOrToken::Node(_) => None,
+    }
+}
+
 fn number(t: &SyntaxToken) -> Option<u32> {
     t.text().trim_matches('\'').trim().parse().ok()
 }
@@ -238,7 +252,7 @@ pub fn of_declaration(node: &SyntaxNode) -> TypeRef {
         match &parts[i] {
             NodeOrToken::Token(t) if t.kind() == K::LParen => {
                 // `name(10)`
-                if let Some(n) = parts.get(i + 1).and_then(|e| e.as_token()).and_then(number) {
+                if let Some(n) = parts.get(i + 1).and_then(element_number) {
                     length = Some(n);
                 }
             }
@@ -271,12 +285,11 @@ pub fn of_declaration(node: &SyntaxNode) -> TypeRef {
                     "LENGTH" => {
                         length = parts
                             .get(i + 1)
-                            .and_then(|e| e.as_token())
-                            .and_then(number)
+                            .and_then(element_number)
                             .or(length);
                     }
                     "DECIMALS" => {
-                        decimals = parts.get(i + 1).and_then(|e| e.as_token()).and_then(number);
+                        decimals = parts.get(i + 1).and_then(element_number);
                     }
                     _ => {}
                 }

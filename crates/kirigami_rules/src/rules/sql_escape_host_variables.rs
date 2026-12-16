@@ -105,7 +105,10 @@ fn is_operand(n: &SyntaxNode) -> bool {
                 .filter(|e| e.as_token().is_none_or(|t| !t.kind().is_trivia()))
                 .collect();
             inner.len() == 3
-                && matches!(inner[1].kind(), K::Number | K::PathExpr)
+                && (matches!(inner[1].kind(), K::Number | K::PathExpr)
+                    || inner[1].as_node().is_some_and(|n| {
+                        n.kind() == K::Literal && n.first_token().is_some_and(|t| t.kind() == K::Number)
+                    }))
                 && !args.text().to_string().contains(char::is_whitespace)
         }),
         _ => false,

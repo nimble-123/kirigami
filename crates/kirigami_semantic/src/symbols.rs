@@ -452,6 +452,32 @@ impl Walker {
                 });
             }
         }
+        // `INCLUDE STRUCTURE s` names a data object
+        if kind == K::IncludeTypeStmt
+            && node
+                .children_with_tokens()
+                .filter_map(NodeOrToken::into_token)
+                .any(|t| is_keyword(&t, "STRUCTURE"))
+            && let Some(name) = node.children().find(|n| n.kind() == K::TypeName)
+        {
+            let name: String = name
+                .descendants_with_tokens()
+                .filter_map(NodeOrToken::into_token)
+                .filter(significant)
+                .map(|t| upper(&t))
+                .collect();
+            self.mention(name);
+        }
+        // `SELECT … FROM t` without `INTO` reads into the work area `TABLES t`
+        if matches!(kind, K::SelectStmt)
+            && !node.descendants().any(|n| n.kind() == K::SqlInto)
+        {
+            for source in node.descendants().filter(|n| n.kind() == K::SqlSource) {
+                if let Some(name) = source.children().find(|n| n.kind() == K::TypeName) {
+                    self.mention(name.text().to_string().trim().to_ascii_uppercase());
+                }
+            }
+        }
         if DATA_DECLS.contains(&kind) || kind == K::TypesStmt {
             let group = usize::from(kind == K::TypesStmt);
             let decl_kind = match kind {
@@ -825,10 +851,16 @@ impl Walker {
                 }
                 let typed = in_type_name(t);
                 let key = |t: &SyntaxToken| {
+                    // `obj->('M')`: the parser keeps the selector of a
+                    // dynamic member in the name
+                    let mut name = upper(t);
+                    if name.len() > 2 && (name.ends_with("->") || name.ends_with("=>")) {
+                        name.truncate(name.len() - 2);
+                    }
                     if typed {
-                        format!("{TYPE_PREFIX}{}", upper(t))
+                        format!("{TYPE_PREFIX}{name}")
                     } else {
-                        upper(t)
+                        name
                     }
                 };
                 let prev = prev_sibling_token(t);

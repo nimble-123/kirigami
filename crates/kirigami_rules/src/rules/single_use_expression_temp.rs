@@ -84,17 +84,19 @@ enum ExpressionKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum SourceKind {
+pub(crate) enum SourceKind {
     Immutable,
     Local,
     Volatile,
 }
 
-struct DataSource {
-    kind: SourceKind,
+pub(crate) struct DataSource {
+    pub(crate) kind: SourceKind,
     /// The local variable the source starts with.
-    base: Option<usize>,
-    ty: Type,
+    pub(crate) base: Option<usize>,
+    /// The private parameter the source starts with, in upper case.
+    pub(crate) parameter: Option<String>,
+    pub(crate) ty: Type,
 }
 
 struct Temp {
@@ -194,6 +196,17 @@ fn builtin_name(path: &SyntaxNode, args: &SyntaxNode) -> Option<String> {
 }
 
 /// The method calls in a node: the path and the argument list.
+/// `name = value`: the name an identifier (in constructor expressions a
+/// path of one), the value the only other node.
+fn named_value(arg: &SyntaxNode) -> bool {
+    let nodes: Vec<_> = arg.children().collect();
+    match nodes.as_slice() {
+        [_] => true,
+        [name, _] => name.kind() == K::PathExpr && tokens_of(name).len() == 1,
+        _ => false,
+    }
+}
+
 fn calls(node: &SyntaxNode) -> Vec<(SyntaxNode, SyntaxNode)> {
     node.descendants()
         .filter(|n| n.kind() == K::ArgList)
@@ -201,10 +214,10 @@ fn calls(node: &SyntaxNode) -> Vec<(SyntaxNode, SyntaxNode)> {
         .collect()
 }
 
-struct Checker<'a, 'b, 'c> {
-    p: &'a Procedure<'b>,
-    ft: &'a FileTyper<'c, 'c>,
-    info: &'a FileInfo,
+pub(crate) struct Checker<'a, 'b, 'c> {
+    pub(crate) p: &'a Procedure<'b>,
+    pub(crate) ft: &'a FileTyper<'c, 'c>,
+    pub(crate) info: &'a FileInfo,
 }
 
 impl Checker<'_, '_, '_> {
@@ -318,13 +331,17 @@ impl Checker<'_, '_, '_> {
     }
 
     /// A field, attribute or component chain without calls: what it is.
-    fn data_source(&self, source: &SyntaxNode) -> Option<DataSource> {
+    pub(crate) fn data_source(&self, source: &SyntaxNode) -> Option<DataSource> {
         if source.kind() != K::PathExpr {
             return None;
         }
         let elements: Vec<_> = source.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect();
         let tokens: Vec<SyntaxToken> = elements.iter().filter_map(|e| e.clone().into_token()).collect();
-        if tokens.len() != elements.len() || tokens.is_empty() || tokens[0].kind() != K::Ident {
+        if tokens.len() != elements.len()
+            || tokens.is_empty()
+            || tokens[0].kind() != K::Ident
+            || tokens[0].text().starts_with('<')
+        {
             return None;
         }
         // name, separator, name, ...
@@ -362,7 +379,8 @@ impl Checker<'_, '_, '_> {
         } else {
             SourceKind::Volatile
         };
-        Some(DataSource { kind, base: local, ty })
+        let parameter = (kind == SourceKind::Local && local.is_none()).then(|| first.text().trim_start_matches('!').to_ascii_uppercase());
+        Some(DataSource { kind, base: local, parameter, ty })
     }
 
     /// A literal, a string template without embeddings, or
@@ -816,7 +834,7 @@ impl Checker<'_, '_, '_> {
             K::ConstructorExpr => first_word(&parent) == "NEW" && parent.children().filter(|n| n.kind() != K::TypeName).count() == 1,
             K::NamedArg => {
                 // the value, not the name
-                if parent.children().last().as_ref() != Some(source) || parent.children().count() != 1 {
+                if parent.children().last().as_ref() != Some(source) || !named_value(&parent) {
                     return false;
                 }
                 let Some(list) = parent.parent() else { return false };
@@ -893,6 +911,10 @@ impl Checker<'_, '_, '_> {
             return false;
         }
         let mut target = plain_move(statement).map(|m| m.0);
+        if statement.kind() == K::CallMethodStmt {
+            // the method of CALL METHOD is no data reference
+            target = statement.children().find(|n| n.kind() == K::PathExpr);
+        }
         if statement.kind() == K::CreateObjectStmt {
             target = statement.children().find(|n| n.kind() == K::PathExpr);
             if target.as_ref().is_none_or(|t| tokens_of(t).len() != 1) {
@@ -939,6 +961,14 @@ impl Checker<'_, '_, '_> {
         }
         let Some(parent) = t.parent() else { return false };
         match parent.kind() {
+            // the parameter name in `NEW c( p = v )`
+            K::PathExpr
+                if parent.parent().is_some_and(|a| a.kind() == K::NamedArg && a.first_child().as_ref() == Some(&parent))
+                    && named_value(&parent.parent().unwrap())
+                    && parent.parent().unwrap().children().count() == 2 =>
+            {
+                false
+            }
             K::PathExpr => {
                 // the first name of a path, not a component or method
                 let previous = t.prev_token().filter(|p| p.text_range().end() == t.text_range().start());
@@ -1069,7 +1099,123 @@ impl Checker<'_, '_, '_> {
         true
     }
 
-    fn unchanged_between(&self, source: &DataSource, from: usize, to: usize, read: &SyntaxToken) -> bool {
+    /// The class and method a call path names: `m(`, `me->m(`,
+    /// `ref->m(` or `class=>m(`.
+    fn called_method(&self, path: &[SyntaxToken], at: &SyntaxNode) -> Option<(String, String)> {
+        match path {
+            [m] => Some((self.method()?.0, m.text().to_ascii_uppercase())),
+            [v, sep, m] if sep.text() == "->" => match self.ft.variable(v.text(), at) {
+                Type::ObjectRef(c) => Some((c.to_string(), m.text().to_ascii_uppercase())),
+                _ if v.text().eq_ignore_ascii_case("ME") => Some((self.method()?.0, m.text().to_ascii_uppercase())),
+                _ => None,
+            },
+            [c, sep, m] if sep.text() == "=>" => Some((c.text().to_ascii_uppercase(), m.text().to_ascii_uppercase())),
+            _ => None,
+        }
+    }
+
+    /// The parameter `name` (or the default importing parameter) of a
+    /// method is passed by value.
+    fn by_value_parameter(&self, class: &str, method: &str, name: Option<&str>) -> bool {
+        let Some(params) = self.ft.typer.method_parameters(class, method) else { return false };
+        let mut importing = Vec::new();
+        let mut preferred = None;
+        for (file, d) in &params {
+            let info = self.ft.typer.registry.info(*file);
+            for m in info.classes.iter().flat_map(|c| c.methods.iter()) {
+                if let Some(p) = m.parameters.iter().find(|p| p.name.span == d.span) {
+                    if p.direction == kirigami_semantic::info::ParamDirection::Importing {
+                        importing.push(p);
+                    }
+                    if m.preferred.is_some() {
+                        preferred.clone_from(&m.preferred);
+                    }
+                }
+            }
+        }
+        let upper = |p: &kirigami_semantic::info::MethodParam| p.name.name.trim_start_matches('!').to_ascii_uppercase();
+        let formal = match name {
+            Some(n) => Some(n.trim_start_matches('!').to_ascii_uppercase()),
+            None if importing.len() == 1 => Some(upper(importing[0])),
+            None if preferred.is_some() => preferred,
+            None => {
+                let required: Vec<_> = importing.iter().filter(|p| !p.optional).collect();
+                (required.len() == 1).then(|| upper(required[0]))
+            }
+        };
+        let Some(formal) = formal else { return false };
+        importing.iter().any(|p| upper(p) == formal && p.by_value)
+    }
+
+    /// The read is the actual parameter of a pass-by-value parameter of
+    /// the only method the statement calls.
+    pub(crate) fn passed_by_value(&self, statement: &SyntaxNode, token: &SyntaxToken) -> bool {
+        if !matches!(statement.kind(), K::CallStmt | K::CallMethodStmt) && plain_move(statement).is_none() {
+            return false;
+        }
+        let Some(source) = token.parent().filter(|p| p.kind() == K::PathExpr) else { return false };
+        if tokens_of(&source).len() != 1 {
+            return false;
+        }
+        let Some(parent) = source.parent() else { return false };
+        let in_call = |args: &SyntaxNode| args.kind() == K::ArgList && args.parent().is_some_and(|p| p.kind() == K::PathExpr);
+        let (call, name): (SyntaxNode, Option<String>) = match parent.kind() {
+            K::ArgList if in_call(&parent) && parent.children().count() == 1 => (parent.parent().unwrap(), None),
+            K::NamedArg => {
+                if parent.children().last().as_ref() != Some(&source) || !named_value(&parent) {
+                    return false;
+                }
+                let Some(n) = parent.first_token().filter(|t| t.kind() == K::Ident) else { return false };
+                let Some(list) = parent.parent() else { return false };
+                let name = Some(n.text().to_string());
+                match list.kind() {
+                    K::ArgList if in_call(&list) => (list.parent().unwrap(), name),
+                    K::ParamGroup if list.first_token().is_some_and(|t| t.text().eq_ignore_ascii_case("EXPORTING")) => {
+                        let Some(owner) = list.parent() else { return false };
+                        if in_call(&owner) {
+                            (owner.parent().unwrap(), name)
+                        } else if &owner == statement && statement.kind() == K::CallMethodStmt {
+                            (owner, name)
+                        } else {
+                            return false;
+                        }
+                    }
+                    _ => return false,
+                }
+            }
+            _ => return false,
+        };
+        let path: Vec<SyntaxToken> = if call.kind() == K::CallMethodStmt {
+            let Some(p) = call.children().find(|c| c.kind() == K::PathExpr) else { return false };
+            let t: Vec<_> = p.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect();
+            if t.iter().any(|e| e.as_node().is_some()) {
+                return false;
+            }
+            t.into_iter().filter_map(NodeOrToken::into_token).collect()
+        } else {
+            let mut t = Vec::new();
+            for e in call.children_with_tokens().filter(|e| !e.kind().is_trivia()) {
+                match e {
+                    NodeOrToken::Token(tok) => t.push(tok),
+                    NodeOrToken::Node(n) if n.kind() == K::ArgList => break,
+                    NodeOrToken::Node(_) => return false,
+                }
+            }
+            t
+        };
+        let Some((class, method)) = self.called_method(&path, statement) else { return false };
+        if !self.by_value_parameter(&class, &method, name.as_deref()) {
+            return false;
+        }
+        if statement.descendants().any(|n| n.kind() == K::ConstructorExpr && first_word(&n) == "NEW") {
+            return false;
+        }
+        calls(statement)
+            .iter()
+            .all(|(p, a)| p == &call || builtin_call(p, a))
+    }
+
+    pub(crate) fn unchanged_between(&self, source: &DataSource, from: usize, to: usize, read: &SyntaxToken) -> bool {
         if source.kind == SourceKind::Immutable {
             return true;
         }
@@ -1082,13 +1228,24 @@ impl Checker<'_, '_, '_> {
                 return false;
             }
         }
+        if let Some(name) = &source.parameter
+            && self
+                .p
+                .name_occurrences(name)
+                .iter()
+                .any(|o| o.kind == Kind::Escape || (o.kind == Kind::Write && o.statement > from && o.statement <= to))
+        {
+            return false;
+        }
         if source.kind == SourceKind::Local {
-            return source.base.is_some() || true;
+            return true;
         }
         for i in from + 1..=to {
             let node = &self.p.statements[i].node;
             if i == to
-                && (is_receiver(node, read) || (plain_move(node).is_some() && self.call_free(node)))
+                && (is_receiver(node, read)
+                    || (plain_move(node).is_some() && self.call_free(node))
+                    || self.passed_by_value(node, read))
             {
                 continue;
             }

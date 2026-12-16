@@ -174,7 +174,9 @@ impl Matcher<'_> {
             }
             L::TemplateFull | L::TemplateHead => self.template(),
             L::Word if is_number(self.text_of(t)) => {
+                let m = self.start();
                 self.bump(K::Number);
+                self.complete(m, K::Literal);
                 true
             }
             _ => false,
@@ -411,7 +413,9 @@ impl Matcher<'_> {
             L::Word => {
                 let w = self.text_of(t);
                 if is_number(w) {
+                    let m = self.start();
                     self.bump(K::Number);
+                    self.complete(m, K::Literal);
                     return true;
                 }
                 if is_operator_word(w) {
@@ -796,6 +800,7 @@ impl Matcher<'_> {
                     }
                     p.complete(n, K::NamedArg);
                 } else if word.is_some_and(|w| one_of(w, &["KEY", "COMPONENTS", "INDEX", "TABLE"]))
+                    && !p.is_kind(1, L::RBracket)
                 {
                     p.bump(K::Keyword);
                     if p.word(0).is_some()

@@ -50,7 +50,7 @@ impl Rule for InvalidTableIndex {
                     // abaplint takes the first source of the expression: the
                     // index, or the value of the first key component
                     let first = match significant.as_slice() {
-                        [_, index, _] if index.as_token().is_some() => index.as_token().cloned().map(|t| (t, true)),
+                        [_, index, _] if number(index).is_some() => number(index).map(|t| (t, true)),
                         [_, rest @ ..] => rest
                             .iter()
                             .find_map(|e| e.as_node().filter(|n| n.kind() == K::NamedArg))
@@ -59,7 +59,7 @@ impl Rule for InvalidTableIndex {
                                     .filter(|e| !e.kind().is_trivia())
                                     .skip_while(|e| e.kind() != K::Operator)
                                     .nth(1)
-                                    .and_then(|e| e.into_token())
+                                    .and_then(|e| number(&e))
                                     .map(|t| (t, false))
                             }),
                         _ => None,
@@ -75,7 +75,7 @@ impl Rule for InvalidTableIndex {
                     let mut after = significant.iter().skip_while(|e| {
                         !e.as_token().is_some_and(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("INDEX"))
                     });
-                    if let Some(t) = after.nth(1).and_then(|e| e.as_token())
+                    if let Some(t) = after.nth(1).and_then(number).as_ref()
                         && t.kind() == K::Number
                         && t.text() == "0"
                     {
@@ -103,3 +103,16 @@ impl Rule for InvalidTableIndex {
 }
 
 declare_rule!(InvalidTableIndex);
+
+/// The number an element is: a `Number` token, or a literal of one.
+fn number(e: &kirigami_parser::abap::SyntaxElement) -> Option<kirigami_parser::abap::SyntaxToken> {
+    match e {
+        rowan::NodeOrToken::Token(t) => Some(t.clone()),
+        rowan::NodeOrToken::Node(n) if n.kind() == K::Literal => n
+            .children_with_tokens()
+            .filter_map(|e| e.into_token())
+            .find(|t| !t.kind().is_trivia())
+            .filter(|t| t.kind() == K::Number),
+        rowan::NodeOrToken::Node(_) => None,
+    }
+}
