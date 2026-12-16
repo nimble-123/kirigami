@@ -54,7 +54,7 @@ fn text_literal(text: &str) -> Option<String> {
         .then(|| text[1..text.len() - 1].replace("''", "'"))
 }
 
-fn same_characters(a: &str, b: &str) -> bool {
+pub(crate) fn same_characters(a: &str, b: &str) -> bool {
     a.trim_end_matches(' ') == b.trim_end_matches(' ')
 }
 
@@ -69,7 +69,7 @@ fn single_token(node: &SyntaxNode) -> Option<SyntaxToken> {
 }
 
 /// The value of a character literal or a built-in character constant.
-fn character_constant(source: &SyntaxNode) -> Option<String> {
+pub(crate) fn character_constant(source: &SyntaxNode) -> Option<String> {
     let token = single_token(source)?;
     match token.kind() {
         K::CharLiteral => text_literal(token.text()),
@@ -85,7 +85,7 @@ fn character_constant(source: &SyntaxNode) -> Option<String> {
 
 /// The value of a character constant of the file: `CONSTANTS c TYPE c
 /// LENGTH n VALUE '…'`, cut to its length.
-fn constant_value(ft: &kirigami_semantic::exprtype::FileTyper<'_, '_>, source: &SyntaxNode) -> Option<String> {
+pub(crate) fn constant_value(ft: &kirigami_semantic::exprtype::FileTyper<'_, '_>, source: &SyntaxNode) -> Option<String> {
     if source.kind() != K::PathExpr {
         return None;
     }

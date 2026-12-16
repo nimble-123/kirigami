@@ -770,12 +770,12 @@ pub fn if_structure(statement: &SyntaxNode) -> Option<SyntaxNode> {
 }
 
 /// A branch of an `IF` block: its head statement and body.
-struct Branch {
-    statement: SyntaxNode,
-    body: Option<SyntaxNode>,
+pub struct Branch {
+    pub statement: SyntaxNode,
+    pub body: Option<SyntaxNode>,
 }
 
-fn if_branches(block: &SyntaxNode) -> Option<Vec<Branch>> {
+pub fn if_branches(block: &SyntaxNode) -> Option<Vec<Branch>> {
     let mut branches: Vec<Branch> = Vec::new();
     for child in block.children() {
         match child.kind() {

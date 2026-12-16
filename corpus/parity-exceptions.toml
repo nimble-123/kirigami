@@ -634,3 +634,27 @@ repo = "ABAP-SDK-for-Azure"
 path = "src/zadf_demo/zadf_demo_get_list_blob.prog.abap"
 line = 85
 reason = "In `MESSAGE:lv_str TYPE 'E'.` fehlt das Leerzeichen nach dem Doppelpunkt; abaplint erkennt die Anweisung darum nicht als MESSAGE."
+
+[[exception]]
+id = "alias-never-reassigned-abaplint-syntax-error"
+side = "kirigami"
+rule = "alias_never_reassigned"
+abaplint_syntax_error = true
+reason = "abaplint prüft alias_never_reassigned nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "boolean-flag-via-if-abaplint-syntax-error"
+side = "kirigami"
+rule = "boolean_flag_via_if"
+abaplint_syntax_error = true
+reason = "abaplint prüft boolean_flag_via_if nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "bound-check-after-create-abaplint-syntax-error"
+side = "kirigami"
+rule = "bound_check_after_create"
+abaplint_syntax_error = true
+reason = "abaplint prüft bound_check_after_create nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77

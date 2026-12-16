@@ -108,7 +108,7 @@ struct Temp {
     typed: bool,
 }
 
-fn tokens_of(node: &SyntaxNode) -> Vec<SyntaxToken> {
+pub(crate) fn tokens_of(node: &SyntaxNode) -> Vec<SyntaxToken> {
     node.descendants_with_tokens()
         .filter_map(NodeOrToken::into_token)
         .filter(|t| !t.kind().is_trivia())
@@ -221,7 +221,7 @@ pub(crate) struct Checker<'a, 'b, 'c> {
 }
 
 impl Checker<'_, '_, '_> {
-    fn local_of(&self, token: &SyntaxToken) -> Option<usize> {
+    pub(crate) fn local_of(&self, token: &SyntaxToken) -> Option<usize> {
         self.p
             .locals
             .iter()
@@ -229,7 +229,7 @@ impl Checker<'_, '_, '_> {
     }
 
     /// The current method: class and method name in upper case.
-    fn method(&self) -> Option<(String, String)> {
+    pub(crate) fn method(&self) -> Option<(String, String)> {
         let name = self
             .p
             .block
@@ -257,7 +257,7 @@ impl Checker<'_, '_, '_> {
     }
 
     /// A pass-by-value or `RETURNING` parameter of the current method.
-    fn value_parameter(&self, name: &str) -> bool {
+    pub(crate) fn value_parameter(&self, name: &str) -> bool {
         let Some((class, method)) = self.method() else { return false };
         let Some(c) = self.info.classes.iter().find(|c| c.name.name.eq_ignore_ascii_case(&class)) else {
             return false;
@@ -1022,7 +1022,7 @@ impl Checker<'_, '_, '_> {
     }
 
     /// The statement neither calls nor writes data that others reach.
-    fn call_free(&self, node: &SyntaxNode) -> bool {
+    pub(crate) fn call_free(&self, node: &SyntaxNode) -> bool {
         let ok = matches!(
             node.kind(),
             K::AssignmentStmt
