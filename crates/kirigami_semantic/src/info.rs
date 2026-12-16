@@ -80,6 +80,8 @@ pub struct MethodDef {
     pub preferred: Option<String>,
     /// The exception classes after `RAISING`, as written.
     pub raising: Vec<String>,
+    /// The classic exceptions after `EXCEPTIONS`, as written.
+    pub exceptions: Vec<String>,
 }
 
 /// The direction of a method parameter.
@@ -453,6 +455,10 @@ pub struct FunctionModule {
     pub global_parameters: bool,
     /// `SHORT_TEXT`, the description.
     pub short_text: Option<String>,
+    /// The classic exceptions (`RSEXC`), as written.
+    pub exceptions: Vec<String>,
+    /// `EXCEPTION_CLASSES`: the exceptions are classes.
+    pub class_based: bool,
 }
 
 /// The direction of a function module parameter.
@@ -496,6 +502,14 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
                 global_parameters: xml_element(item, "GLOBAL_FLAG")
                     .is_some_and(|f| f.trim() == "X"),
                 short_text: xml_element(item, "SHORT_TEXT").map(crate::xml::unescape),
+                // `<EXCEPTION><RSEXC><EXCEPTION>name</EXCEPTION>…`: the
+                // entries directly, the list has the same element name
+                exceptions: crate::xml::blocks(item, "RSEXC")
+                    .into_iter()
+                    .filter_map(|e| xml_element(e, "EXCEPTION"))
+                    .map(|e| crate::xml::unescape(e.trim()))
+                    .collect(),
+                class_based: xml_element(item, "EXCEPTION_CLASSES").is_some_and(|f| f.trim() == "X"),
             }
         })
         .collect()
@@ -885,7 +899,29 @@ fn method_def(stmt: &Statement) -> Option<MethodDef> {
         },
         preferred: preferred_parameter(stmt),
         raising: raising_classes(stmt.syntax()),
+        exceptions: classic_exceptions(stmt.syntax()),
     })
+}
+
+/// The names after `EXCEPTIONS` in `METHODS`, as written.
+fn classic_exceptions(stmt: &SyntaxNode) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut on = false;
+    for e in stmt.children_with_tokens() {
+        match e {
+            kirigami_parser::NodeOrToken::Token(t) if t.kind() == K::Keyword => {
+                on = t.text().eq_ignore_ascii_case("EXCEPTIONS");
+            }
+            kirigami_parser::NodeOrToken::Token(t) if on && t.kind() == K::Ident => {
+                out.push(t.text().to_string());
+            }
+            kirigami_parser::NodeOrToken::Node(n) if on => {
+                out.push(n.text().to_string().trim().to_string());
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 /// The class names after `RAISING` in `METHODS` or `FORM`, as written.
