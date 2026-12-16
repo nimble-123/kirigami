@@ -465,9 +465,8 @@ pub struct FunctionModule {
     pub name: String,
     /// The parameters: importing, changing, exporting, then tables.
     pub parameters: Vec<(String, FmDirection)>,
-    /// The exporting parameters: name, passed by reference (`REFERENCE`),
-    /// and the type (`TYP`, or the table of `DBFIELD`), in upper case.
-    pub exporting: Vec<(String, bool, Option<String>)>,
+    /// The importing, changing and exporting parameters with their typing.
+    pub typed: Vec<FmParameter>,
     /// `GLOBAL_FLAG`: the obsolete global parameters.
     pub global_parameters: bool,
     /// `SHORT_TEXT`, the description.
@@ -476,6 +475,18 @@ pub struct FunctionModule {
     pub exceptions: Vec<String>,
     /// `EXCEPTION_CLASSES`: the exceptions are classes.
     pub class_based: bool,
+}
+
+/// A function module parameter with its typing.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct FmParameter {
+    /// In upper case.
+    pub name: String,
+    pub direction: FmDirection,
+    /// `REFERENCE`: passed by reference.
+    pub reference: bool,
+    /// `TYP`, else `DBFIELD` (`TABLE-FIELD`), in upper case.
+    pub ty: Option<String>,
 }
 
 /// The direction of a function module parameter.
@@ -495,21 +506,26 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
         .into_iter()
         .map(|item| {
             let mut parameters = Vec::new();
-            let exporting = crate::xml::element(item, "EXPORT")
-                .map(|list| {
-                    crate::xml::blocks(list, "RSEXP")
-                        .into_iter()
-                        .filter_map(|p| {
-                            let name = crate::xml::unescape(xml_element(p, "PARAMETER")?.trim()).to_ascii_uppercase();
-                            let reference = xml_element(p, "REFERENCE").is_some_and(|r| r.trim() == "X");
-                            let ty = xml_element(p, "TYP")
-                                .or_else(|| xml_element(p, "DBFIELD").map(|f| f.split('-').next().unwrap_or(f)))
-                                .map(|t| t.trim().to_ascii_uppercase());
-                            Some((name, reference, ty))
-                        })
-                        .collect()
-                })
-                .unwrap_or_default();
+            let mut typed = Vec::new();
+            for (list, entry, direction) in [
+                ("IMPORT", "RSIMP", FmDirection::Importing),
+                ("CHANGING", "RSCHA", FmDirection::Changing),
+                ("EXPORT", "RSEXP", FmDirection::Exporting),
+            ] {
+                let Some(list) = crate::xml::element(item, list) else { continue };
+                for p in crate::xml::blocks(list, entry) {
+                    let Some(name) = xml_element(p, "PARAMETER") else { continue };
+                    typed.push(FmParameter {
+                        name: crate::xml::unescape(name.trim()).to_ascii_uppercase(),
+                        direction,
+                        reference: xml_element(p, "REFERENCE").is_some_and(|r| r.trim() == "X"),
+                        ty: xml_element(p, "TYP")
+                            .or_else(|| xml_element(p, "DBFIELD"))
+                            .map(|t| t.trim().to_ascii_uppercase())
+                            .filter(|t| !t.is_empty()),
+                    });
+                }
+            }
             for (list, entry, direction) in [
                 ("IMPORT", "RSIMP", FmDirection::Importing),
                 ("CHANGING", "RSCHA", FmDirection::Changing),
@@ -531,7 +547,7 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
                     .trim()
                     .to_string(),
                 parameters,
-                exporting,
+                typed,
                 global_parameters: xml_element(item, "GLOBAL_FLAG")
                     .is_some_and(|f| f.trim() == "X"),
                 short_text: xml_element(item, "SHORT_TEXT").map(crate::xml::unescape),

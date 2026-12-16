@@ -9,7 +9,7 @@ use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
 use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
 use kirigami_semantic::exprtype::place_of;
-use kirigami_semantic::info::ParamDirection;
+use kirigami_semantic::info::{FmDirection, ParamDirection};
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -194,11 +194,13 @@ impl Rule for ClearExportingParameters {
                     let Some(module) = modules.iter().find(|m| m.name.eq_ignore_ascii_case(&fname)) else { continue };
                     let p = Procedure::new(file, block.clone(), info);
                     let place = place_of(&block);
-                    for (name, reference, ty) in &module.exporting {
-                        if !reference || skip.contains(name) {
+                    for param in module.typed.iter().filter(|p| p.direction == FmDirection::Exporting) {
+                        let name = &param.name;
+                        if !param.reference || skip.contains(name) {
                             continue;
                         }
-                        if let Some(ty) = ty {
+                        if let Some(ty) = &param.ty {
+                            let ty = ty.split('-').next().unwrap_or(ty);
                             let t = ft.typer.type_name(ty, &place);
                             if t.is_void() || t.is_unknown() {
                                 continue;

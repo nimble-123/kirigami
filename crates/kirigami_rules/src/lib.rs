@@ -22,6 +22,7 @@
 //! registered in [`Rule::interests`].
 
 mod context;
+pub mod assign;
 pub mod flow;
 mod keywords;
 mod meta;
