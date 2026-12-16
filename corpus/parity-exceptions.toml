@@ -448,3 +448,19 @@ rule = "cyclic_oo"
 abaplint_syntax_error_named = true
 reason = "Der Zyklus läuft über ein Objekt, in dem abaplints Syntaxprüfung einen Fehler meldet (meist fehlende SAP-Abhängigkeiten); abaplint nimmt die Verweise solcher Objekte nicht in den Graphen, kirigami schon."
 issue = 79
+
+[[exception]]
+id = "clear-after-declaration-abaplint-syntax-error"
+side = "kirigami"
+rule = "clear_after_declaration"
+abaplint_syntax_error = true
+reason = "abaplint prüft clear_after_declaration nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
+
+[[exception]]
+id = "prefer-inline-abaplint-syntax-error"
+side = "kirigami"
+rule = "prefer_inline"
+abaplint_syntax_error = true
+reason = "abaplint prüft prefer_inline nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
