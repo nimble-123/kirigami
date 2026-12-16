@@ -524,3 +524,11 @@ rule = "unsecure_fae"
 abaplint_syntax_error = true
 reason = "abaplint prüft unsecure_fae nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77
+
+[[exception]]
+id = "select-single-full-key-abaplint-syntax-error"
+side = "kirigami"
+rule = "select_single_full_key"
+abaplint_syntax_error = true
+reason = "abaplint prüft select_single_full_key nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
