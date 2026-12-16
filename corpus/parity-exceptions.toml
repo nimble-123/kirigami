@@ -498,3 +498,21 @@ path = "src/unit/atdf/cl_abap_testdouble.clas.testclasses.abap"
 line = 236
 reason = "Der Syntaxbaum von kirigami führt eine Ganzzahl als einzelnes Token, nicht als Ausdruck; die Datenflussanalyse sieht `v = 5.` daher nicht als einfache Zuweisung."
 issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-abooksol"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "abap-platform-rap110"
+path = "src/zrap110_abooksol.tabl.xml"
+reason = "Die Tabelle wird nur in einer Klasse gelesen, in der abaplints Syntaxprüfung einen Fehler meldet (Oberklasse cl_abap_behavior_saver fehlt ohne Abhängigkeiten); abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-etravsol"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "abap-platform-rap110"
+path = "src/zrap110_etravsol.tabl.xml"
+reason = "Die Tabelle wird nur in einer Klasse gelesen, in der abaplints Syntaxprüfung einen Fehler meldet (Oberklasse cl_abap_behavior_saver fehlt ohne Abhängigkeiten); abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
