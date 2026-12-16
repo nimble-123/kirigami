@@ -29,6 +29,9 @@ pub struct Registry {
     infos: HashMap<FileId, FileInfo>,
     names: HashMap<FileId, FileName>,
     include_graph: std::sync::OnceLock<crate::includes::IncludeGraph>,
+    /// The project files that mention a name free or after `->`, `=>` and
+    /// `~`, by name; kept up to date by `set_info`.
+    mentions: HashMap<String, std::collections::BTreeSet<FileId>>,
 }
 
 impl Registry {
@@ -86,11 +89,44 @@ impl Registry {
     /// object, stays the same.
     pub fn set_info(&mut self, file: FileId, info: FileInfo) {
         self.include_graph = std::sync::OnceLock::new();
+        let project = self.is_project_file(file);
+        if project {
+            let old: Vec<String> = self
+                .info(file)
+                .symbols
+                .member_names()
+                .into_iter()
+                .map(str::to_string)
+                .collect();
+            for name in &old {
+                if let Some(files) = self.mentions.get_mut(name) {
+                    files.remove(&file);
+                }
+            }
+            for name in info.symbols.member_names() {
+                self.mentions
+                    .entry(name.to_string())
+                    .or_default()
+                    .insert(file);
+            }
+        }
         if info == FileInfo::default() {
             self.infos.remove(&file);
         } else {
             self.infos.insert(file, info);
         }
+    }
+
+    fn is_project_file(&self, file: FileId) -> bool {
+        self.object_of(file)
+            .is_some_and(|o| !self.objects[o].dependency)
+    }
+
+    /// The project files that may mention a member (attribute, method
+    /// parameter) or type pool type called `name` (upper case, see
+    /// `Decl::key`): free, or after `->`, `=>` or `~`.
+    pub fn files_mentioning(&self, name: &str) -> impl Iterator<Item = FileId> + '_ {
+        self.mentions.get(name).into_iter().flatten().copied()
     }
 
     /// The `INCLUDE` graph of the run, built on first use.
@@ -172,6 +208,15 @@ impl RegistryBuilder {
             reg.file_object.insert(file, id);
             reg.names.insert(file, name);
         }
+        let mut mentions: HashMap<String, std::collections::BTreeSet<FileId>> = HashMap::new();
+        for (file, info) in &reg.infos {
+            if reg.is_project_file(*file) {
+                for name in info.symbols.member_names() {
+                    mentions.entry(name.to_string()).or_default().insert(*file);
+                }
+            }
+        }
+        reg.mentions = mentions;
         reg
     }
 }

@@ -1,0 +1,13 @@
+CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
+  PRIVATE SECTION.
+    DATA mo_cut TYPE REF TO zcl_uv.
+    METHODS test FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_test IMPLEMENTATION.
+  METHOD test.
+    DATA lv_unused TYPE i.
+    mo_cut = NEW #( ).
+    mo_cut->mv_public = 1.
+  ENDMETHOD.
+ENDCLASS.

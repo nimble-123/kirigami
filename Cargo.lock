@@ -543,6 +543,7 @@ version = "0.2.0"
 dependencies = [
  "abap-syntax",
  "kirigami-parser",
+ "rowan",
 ]
 
 [[package]]
@@ -1123,6 +1124,7 @@ dependencies = [
  "kirigami-engine",
  "kirigami-parser",
  "kirigami-rules",
+ "kirigami-semantic",
  "peak_alloc",
  "serde",
  "serde_json",

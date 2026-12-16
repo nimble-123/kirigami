@@ -1,0 +1,11 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcl_uv.clas.abap 7:9-7:18 unused_variables Variable "iv_unused" not used
+zcl_uv.clas.abap 16:10-16:19 unused_variables Variable "mv_unused" not used
+  fix (unsafe): Remove unused variable "mv_unused"
+    -    DATA mv_unused TYPE i.
+zcl_uv.clas.abap 17:15-17:23 unused_variables Variable "c_unused" not used
+zcl_uv.clas.testclasses.abap 9:10-9:19 unused_variables Variable "lv_unused" not used
+  fix (unsafe): Remove unused variable "lv_unused"
+    -    DATA lv_unused TYPE i.

@@ -10,7 +10,8 @@
 # optional: `profile` (der Lauf: clean | all), `rule`, `message` (Teil der Meldung), `repo`, `path` (Glob im
 # Repo), `line`, `macro_call` (die Zeile ruft ein Makro aus derselben
 # Datei), `abaplint_parser_error` (abaplint meldet in der Datei einen
-# Parser-Fehler).
+# Parser-Fehler), `abaplint_syntax_error` (abaplints Syntaxprüfung meldet im
+# Objekt der Datei einen Fehler).
 
 [[exception]]
 id = "abaplint-parser-gap"
@@ -305,3 +306,38 @@ rule = "nrob_consistency"
 repo = "abap-platform-rap110"
 path = "src/zrap110sol.nrob.xml"
 reason = "abaplint 2.120.146 verwirft die Befunde der Regel (run gibt eine leere Liste zurück); kirigami meldet die fehlende Domäne wie beschrieben."
+
+[[exception]]
+id = "abaplint-syntax-error-skips-object"
+side = "kirigami"
+rule = "unused_variables"
+abaplint_syntax_error = true
+reason = "abaplint prüft Objekte mit Fehlern seiner Syntaxprüfung nicht. Im Korpus fehlen die SAP-Abhängigkeiten (z. B. cx_static_check), daher meldet abaplint dort viele Fehler; kirigami ist bei unbekannten SAP-Objekten tolerant und prüft diese Objekte."
+issue = 79
+
+[[exception]]
+id = "unused-variables-component-by-name"
+side = "abaplint"
+rule = "unused_variables"
+repo = "open-abap"
+path = "src/json/#ui2#cl_json.clas.abap"
+message = "mv_extended"
+reason = "kirigami löst `ref->name` ohne Typen nur über den Namen auf: `regex->mv_extended` einer anderen Klasse gilt als Verwendung des gleichnamigen Attributs."
+issue = 79
+
+[[exception]]
+id = "abaplint-syntax-error-skips-object-types"
+side = "kirigami"
+rule = "unused_types"
+abaplint_syntax_error = true
+reason = "Wie abaplint-syntax-error-skips-object, für unused_types."
+issue = 79
+
+[[exception]]
+id = "unused-types-uses-in-objects-with-syntax-errors"
+side = "abaplint"
+rule = "unused_types"
+repo = "abapGit"
+path = "src/objects/ecatt/zif_abapgit_ecatt.intf.abap"
+reason = "Die Typen werden nur in Klassen verwendet, deren Syntaxprüfung in abaplint abbricht (fehlende SAP-Abhängigkeiten); abaplint sieht dort keine Verweise, kirigami schon."
+issue = 79

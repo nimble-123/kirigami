@@ -1,11 +1,11 @@
 //! `definitions_top`: definitions at the top of `METHOD`, `FORM` and
 //! `FUNCTION`.
 
-use crate::util::{concat_tokens, has_syntax_errors, node_span, statement_span};
+use crate::util::{concat_tokens, delete_part, has_syntax_errors, node_span, statement_span, terminator};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode};
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -134,20 +134,6 @@ fn items(node: &SyntaxNode) -> Vec<Item> {
         i += 1;
     }
     out
-}
-
-/// The period or comma that ends a statement.
-fn terminator(stmt: &Statement) -> Option<SyntaxToken> {
-    let node = stmt.syntax();
-    node.children_with_tokens()
-        .filter_map(|e| e.into_token())
-        .find(|t| t.kind() == K::Period)
-        .or_else(|| {
-            node.siblings_with_tokens(rowan::Direction::Next)
-                .skip(1)
-                .filter_map(|e| e.into_token())
-                .find(|t| matches!(t.kind(), K::Comma | K::Period))
-        })
 }
 
 fn end_of(stmt: &Statement) -> u32 {
@@ -322,27 +308,6 @@ impl Walk<'_> {
     }
 }
 
-/// Deletes a statement, of a chain only its part.
-fn delete_part(text: &str, stmt: &Statement) -> TextEdit {
-    let Some(chain) = stmt.chain() else {
-        return crate::util::delete_statement(text, node_span(stmt.syntax()));
-    };
-    let parts: Vec<Statement> = chain.parts().collect();
-    let Some(i) = parts.iter().position(|p| p.syntax() == stmt.syntax()) else {
-        return crate::util::delete_statement(text, node_span(stmt.syntax()));
-    };
-    if parts.len() == 1 {
-        return crate::util::delete_statement(text, node_span(chain.syntax()));
-    }
-    let own = node_span(stmt.syntax());
-    if i + 1 == parts.len() {
-        // the last part: from the comma before it
-        let comma = terminator(&parts[i - 1]).map_or(own.start, |t| u32::from(t.text_range().start()));
-        TextEdit::delete(Span::new(comma, own.end))
-    } else {
-        TextEdit::delete(Span::new(own.start, node_span(parts[i + 1].syntax()).start))
-    }
-}
 
 impl Rule for DefinitionsTop {
     fn meta(&self) -> &'static Meta {
