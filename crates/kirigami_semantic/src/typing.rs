@@ -63,8 +63,14 @@ const SYST: &[(&str, fn() -> Type)] = &[
     ("FTYPE", || Type::Char(1)),
     ("APPLI", || Type::Hex(2)),
     ("FDAYW", || Type::Any),
-    ("CCURS", || Type::Packed { length: 5, decimals: 0 }),
-    ("CCURT", || Type::Packed { length: 5, decimals: 0 }),
+    ("CCURS", || Type::Packed {
+        length: 5,
+        decimals: 0,
+    }),
+    ("CCURT", || Type::Packed {
+        length: 5,
+        decimals: 0,
+    }),
     ("DEBUG", || Type::Char(1)),
     ("CTYPE", || Type::Char(1)),
     ("INPUT", || Type::Char(1)),
@@ -457,10 +463,17 @@ impl<'r> Typer<'r> {
         class.files.iter().any(|f| {
             let info = self.registry.info(*f);
             info.class(&class.name)
-                .map(|c| c.methods.iter().any(|m| m.name.is(method)))
+                .map(|c| {
+                    c.methods
+                        .iter()
+                        .any(|m| m.name.is(method) && !m.redefinition)
+                })
                 .or_else(|| {
-                    info.interface(&class.name)
-                        .map(|i| i.methods.iter().any(|m| m.name.is(method)))
+                    info.interface(&class.name).map(|i| {
+                        i.methods
+                            .iter()
+                            .any(|m| m.name.is(method) && !m.redefinition)
+                    })
                 })
                 .unwrap_or(false)
         })
@@ -680,6 +693,17 @@ impl<'r> Typer<'r> {
         }
         // CDS entities and their associations: kirigami does not derive
         // types from CDS
+        // `intf~ty`: a type of an implemented interface
+        if !name.contains('\\')
+            && let Some((intf, ty)) = name.split_once('~')
+            && !ty.contains(['-', '~'])
+            && self.class(intf).is_some_and(|c| c.interface)
+        {
+            return match self.member(intf, ty, true) {
+                Some((_, d)) => self.decl_type(d),
+                None => Type::void(name),
+            };
+        }
         if name.contains('\\') || name.contains('~') || self.is_cds_entity(name) {
             return Type::void(name);
         }
@@ -837,6 +861,21 @@ impl<'r> Typer<'r> {
     }
 
     fn variable_type_uncached(&self, name: &str, place: &Place) -> Option<Type> {
+        // `ref->attr->attr`
+        if let Some((base, rest)) = name.split_once("->") {
+            let mut ty = self.variable_type(base, place)?;
+            for a in rest.split("->") {
+                ty = match &ty {
+                    Type::ObjectRef(c) => {
+                        let (_, d) = self.member(c, a, false)?;
+                        self.decl_type(d)
+                    }
+                    Type::Void(_) => return Some(ty),
+                    _ => return None,
+                };
+            }
+            return Some(ty);
+        }
         if let Some((base, rest)) = split_dash(name) {
             let mut ty = self.variable_type(base, place)?;
             for c in rest.split('-') {

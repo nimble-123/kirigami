@@ -154,6 +154,23 @@ fn generic_read(ft: &FileTyper<'_, '_>, stmt: &SyntaxNode, write: &SyntaxToken) 
         if first == *write || first.kind() != K::Ident {
             continue;
         }
+        // attributes after `->`, `=>` and `~`: the type of the whole path
+        let attribute = path
+            .children_with_tokens()
+            .filter_map(NodeOrToken::into_token)
+            .any(|t| matches!(t.text(), "->" | "=>" | "~"));
+        let call = path.children().any(|c| c.kind() == K::ArgList);
+        // an unknown class has no attributes abaplint resolves
+        let unknown_class = first
+            .next_sibling_or_token()
+            .is_some_and(|e| e.as_token().is_some_and(|t| t.text() == "=>"))
+            && ft.typer.class(first.text().trim_start_matches('!')).is_none();
+        if attribute && !call && !unknown_class && !path.ancestors().skip(1).any(|a| a.kind() == K::PathExpr) {
+            let t = ft.type_of(&path);
+            if t.is_generic() || t.contains_void() {
+                return true;
+            }
+        }
         let name = first.text().trim_start_matches('!').to_ascii_uppercase();
         if name == "SY" || name == "SYST" || name == "ME" || name == "SUPER" {
             continue;
@@ -291,6 +308,15 @@ impl Rule for PreferInline {
                     node.kind(),
                     K::AssignmentStmt | K::MoveStmt | K::CatchStmt | K::ReadTableStmt | K::LoopStmt
                 ) {
+                    continue;
+                }
+                // `x += 1` reads the target as well
+                if node.kind() == K::AssignmentStmt
+                    && node
+                        .children_with_tokens()
+                        .filter_map(NodeOrToken::into_token)
+                        .any(|t| t.kind() == K::Operator && t.text().len() > 1 && t.text().ends_with('=') && t.text() != "?=")
+                {
                     continue;
                 }
                 let concat = concat_tokens(&stmt);

@@ -170,7 +170,10 @@ impl Type {
             Type::Table(t) => {
                 matches!(t.kind, TableKind::Any | TableKind::Index) || t.row.is_generic()
             }
-            Type::DataRef(t) => matches!(**t, Type::Data),
+            // `REF TO data` is a complete type, as in abaplint
+            Type::DataRef(t) => {
+                matches!(**t, Type::Any) || matches!(&**t, Type::Table(_) if t.is_generic())
+            }
             _ => false,
         }
     }
