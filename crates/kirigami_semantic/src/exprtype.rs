@@ -420,10 +420,21 @@ impl<'t, 'r> FileTyper<'t, 'r> {
                 let Some(t) = ident(e) else {
                     return Type::void("path");
                 };
-                let name = upper(&t);
-                if is_args(elements.get(1)) {
+                let mut name = upper(&t);
+                let mut first = 1;
+                // `intf~meth( )` of the own class
+                if sel(elements.get(1)).as_deref() == Some("~")
+                    && let Some(m) = elements.get(2).and_then(ident)
+                {
+                    name = format!("{name}~{}", upper(&m));
+                    first = 3;
+                }
+                if first == 3 && !is_args(elements.get(3)) {
+                    return Type::void(&name);
+                }
+                if is_args(elements.get(first)) {
                     // a function or method of the own class
-                    i = 2;
+                    i = first + 1;
                     ty = if INTEGER_FUNCTIONS.contains(&name.as_str()) {
                         Type::Integer { bytes: 4 }
                     } else if STRING_FUNCTIONS.contains(&name.as_str()) {

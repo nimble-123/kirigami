@@ -64,7 +64,7 @@ impl<'r> Typer<'r> {
 
     fn missing(&self, name: &str) -> Type {
         if self.ddic.in_error_namespace(name) {
-            Type::unknown(format!("{name} unknown"))
+            Type::unknown(format!("{name} not found, lookup"))
         } else {
             Type::void(name)
         }
@@ -349,7 +349,7 @@ impl<'r> Typer<'r> {
             }
             TypeRef::Like(name) => self
                 .variable_type(name, place)
-                .unwrap_or_else(|| self.missing(name)),
+                .unwrap_or_else(|| self.type_name(name, place)),
             TypeRef::LineOf(inner) => match self.resolve(inner, place) {
                 Type::Table(t) => t.row.clone(),
                 other @ (Type::Void(_) | Type::Unknown(_)) => other,
@@ -482,6 +482,21 @@ impl<'r> Typer<'r> {
         if let Some(b) = types::builtin(name, None, None) {
             return b;
         }
+        // CDS entities and their associations: kirigami does not derive
+        // types from CDS
+        if name.contains('\\') || name.contains('~') || self.is_cds_entity(name) {
+            return Type::void(name);
+        }
+        // `TYPE ref->attr`: the type of an attribute through a reference
+        if let Some((base, member)) = name.split_once("->") {
+            return match self.variable_type(base, place) {
+                Some(Type::ObjectRef(c)) => match self.member(&c, member, false) {
+                    Some((_, d)) => self.decl_type(d),
+                    None => Type::void(name),
+                },
+                _ => Type::void(name),
+            };
+        }
         // components of a structured type
         if let Some((base, rest)) = split_dash(name) {
             let mut ty = self.type_name(base, place);
@@ -508,7 +523,11 @@ impl<'r> Typer<'r> {
         }
         if let Some((class, member)) = name.split_once("=>") {
             if self.class(class).is_none() {
-                return self.missing(class);
+                return if self.ddic.in_error_namespace(class) {
+                    Type::unknown(format!("Could not resolve top {class}, resolveTypeChain"))
+                } else {
+                    Type::void(class)
+                };
             }
             return match self.member(class, member, true) {
                 Some((_, d)) => self.decl_type(d),
@@ -547,6 +566,14 @@ impl<'r> Typer<'r> {
             return Type::unknown(format!("{name} is a class, not a type"));
         }
         self.missing(name)
+    }
+
+    /// Whether a name is a CDS entity of the project: a data definition
+    /// (DDLS) or an abstract or custom entity of that name.
+    fn is_cds_entity(&self, name: &str) -> bool {
+        ["DDLS", "DRTY", "DDLX", "BDEF"]
+            .iter()
+            .any(|t| self.registry.find(t, name).is_some())
     }
 
     fn type_pool_type(&self, name: &str) -> Option<Type> {

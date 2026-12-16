@@ -150,7 +150,10 @@ pub fn of_type_spec(spec: &SyntaxNode, like: bool) -> TypeRef {
         }
     };
     let has = |w: &str| words.iter().any(|x| x == w);
-    if has("REF") && has("TO") {
+    let position = |w: &str| words.iter().position(|x| x == w);
+    // `TABLE OF REF TO x` is a table
+    let table_first = matches!((position("TABLE"), position("REF")), (Some(t), Some(r)) if t < r);
+    if has("REF") && has("TO") && !table_first {
         return match target {
             Some(t) => TypeRef::RefTo(Box::new(named(t))),
             None => TypeRef::Unknown,

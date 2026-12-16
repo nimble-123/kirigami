@@ -392,6 +392,48 @@ impl Walker {
         let mut skip: Vec<SyntaxToken> = Vec::new();
         let kind = node.kind();
         let owner = self.owner();
+        if kind == K::IncludeTypeStmt {
+            // `INCLUDE TYPE|STRUCTURE x [AS name] [RENAMING WITH SUFFIX s]`
+            // between `BEGIN OF` and `END OF`
+            let group = if self.structures[1].is_empty() { 0 } else { 1 };
+            let words: Vec<String> = node
+                .descendants_with_tokens()
+                .filter_map(NodeOrToken::into_token)
+                .filter(significant)
+                .map(|t| upper(&t))
+                .collect();
+            let after = |w: &str| {
+                words
+                    .iter()
+                    .position(|x| x == w)
+                    .and_then(|i| words.get(i + 1))
+                    .cloned()
+            };
+            if let Some(name) = node.children().find(|n| n.kind() == K::TypeName)
+                && let Some(top) = self.structures[group].last_mut()
+            {
+                let name: String = name
+                    .descendants_with_tokens()
+                    .filter_map(NodeOrToken::into_token)
+                    .filter(significant)
+                    .map(|t| upper(&t))
+                    .collect();
+                let typing = if words.get(1).is_some_and(|w| w == "STRUCTURE") {
+                    crate::typeref::TypeRef::Like(name)
+                } else {
+                    crate::typeref::TypeRef::Type {
+                        name,
+                        length: None,
+                        decimals: None,
+                    }
+                };
+                top.2.push(crate::typeref::StructPart::Include {
+                    typing,
+                    suffix: after("SUFFIX").unwrap_or_default(),
+                    group: after("AS"),
+                });
+            }
+        }
         if DATA_DECLS.contains(&kind) || kind == K::TypesStmt {
             let group = usize::from(kind == K::TypesStmt);
             let decl_kind = match kind {

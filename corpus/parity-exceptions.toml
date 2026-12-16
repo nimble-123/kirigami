@@ -11,7 +11,8 @@
 # Repo), `line`, `macro_call` (die Zeile ruft ein Makro aus derselben
 # Datei), `abaplint_parser_error` (abaplint meldet in der Datei einen
 # Parser-Fehler), `abaplint_syntax_error` (abaplints Syntaxprüfung meldet im
-# Objekt der Datei einen Fehler).
+# Objekt der Datei einen Fehler), `abaplint_syntax_error_named` (die Meldung
+# nennt ein Objekt, in dem abaplints Syntaxprüfung einen Fehler meldet).
 
 [[exception]]
 id = "abaplint-parser-gap"
@@ -341,3 +342,43 @@ repo = "abapGit"
 path = "src/objects/ecatt/zif_abapgit_ecatt.intf.abap"
 reason = "Die Typen werden nur in Klassen verwendet, deren Syntaxprüfung in abaplint abbricht (fehlende SAP-Abhängigkeiten); abaplint sieht dort keine Verweise, kirigami schon."
 issue = 79
+
+[[exception]]
+id = "unknown-types-abaplint-syntax-error"
+side = "abaplint"
+rule = "unknown_types"
+abaplint_syntax_error = true
+reason = "Bricht abaplints Syntaxprüfung in einem Objekt ab (im Korpus fehlen die SAP-Abhängigkeiten, z. B. cx_static_check), gelten dessen Typen in abaplint als unbekannt; kirigami ist bei SAP-Objekten ohne Abhängigkeit tolerant."
+issue = 79
+
+[[exception]]
+id = "unknown-types-names-object-with-syntax-error"
+side = "abaplint"
+rule = "unknown_types"
+abaplint_syntax_error_named = true
+reason = "Die Meldung nennt ein Objekt, dessen Syntaxprüfung in abaplint abbricht (fehlende SAP-Abhängigkeiten): abaplint hält es für unbekannt, kirigami kennt es."
+issue = 79
+
+[[exception]]
+id = "unknown-types-skipped-by-abaplint"
+side = "kirigami"
+rule = "unknown_types"
+abaplint_syntax_error = true
+reason = "abaplint meldet in Objekten mit Fehlern seiner Syntaxprüfung nur, was bis zum ersten Fehler aufgelöst ist; kirigami prüft das ganze Objekt."
+issue = 79
+
+[[exception]]
+id = "use-message-class-abaplint-syntax-error"
+side = "abaplint"
+rule = "use_message_class"
+abaplint_syntax_error = true
+reason = "In Objekten mit Fehlern von abaplints Syntaxprüfung kennt abaplint die Typen der Variablen nicht und hält auch Ausnahmeobjekte für Texte; kirigami kennt den Typ."
+issue = 79
+
+[[exception]]
+id = "use-message-class-in-macro"
+side = "abaplint"
+rule = "use_message_class"
+macro_call = true
+reason = "abaplint expandiert Makros und meldet `MESSAGE` im Makrorumpf beim Aufruf; kirigami prüft Makrorümpfe nicht (#63)."
+issue = 63

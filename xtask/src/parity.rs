@@ -68,6 +68,10 @@ struct Exception {
     /// object of the file: rules that need the syntax check skip it.
     #[serde(default)]
     abaplint_syntax_error: bool,
+    /// The message names an object of the repository with an error of
+    /// abaplint's syntax check: abaplint treats its types as unknown.
+    #[serde(default)]
+    abaplint_syntax_error_named: bool,
     /// The run (`clean` or `all`) the entry is for; both without it.
     profile: Option<String>,
     #[allow(dead_code, reason = "documents the entry; read by people")]
@@ -437,8 +441,20 @@ fn matches(
         && (!e.abaplint_parser_error || errors.parser.contains(&f.path))
         && (!e.abaplint_syntax_error
             || object_key(&f.path).is_some_and(|k| errors.syntax.contains(&k)))
+        && (!e.abaplint_syntax_error_named || names_erroneous_object(&f.message, errors.syntax))
         && (!e.macro_call || sources.calls_macro(dir, &f.path, f.line))
         && (!e.block_calls_macro || sources.block_calls_macro(dir, &f.path, f.line))
+}
+
+/// Whether a message names an object with abaplint syntax errors.
+fn names_erroneous_object(message: &str, syntax: &HashSet<(String, String)>) -> bool {
+    message
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '/'))
+        .filter(|w| !w.is_empty())
+        .any(|w| {
+            let w = w.to_ascii_uppercase();
+            syntax.iter().any(|(_, name)| name.eq_ignore_ascii_case(&w))
+        })
 }
 
 #[derive(Default)]
