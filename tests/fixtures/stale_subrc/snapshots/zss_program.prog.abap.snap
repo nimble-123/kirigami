@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/stale_subrc/zss_program.prog.abap
+---
+14:3-14:19 stale_subrc sy-subrc checked after a method call without EXCEPTIONS, the call does not set sy-subrc
+18:3-18:22 stale_subrc sy-subrc checked after a method call without EXCEPTIONS, the call does not set sy-subrc
+23:3-23:17 stale_subrc sy-subrc checked after a method call without EXCEPTIONS, the call does not set sy-subrc
+27:3-27:23 stale_subrc sy-subrc checked after a method call without EXCEPTIONS, the call does not set sy-subrc
