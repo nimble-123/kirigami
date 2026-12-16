@@ -80,5 +80,7 @@ pub const FUNCTIONS: &[&str] = &[
 
 /// Whether `name` (any case) names a built-in function.
 pub fn is_function(name: &str) -> bool {
-    FUNCTIONS.binary_search(&name.to_ascii_uppercase().as_str()).is_ok()
+    FUNCTIONS
+        .binary_search(&name.to_ascii_uppercase().as_str())
+        .is_ok()
 }

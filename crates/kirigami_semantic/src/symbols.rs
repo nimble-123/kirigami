@@ -93,6 +93,11 @@ pub struct Decl {
     pub abstract_parameter: bool,
     /// The `RETURNING` parameter of a method: `RETURN value` writes it.
     pub returning: bool,
+    /// The typing as written, `None` for inline declarations and the
+    /// variables of constructor expressions.
+    pub typing: Option<crate::typeref::TypeRef>,
+    /// Where the declaration is.
+    pub place: Place,
 }
 
 /// The prefix of type names in [`Symbols::free`] and
@@ -144,6 +149,8 @@ impl Symbols {
             depth: [0; 2],
             in_enum: false,
             pending: HashSet::new(),
+            structures: [Vec::new(), Vec::new()],
+            enum_name: None,
         };
         w.walk(file.syntax());
         w.flush();
@@ -178,6 +185,11 @@ struct Walker {
     in_enum: bool,
     /// The free names of the current place, not yet in `free`.
     pending: HashSet<String>,
+    /// The open `BEGIN OF` structures of data (0) and types (1): the
+    /// declaration of the outermost one, the name and the parts.
+    structures: [Vec<(Option<usize>, String, Vec<crate::typeref::StructPart>)>; 2],
+    /// The enumerated type whose values follow.
+    enum_name: Option<String>,
 }
 
 /// A name in upper case, without the escape `!`.
@@ -355,6 +367,8 @@ impl Walker {
             handler_parameter: false,
             abstract_parameter: false,
             returning: false,
+            typing: None,
+            place: self.place.clone(),
         });
         if local && let Some(scope) = self.scopes.last_mut() {
             scope.insert(self.syms.decls[index].key(), index);
@@ -406,28 +420,81 @@ impl Walker {
                     .children_with_tokens()
                     .filter_map(NodeOrToken::into_token)
                     .any(|t| is_keyword(&t, "ENUM"));
+                let typing = crate::typeref::of_declaration(d.syntax());
                 if d.is_end() {
                     self.depth[group] = self.depth[group].saturating_sub(1);
                     if is_enum {
                         self.in_enum = false;
+                        self.enum_name = None;
+                    } else if let Some((index, sname, parts)) = self.structures[group].pop() {
+                        let st = crate::typeref::TypeRef::Structure(parts);
+                        match self.structures[group].last_mut() {
+                            Some(parent) => parent
+                                .2
+                                .push(crate::typeref::StructPart::Component(sname, st)),
+                            None => {
+                                if let Some(i) = index {
+                                    self.syms.decls[i].typing = Some(st);
+                                }
+                            }
+                        }
                     }
                 } else if d.is_begin() {
+                    let mut index = None;
                     if self.depth[group] == 0 {
-                        self.declare(&name, decl_kind, owner.clone());
+                        index = Some(self.declare(&name, decl_kind, owner.clone()));
                     }
                     self.depth[group] += 1;
                     if is_enum && group == 1 {
+                        let enum_type = crate::typeref::TypeRef::Enum(upper(&name));
+                        if let Some(i) = index {
+                            self.syms.decls[i].typing = Some(enum_type.clone());
+                        }
+                        self.enum_name = Some(upper(&name));
                         match structure {
                             Some(s) => {
                                 self.declare(s, DeclKind::Constant, owner.clone());
                             }
                             None => self.in_enum = true,
                         }
+                    } else {
+                        self.structures[group].push((index, upper(&name), Vec::new()));
                     }
                 } else if self.depth[group] == 0 {
-                    self.declare(&name, decl_kind, owner.clone());
+                    let i = self.declare(&name, decl_kind, owner.clone());
+                    self.syms.decls[i].typing = Some(typing);
                 } else if self.in_enum && group == 1 && self.depth[group] == 1 {
-                    self.declare(&name, DeclKind::Constant, owner.clone());
+                    let i = self.declare(&name, DeclKind::Constant, owner.clone());
+                    self.syms.decls[i].typing =
+                        self.enum_name.clone().map(crate::typeref::TypeRef::Enum);
+                } else if let Some(top) = self.structures[group].last_mut() {
+                    let component = upper(&name);
+                    if component == "INCLUDE"
+                        && !matches!(typing, crate::typeref::TypeRef::Default { .. })
+                    {
+                        let words: Vec<String> = d
+                            .syntax()
+                            .descendants_with_tokens()
+                            .filter_map(NodeOrToken::into_token)
+                            .filter(significant)
+                            .map(|t| upper(&t))
+                            .collect();
+                        let after = |w: &str| {
+                            words
+                                .iter()
+                                .position(|x| x == w)
+                                .and_then(|i| words.get(i + 1))
+                                .cloned()
+                        };
+                        top.2.push(crate::typeref::StructPart::Include {
+                            typing,
+                            suffix: after("SUFFIX").unwrap_or_default(),
+                            group: after("AS"),
+                        });
+                    } else {
+                        top.2
+                            .push(crate::typeref::StructPart::Component(component, typing));
+                    }
                 }
             }
         } else {
@@ -445,7 +512,33 @@ impl Walker {
                             _ => DeclKind::Selection,
                         };
                         skip.push(t.clone());
-                        self.declare(&t, k, owner.clone());
+                        let i = self.declare(&t, k, owner.clone());
+                        self.syms.decls[i].typing = Some(match kind {
+                            K::SelectOptionsStmt | K::RangesStmt => {
+                                let target = node
+                                    .children()
+                                    .find(|n| matches!(n.kind(), K::PathExpr | K::TypeName))
+                                    .map(|n| {
+                                        crate::typeref::TypeRef::Like(
+                                            n.text().to_string().to_ascii_uppercase(),
+                                        )
+                                    })
+                                    .unwrap_or(crate::typeref::TypeRef::Unknown);
+                                crate::typeref::TypeRef::Table {
+                                    row: Box::new(target),
+                                    kind: crate::types::TableKind::Standard,
+                                    key: crate::types::TableKey::Default,
+                                    range: true,
+                                    header_line: kind == K::SelectOptionsStmt,
+                                }
+                            }
+                            K::TablesStmt => crate::typeref::TypeRef::Type {
+                                name: upper(&t),
+                                length: None,
+                                decimals: None,
+                            },
+                            _ => crate::typeref::of_declaration(node),
+                        });
                     }
                 }
                 K::MethodsStmt | K::ClassMethodsStmt => self.method_parameters(node, &mut skip),
@@ -453,7 +546,8 @@ impl Walker {
                     for p in node.children().filter(|n| n.kind() == K::Parameter) {
                         if let Some(t) = first_ident(&p) {
                             skip.push(t.clone());
-                            self.declare(&t, DeclKind::Parameter, Owner::Local);
+                            let i = self.declare(&t, DeclKind::Parameter, Owner::Local);
+                            self.syms.decls[i].typing = Some(crate::typeref::of_declaration(&p));
                         }
                     }
                 }
@@ -517,20 +611,20 @@ impl Walker {
             Context::Interface(i) => (i.clone(), true),
             Context::Program => return,
         };
-        let mut names: Vec<SyntaxToken> = node
+        let mut names: Vec<(SyntaxToken, crate::typeref::TypeRef)> = node
             .children()
             .filter(|n| n.kind() == K::Parameter)
-            .filter_map(|p| first_ident(&p))
+            .filter_map(|p| first_ident(&p).map(|t| (t, crate::typeref::of_declaration(&p))))
             .collect();
         let parameters = names.len();
         // `RETURNING VALUE(r)` is no parameter node
         for t in &tokens {
             if t.kind() == K::Ident && prev_sibling_token(t).is_some_and(|p| p.kind() == K::LParen)
             {
-                names.push(t.clone());
+                names.push((t.clone(), crate::typeref::of_returning(node, t)));
             }
         }
-        for (n, t) in names.into_iter().enumerate() {
+        for (n, (t, typing)) in names.into_iter().enumerate() {
             skip.push(t.clone());
             let i = self.declare(
                 &t,
@@ -544,6 +638,7 @@ impl Walker {
             self.syms.decls[i].handler_parameter = handler;
             self.syms.decls[i].abstract_parameter = is_abstract;
             self.syms.decls[i].returning = n >= parameters;
+            self.syms.decls[i].typing = Some(typing);
         }
     }
 

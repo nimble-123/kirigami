@@ -82,10 +82,15 @@ pub enum Type {
     Date,
     Time,
     /// `i`, `b` (1 byte) and `s` (2 bytes)
-    Integer { bytes: u8 },
+    Integer {
+        bytes: u8,
+    },
     Int8,
     Float,
-    Packed { length: u32, decimals: u32 },
+    Packed {
+        length: u32,
+        decimals: u32,
+    },
     DecFloat16,
     DecFloat34,
     UtcLong,
@@ -162,7 +167,9 @@ impl Type {
             | Type::NGeneric
             | Type::XGeneric
             | Type::PGeneric => true,
-            Type::Table(t) => matches!(t.kind, TableKind::Any | TableKind::Index) || t.row.is_generic(),
+            Type::Table(t) => {
+                matches!(t.kind, TableKind::Any | TableKind::Index) || t.row.is_generic()
+            }
             Type::DataRef(t) => matches!(**t, Type::Data),
             _ => false,
         }
@@ -193,7 +200,10 @@ impl Type {
     /// A component of a structure, by name in any case.
     pub fn component(&self, name: &str) -> Option<&Type> {
         match self {
-            Type::Structure(c) => c.iter().find(|c| c.name.eq_ignore_ascii_case(name)).map(|c| &c.ty),
+            Type::Structure(c) => c
+                .iter()
+                .find(|c| c.name.eq_ignore_ascii_case(name))
+                .map(|c| &c.ty),
             _ => None,
         }
     }

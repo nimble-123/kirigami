@@ -79,7 +79,10 @@ impl DdicDef {
     /// Reads the definition from abapGit metadata, `None` for other
     /// metadata.
     pub fn parse(text: &str) -> Option<DdicDef> {
-        if !["<DD01V>", "<DD04V>", "<DD02V>", "<DD40V>", "<DD25V>"].iter().any(|t| text.contains(t)) {
+        if !["<DD01V>", "<DD04V>", "<DD02V>", "<DD40V>", "<DD25V>"]
+            .iter()
+            .any(|t| text.contains(t))
+        {
             return None;
         }
         let doc = xml::parse(text).ok()?;
@@ -191,7 +194,9 @@ impl<'r> Ddic<'r> {
     /// The definition of an object of the type, by name.
     pub fn definition(&self, object_type: &str, name: &str) -> Option<&'r DdicDef> {
         let id = self.registry.find(object_type, name)?;
-        self.registry.files_of(id).find_map(|(_, i)| i.ddic.as_ref())
+        self.registry
+            .files_of(id)
+            .find_map(|(_, i)| i.ddic.as_ref())
     }
 
     fn missing(&self, name: &str, how: &str) -> Type {
@@ -219,9 +224,18 @@ impl<'r> Ddic<'r> {
             "CUKY" => Type::Char(5),
             "UNIT" => Type::Char(3),
             "UTCL" | "UTCLONG" => Type::UtcLong,
-            "NUMC" => len.map_or_else(|| Type::unknown(format!("{text} unknown length")), Type::Numc),
-            "CHAR" | "LCHR" => len.map_or_else(|| Type::unknown(format!("{text} unknown length")), Type::Char),
-            "RAW" | "LRAW" => len.map_or_else(|| Type::unknown(format!("{text} unknown length")), Type::Hex),
+            "NUMC" => len.map_or_else(
+                || Type::unknown(format!("{text} unknown length")),
+                Type::Numc,
+            ),
+            "CHAR" | "LCHR" => len.map_or_else(
+                || Type::unknown(format!("{text} unknown length")),
+                Type::Char,
+            ),
+            "RAW" | "LRAW" => len.map_or_else(
+                || Type::unknown(format!("{text} unknown length")),
+                Type::Hex,
+            ),
             "TIMN" | "TIMS" => Type::Time,
             "DECFLOAT16" | "D16N" | "D16R" | "DF16_RAW" | "D16D" | "DF16_DEC" => Type::DecFloat16,
             "DECFLOAT34" | "D34N" | "D34R" | "DF34_RAW" | "D34D" | "DF34_DEC" => Type::DecFloat34,
@@ -242,7 +256,8 @@ impl<'r> Ddic<'r> {
 
     /// A class or interface reference, void or unknown otherwise.
     pub fn lookup_object(&self, name: &str) -> Type {
-        if self.registry.find("CLAS", name).is_some() || self.registry.find("INTF", name).is_some() {
+        if self.registry.find("CLAS", name).is_some() || self.registry.find("INTF", name).is_some()
+        {
             Type::object_ref(name)
         } else if self.in_error_namespace(name) {
             Type::unknown(name)
@@ -272,7 +287,8 @@ impl<'r> Ddic<'r> {
     }
 
     fn lookup_at(&self, name: &str, depth: usize) -> Type {
-        self.lookup_no_void_at(name, depth).unwrap_or_else(|| self.missing(name, "lookup"))
+        self.lookup_no_void_at(name, depth)
+            .unwrap_or_else(|| self.missing(name, "lookup"))
     }
 
     pub fn lookup_data_element(&self, name: &str) -> Type {
@@ -377,7 +393,9 @@ impl<'r> Ddic<'r> {
                         }
                         Ddic::text_to_type(datatype, leng, decimals, name)
                     }
-                    other => return Type::unknown(format!("Table Type, unknown kind \"{other}\"{name}")),
+                    other => {
+                        return Type::unknown(format!("Table Type, unknown kind \"{other}\"{name}"));
+                    }
                 };
                 let kind = match accessmode.as_str() {
                     "S" => TableKind::Sorted,
@@ -432,12 +450,14 @@ impl<'r> Ddic<'r> {
                         continue;
                     }
                     let ty = match &found {
-                        Type::Structure(_) => found.component(&f.fieldname).cloned().unwrap_or_else(|| {
-                            Type::unknown(format!(
-                                "{} not found in {}, VIEW parse type",
-                                f.fieldname, f.tabname
-                            ))
-                        }),
+                        Type::Structure(_) => {
+                            found.component(&f.fieldname).cloned().unwrap_or_else(|| {
+                                Type::unknown(format!(
+                                    "{} not found in {}, VIEW parse type",
+                                    f.fieldname, f.tabname
+                                ))
+                            })
+                        }
                         _ => found,
                     };
                     components.push(Component {
@@ -471,7 +491,9 @@ impl<'r> Ddic<'r> {
                 _ if f.fieldname == ".INCLUDE" || f.fieldname.starts_with(".INCLU-") => {
                     if f.precfield.is_empty() {
                         failed.get_or_insert_with(|| {
-                            Type::unknown(format!("Table, parser error, PRECFIELD undefined, {name}"))
+                            Type::unknown(format!(
+                                "Table, parser error, PRECFIELD undefined, {name}"
+                            ))
                         });
                         continue;
                     }
@@ -484,7 +506,9 @@ impl<'r> Ddic<'r> {
                                     ty: found.clone(),
                                 });
                             }
-                            let postfix = if f.fieldname.starts_with(".INCLU-") && f.fieldname != ".INCLU--AP" {
+                            let postfix = if f.fieldname.starts_with(".INCLU-")
+                                && f.fieldname != ".INCLU--AP"
+                            {
                                 &f.fieldname[".INCLU-".len()..]
                             } else {
                                 ""
@@ -496,7 +520,9 @@ impl<'r> Ddic<'r> {
                                 });
                             }
                         }
-                        Type::Unknown(_) if f.precfield.starts_with("CI_") || f.precfield.starts_with("SI_") => {}
+                        Type::Unknown(_)
+                            if f.precfield.starts_with("CI_") || f.precfield.starts_with("SI_") => {
+                        }
                         Type::Unknown(_) | Type::Void(_) => {
                             failed.get_or_insert(found);
                         }
@@ -513,7 +539,9 @@ impl<'r> Ddic<'r> {
                         ("OBJECT", _) => Type::GenericObjectRef,
                         (r, "S") => Type::data_ref(self.table_or_view(r, depth)),
                         (r, "L") => Type::data_ref(self.typed("TTYP", r, "lookupTableType", depth)),
-                        (r, "E") => Type::data_ref(self.typed("DTEL", r, "lookupDataElement", depth)),
+                        (r, "E") => {
+                            Type::data_ref(self.typed("DTEL", r, "lookupDataElement", depth))
+                        }
                         (r, _) => self.lookup_object(r),
                     };
                     push(&mut components, ty);
@@ -524,7 +552,10 @@ impl<'r> Ddic<'r> {
                 }
                 "" => {
                     let info = format!("{name}-{}", f.fieldname);
-                    push(&mut components, Ddic::text_to_type(&f.datatype, &f.leng, &f.decimals, &info));
+                    push(
+                        &mut components,
+                        Ddic::text_to_type(&f.datatype, &f.leng, &f.decimals, &info),
+                    );
                 }
                 other => push(
                     &mut components,
@@ -536,7 +567,9 @@ impl<'r> Ddic<'r> {
             return f;
         }
         if components.is_empty() {
-            return Type::unknown(format!("Table/Structure {name} does not contain any components"));
+            return Type::unknown(format!(
+                "Table/Structure {name} does not contain any components"
+            ));
         }
         Type::structure(components)
     }

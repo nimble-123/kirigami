@@ -327,7 +327,12 @@ impl FileInfo {
     /// an ABAP source mentions and, with [`DDIC_PREFIX`], the dictionary
     /// objects metadata refers to.
     pub fn mention_keys(&self) -> Vec<String> {
-        let mut out: Vec<String> = self.symbols.member_names().into_iter().map(str::to_string).collect();
+        let mut out: Vec<String> = self
+            .symbols
+            .member_names()
+            .into_iter()
+            .map(str::to_string)
+            .collect();
         out.extend(self.ddic_refs.iter().map(|r| format!("{DDIC_PREFIX}{r}")));
         out
     }
@@ -370,7 +375,10 @@ fn ddic_refs(text: &str) -> Vec<String> {
     for block in ["RSIMP", "RSEXP", "RSCHA", "RSTBL"] {
         for b in crate::xml::blocks(text, block) {
             for f in ["TYP", "DBFIELD", "DBSTRUCT"] {
-                add("*", xml_element(b, f).map(|v| v.split('-').next().unwrap_or(v)));
+                add(
+                    "*",
+                    xml_element(b, f).map(|v| v.split('-').next().unwrap_or(v)),
+                );
             }
         }
     }

@@ -10,13 +10,15 @@
 //!   rule threads in parallel.
 
 pub mod abapgit;
+pub mod builtin;
+pub mod ddic;
 pub mod includes;
 pub mod info;
 mod registry;
-pub mod builtin;
-pub mod ddic;
 pub mod symbols;
+pub mod typeref;
 pub mod types;
+pub mod typing;
 pub mod xml;
 
 pub use abapgit::{FileName, Language};
