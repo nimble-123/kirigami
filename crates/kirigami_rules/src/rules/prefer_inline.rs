@@ -110,7 +110,7 @@ pub(crate) fn use_of(token: &SyntaxToken, stmt: &Statement) -> Use {
 
 /// The type of a literal as abaplint's: `'abc'` is `c LENGTH 3`, `` `abc` ``
 /// a string, a number an integer.
-fn literal_type(node: &SyntaxNode) -> Option<Type> {
+pub(crate) fn literal_type(node: &SyntaxNode) -> Option<Type> {
     let t = node
         .children_with_tokens()
         .filter_map(NodeOrToken::into_token)

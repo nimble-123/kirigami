@@ -675,3 +675,11 @@ rule = "modify_only_own_db_tables"
 abaplint_syntax_error = true
 reason = "abaplint prüft modify_only_own_db_tables nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77
+
+[[exception]]
+id = "redundant-conversion-abaplint-syntax-error"
+side = "kirigami"
+rule = "redundant_conversion"
+abaplint_syntax_error = true
+reason = "abaplint prüft redundant_conversion nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
