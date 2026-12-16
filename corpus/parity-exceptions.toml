@@ -516,3 +516,11 @@ repo = "abap-platform-rap110"
 path = "src/zrap110_etravsol.tabl.xml"
 reason = "Die Tabelle wird nur in einer Klasse gelesen, in der abaplints Syntaxprüfung einen Fehler meldet (Oberklasse cl_abap_behavior_saver fehlt ohne Abhängigkeiten); abaplint zählt die Verwendung dort nicht, kirigami schon."
 issue = 77
+
+[[exception]]
+id = "unsecure-fae-abaplint-syntax-error"
+side = "kirigami"
+rule = "unsecure_fae"
+abaplint_syntax_error = true
+reason = "abaplint prüft unsecure_fae nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
