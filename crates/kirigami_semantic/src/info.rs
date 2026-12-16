@@ -78,6 +78,8 @@ pub struct MethodDef {
     pub parameters: Vec<MethodParam>,
     /// `PREFERRED PARAMETER`, in upper case without `!`.
     pub preferred: Option<String>,
+    /// The exception classes after `RAISING`, as written.
+    pub raising: Vec<String>,
 }
 
 /// The direction of a method parameter.
@@ -882,7 +884,31 @@ fn method_def(stmt: &Statement) -> Option<MethodDef> {
             method_params(stmt)
         },
         preferred: preferred_parameter(stmt),
+        raising: raising_classes(stmt.syntax()),
     })
+}
+
+/// The class names after `RAISING` in `METHODS` or `FORM`, as written.
+pub fn raising_classes(stmt: &SyntaxNode) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut raising = false;
+    for e in stmt.children_with_tokens() {
+        match e {
+            kirigami_parser::NodeOrToken::Token(t) if t.kind() == K::Keyword => {
+                let w = t.text().to_ascii_uppercase();
+                if w == "RAISING" {
+                    raising = true;
+                } else if w != "RESUMABLE" {
+                    raising = false;
+                }
+            }
+            kirigami_parser::NodeOrToken::Node(n) if raising && n.kind() == K::TypeName => {
+                out.push(n.text().to_string().trim().to_string());
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 /// The name after `PREFERRED PARAMETER`.

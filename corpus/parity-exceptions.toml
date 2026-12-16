@@ -416,3 +416,11 @@ path = "src/zadf/zo365_sdk/zcl_o365_service.clas.abap"
 message = "REQUEST"
 reason = "Der Parameter gehört zu einer abstrakten Methode, die erst eine Unterklasse in einer anderen Datei implementiert; kirigami prüft nur Methoden, die in der Datei ihrer Definition implementiert sind."
 issue = 79
+
+[[exception]]
+id = "uncaught-exception-abaplint-syntax-error"
+side = "kirigami"
+rule = "uncaught_exception"
+abaplint_syntax_error = true
+reason = "abaplint prüft uncaught_exception nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet (im Korpus meist fehlende SAP-Abhängigkeiten wie cx_static_check); kirigami prüft diese Objekte."
+issue = 79
