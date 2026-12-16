@@ -212,13 +212,11 @@ pub fn syst() -> Type {
         .clone()
 }
 
-/// The abaplint built-in types of type pool `ABAP` and others that every
-/// program sees.
+/// The built-in types every program sees, as in abaplint.
 fn builtin_named(name: &str) -> Option<Type> {
     Some(match name {
-        "ABAP_BOOL" | "BOOLEAN" | "BOOLE_D" | "XFELD" | "FLAG" | "CHAR1" => Type::Char(1),
-        "ABAP_ENCODING" => Type::Char(20),
-        "ABAP_CHAR1" => Type::Char(1),
+        "ABAP_BOOL" => Type::Char(1),
+        "CURSOR" => Type::Integer { bytes: 4 },
         "SYST" | "SY" => syst(),
         _ => return None,
     })

@@ -92,6 +92,18 @@ impl Rule for UnknownTypes {
             let p = m.parameters.iter().find(|p| p.name.is(name))?;
             Some((p.direction, index))
         };
+        // Parameters of an interface method that a class of the same object
+        // implements are variables of that implementation, as in abaplint.
+        let own_object = registry.object_of(cx.file.id);
+        let implemented_here = |interface: &str, method: &str| -> bool {
+            let wanted = format!("{interface}~{method}");
+            registry.files_mentioning(interface).any(|f| {
+                let fi = registry.info(f);
+                !fi.syntax_errors
+                    && registry.object_of(f) == own_object
+                    && fi.implementations.iter().any(|c| c.methods.iter().any(|m| m.is(&wanted)))
+            })
+        };
         let reports = with_file_typer(cx, file, |ft| {
             // by position: the first message wins
             let mut out: BTreeMap<Span, String> = BTreeMap::new();
@@ -119,8 +131,13 @@ impl Rule for UnknownTypes {
                         if (key.0, key.1) < (entry.0, entry.1) {
                             *entry = (key.0, key.1, d.span, reason.clone());
                         }
-                        if !interface && matches!(dir, ParamDirection::Importing | ParamDirection::Changing) {
-                            variables.push((d.span, format!("Variable \"{}\" contains unknown: {reason}", d.name)));
+                        let message = format!("Variable \"{}\" contains unknown: {reason}", d.name);
+                        if !interface {
+                            variables.push((d.span, message));
+                        } else {
+                            if implemented_here(class, method) {
+                                variables.push((d.span, message));
+                            }
                         }
                     }
                     _ => {
@@ -145,9 +162,6 @@ impl Rule for UnknownTypes {
 
 impl UnknownTypes {
     fn unknown_of(&self, ft: &kirigami_semantic::exprtype::FileTyper<'_, '_>, d: &Decl) -> Option<String> {
-        if d.kind == DeclKind::Expression {
-            return None;
-        }
         contains_unknown(&ft.decl_type(d))
     }
 }

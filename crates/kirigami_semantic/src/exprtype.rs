@@ -396,7 +396,11 @@ impl<'t, 'r> FileTyper<'t, 'r> {
             Some(t) => t,
             // a method of a class outside the project: void, named after the class as abaplint does
             None if self.typer.class(class).is_none() => Type::void(class),
-            None => Type::void(method),
+            // inherited from a superclass outside the project: void, named after it
+            None => match self.typer.lineage(class).last().and_then(|c| c.superclass.clone()) {
+                Some(s) if self.typer.class(&s).is_none() => Type::void(&s),
+                _ => Type::void(method),
+            },
         }
     }
 

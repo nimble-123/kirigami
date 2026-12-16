@@ -387,9 +387,21 @@ fn without_repeats(findings: Vec<Finding>) -> Vec<Finding> {
         .into_iter()
         .filter(|f| {
             !REPEATING_RULES.contains(&f.rule.as_str())
-                || seen.insert((f.rule.clone(), f.path.clone(), f.line, f.message.clone()))
+                || seen.insert((f.rule.clone(), f.path.clone(), f.line, unqualified(&f.message)))
         })
         .collect()
+}
+
+/// The message without the interface of a type name: abaplint reports a
+/// type of an interface as `"ZIF~TY"` for the implementing class and as
+/// `"TY"` for the interface itself.
+fn unqualified(message: &str) -> String {
+    match (message.find('"'), message.find('~')) {
+        (Some(q), Some(t)) if q < t && !message[q + 1..t].contains('"') => {
+            format!("{}{}", &message[..=q], &message[t + 1..])
+        }
+        _ => message.to_string(),
+    }
 }
 
 /// The findings only one tool reports, and per rule the number both report.
@@ -403,7 +415,21 @@ fn differences<'f>(
     }
     let mut out = Vec::new();
     let mut same = HashMap::new();
+    // findings whose messages begin with the same word pair up first, so
+    // that of several findings on one line the one kirigami lacks stays a
+    // difference
+    let mut rest = Vec::new();
     for f in a {
+        let bucket = left.get_mut(&key(f));
+        match bucket.and_then(|b| {
+            let i = b.iter().position(|k| first_word(&k.message) == first_word(&f.message))?;
+            Some(b.swap_remove(i))
+        }) {
+            Some(_) => *same.entry(f.rule.as_str()).or_default() += 1,
+            None => rest.push(f),
+        }
+    }
+    for f in rest {
         match left.get_mut(&key(f)).and_then(Vec::pop) {
             Some(_) => *same.entry(f.rule.as_str()).or_default() += 1,
             None => out.push(Difference {

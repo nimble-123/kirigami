@@ -528,3 +528,47 @@ rule = "unnecessary_copy"
 abaplint_syntax_error = true
 reason = "abaplint prüft unnecessary_copy nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-zadf-format-type"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zadf_format_type.dtel.xml"
+reason = "Das Objekt wird nur in zcl_adf_service verwendet, wo abaplints Syntaxprüfung einen Fehler meldet; abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-zadf-tt-egrid-schema"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zadf_service_eventgrid/zadf_tt_egrid_schema.ttyp.xml"
+reason = "Das Objekt wird nur in zcl_adf_service_eventgrid verwendet, wo abaplints Syntaxprüfung einen Fehler meldet; abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-zadf-t-file-list"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zadf_service_files/zadf_t_file_list.ttyp.xml"
+reason = "Das Objekt wird nur in zcl_adf_service_files verwendet, wo abaplints Syntaxprüfung einen Fehler meldet; abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unused-ddic-used-in-class-with-syntax-error-zadf-token-exp"
+side = "abaplint"
+rule = "unused_ddic"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zadf_token_exp.tabl.xml"
+reason = "Das Objekt wird nur in zcl_adf_service_aad verwendet, wo abaplints Syntaxprüfung einen Fehler meldet; abaplint zählt die Verwendung dort nicht, kirigami schon."
+issue = 77
+
+[[exception]]
+id = "unknown-types-interface-parameter-from-implementing-class"
+side = "abaplint"
+rule = "unknown_types"
+path = "**/*.intf.abap"
+message = "Variable \""
+reason = "abaplint meldet Parameter einer Interface-Methode zusätzlich als Variable aus dem Lauf jeder implementierenden Klasse ohne Syntaxfehler (am Interface-Parameter); kirigami meldet den Parameter nur einmal im Interface."
