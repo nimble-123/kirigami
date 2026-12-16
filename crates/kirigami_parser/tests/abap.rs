@@ -308,3 +308,35 @@ fn obsolete_forms_and_occurences() {
     assert_clean("FIND FIRST OCCURENCE OF 'a' IN s.\n");
     assert_clean("CALL TRANSFORMATION id SOURCE x = y RESULT XML r OBJECTS o = p.\n");
 }
+
+#[test]
+fn commit_entities_variants() {
+    // Every form from the ABAP keyword documentation (COMMIT ENTITIES).
+    assert_clean(
+        "\
+COMMIT ENTITIES.
+COMMIT ENTITIES IN SIMULATION MODE.
+COMMIT ENTITIES RESPONSES FAILED FINAL(failed_late) REPORTED FINAL(reported_late).
+COMMIT ENTITIES RESPONSES REPORTED FINAL(rep).
+COMMIT ENTITIES IN SIMULATION MODE RESPONSE OF demo_cds_update REPORTED ls_report.
+COMMIT ENTITIES
+  RESPONSE OF demo_managed_root_2 FAILED FINAL(failed1a) REPORTED FINAL(reported1a)
+  RESPONSE OF demo_managed_assoc_custom FAILED FINAL(failed2a) REPORTED FINAL(reported2a).
+COMMIT ENTITIES RESPONSES OF dyn_tab FAILED FINAL(failed1) REPORTED FINAL(reported1).
+COMMIT ENTITIES RESPONSES OF dyn_tab.
+COMMIT ENTITIES IN SIMULATION MODE
+             RESPONSES OF lt_roots
+             FAILED DATA(lt_failed_sim)
+             REPORTED DATA(lt_reported_sim).
+COMMIT ENTITIES FAILED DATA(f) REPORTED DATA(r).
+COMMIT ENTITIES BEGIN.
+COMMIT ENTITIES BEGIN IN SIMULATION MODE.
+COMMIT ENTITIES BEGIN RESPONSES FAILED FINAL(failed_late) REPORTED FINAL(reported_late).
+COMMIT ENTITIES BEGIN RESPONSE OF demo_rap_luw_ln_u FAILED DATA(f).
+COMMIT ENTITIES BEGIN IN SIMULATION MODE RESPONSES OF dyn_tab FAILED DATA(f).
+CONVERT KEY OF demo_rap_luw_ln_u FROM TEMPORARY ls_pre TO DATA(ls_final).
+CONVERT KEY OF demo_rap_luw_ln_u FROM ls_pre TO ls_final.
+COMMIT ENTITIES END.
+",
+    );
+}
