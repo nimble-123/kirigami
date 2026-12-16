@@ -80,8 +80,9 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
         "decl_add",
         None,
         "<typing> | <value_spec> | READ-ONLY | LENGTH <expr> | DECIMALS <expr> \
-         | OCCURS <expr> | WITH HEADER LINE | BOXED | WITH INDICATORS <id> [TYPE <type>] \
-         | <table_key>",
+         | OCCURS <expr> | WITH HEADER LINE | BOXED \
+         | WITH INDICATORS <id> [TYPE <type> | AS BITFIELD] | CLIENT SPECIFIED <id> \
+         | <lob_handle> | <table_key>",
     ),
     (
         "decl",
@@ -94,7 +95,13 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
          | END OF MESH <id> \
          | BEGIN OF <id> [READ-ONLY] [OCCURS <expr>] [WITH HEADER LINE] \
          | END OF <id> [VALID BETWEEN <id> AND <id>] \
-         | <id> [<len>] <decl_add>* [<id> ASSOCIATION <id> TO <id> ON <cond>]",
+         | <id> [<len>] <decl_add>* (ASSOCIATION <id> TO <id> ON <cond> [USING KEY <id>])*",
+    ),
+    (
+        "lob_handle",
+        None,
+        "(READER | WRITER | LOCATOR | LOB HANDLE) FOR (ALL [OTHER] [BLOB | CLOB] COLUMNS \
+         | COLUMNS (!(READER | WRITER | LOCATOR | LOB) <id>)+)",
     ),
     (
         "include_type",
@@ -165,8 +172,8 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
         Some(K::SqlInto),
         "INTO (CORRESPONDING FIELDS OF TABLE | TABLE | CORRESPONDING FIELDS OF) [NEW] <sql_target> \
          [EXTENDED RESULT <sql_target>] [<sql_indicators>] \
-         | INTO ^'(' <sql_target> (',' <sql_target>)* ')' \
-         | INTO '(' <sql_target> (',' <sql_target>)* ')' \
+         | INTO ^'(' [NEW] <sql_target> (',' [NEW] <sql_target>)* ')' \
+         | INTO '(' [NEW] <sql_target> (',' [NEW] <sql_target>)* ')' \
          | INTO [NEW] <sql_target> [<sql_indicators>] \
          | APPENDING (CORRESPONDING FIELDS OF TABLE | TABLE) [NEW] <sql_target>",
     ),
@@ -184,22 +191,27 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
     (
         "sql_clause",
         None,
-        "SINGLE [FOR UPDATE] | DISTINCT \
+        "SINGLE [FOR UPDATE [NOWAIT]] | DISTINCT \
          | FROM <sql_source> \
          | FIELDS [DISTINCT] <sql_fields> \
          | <sql_into> \
          | FOR ALL ENTRIES IN ['@'] <operand> \
          | WHERE <sql_cond> \
-         | GROUP BY (<dyn> | <sql_expr> (',' <sql_expr>)* | <sql_expr>+) \
+         | GROUP BY (GROUPING SETS <balanced> | <dyn> | <sql_expr> (',' <sql_expr>)* | <sql_expr>+) \
          | HAVING <sql_cond> \
          | <sql_order> \
          | UP TO <sql_expr> ROWS \
          | OFFSET <sql_expr> \
-         | PACKAGE SIZE <expr> \
+         | PACKAGE SIZE <sql_expr> \
+         | OPTIONS \
+         | FOR UPDATE [NOWAIT] \
+         | '%_HINTS' (!<sql_clause_kw> <id> <sql_expr>)+ \
+         | CREATING (<dyn> | ((READER | LOCATOR) FOR (ALL [OTHER] [BLOB | CLOB] COLUMNS \
+           | COLUMNS (!(READER | LOCATOR | INTO | WHERE | FROM) <id>)+))+) \
          | BYPASSING BUFFER \
-         | CLIENT SPECIFIED \
-         | USING (CLIENT <sql_expr> | CLIENTS IN <sql_expr> | ALL CLIENTS) \
-         | CONNECTION (<dyn> | <id>) \
+         | CLIENT SPECIFIED (<id> ^'~' ^<id> | <dyn>) \
+         | <sql_client> \
+         | CONNECTION <sql_conn> \
          | WITH PRIVILEGED ACCESS \
          | PRIVILEGED ACCESS \
          | ( UNION [ALL | DISTINCT] | INTERSECT [DISTINCT] | EXCEPT [DISTINCT] ) \
@@ -208,7 +220,7 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
     (
         "sql_select",
         Some(K::SqlSelect),
-        "SELECT [SINGLE [FOR UPDATE]] [DISTINCT] (&FROM | <sql_fields>) <sql_clause>*",
+        "SELECT [SINGLE [FOR UPDATE [NOWAIT]]] [DISTINCT] (&FROM | <sql_fields>) <sql_clause>*",
     ),
     (
         "sql_subquery",
@@ -219,8 +231,19 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
         "sql_cte",
         Some(K::SqlCte),
         "^'+' <id> [^'(' <id> (',' <id>)* ')'] AS '(' <sql_select> ')' \
-         [WITH ASSOCIATIONS '(' <any>+ ')'] | <id> [^'(' <id> (',' <id>)* ')'] AS '(' <sql_select> ')'",
+         <cte_add>* | <id> [^'(' <id> (',' <id>)* ')'] AS '(' <sql_select> ')' <cte_add>*",
     ),
+    (
+        "cte_add",
+        None,
+        "WITH ASSOCIATIONS <balanced> | WITH HIERARCHY (<dyn> | <type>)",
+    ),
+    (
+        "sql_client",
+        None,
+        "CLIENT SPECIFIED | USING (CLIENT <sql_expr> | CLIENTS IN (T000 | <sql_expr>) | ALL CLIENTS)",
+    ),
+    ("sql_conn", None, "<dyn> | '@' <operand> | <id> (^<any>)*"),
     ("sql_set", None, "<sql_set_item> ([','] <sql_set_item>)*"),
     (
         "sql_set_item",
@@ -253,10 +276,11 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
     (
         "eml_entity",
         Some(K::EmlEntity),
-        "ENTITY [IN LOCAL MODE] <type> <eml_op>+ \
-         | ENTITIES OF <type> [IN LOCAL MODE] (ENTITY <type> <eml_op>+)+ \
+        "ENTITY [IN LOCAL MODE | <eml_priv>] <type> <eml_op>+ \
+         | ENTITIES OF <type> [IN LOCAL MODE | <eml_priv>] (ENTITY <type> <eml_op>+)+ \
          | ENTITY <type>",
     ),
+    ("eml_priv", None, "[FORWARDING] PRIVILEGED"),
     (
         "get_permissions_query",
         None,
@@ -268,7 +292,7 @@ pub(crate) const RULES: &[(&str, Option<K>, &str)] = &[
         "(FAILED | REPORTED | MAPPED | RESULT | LINK) <target> | RESPONSE OF <type> <eml_response>+",
     ),
     // ---- write / list --------------------------------------------------
-    ("write_pos", None, "AT <pos> | <pos> | <dyn>"),
+    ("write_pos", None, "AT (<pos> | <dyn>) | <pos> | <dyn>"),
     (
         "write_opt",
         None,
@@ -293,8 +317,8 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     ),
     (
         K::ProgramStmt,
-        "PROGRAM [<id>] (NO STANDARD PAGE HEADING | LINE-SIZE <int> | LINE-COUNT <int> \
-         | MESSAGE-ID <id> | REDUCED FUNCTIONALITY)*",
+        "PROGRAM [<id>] (NO STANDARD PAGE HEADING | LINE-SIZE <int> | LINE-COUNT <int> [<len>] \
+         | MESSAGE-ID <id> | DEFINING DATABASE <id> | REDUCED FUNCTIONALITY)*",
     ),
     (
         K::FunctionPoolStmt,
@@ -376,7 +400,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (K::PrivateSectionStmt, "PRIVATE SECTION"),
     (
         K::InterfacesStmt,
-        "INTERFACES <type> (ABSTRACT METHODS <id>+ | FINAL METHODS <id>+ | ALL METHODS (ABSTRACT | FINAL) \
+        "INTERFACES <type> (ABSTRACT METHODS <meth_name>+ | FINAL METHODS <meth_name>+ | ALL METHODS (ABSTRACT | FINAL) \
          | DATA VALUES (<id> '=' <expr>)+ | PARTIALLY IMPLEMENTED)*",
     ),
     (K::AliasesStmt, "ALIASES <id> FOR <meth_name>"),
@@ -408,7 +432,8 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (K::EndModuleStmt, "ENDMODULE"),
     (
         K::PerformStmt,
-        "PERFORM (<dyn> | <id> ^'(' ^<id> ^')' | <id> IN PROGRAM [<id> | <dyn>] | <id>) \
+        "PERFORM <expr> OF <id>+ \
+         | PERFORM (<dyn> | <id> ^'(' ^<id> ^')' | <id> IN PROGRAM [<id> | <dyn>] | <id>) \
          [IN PROGRAM [<id> | <dyn>]] [IF FOUND] \
          ((TABLES | USING | CHANGING) (!(TABLES | USING | CHANGING | ON | IF) <expr>)+ \
          | ON COMMIT [LEVEL <expr>] | ON ROLLBACK | IF FOUND)*",
@@ -538,9 +563,14 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     ),
     (
         K::AssertStmt,
-        "ASSERT [ID <id> [SUBKEY <expr>] [FIELDS <expr>+] CONDITION] <cond>",
+        "ASSERT [[ID <id> [SUBKEY <expr>]] [FIELDS (!CONDITION <expr>)+] CONDITION] <cond>",
     ),
     // ---- calls ---------------------------------------------------------
+    (
+        K::CallDatabaseProcedureStmt,
+        "CALL DATABASE PROCEDURE (<dyn> | <type>) [CONNECTION (<dyn> | <id>)] \
+         (EXPORTING <fm_params> | IMPORTING <fm_params> | PARAMETER-TABLE <operand>)*",
+    ),
     (
         K::CallMethodStmt,
         "CALL METHOD (<operand> | <dyn>) [<param_groups> | PARAMETER-TABLE <operand> \
@@ -555,7 +585,8 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
         K::CallFunctionStmt,
         "CALL FUNCTION <expr> (STARTING NEW TASK <expr> | IN UPDATE TASK | IN BACKGROUND TASK \
          | IN BACKGROUND UNIT <expr> | AS SEPARATE UNIT | DESTINATION [IN GROUP] <expr> \
-         | (PERFORMING <id> | CALLING <meth_name>) ON END OF TASK \
+         | IN REMOTE SESSION <expr> \
+         | (PERFORMING <id> | CALLING (&(<id> ^<any> ^<id> ON) <operand> | <meth_name>)) ON END OF TASK \
          | EXPORTING <fm_params> | IMPORTING <fm_params> | TABLES <fm_params> \
          | CHANGING <fm_params> | EXCEPTIONS <fm_exc>+ | PARAMETER-TABLE <operand> \
          | EXCEPTION-TABLE <operand> | KEEPING LOGICAL UNIT OF WORK)*",
@@ -605,7 +636,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
          | WITH <id> BETWEEN <expr> AND <expr> [SIGN <expr>] \
          | EXPORTING LIST TO MEMORY | TO SAP-SPOOL | SPOOL PARAMETERS <operand> \
          | ARCHIVE PARAMETERS <operand> | WITHOUT SPOOL DYNPRO | LINE-SIZE <expr> \
-         | LINE-COUNT <expr> | USER <expr> VIA JOB <expr> NUMBER <expr> | VIA JOB <expr> NUMBER <expr> \
+         | LINE-COUNT <expr> | [USER <expr>] VIA JOB <expr> NUMBER <expr> [LANGUAGE <expr>] \
          | <dyn>)*",
     ),
     (
@@ -706,11 +737,25 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     ),
     (
         K::SetLocksStmt,
-        "SET LOCKS OF <type> (ENTITY <type> FROM <expr>)+ (FAILED <target> | REPORTED <target>)*",
+        "SET LOCKS (OF <type> (ENTITY <type> FROM <expr>)+ | ENTITY <type> FROM <expr> | <operand>) \
+         (FAILED <target> | REPORTED <target>)*",
     ),
     (K::GetNodeStmt, "GET <id> [LATE] [FIELDS <id>+]"),
+    (K::PutStmt, "PUT <operand>"),
+    (
+        K::SetAssociationStmt,
+        "SET ASSOCIATION <operand> ('=' <expr> | LIKE <operand>)",
+    ),
+    (
+        K::SetFlagsStmt,
+        "SET (FLAGS <operand> FROM NAMES | NAMES <operand> FROM FLAGS) <operand> \
+         [MAPPING (TYPE <type> | LIKE <operand>)]",
+    ),
     // ---- assignments and data processing -------------------------------
-    (K::MoveStmt, "MOVE [EXACT] <expr> (TO | '?TO') <target>"),
+    (
+        K::MoveStmt,
+        "MOVE [EXACT] <expr> (TO | '?TO') <target> [PERCENTAGE <expr> [LEFT | RIGHT]]",
+    ),
     (
         K::MoveCorrespondingStmt,
         "MOVE-CORRESPONDING [EXACT] <expr> TO <target> [EXPANDING NESTED TABLES] [KEEPING TARGET LINES]",
@@ -737,8 +782,8 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     ),
     (
         K::AddStmt,
-        "ADD (<expr> TO <target> | <operand> THEN <operand> UNTIL <operand> \
-         (GIVING <target> | TO <target>) [ACCORDING TO <operand>] [RANGE <operand>])",
+        "ADD (<operand> THEN <operand> UNTIL <operand> \
+         (GIVING <target> | TO <target> | ACCORDING TO <operand> | RANGE <operand>)+ | <expr> TO <target>)",
     ),
     (K::SubtractStmt, "SUBTRACT <expr> FROM <target>"),
     (K::MultiplyStmt, "MULTIPLY <target> BY <expr>"),
@@ -818,13 +863,15 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     // ---- internal tables -----------------------------------------------
     (
         K::AppendStmt,
-        "APPEND ((INITIAL LINE | LINES OF <expr> [FROM <expr>] [TO <expr> &TO] [USING KEY <key_name>] \
+        "APPEND ((INITIAL LINE | LINES OF <expr> [FROM <expr>] [TO <expr> &(TO | STEP | USING)] [STEP <expr>] \
+         [USING KEY <key_name>] \
          | <expr>) TO <target> (SORTED BY <operand> | ASSIGNING <target> [CASTING] \
          | REFERENCE INTO <target>)* | <target> [SORTED BY <operand>])",
     ),
     (
         K::InsertInternalStmt,
-        "INSERT (INITIAL LINE | LINES OF <expr> [FROM <expr>] [TO <expr> &(INTO | INDEX)] [USING KEY <key_name>] \
+        "INSERT (INITIAL LINE | LINES OF <expr> [FROM <expr>] [TO <expr> &(INTO | INDEX | STEP | USING)] \
+         [STEP <expr>] [USING KEY <key_name>] \
          | <expr>) (INTO TABLE <target> | INTO <target> [INDEX <expr>] | INDEX <expr>) \
          (ASSIGNING <target> [CASTING] | REFERENCE INTO <target> | INDEX <expr>)*",
     ),
@@ -865,7 +912,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
         "DELETE (TABLE <target> (FROM <expr> [USING KEY <key_name>] | WITH TABLE KEY [<key_name> COMPONENTS] \
          (<operand> '=' <expr>)+) | ADJACENT DUPLICATES FROM <target> [USING KEY <key_name>] \
          [COMPARING (ALL FIELDS | (!USING <operand>)+)] [USING KEY <key_name>] \
-         | <target> (USING KEY <key_name> | FROM <expr> | TO <expr> | WHERE <cond> \
+         | <target> (USING KEY <key_name> | FROM <expr> | TO <expr> | STEP <expr> | WHERE <cond> \
          | INDEX <expr>)*)",
     ),
     (
@@ -874,7 +921,8 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
          | REFERENCE INTO <target> | TRANSPORTING (NO FIELDS | ALL FIELDS | (!(INTO | ASSIGNING \
          | REFERENCE | WITH | INDEX | BINARY | USING | FROM | CASTING | WHERE) <operand>)+) \
          | COMPARING (ALL FIELDS | NO FIELDS | (!(INTO | TRANSPORTING) <operand>)+) \
-         | BINARY SEARCH | CASTING | ELSE UNASSIGN)*",
+         | BINARY SEARCH | CASTING | ELSE UNASSIGN | SEARCH (FKEQ | FKGE | GKEQ | GKGE) \
+         | VERSION <operand>)*",
     ),
     (
         K::CollectStmt,
@@ -891,46 +939,53 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
          | PAGE <expr> <any>*) <any>*)",
     ),
     (K::SumStmt, "SUM"),
+    (K::SummingStmt, "SUMMING <operand>"),
     (K::ExtractStmt, "EXTRACT <id>"),
     (
         K::InsertFieldGroupStmt,
-        "INSERT (!INTO <operand>)+ INTO <id>",
+        "INSERT (!(INTO | USING | STEP | FROM | LINES) <operand>)+ INTO <id>",
     ),
     // ---- open sql ------------------------------------------------------
     (K::SelectStmt, "<sql_select>"),
-    (K::WithStmt, "WITH <sql_cte> (',' <sql_cte>)* <sql_select>"),
+    (
+        K::WithStmt,
+        "WITH (<sql_cte> (',' <sql_cte>)* <sql_select> | <dyn> <sql_clause>*)",
+    ),
     (
         K::InsertDatabaseStmt,
         "INSERT (INTO <sql_source> (VALUES <sql_target> | FROM (TABLE <sql_target> \
          | '(' <sql_select> ')' | <sql_target>)) \
-         | <sql_source> FROM (TABLE <sql_target> | '(' <sql_select> ')' | <sql_target>) \
+         | <sql_source> [<sql_client>] FROM (TABLE <sql_target> | '(' <sql_select> ')' | <sql_target>) \
          | <sql_source> [<sql_target>]) \
-         [ACCEPTING DUPLICATE KEYS] [CONNECTION (<dyn> | <id>)]",
+         (ACCEPTING DUPLICATE KEYS | <sql_client> | OPTIONS | CONNECTION <sql_conn> \
+         | MAPPING FROM ENTITY)*",
     ),
     (
         K::UpdateDatabaseStmt,
         "UPDATE <sql_source> (SET <sql_set> | FROM (TABLE <sql_target> | <sql_target>) \
-         | WHERE <sql_cond> | CLIENT SPECIFIED | USING CLIENT <sql_expr> | CONNECTION (<dyn> | <id>) \
-         | <sql_indicators> | INDICATORS (SET | NOT SET) STRUCTURE <id>)*",
+         | WHERE <sql_cond> | <sql_client> | OPTIONS | CONNECTION <sql_conn> \
+         | <sql_indicators> | INDICATORS (SET | NOT SET) STRUCTURE <id> | MAPPING FROM ENTITY)*",
     ),
     (
         K::ModifyDatabaseStmt,
         "MODIFY <sql_source> (FROM (TABLE <sql_target> | '(' <sql_select> ')' | <sql_target>) \
-         | CLIENT SPECIFIED | USING CLIENT <sql_expr> | CONNECTION (<dyn> | <id>))*",
+         | <sql_client> | OPTIONS | CONNECTION <sql_conn> | MAPPING FROM ENTITY)*",
     ),
     (
         K::DeleteDatabaseStmt,
         "DELETE (FROM <sql_source> | <sql_source>) (WHERE <sql_cond> | FROM (TABLE <sql_target> \
-         | <sql_target>) | CLIENT SPECIFIED | USING CLIENT <sql_expr> | CONNECTION (<dyn> | <id>) \
-         | ORDER BY <any>+ | OFFSET <sql_expr> | UP TO <sql_expr> ROWS)*",
+         | <sql_target>) | <sql_client> | OPTIONS | CONNECTION <sql_conn> \
+         | ORDER BY <any>+ | OFFSET <sql_expr> | UP TO <sql_expr> ROWS | MAPPING FROM ENTITY \
+         | VERSION <operand>)*",
     ),
     (
         K::OpenCursorStmt,
-        "OPEN CURSOR [WITH HOLD] <sql_target> FOR (<sql_select> | WITH <sql_cte> (',' <sql_cte>)* <sql_select>)",
+        "OPEN CURSOR [WITH HOLD] <sql_target> FOR (<sql_select> | WITH <sql_cte> (',' <sql_cte>)* <sql_select> \
+         | <dyn> <sql_clause>*)",
     ),
     (
         K::FetchStmt,
-        "FETCH NEXT CURSOR <sql_expr> (<sql_into> | PACKAGE SIZE <expr> | EXTENDED RESULT <operand>)*",
+        "FETCH NEXT CURSOR <sql_expr> (<sql_into> | PACKAGE SIZE <sql_expr> | EXTENDED RESULT <operand>)*",
     ),
     (K::CloseCursorStmt, "CLOSE CURSOR <sql_expr>"),
     (K::CommitWorkStmt, "COMMIT WORK [AND WAIT]"),
@@ -943,14 +998,14 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     // ---- rap / eml -----------------------------------------------------
     (
         K::ReadEntitiesStmt,
-        "READ (ENTITIES OPERATIONS <operand> | ENTITY [IN LOCAL MODE] <type> <eml_op>+ \
-         | ENTITIES OF <type> [IN LOCAL MODE] (ENTITY <type> <eml_op>+)+) \
+        "READ (ENTITIES OPERATIONS <operand> | ENTITY [IN LOCAL MODE | <eml_priv>] <type> <eml_op>+ \
+         | ENTITIES OF <type> [IN LOCAL MODE | <eml_priv>] (ENTITY <type> <eml_op>+)+) \
          (<eml_response> | <eml_op>)*",
     ),
     (
         K::ModifyEntitiesStmt,
-        "MODIFY (ENTITIES OPERATIONS <operand> | ENTITY [IN LOCAL MODE] <type> <eml_op>+ \
-         | ENTITIES OF <type> [IN LOCAL MODE] (ENTITY <type> <eml_op>+)+ | AUGMENTING ENTITY <type> \
+        "MODIFY (ENTITIES OPERATIONS <operand> | ENTITY [IN LOCAL MODE | <eml_priv>] <type> <eml_op>+ \
+         | ENTITIES OF <type> [IN LOCAL MODE | <eml_priv>] (ENTITY <type> <eml_op>+)+ | AUGMENTING ENTITY <type> \
          <eml_op>+ | AUGMENTING ENTITIES OF <type> (ENTITY <type> <eml_op>+)+) \
          (<eml_response> | <eml_op>)*",
     ),
@@ -970,7 +1025,7 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     ),
     (
         K::WriteStmt,
-        "WRITE [<write_pos>] [<expr> [<len>]] (<write_opt> | TO <target> | <write_pos>)*",
+        "WRITE [<write_pos>] [!TO <expr> [<len>]] (<write_opt> | TO <target> | <write_pos>)*",
     ),
     (K::UlineStmt, "ULINE [<write_pos>] [NO-GAP]"),
     (K::SkipStmt, "SKIP [TO LINE <expr> | <expr>]"),
@@ -1026,14 +1081,16 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (
         K::ExportStmt,
         "EXPORT (<id> (FROM | '=') <expr> | <dyn> | (!(TO | FROM) <operand>))+ TO <export_medium> \
-         (COMPRESSION (ON | OFF) | FROM <operand> | CLIENT <expr> | ID <expr>)*",
+         (COMPRESSION (ON | OFF) | FROM <operand> | CLIENT <expr> | ID <expr> \
+         | USING <id> [^'(' ^<id> ^')'] | CODE PAGE HINT <expr>)*",
     ),
     (
         K::ImportStmt,
         "IMPORT (<id> (TO | '=') <target> | <dyn> | (!FROM <target>))+ FROM <export_medium> \
          (ACCEPTING PADDING | ACCEPTING TRUNCATION | IGNORING CONVERSION ERRORS \
          | IGNORING STRUCTURE BOUNDARIES | IN CHAR-TO-HEX MODE | TO <target> | CLIENT <expr> \
-         | ID <expr> | CODE PAGE INTO <target> | ENDIAN INTO <target> | REPLACEMENT CHARACTER <expr>)*",
+         | ID <expr> | CODE PAGE INTO <target> | ENDIAN INTO <target> | REPLACEMENT CHARACTER <expr> \
+         | USING <id> [^'(' ^<id> ^')'])*",
     ),
     (
         K::ImportDirectoryStmt,
@@ -1052,6 +1109,10 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
     (
         K::AuthorityCheckStmt,
         "AUTHORITY-CHECK OBJECT <expr> [FOR USER <expr>] (ID <expr> (FIELD <expr> | DUMMY))+",
+    ),
+    (
+        K::AuthorityCheckDisableStmt,
+        "AUTHORITY-CHECK DISABLE (BEGIN CONTEXT <type> [^'~' ^<id>] | END)",
     ),
     (
         K::GenerateSubroutinePoolStmt,
@@ -1145,13 +1206,13 @@ pub(crate) const MORE_RULES: &[(&str, Option<K>, &str)] = &[
     (
         "sort_body",
         None,
-        "<target> (STABLE | ASCENDING | DESCENDING | AS TEXT | BY (<dyn> | <sort_item>+))* \
+        "<target> (STABLE | ASCENDING | DESCENDING | AS TEXT | BY <sort_item>+)* \
          | (STABLE | ASCENDING | DESCENDING | AS TEXT | BY <sort_item>+)*",
     ),
     (
         "sort_item",
         None,
-        "!(STABLE | ASCENDING | DESCENDING | AS) (<dyn> | <operand>) [ASCENDING | DESCENDING] [AS TEXT]",
+        "!(STABLE | ASCENDING | DESCENDING | AS) (<dyn> | <operand>) (ASCENDING | DESCENDING | AS TEXT)*",
     ),
     (
         "replace_find",
@@ -1162,7 +1223,7 @@ pub(crate) const MORE_RULES: &[(&str, Option<K>, &str)] = &[
     (
         "replace_opt",
         None,
-        "WITH <expr> | IN (CHARACTER | BYTE) MODE | (RESPECTING | IGNORING) CASE \
+        "WITH <expr> | VERBATIM | IN (CHARACTER | BYTE) MODE | (RESPECTING | IGNORING) CASE \
          | REPLACEMENT COUNT <target> | REPLACEMENT OFFSET <target> | REPLACEMENT LENGTH <target> \
          | REPLACEMENT LINE <target> | RESULTS <target> | LENGTH <expr> | INTO <target> \
          | FROM <expr> [OFFSET <expr>] | TO <expr> [OFFSET <expr>]",
@@ -1173,7 +1234,7 @@ pub(crate) const MORE_RULES: &[(&str, Option<K>, &str)] = &[
         "IN (CHARACTER | BYTE) MODE | (RESPECTING | IGNORING) CASE | MATCH COUNT <target> \
          | MATCH OFFSET <target> | MATCH LENGTH <target> | MATCH LINE <target> \
          | RESULTS <target> | SUBMATCHES (!(MATCH | RESULTS | IN | RESPECTING | IGNORING) <target>)+ \
-         | FROM <expr> | TO <expr>",
+         | FROM <expr> [OFFSET <expr>] | TO <expr> [OFFSET <expr>]",
     ),
     (
         "assign_source",
@@ -1202,7 +1263,7 @@ pub(crate) const MORE_RULES: &[(&str, Option<K>, &str)] = &[
     (
         "message_spec",
         Some(K::MessageSpec),
-        "ID <expr> TYPE <expr> NUMBER <expr> | <msg_short> | OID <expr> TYPE <expr> \
+        "ID <expr> [TYPE <expr>] NUMBER <expr> | <msg_short> | OID <expr> TYPE <expr> \
          | <expr> TYPE <expr> | <expr>",
     ),
     (

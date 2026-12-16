@@ -712,7 +712,7 @@ impl<'a> Parser<'a> {
             self.complete(m, K::Element);
             return;
         }
-        while self.is_any_word(0, &["key", "virtual"]) && self.next_starts_expression() {
+        while self.is_any_word(0, &["key", "virtual", "include"]) && self.next_starts_expression() {
             self.keyword();
         }
         if self.is(0, L::Punct) && self.is_punct(0, "*") {
@@ -1088,6 +1088,11 @@ impl<'a> Parser<'a> {
         match self.kind(0) {
             Some(L::Number | L::String | L::EnumValue) => {
                 self.bump();
+                // Typed literal of a domain: `#DOMAIN.'value'`.
+                if self.is(0, L::Dot) && self.kind(1) == Some(L::String) && self.glued(1) {
+                    self.bump();
+                    self.bump();
+                }
                 self.wrap(start, K::Literal);
                 true
             }
@@ -1121,10 +1126,15 @@ impl<'a> Parser<'a> {
                     "having", "like", "between", "is",
                 ];
                 if self.is(1, L::LParen) && !self.is_any_word(0, &not_function) {
-                    // Functions, also those named like keywords: `left( s, 2 )`.
+                    // Functions, also those named like keywords: `left( s, 2 )`,
+                    // and associations with parameters: `_a( p : 1 ).x`.
                     self.bump();
                     self.args();
                     self.wrap(start, K::CallExpr);
+                    if self.is(0, L::Dot) && self.kind(1) == Some(L::Ident) {
+                        self.path_tail();
+                        self.wrap(start, K::PathExpr);
+                    }
                     return true;
                 }
                 if self.is_any_word(0, CLAUSE_WORDS) && !self.is(1, L::Dot) {
@@ -1141,13 +1151,26 @@ impl<'a> Parser<'a> {
     fn path(&mut self) -> bool {
         let start = self.here();
         self.bump();
+        self.path_tail();
+        if self.is(0, L::String) && self.glued(0) {
+            self.bump();
+            self.wrap(start, K::Literal);
+        } else {
+            self.wrap(start, K::PathExpr);
+        }
+        true
+    }
+
+    /// Filters and `.name` steps after the first name of a path; `.#VALUE`
+    /// of an enumerated type.
+    fn path_tail(&mut self) {
         loop {
             if self.is(0, L::LBracket) {
                 let f = self.here();
                 self.group();
                 self.wrap(f, K::PathFilter);
             } else if self.is(0, L::Dot)
-                && (matches!(self.kind(1), Some(L::Ident | L::DollarIdent))
+                && (matches!(self.kind(1), Some(L::Ident | L::DollarIdent | L::EnumValue))
                     || self.is_punct(1, "*"))
             {
                 self.bump();
@@ -1156,13 +1179,6 @@ impl<'a> Parser<'a> {
                 break;
             }
         }
-        if self.is(0, L::String) && self.glued(0) {
-            self.bump();
-            self.wrap(start, K::Literal);
-        } else {
-            self.wrap(start, K::PathExpr);
-        }
-        true
     }
 
     /// `( args )`: `*`, `distinct`, expressions and named arguments

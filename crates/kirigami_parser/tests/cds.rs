@@ -305,3 +305,24 @@ proptest! {
         prop_assert_eq!(p.syntax().to_string(), src);
     }
 }
+
+#[test]
+fn keyword_documentation_cds_forms() {
+    // Forms found by parsing the examples of the ABAP keyword documentation.
+    assert_clean(
+        "define view entity DEMO_ASPECT_USE
+  as select from demo_ddic_types
+  bind aspect DEMO_ASPECT ( id => $projection.IdVE )
+  association [1] to demo_param as _Param on _Param.id = $projection.IdVE
+{
+  key id as IdVE,
+  include DEMO_ASPECT.d34n,
+  DEMO_CDS_ENUM_STACK.#FRI as friday,
+  #ABDOCTYPE.'EXA' as doc_type,
+  _Param(P_MyParameter: 'A').my_parameter as MyParameter,
+  _Param
+}
+",
+        Dialect::Ddls,
+    );
+}

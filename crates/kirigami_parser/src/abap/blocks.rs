@@ -345,7 +345,22 @@ fn only_aggregates(text: &str, toks: &[Tok], _select: usize) -> bool {
                 let call = toks
                     .get(i + 1)
                     .is_some_and(|n| n.kind == L::LParen && n.glued);
-                let agg = matches!(upper.as_str(), "COUNT" | "SUM" | "MIN" | "MAX" | "AVG");
+                let agg = matches!(
+                    upper.as_str(),
+                    "COUNT"
+                        | "SUM"
+                        | "MIN"
+                        | "MAX"
+                        | "AVG"
+                        | "MEDIAN"
+                        | "STDDEV"
+                        | "VAR"
+                        | "CORR"
+                        | "CORR_SPEARMAN"
+                        | "STRING_AGG"
+                        | "PRODUCT"
+                        | "ALLOW_PRECISION_LOSS"
+                );
                 if !(agg && call) {
                     return false;
                 }

@@ -340,3 +340,94 @@ COMMIT ENTITIES END.
 ",
     );
 }
+
+#[test]
+fn keyword_documentation_statement_forms() {
+    // Forms found by parsing the examples of the ABAP keyword documentation.
+    assert_clean(
+        "\
+ADD n1 THEN n2 UNTIL n5 ACCORDING TO pos GIVING sum.
+ADD n1 THEN n2 UNTIL n5 TO sum.
+ASSERT ID demo_grp SUBKEY sy-uname FIELDS 'Missing GUI' sy-binpt CONDITION flag = abap_true.
+ASSERT CONDITION flag = abap_true.
+DELETE t100 VERSION vers.
+DELETE itab FROM 1 TO 8 STEP 2.
+APPEND LINES OF itab FROM 2 TO 8 STEP 2 TO jtab.
+INSERT LINES OF win STEP 2 INTO TABLE benefit.
+FIND FIRST OCCURRENCE OF SUBSTRING 'as' IN TABLE itf FROM idx1 OFFSET 2 TO idx2 - 1 MATCH LINE ml.
+REPLACE PCRE regex IN text2 WITH `$1` VERBATIM.
+EXPORT tab TO DATABASE demo_indx(fl) ID 'FLIGHTS' USING demo_export.
+MOVE c1 TO c2 PERCENTAGE n RIGHT.
+PUT root_node.
+SUMMING spfli_wa-distance.
+PERFORM sy-index OF subr_1 subr_2.
+RAISE SHORTDUMP TYPE cx_demo MESSAGE ID 'SABAPDEMOS' NUMBER '888' EXPORTING text1 = 'I'.
+RAISE EXCEPTION TYPE cx_demo MESSAGE ID sy-msgid NUMBER sy-msgno EXPORTING text1 = CONV #( sy-msgv1 ).
+READ TABLE t100 SEARCH FKEQ VERSION p.
+SET FLAGS src FROM NAMES fields.
+SET NAMES fields FROM FLAGS src MAPPING TYPE ty.
+SET LOCKS lt_lock FAILED FINAL(f) REPORTED FINAL(r).
+SET LOCKS ENTITY demo_root FROM VALUE #( ( key_field = 1 ) ) FAILED FINAL(f).
+SUBMIT rep VIA JOB name NUMBER number LANGUAGE langu AND RETURN.
+TYPES ind_struct TYPE struct WITH INDICATORS ind AS BITFIELD.
+TYPES clnt_type TYPE demo_cds CLIENT SPECIFIED clnt.
+TYPES lob TYPE demo_lob READER FOR COLUMNS clob1 clob2 LOB HANDLE FOR ALL BLOB COLUMNS LOCATOR FOR ALL OTHER CLOB COLUMNS.
+DATA wa TYPE demo_blob LOCATOR FOR ALL COLUMNS.
+CALL DATABASE PROCEDURE (prox_name) EXPORTING increase = incprice.
+CALL DATABASE PROCEDURE demo_proxy CONNECTION con EXPORTING x = 1 IMPORTING y = y.
+CALL FUNCTION 'DEMO_RFM' STARTING NEW TASK 'T' CALLING me->callback ON END OF TASK EXPORTING p_in = val.
+CALL FUNCTION 'DEMO_RFM' IN REMOTE SESSION session EXPORTING p_in = val IMPORTING p_out = out.
+SORT itab BY ('COL1') ('COL2').
+SORT itab STABLE BY col3 AS TEXT DESCENDING col4 AS TEXT DESCENDING.
+AUTHORITY-CHECK DISABLE BEGIN CONTEXT demo~privileged.
+AUTHORITY-CHECK DISABLE END.
+INTERFACES intf2 ABSTRACT METHODS intf1~meth1 meth2.
+TYPES: BEGIN OF MESH mesh,
+         node1 TYPE t_itab1 ASSOCIATION _node2 TO node2 ON col1 = col1 USING KEY primary_key,
+         node2 TYPE t_itab2,
+       END OF MESH mesh.
+SET ASSOCIATION mesh-node2\\_node3[ ] = mesh-node3[ 1 ].
+DELETE mesh-node1\\_node2[ mesh-node1[ 2 ] WHERE col3 > 23 ].
+DATA(x) = boolx( bool = 2 > 1 bit = 8 ) BIT-OR boolx( bool = 2 < 1 bit = 7 ).
+WRITE (name) TO str.
+WRITE AT (len) output NO-GAP.
+READ ENTITY PRIVILEGED demo_m ALL FIELDS WITH VALUE #( ( id = 1 ) ) RESULT DATA(r).
+MODIFY ENTITIES OF demo_m FORWARDING PRIVILEGED ENTITY root UPDATE FIELDS ( a ) WITH upd.
+",
+    );
+}
+
+#[test]
+fn keyword_documentation_sql_forms() {
+    assert_clean(
+        "\
+SELECT FROM sflight FIELDS carrid, SUM( seatsmax ) AS s GROUP BY GROUPING SETS ( ( carrid ), ( ) ) INTO TABLE @FINAL(r).
+SELECT SINGLE carrid, carrname FROM scarr WHERE carrid = 'UA' INTO (NEW @dref1, NEW @FINAL(dref2)).
+SELECT SINGLE id FROM demo WHERE id = 'X' INTO @FINAL(wa) FOR UPDATE NOWAIT.
+SELECT * FROM spfli INTO TABLE @FINAL(r) OPTIONS BYPASSING BUFFER PRIVILEGED ACCESS.
+SELECT * FROM scarr USING CLIENTS IN @clients INTO TABLE @DATA(r).
+SELECT * FROM @itab AS itab DECLARE CLIENT col2 INTO TABLE @FINAL(r).
+SELECT carrid FROM demo GROUP BY carrid %_HINTS HDB 'RESULT_CACHE' INTO TABLE @FINAL(r).
+SELECT FROM scarr AS c LEFT OUTER MANY TO ONE JOIN spfli AS p ON c~carrid = p~carrid FIELDS c~carrid INTO TABLE @FINAL(r).
+SELECT FROM t1 INNER JOIN t2 ON t2~d = t1~d LEFT OUTER JOIN t3 INNER JOIN t4 ON t4~l = t3~l ON t3~g = t1~g FIELDS t1~a INTO TABLE @FINAL(r).
+SELECT FROM HIERARCHY( SOURCE demo_tree CHILD TO PARENT ASSOCIATION _tree START WHERE id = @root SIBLINGS ORDER BY id ) FIELDS id INTO TABLE @DATA(r).
+SELECT agg~* FROM HIERARCHY_DESCENDANTS_AGGREGATE( SOURCE demo_agg( p_id = 'A' ) MEASURES AVG( num ) AS a WHERE hierarchy_level > 1 ) AS agg INTO TABLE @DATA(r).
+SELECT FROM demo( tz = 'UTC+1' )\\_spfli\\_scarr[ currcode = 'EUR' ] AS scarr FIELDS carrname INTO TABLE @FINAL(r).
+SELECT FROM demo FIELDS MEDIAN( num1 ) AS m INTO @FINAL(result).
+SELECT * FROM (source) CLIENT SPECIFIED (clnt_syntax) WHERE (cond) INTO TABLE @tab.
+SELECT picture FROM demo_blob WHERE name = 'X' INTO @reader CREATING READER FOR COLUMNS picture.
+ENDSELECT.
+FETCH NEXT CURSOR @dbcur INTO TABLE @tab PACKAGE SIZE @counter-count.
+WITH +c AS ( SELECT FROM spfli FIELDS carrid ) WITH ASSOCIATIONS ( JOIN MANY TO ONE scarr AS _scarr ON +c~carrid = _scarr~carrid ) SELECT FROM +c FIELDS carrid INTO TABLE @FINAL(r).
+WITH +tree AS ( SELECT FROM demo_tree( p_id = @id ) FIELDS * ) WITH HIERARCHY demo_tree SELECT FROM +tree FIELDS id INTO TABLE @FINAL(r).
+WITH (dyn_select) INTO TABLE @result.
+OPEN CURSOR @DATA(dbcur) FOR (select_source).
+INSERT demo USING CLIENT '800' FROM @( VALUE #( id = 'X' ) ).
+INSERT demo FROM @wa MAPPING FROM ENTITY.
+UPDATE demo USING CLIENTS IN @clients SET col1 = 'X'.
+MODIFY demo FROM TABLE @tab MAPPING FROM ENTITY.
+DELETE FROM demo USING ALL CLIENTS.
+DELETE FROM scarr WHERE carrid = 'XX' OPTIONS CONNECTION @conn.
+",
+    );
+}
