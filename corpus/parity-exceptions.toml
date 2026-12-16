@@ -440,3 +440,11 @@ rule = "unused_methods"
 abaplint_syntax_error = true
 reason = "abaplint prüft unused_methods nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 79
+
+[[exception]]
+id = "cyclic-oo-through-object-with-syntax-error"
+side = "kirigami"
+rule = "cyclic_oo"
+abaplint_syntax_error_named = true
+reason = "Der Zyklus läuft über ein Objekt, in dem abaplints Syntaxprüfung einen Fehler meldet (meist fehlende SAP-Abhängigkeiten); abaplint nimmt die Verweise solcher Objekte nicht in den Graphen, kirigami schon."
+issue = 79

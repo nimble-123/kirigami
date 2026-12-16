@@ -162,6 +162,8 @@ pub struct ClassDef {
     /// `DEFINITION PUBLIC`: a global class.
     pub is_global: bool,
     pub is_final: bool,
+    /// `SHARED MEMORY ENABLED`
+    pub shared_memory: bool,
     pub superclass: Option<String>,
     pub interfaces: Vec<Implementing>,
     pub methods: Vec<MethodDef>,
@@ -286,6 +288,14 @@ pub struct FileInfo {
     /// without duplicates: `M` for `m( )`, `me->m( )` and `x=>m( )`,
     /// `->M` for `x->m( )`, `INTF~M` for `intf~m( )`.
     pub method_calls: Vec<String>,
+    /// The names that may refer to a class or interface as abaplint's
+    /// object-oriented references do, in upper case, without duplicates:
+    /// `TYPE REF TO x`, `TYPE x=>t`, `TYPE x~t`, `INHERITING FROM x`,
+    /// `FRIENDS x`, `INTERFACES x`, `RAISING x`, `ALIASES a FOR x~m`,
+    /// `VALUE x=>c`. In abaplint's order: per class or interface definition
+    /// its head and `INTERFACES` first, then the other components, events
+    /// and methods.
+    pub oo_refs: Vec<String>,
     /// The fixed values of a domain (`DD07V_TAB`, `DOMVALUE_L`), in order.
     pub domain_values: Vec<String>,
     /// The ABAP source has syntax errors (set by the engine, which has the
@@ -723,7 +733,10 @@ impl FileInfo {
                         info.macro_calls.push(t.text().to_uppercase());
                     }
                 }
-                K::PathExpr => {
+                _ => {}
+            }
+            if node.kind() == K::PathExpr {
+                {
                     let parts: Vec<_> = node
                         .children_with_tokens()
                         .filter(|e| !e.kind().is_trivia())
@@ -756,12 +769,100 @@ impl FileInfo {
                         }
                     }
                 }
-                _ => {}
             }
         }
+        oo_refs(file.syntax(), &mut info.oo_refs);
         info.method_calls.sort_unstable();
         info.method_calls.dedup();
         info
+    }
+}
+
+fn oo_refs(node: &SyntaxNode, out: &mut Vec<String>) {
+    let first_ident = |n: &SyntaxNode| {
+        n.children_with_tokens()
+            .filter_map(|e| e.into_token())
+            .find(|t| !t.kind().is_trivia())
+            .filter(|t| t.kind() == K::Ident)
+            .map(|t| t.text().trim_start_matches('!').to_ascii_uppercase())
+    };
+    let selector = |n: &SyntaxNode, sel: &[&str]| {
+        n.children_with_tokens()
+            .filter_map(|e| e.into_token())
+            .any(|t| sel.contains(&t.text()))
+    };
+    let mut push = |name: Option<String>| {
+        if let Some(name) = name
+            && !out.contains(&name)
+        {
+            out.push(name);
+        }
+    };
+    match node.kind() {
+        K::ClassDefinitionBlock | K::InterfaceBlock => {
+            let stmts: Vec<SyntaxNode> = node
+                .descendants()
+                .filter(|n| n.kind().is_statement())
+                .collect();
+            let rank = |n: &SyntaxNode| match n.kind() {
+                K::ClassDefinitionStmt | K::InterfaceStmt | K::InterfacesStmt => 0,
+                K::EventsStmt | K::ClassEventsStmt => 2,
+                K::MethodsStmt | K::ClassMethodsStmt => 3,
+                _ => 1,
+            };
+            for r in 0..4 {
+                for s in stmts.iter().filter(|s| rank(s) == r) {
+                    oo_refs(s, out);
+                }
+            }
+            return;
+        }
+        K::TypeName => {
+            let parent = node.parent();
+            let kind = parent.as_ref().map(|p| p.kind());
+            let after = |word: &str| {
+                std::iter::successors(node.prev_sibling_or_token(), |e| e.prev_sibling_or_token())
+                    .filter_map(|e| e.into_token())
+                    .filter(|t| t.kind() == K::Keyword)
+                    .any(|t| t.text().eq_ignore_ascii_case(word))
+            };
+            let counts = match kind {
+                Some(K::TypeSpec) => {
+                    selector(node, &["=>", "~"])
+                        || std::iter::successors(node.prev_sibling_or_token(), |e| {
+                            e.prev_sibling_or_token()
+                        })
+                        .filter_map(|e| e.into_token())
+                        .find(|t| !t.kind().is_trivia())
+                        .is_some_and(|t| t.text().eq_ignore_ascii_case("TO"))
+                }
+                Some(K::ClassDefinitionStmt | K::InterfacesStmt) => true,
+                Some(K::MethodsStmt | K::ClassMethodsStmt) => after("RAISING"),
+                _ => false,
+            };
+            if counts {
+                push(first_ident(node));
+            }
+            return;
+        }
+        K::Name
+            if node.parent().is_some_and(|p| p.kind() == K::AliasesStmt)
+                && selector(node, &["~"]) =>
+        {
+            push(first_ident(node));
+            return;
+        }
+        K::PathExpr
+            if node.parent().is_some_and(|p| p.kind() == K::ConstantsStmt)
+                && selector(node, &["=>"]) =>
+        {
+            push(first_ident(node));
+            return;
+        }
+        _ => {}
+    }
+    for c in node.children() {
+        oo_refs(&c, out);
     }
 }
 
@@ -1137,6 +1238,7 @@ fn class_def(block: &Block) -> Option<ClassDef> {
             .filter_map(|e| e.into_token())
             .any(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("ABSTRACT")),
         for_testing: has_seq(&w, &["FOR", "TESTING"]),
+        shared_memory: has_seq(&w, &["SHARED", "MEMORY", "ENABLED"]),
         duration_or_risk: w.iter().any(|x| x == "DURATION") || has_seq(&w, &["RISK", "LEVEL"]),
         is_global: is_public(&w),
         is_final: w.iter().any(|x| x == "FINAL"),
