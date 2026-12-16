@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.3.0](https://github.com/nimble-123/kirigami/compare/v0.2.0...v0.3.0) (2026-12-16)
+
+
+### Features
+
+* **rules:** add 7bit_ascii, ABAP Doc and test attribute rules (wave 6a) ([#111](https://github.com/nimble-123/kirigami/issues/111)) ([4b25350](https://github.com/nimble-123/kirigami/commit/4b25350682a2bd8eeb791992e2accd674bb443d2e6e1ac8b56374ece83dfe592))
+* **rules:** add check_subrc, chain and structure rules (wave 6b) ([#113](https://github.com/nimble-123/kirigami/issues/113)) ([9c5ed42](https://github.com/nimble-123/kirigami/commit/9c5ed4224678f1fede6478f0bf45cec813ec6d20d7c2ac177027e877c46b4d8a))
+* **rules:** add constant_classes, no_prefixes and expand_macros (wave 3e) ([#98](https://github.com/nimble-123/kirigami/issues/98)) ([0c1cfbb](https://github.com/nimble-123/kirigami/commit/0c1cfbb98459e8b82d0bceb00dfed0e7c8f6bd6fdc71963618a1a85bdb955e21))
+* **rules:** add definition, move and configurable rules (wave 6c) ([#114](https://github.com/nimble-123/kirigami/issues/114)) ([805f58b](https://github.com/nimble-123/kirigami/commit/805f58bfc3e45ef39c1e62ac4fb83daf94a69788300f4829d466611d13bed54c))
+* **rules:** add eight styleguide rules (wave 3c) ([#96](https://github.com/nimble-123/kirigami/issues/96)) ([3221391](https://github.com/nimble-123/kirigami/commit/3221391e105f9d2096bc9436c5397cd46e660008f2fdc682faa2e0d99f089387))
+* **rules:** add event, typing and duplicate rules (wave 6d) ([#115](https://github.com/nimble-123/kirigami/issues/115)) ([9c3cf04](https://github.com/nimble-123/kirigami/commit/9c3cf04199d715d9e3bafba9a4e9647fea6eafe5ef2255211fffdac54b937f85))
+* **rules:** add five styleguide rules (wave 3d) ([#97](https://github.com/nimble-123/kirigami/issues/97)) ([5ef09ee](https://github.com/nimble-123/kirigami/commit/5ef09eeb38498a58756e31dbccc987bd3a51d3d8cda325d16f404f3bf4c362e5))
+* **rules:** add keep_single_parameter_on_one_line and align_parameters (wave 3g) ([#102](https://github.com/nimble-123/kirigami/issues/102)) ([709347c](https://github.com/nimble-123/kirigami/commit/709347c55dd633aa17018851e7ed4cc341d221d24d92153674d06b4878810493))
+* **rules:** add nine whitespace rules (wave 4a) ([#107](https://github.com/nimble-123/kirigami/issues/107)) ([42f9ff4](https://github.com/nimble-123/kirigami/commit/42f9ff4ca1ebd56514b9814b3dddb75133d1ecfed445ddc34590f3b42c372f98))
+* **rules:** add parser_missing_space and bdef_check_syntax (wave 2b) ([#92](https://github.com/nimble-123/kirigami/issues/92)) ([3d2d412](https://github.com/nimble-123/kirigami/commit/3d2d412eed78fc5618eba2697f3c3d169eb434b00a250d5dbcf1153ad1452ec2))
+* **rules:** add performance, security and upport rules (wave 5) ([#110](https://github.com/nimble-123/kirigami/issues/110)) ([9513b95](https://github.com/nimble-123/kirigami/commit/9513b95dad32d4dfcb6c8aea7f9a66f50f175df3337a0cc3ebff55cbdfc1018f))
+* **rules:** add prefix_is_current_class and keyword_case (wave 3f) ([#99](https://github.com/nimble-123/kirigami/issues/99)) ([0a6c626](https://github.com/nimble-123/kirigami/commit/0a6c626e14350f0587a6010390bfeb4041bb9367d3b06cec119e4db33b2b8f19))
+* **rules:** add seven styleguide rules (wave 3b) ([#95](https://github.com/nimble-123/kirigami/issues/95)) ([47535fe](https://github.com/nimble-123/kirigami/commit/47535fe6672a455a70858b8d2d5fdc0a3aee529565d450c723365dfe152a47b3))
+* **rules:** add symbol table with unused_variables and unused_types ([#117](https://github.com/nimble-123/kirigami/issues/117)) ([08c3cb9](https://github.com/nimble-123/kirigami/commit/08c3cb906c7d409ca61d72b55f76476dfffd61b018641c810f0bf9d89978b2d3))
+* **rules:** add ten styleguide rules (wave 3a) ([#94](https://github.com/nimble-123/kirigami/issues/94)) ([d980a29](https://github.com/nimble-123/kirigami/commit/d980a29582ffbb4a98653952714b882fbbd7f0391de9fea239e7134d77653078))
+* **rules:** add the last three whitespace rules (wave 4c) ([#109](https://github.com/nimble-123/kirigami/issues/109)) ([f240c24](https://github.com/nimble-123/kirigami/commit/f240c248cc8159f73b65df4a4a901d007e91928dfa0b5a615393770e4d2974a3))
+* **rules:** add the twelve naming rules (wave 4b) ([#108](https://github.com/nimble-123/kirigami/issues/108)) ([77877fa](https://github.com/nimble-123/kirigami/commit/77877fa1b12a57ecdbc6fa026cd221eaeb19d7a0fb16adefa91af4f8352dc51d))
+* **rules:** add twelve syntax rules (wave 2a) ([#90](https://github.com/nimble-123/kirigami/issues/90)) ([d04801d](https://github.com/nimble-123/kirigami/commit/d04801d5c37a278a4c6c3ecb76c8d60340911698ef711ea9bc22ee0ea02808b0))
+* **rules:** add type analysis, data flow and the remaining rules ([#118](https://github.com/nimble-123/kirigami/issues/118)) ([af5eb88](https://github.com/nimble-123/kirigami/commit/af5eb88f419812c9b1e660ca54479070712f630531b67f36dfef8fe63d5fdf18))
+* **rules:** add xml_consistency (wave 2c) ([#93](https://github.com/nimble-123/kirigami/issues/93)) ([aa8c527](https://github.com/nimble-123/kirigami/commit/aa8c52785586bfa301ad16946d91af7e066ee0e93b0a204d1f4f2f9ba0f4bb45))
+* **rules:** port the remaining rules without type analysis ([#116](https://github.com/nimble-123/kirigami/issues/116)) ([7d42b9c](https://github.com/nimble-123/kirigami/commit/7d42b9cf58ff94dbc6ac1e60ef4dc36a267664a5bc7ded31ff63351fbbf71a3b))
+* **vscode:** status bar item with hover, unit and end-to-end tests ([#106](https://github.com/nimble-123/kirigami/issues/106)) ([b5f2f7b](https://github.com/nimble-123/kirigami/commit/b5f2f7b3d039e9d190cd3bf47c36182b64624cdf89bc6e5abf7e1b3f71c65e8f))
+
+
+### Fixes
+
+* **vscode:** start the language server without the rejected --stdio argument ([#104](https://github.com/nimble-123/kirigami/issues/104)) ([6ed333b](https://github.com/nimble-123/kirigami/commit/6ed333bd2a79a07880c12950a4ffc22c614052e317edc1adfd2f8d6c4115179c))
+
 ## [0.2.0](https://github.com/nimble-123/kirigami/compare/v0.1.0...v0.2.0) (2026-12-15)
 
 
