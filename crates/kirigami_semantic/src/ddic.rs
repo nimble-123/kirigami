@@ -17,6 +17,8 @@ pub struct TableField {
     pub decimals: String,
     pub precfield: String,
     pub groupname: String,
+    /// `KEYFLAG` is `X`.
+    pub keyflag: bool,
 }
 
 /// A field of a view (`DD27P`).
@@ -118,6 +120,7 @@ impl DdicDef {
                             decimals: val(f, "DECIMALS"),
                             precfield: name(f, "PRECFIELD"),
                             groupname: name(f, "GROUPNAME"),
+                            keyflag: name(f, "KEYFLAG") == "X",
                         })
                         .collect()
                 })
@@ -255,6 +258,46 @@ impl<'r> Ddic<'r> {
     }
 
     /// A class or interface reference, void or unknown otherwise.
+    /// The key fields of a database table of the project, includes
+    /// expanded, as abaplint's listKeys.
+    pub fn table_keys(&self, name: &str) -> Option<Vec<String>> {
+        let Some(DdicDef::Table { fields }) = self.definition("TABL", name) else {
+            return None;
+        };
+        let mut out = Vec::new();
+        for f in fields.iter().filter(|f| f.keyflag) {
+            let include = f.fieldname == ".INCLUDE" || f.fieldname.starts_with(".INCLU-");
+            if include {
+                let suffix = if f.fieldname.starts_with(".INCLU-") && f.fieldname != ".INCLU--AP" {
+                    &f.fieldname[".INCLU-".len()..]
+                } else {
+                    ""
+                };
+                if let Type::Structure(c) = self.lookup_table_or_view(&f.precfield) {
+                    out.extend(c.iter().map(|c| format!("{}{suffix}", c.name)));
+                }
+            } else {
+                out.push(f.fieldname.clone());
+            }
+        }
+        Some(out)
+    }
+
+    /// The client field of a database table: its first key field, if that
+    /// has type `CLNT` (or is named `MANDT` or `CLIENT`).
+    pub fn client_field(&self, name: &str) -> Option<String> {
+        let first = self.table_keys(name)?.into_iter().next()?;
+        let Some(DdicDef::Table { fields }) = self.definition("TABL", name) else {
+            return None;
+        };
+        let field = fields
+            .iter()
+            .find(|f| f.fieldname.eq_ignore_ascii_case(&first));
+        let clnt =
+            field.is_some_and(|f| f.datatype == "CLNT" || f.rollname.eq_ignore_ascii_case("MANDT"));
+        (clnt || matches!(first.to_ascii_uppercase().as_str(), "MANDT" | "CLIENT")).then_some(first)
+    }
+
     pub fn lookup_object(&self, name: &str) -> Type {
         if self.registry.find("CLAS", name).is_some() || self.registry.find("INTF", name).is_some()
         {

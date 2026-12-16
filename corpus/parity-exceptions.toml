@@ -390,3 +390,11 @@ rule = "omit_parameter_name"
 abaplint_syntax_error = true
 reason = "In Objekten mit Fehlern von abaplints Syntaxprüfung löst abaplint Methodenaufrufe nach dem ersten Fehler nicht mehr auf; kirigami schon."
 issue = 79
+
+[[exception]]
+id = "select-add-order-by-abaplint-parser-error"
+side = "kirigami"
+rule = "select_add_order_by"
+abaplint_parser_error = true
+reason = "abaplint prüft Dateien mit Parser-Fehlern nicht (neuere SQL-Syntax wie SELECT FROM @itab); kirigami parst und prüft sie."
+issue = 79
