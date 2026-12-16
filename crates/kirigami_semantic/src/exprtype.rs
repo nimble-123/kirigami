@@ -154,6 +154,14 @@ impl<'t, 'r> FileTyper<'t, 'r> {
         if let Some(d) = self.local_decl(&name, &place) {
             return self.decl_type(d);
         }
+        if name == "SUPER"
+            && let Context::Class(c) = &place.context
+        {
+            return match self.typer.class(c).and_then(|c| c.superclass) {
+                Some(s) => Type::object_ref(&s),
+                None => Type::void("SUPER"),
+            };
+        }
         // inline declarations outside of procedures
         if place.procedure.is_none() {
             let info = self.typer.registry.info(self.file);

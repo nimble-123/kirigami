@@ -76,6 +76,8 @@ pub struct MethodDef {
     pub event_handler: bool,
     /// The typed parameters, without those of an event or RAP handler.
     pub parameters: Vec<MethodParam>,
+    /// `PREFERRED PARAMETER`, in upper case without `!`.
+    pub preferred: Option<String>,
 }
 
 /// The direction of a method parameter.
@@ -92,6 +94,8 @@ pub enum ParamDirection {
 pub struct MethodParam {
     pub name: Ident,
     pub direction: ParamDirection,
+    /// `OPTIONAL` or `DEFAULT`
+    pub optional: bool,
 }
 
 /// The section a component is declared in.
@@ -793,7 +797,25 @@ fn method_def(stmt: &Statement) -> Option<MethodDef> {
         } else {
             method_params(stmt)
         },
+        preferred: preferred_parameter(stmt),
     })
+}
+
+/// The name after `PREFERRED PARAMETER`.
+fn preferred_parameter(stmt: &Statement) -> Option<String> {
+    let tokens: Vec<SyntaxToken> = stmt
+        .syntax()
+        .children_with_tokens()
+        .filter_map(|e| e.into_token())
+        .filter(|t| !t.kind().is_trivia())
+        .collect();
+    let i = tokens.windows(2).position(|w| {
+        w[0].text().eq_ignore_ascii_case("PREFERRED")
+            && w[1].text().eq_ignore_ascii_case("PARAMETER")
+    })?;
+    tokens
+        .get(i + 2)
+        .map(|t| t.text().trim_start_matches('!').to_ascii_uppercase())
 }
 
 /// The parameters of `METHODS`: `Parameter` nodes after a direction
@@ -834,6 +856,7 @@ fn method_params(stmt: &Statement) -> Vec<MethodParam> {
                 out.push(MethodParam {
                     name: unescape(&t),
                     direction: ParamDirection::Returning,
+                    optional: false,
                 });
                 returning = false;
             }
@@ -845,10 +868,21 @@ fn method_params(stmt: &Statement) -> Vec<MethodParam> {
                     .children_with_tokens()
                     .filter_map(|e| e.into_token())
                     .find(|t| t.kind() == K::Ident);
+                let optional = n
+                    .children_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .any(|t| {
+                        t.kind() == K::Keyword
+                            && matches!(
+                                t.text().to_ascii_uppercase().as_str(),
+                                "OPTIONAL" | "DEFAULT"
+                            )
+                    });
                 if let Some(t) = name {
                     out.push(MethodParam {
                         name: unescape(&t),
                         direction,
+                        optional,
                     });
                 }
             }

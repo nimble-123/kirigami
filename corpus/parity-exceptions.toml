@@ -382,3 +382,11 @@ rule = "use_message_class"
 macro_call = true
 reason = "abaplint expandiert Makros und meldet `MESSAGE` im Makrorumpf beim Aufruf; kirigami prüft Makrorümpfe nicht (#63)."
 issue = 63
+
+[[exception]]
+id = "omit-parameter-name-abaplint-syntax-error"
+side = "kirigami"
+rule = "omit_parameter_name"
+abaplint_syntax_error = true
+reason = "In Objekten mit Fehlern von abaplints Syntaxprüfung löst abaplint Methodenaufrufe nach dem ersten Fehler nicht mehr auf; kirigami schon."
+issue = 79

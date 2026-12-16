@@ -292,7 +292,10 @@ impl<'r> Typer<'r> {
                     .class(&c.name)
                     .map(|d| &d.methods)
                     .or_else(|| info.interface(&c.name).map(|i| &i.methods));
-                if let Some(m) = methods.and_then(|ms| ms.iter().find(|m| m.name.is(&method))) {
+                // a redefinition has the parameters of the superclass
+                if let Some(m) =
+                    methods.and_then(|ms| ms.iter().find(|m| m.name.is(&method) && !m.redefinition))
+                {
                     return Some((c.name.clone(), m.clone()));
                 }
                 let aliases = info
