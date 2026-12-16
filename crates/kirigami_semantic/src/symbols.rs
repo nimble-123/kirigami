@@ -187,10 +187,14 @@ struct Walker {
     pending: HashSet<String>,
     /// The open `BEGIN OF` structures of data (0) and types (1): the
     /// declaration of the outermost one, the name and the parts.
-    structures: [Vec<(Option<usize>, String, Vec<crate::typeref::StructPart>)>; 2],
+    structures: [Vec<OpenStructure>; 2],
     /// The enumerated type whose values follow.
     enum_name: Option<String>,
 }
+
+/// An open `BEGIN OF`: the declaration of the outermost structure, the
+/// name and the parts.
+type OpenStructure = (Option<usize>, String, Vec<crate::typeref::StructPart>);
 
 /// A name in upper case, without the escape `!`.
 fn upper(t: &SyntaxToken) -> String {

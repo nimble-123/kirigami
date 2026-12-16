@@ -509,7 +509,8 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
                     .filter_map(|e| xml_element(e, "EXCEPTION"))
                     .map(|e| crate::xml::unescape(e.trim()))
                     .collect(),
-                class_based: xml_element(item, "EXCEPTION_CLASSES").is_some_and(|f| f.trim() == "X"),
+                class_based: xml_element(item, "EXCEPTION_CLASSES")
+                    .is_some_and(|f| f.trim() == "X"),
             }
         })
         .collect()

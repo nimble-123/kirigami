@@ -189,7 +189,7 @@ impl<'t, 'r> FileTyper<'t, 'r> {
         if d.typing.is_some() {
             return self.typer.decl_type(d);
         }
-        let range = TextRange::new((d.span.start as u32).into(), (d.span.end as u32).into());
+        let range = TextRange::new(d.span.start.into(), d.span.end.into());
         if range.end() > self.root.text_range().end() {
             return Type::void("inline");
         }

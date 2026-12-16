@@ -110,14 +110,14 @@ enum Target {
     },
     Constructor(String),
     /// The constructor of the class of the target of an assignment.
-    TargetConstructor(SyntaxNode),
+    AssignedConstructor(SyntaxNode),
 }
 
 /// `target = NEW #( … )`
 fn inferred_target(new: &SyntaxNode) -> Option<Target> {
     let stmt = new.parent().filter(|p| p.kind() == K::AssignmentStmt)?;
     let target = stmt.children().next().filter(|t| t.kind() == K::PathExpr)?;
-    Some(Target::TargetConstructor(target))
+    Some(Target::AssignedConstructor(target))
 }
 
 impl Rule for OmitParameterName {
@@ -330,7 +330,7 @@ fn resolve(ft: &FileTyper<'_, '_>, target: &Target) -> Option<MethodDef> {
         },
         Target::Static { class, method } => typer.method_def(class, method).map(|(_, m)| m),
         Target::Constructor(class) => typer.method_def(class, "CONSTRUCTOR").map(|(_, m)| m),
-        Target::TargetConstructor(target) => match ft.type_of(target) {
+        Target::AssignedConstructor(target) => match ft.type_of(target) {
             Type::ObjectRef(c) => typer.method_def(&c, "CONSTRUCTOR").map(|(_, m)| m),
             _ => None,
         },
