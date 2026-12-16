@@ -23,6 +23,7 @@
 
 mod context;
 pub mod assign;
+pub mod calls;
 pub mod flow;
 mod keywords;
 mod meta;

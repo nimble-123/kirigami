@@ -268,6 +268,26 @@ impl<'t, 'r> FileTyper<'t, 'r> {
                     row
                 }
             }
+            // `ASSIGN src TO FIELD-SYMBOL(<fs>)`: the type of the source
+            K::AssignStmt if direct => {
+                let words: Vec<String> = stmt
+                    .children_with_tokens()
+                    .filter_map(NodeOrToken::into_token)
+                    .filter(|t| t.kind() == K::Keyword)
+                    .map(|t| upper(&t))
+                    .collect();
+                let source = stmt.children().next().filter(|c| c.kind() == K::PathExpr);
+                match source {
+                    Some(src)
+                        if words.first().is_some_and(|w| w == "ASSIGN")
+                            && words.get(1).is_some_and(|w| w == "TO")
+                            && words.len() == 2 =>
+                    {
+                        self.type_of(&src)
+                    }
+                    _ => Type::void("assign"),
+                }
+            }
             K::CatchStmt if direct => {
                 let class = stmt
                     .children()
