@@ -434,6 +434,9 @@ impl<'r> Typer<'r> {
                     }
                 }
             }
+            if let Some(component) = self.alias(&c, &name) {
+                return self.member(&c.name, &component, types);
+            }
         }
         None
     }

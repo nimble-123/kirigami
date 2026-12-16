@@ -94,7 +94,16 @@ fn table_key(node: Option<&SyntaxNode>) -> TableKey {
     // secondary key
     let mut names = Vec::new();
     let mut seen_key = false;
+    let mut alias = false;
     for (i, w) in words.iter().enumerate() {
+        // `ALIAS name` names the key, not a component
+        if std::mem::take(&mut alias) {
+            continue;
+        }
+        if w == "ALIAS" {
+            alias = true;
+            continue;
+        }
         if w == "KEY" {
             if seen_key {
                 break;
