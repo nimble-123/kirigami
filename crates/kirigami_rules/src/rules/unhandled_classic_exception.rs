@@ -141,7 +141,12 @@ fn only_literals(node: Option<&SyntaxNode>) -> bool {
         for e in n.children_with_tokens().filter(|e| !e.kind().is_trivia()) {
             match &e {
                 NodeOrToken::Token(t) if t.kind() == K::Keyword => {
-                    in_exceptions = t.text().eq_ignore_ascii_case("EXCEPTIONS");
+                    // only the sources count: IMPORTING, CHANGING,
+                    // RECEIVING and TABLES take targets
+                    in_exceptions = matches!(
+                        t.text().to_ascii_uppercase().as_str(),
+                        "EXCEPTIONS" | "IMPORTING" | "CHANGING" | "RECEIVING" | "TABLES"
+                    );
                 }
                 NodeOrToken::Token(t) if matches!(t.kind(), K::LParen | K::RParen) => {}
                 NodeOrToken::Node(c) if c.kind() == K::ParamGroup => collect(c, values),

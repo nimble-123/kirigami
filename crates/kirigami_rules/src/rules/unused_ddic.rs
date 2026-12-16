@@ -59,10 +59,9 @@ impl Rule for UnusedDdic {
         let used = keys
             .iter()
             .any(|key| {
-                registry.files_mentioning(key).any(|f| {
-                    let object = registry.object_of(f);
-                    object != own && object.is_none_or(|o| !cx.is_skipped(o))
-                })
+                // skipped objects, such as generated function groups, count:
+                // abaplint checks them, it only does not report their findings
+                registry.files_mentioning(key).any(|f| registry.object_of(f) != own)
             });
         if !used {
             cx.report(

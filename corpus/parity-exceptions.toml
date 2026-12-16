@@ -376,45 +376,11 @@ reason = "In Objekten mit Fehlern von abaplints Syntaxprüfung kennt abaplint di
 issue = 79
 
 [[exception]]
-id = "use-message-class-in-macro"
-side = "abaplint"
-rule = "use_message_class"
-macro_call = true
-reason = "abaplint expandiert Makros und meldet `MESSAGE` im Makrorumpf beim Aufruf; kirigami prüft Makrorümpfe nicht (#63)."
-issue = 63
-
-[[exception]]
 id = "omit-parameter-name-abaplint-syntax-error"
 side = "kirigami"
 rule = "omit_parameter_name"
 abaplint_syntax_error = true
 reason = "In Objekten mit Fehlern von abaplints Syntaxprüfung löst abaplint Methodenaufrufe nach dem ersten Fehler nicht mehr auf; kirigami schon."
-issue = 79
-
-[[exception]]
-id = "select-add-order-by-abaplint-parser-error"
-side = "kirigami"
-rule = "select_add_order_by"
-abaplint_parser_error = true
-reason = "abaplint prüft Dateien mit Parser-Fehlern nicht (neuere SQL-Syntax wie SELECT FROM @itab); kirigami parst und prüft sie."
-issue = 79
-
-[[exception]]
-id = "slow-parameter-passing-abaplint-parser-error"
-side = "kirigami"
-rule = "slow_parameter_passing"
-abaplint_parser_error = true
-reason = "abaplint parst die Methodendefinition mit AMDP OPTIONS … CDS SESSION CLIENT DEPENDENT nicht und kennt ihre Parameter daher nicht."
-issue = 79
-
-[[exception]]
-id = "slow-parameter-passing-redefinition-in-subclass"
-side = "abaplint"
-rule = "slow_parameter_passing"
-repo = "ABAP-SDK-for-Azure"
-path = "src/zadf/zo365_sdk/zcl_o365_service.clas.abap"
-message = "REQUEST"
-reason = "Der Parameter gehört zu einer abstrakten Methode, die erst eine Unterklasse in einer anderen Datei implementiert; kirigami prüft nur Methoden, die in der Datei ihrer Definition implementiert sind."
 issue = 79
 
 [[exception]]
@@ -490,16 +456,6 @@ reason = "abaplint prüft single_use_expression_temp nicht, wenn seine Syntaxpr�
 issue = 77
 
 [[exception]]
-id = "single-use-expression-temp-integer-literal"
-side = "abaplint"
-rule = "single_use_expression_temp"
-repo = "open-abap"
-path = "src/unit/atdf/cl_abap_testdouble.clas.testclasses.abap"
-line = 236
-reason = "Der Syntaxbaum von kirigami führt eine Ganzzahl als einzelnes Token, nicht als Ausdruck; die Datenflussanalyse sieht `v = 5.` daher nicht als einfache Zuweisung."
-issue = 77
-
-[[exception]]
 id = "unused-ddic-used-in-class-with-syntax-error-abooksol"
 side = "abaplint"
 rule = "unused_ddic"
@@ -539,4 +495,36 @@ side = "kirigami"
 rule = "literal_exceeds_target"
 abaplint_syntax_error = true
 reason = "abaplint prüft literal_exceeds_target nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "slow-parameter-passing-abaplint-syntax-error"
+side = "kirigami"
+rule = "slow_parameter_passing"
+abaplint_syntax_error = true
+reason = "abaplint prüft slow_parameter_passing nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "try-cast-empty-catch-abaplint-syntax-error"
+side = "kirigami"
+rule = "try_cast_empty_catch"
+abaplint_syntax_error = true
+reason = "abaplint prüft try_cast_empty_catch nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "copy-chain-abaplint-syntax-error"
+side = "kirigami"
+rule = "copy_chain"
+abaplint_syntax_error = true
+reason = "abaplint prüft copy_chain nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
+
+[[exception]]
+id = "unnecessary-copy-abaplint-syntax-error"
+side = "kirigami"
+rule = "unnecessary_copy"
+abaplint_syntax_error = true
+reason = "abaplint prüft unnecessary_copy nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77

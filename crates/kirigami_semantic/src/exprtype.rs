@@ -394,6 +394,8 @@ impl<'t, 'r> FileTyper<'t, 'r> {
     fn call_result(&self, class: &str, method: &str) -> Type {
         match self.typer.returning(class, method) {
             Some(t) => t,
+            // a method of a class outside the project: void, named after the class as abaplint does
+            None if self.typer.class(class).is_none() => Type::void(class),
             None => Type::void(method),
         }
     }
@@ -489,7 +491,13 @@ impl<'t, 'r> FileTyper<'t, 'r> {
         }
         while i < elements.len() {
             match ty {
-                // abaplint: whatever follows a void is void, without name
+                // abaplint: a method call on a void object keeps its name
+                Type::Void(v)
+                    if sel(elements.get(i)).as_deref() == Some("->") && is_args(elements.get(i + 2)) =>
+                {
+                    return Type::Void(v);
+                }
+                // abaplint: whatever else follows a void is void, without name
                 Type::Void(_) => return Type::void(CHECK_SYNTAX_KEY),
                 Type::Unknown(_) => return ty,
                 _ => {}
@@ -567,6 +575,8 @@ impl<'t, 'r> FileTyper<'t, 'r> {
                             };
                             i += 2;
                         }
+                        // a member of a void object is void, as abaplint keeps the name
+                        Type::Void(v) => return Type::Void(v.clone()),
                         _ => return Type::void(&m),
                     }
                 }

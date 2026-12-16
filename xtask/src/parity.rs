@@ -375,6 +375,23 @@ struct Difference<'f> {
     finding: &'f Finding,
 }
 
+/// Rules whose abaplint findings repeat: abaplint checks each object with
+/// the scopes it uses, so `unknown_types` reports a parameter of an
+/// interface again for every class that implements it, each time at the
+/// interface. kirigami reports it once; the repeats are left out.
+const REPEATING_RULES: &[&str] = &["unknown_types"];
+
+fn without_repeats(findings: Vec<Finding>) -> Vec<Finding> {
+    let mut seen = HashSet::new();
+    findings
+        .into_iter()
+        .filter(|f| {
+            !REPEATING_RULES.contains(&f.rule.as_str())
+                || seen.insert((f.rule.clone(), f.path.clone(), f.line, f.message.clone()))
+        })
+        .collect()
+}
+
 /// The findings only one tool reports, and per rule the number both report.
 fn differences<'f>(
     a: &'f [Finding],
@@ -566,6 +583,7 @@ fn run_profile(
             syntax: &syntax_errors,
         };
         let mut sources = Sources::default();
+        let a = without_repeats(a);
         let (diffs, same) = differences(&a, &k);
         for f in a.iter().chain(&k) {
             per_rule.entry(f.rule.clone()).or_default();
