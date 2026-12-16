@@ -699,3 +699,11 @@ rule = "clear_exporting_parameters"
 abaplint_syntax_error = true
 reason = "abaplint prüft clear_exporting_parameters nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77
+
+[[exception]]
+id = "inline-packed-computation-abaplint-syntax-error"
+side = "kirigami"
+rule = "inline_packed_computation"
+abaplint_syntax_error = true
+reason = "abaplint prüft inline_packed_computation nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
