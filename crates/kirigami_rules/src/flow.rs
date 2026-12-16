@@ -294,6 +294,50 @@ impl<'a> Procedure<'a> {
         out
     }
 
+    /// The identifiers of a name in the procedure, without components,
+    /// classified like the references of a local variable.
+    pub fn name_occurrences(&self, name: &str) -> Vec<Occurrence> {
+        let mut out = Vec::new();
+        let mut prev: Option<SyntaxToken> = None;
+        for t in self
+            .block
+            .descendants_with_tokens()
+            .filter_map(NodeOrToken::into_token)
+            .filter(|t| !t.kind().is_trivia())
+        {
+            let component = prev.as_ref().is_some_and(|p| {
+                matches!(p.text(), "-" | "->" | "=>" | "~") && p.text_range().end() == t.text_range().start()
+            });
+            if t.kind() == K::Ident && !component && t.text().trim_start_matches('!').eq_ignore_ascii_case(name) {
+                if let Some(i) = self.statement_of(&t) {
+                    let kind = self.classify(&t, i);
+                    out.push(Occurrence { token: t.clone(), statement: i, kind });
+                }
+            }
+            prev = Some(t);
+        }
+        out
+    }
+
+    /// The next statement that runs after statement `i` in its block,
+    /// skipping declarations.
+    pub fn next_executed(&self, i: usize) -> Option<usize> {
+        let block = &self.statements[i].block;
+        for (j, s) in self.statements.iter().enumerate().skip(i + 1) {
+            if &s.block != block {
+                return None;
+            }
+            let declaration = matches!(
+                s.node.kind(),
+                K::DataStmt | K::TypesStmt | K::ConstantsStmt | K::FieldSymbolStmt
+            );
+            if !(s.simple && declaration) {
+                return Some(j);
+            }
+        }
+        None
+    }
+
     fn classify(&self, token: &SyntaxToken, i: usize) -> Kind {
         let node = &self.statements[i].node;
         let Some(stmt) = Statement::cast(node.clone()) else {
@@ -309,6 +353,16 @@ impl<'a> Procedure<'a> {
         let next = next_significant(token);
         if next.as_ref().is_some_and(|t| t.text() == "->") {
             return Kind::Read;
+        }
+        // the target of CREATE OBJECT / CREATE DATA
+        if matches!(node.kind(), K::CreateObjectStmt | K::CreateDataStmt)
+            && node
+                .children()
+                .find(|n| n.kind() == K::PathExpr)
+                .and_then(|n| n.first_token())
+                .is_some_and(|t| &t == token)
+        {
+            return Kind::Write;
         }
         match use_of(token, &stmt) {
             Use::Type => return Kind::Escape,
