@@ -131,7 +131,7 @@ fn literal_type(node: &SyntaxNode) -> Option<Type> {
 }
 
 /// Same runtime type, for elementary types.
-pub(crate) fn identical_types(a: &Type, b: &Type) -> bool {
+pub(crate) fn identical_types_literal(a: &Type, b: &Type) -> bool {
     if a.is_void() || b.is_void() || a.is_unknown() || b.is_unknown() || a.is_generic() || b.is_generic() {
         return false;
     }
@@ -331,7 +331,7 @@ impl Rule for PreferInline {
                 {
                     match source.kind() {
                         K::Literal => {
-                            if !literal_type(&source).is_some_and(|l| identical_types(&l, &t)) {
+                            if !literal_type(&source).is_some_and(|l| identical_types_literal(&l, &t)) {
                                 continue;
                             }
                         }

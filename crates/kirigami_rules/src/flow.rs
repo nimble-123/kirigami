@@ -516,3 +516,95 @@ pub fn initial_at_first_reference(p: &Procedure<'_>, v: &Variable<'_>, at: usize
         None => false,
     }
 }
+
+/// `target = source.` or `target ?= source.` without chain or pragmas:
+/// target, operator and source.
+pub fn plain_move(node: &SyntaxNode) -> Option<(SyntaxNode, String, SyntaxNode)> {
+    let stmt = Statement::cast(node.clone())?;
+    if node.kind() != K::AssignmentStmt || stmt.chain().is_some() || !stmt.pragmas().is_empty() {
+        return None;
+    }
+    let mut target = None;
+    let mut operator = None;
+    let mut source = None;
+    for e in node.children_with_tokens() {
+        match e {
+            NodeOrToken::Node(n) if target.is_none() => target = Some(n),
+            NodeOrToken::Node(n) if source.is_none() => source = Some(n),
+            NodeOrToken::Node(_) => return None,
+            NodeOrToken::Token(t) if t.kind() == K::Operator && operator.is_none() => {
+                operator = Some(t.text().to_string())
+            }
+            _ => {}
+        }
+    }
+    let operator = operator.filter(|o| o == "=" || o == "?=")?;
+    Some((target?, operator, source?))
+}
+
+/// The source is one field: its token.
+pub fn single_field(source: &SyntaxNode) -> Option<SyntaxToken> {
+    if source.kind() != K::PathExpr {
+        return None;
+    }
+    let mut tokens = source
+        .descendants_with_tokens()
+        .filter_map(NodeOrToken::into_token)
+        .filter(|t| !t.kind().is_trivia());
+    let first = tokens.next()?;
+    (tokens.next().is_none() && first.kind() == K::Ident).then_some(first)
+}
+
+/// A plain target: a variable, field symbol, attribute or component chain
+/// (`a-b`, `a->b`, `c=>a`), no inline declaration, offset, table
+/// expression or `->*`.
+pub fn plain_target(target: &SyntaxNode) -> bool {
+    if target.kind() != K::PathExpr {
+        return false;
+    }
+    let mut expect_name = true;
+    for e in target
+        .children_with_tokens()
+        .filter(|e| !e.kind().is_trivia())
+    {
+        match e {
+            NodeOrToken::Token(t) if expect_name && t.kind() == K::Ident => expect_name = false,
+            NodeOrToken::Token(t) if !expect_name && matches!(t.text(), "-" | "->" | "=>") => {
+                expect_name = true
+            }
+            _ => return false,
+        }
+    }
+    !expect_name
+}
+
+pub fn is_reference(t: &kirigami_semantic::types::Type) -> bool {
+    matches!(
+        t,
+        kirigami_semantic::types::Type::ObjectRef(_) | kirigami_semantic::types::Type::DataRef(_)
+    )
+}
+
+/// The same runtime type, so assignments between them never convert.
+pub fn identical_types(
+    a: &kirigami_semantic::types::Type,
+    b: &kirigami_semantic::types::Type,
+) -> bool {
+    use kirigami_semantic::types::Type;
+    if a.is_void()
+        || b.is_void()
+        || a.is_unknown()
+        || b.is_unknown()
+        || a.is_generic()
+        || b.is_generic()
+    {
+        return false;
+    }
+    match (a, b) {
+        (Type::Structure(_) | Type::Table(_), _) | (_, Type::Structure(_) | Type::Table(_)) => {
+            false
+        }
+        (Type::ObjectRef(x), Type::ObjectRef(y)) => x.eq_ignore_ascii_case(y),
+        _ => a == b,
+    }
+}

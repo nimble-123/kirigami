@@ -464,3 +464,11 @@ rule = "prefer_inline"
 abaplint_syntax_error = true
 reason = "abaplint prüft prefer_inline nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 79
+
+[[exception]]
+id = "copy-of-initial-variable-abaplint-syntax-error"
+side = "kirigami"
+rule = "copy_of_initial_variable"
+abaplint_syntax_error = true
+reason = "abaplint prüft copy_of_initial_variable nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
