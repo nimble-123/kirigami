@@ -97,7 +97,19 @@ impl Rule for ModifyOnlyOwnDbTables {
                 {
                     continue;
                 }
-                if !matches!(ft.typer.ddic.lookup_table_or_view(&name), Type::Unknown(_)) {
+                let registry = ft.typer.registry;
+                let known = ["TABL", "VIEW"].iter().any(|t| registry.find(t, &name).is_some())
+                    || registry.find_cds(&name).is_some();
+                // abaplint opens the scope of `UPDATE` at the table name when
+                // the table has a structure, and then looks for the table
+                // reference in that new scope, where it is not.
+                if node.kind() == K::UpdateDatabaseStmt
+                    && registry.find("TABL", &name).is_some()
+                    && matches!(ft.typer.ddic.lookup_table_or_view(&name), Type::Structure(_))
+                {
+                    continue;
+                }
+                if known || !ft.typer.ddic.in_error_namespace(&name) {
                     out.push(span_of(&node));
                 }
             }

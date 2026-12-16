@@ -669,14 +669,6 @@ reason = "abaplint zählt die Spalten der Tabelle nur über die Referenzen seine
 issue = 77
 
 [[exception]]
-id = "modify-only-own-db-tables-abaplint-syntax-error"
-side = "kirigami"
-rule = "modify_only_own_db_tables"
-abaplint_syntax_error = true
-reason = "abaplint prüft modify_only_own_db_tables nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
-issue = 77
-
-[[exception]]
 id = "redundant-conversion-abaplint-syntax-error"
 side = "kirigami"
 rule = "redundant_conversion"
@@ -701,9 +693,19 @@ reason = "abaplint prüft clear_exporting_parameters nicht, wenn seine Syntaxpr�
 issue = 77
 
 [[exception]]
-id = "inline-packed-computation-abaplint-syntax-error"
+id = "cds-check-syntax-simple-type"
 side = "kirigami"
-rule = "inline_packed_computation"
-abaplint_syntax_error = true
-reason = "abaplint prüft inline_packed_computation nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+rule = "cds_check_syntax"
+message = "/DMO/BT_DiscountPercentage"
+reason = "Der einfache Typ (DRTY, Datei .drty.acds) ist im Korpus vorhanden, kirigami liest DRTY-Dateien aber nicht und kennt den Typ daher nicht."
+issue = 77
+
+[[exception]]
+id = "select-performance-after-for-all-entries"
+side = "abaplint"
+rule = "select_performance"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zrest/zrest_monitor_archive_f01.prog.abap"
+message = "SELECT *"
+reason = "abaplint ordnet nach einem SELECT mit FOR ALL ENTRIES die Tabellenreferenzen späterer SELECT-Schleifen der Form einem anderen Gültigkeitsbereich zu, findet sie dort nicht und meldet SELECT * auch bei wenigen Spalten. kirigami zählt die Spalten aus den Metadaten."
 issue = 77

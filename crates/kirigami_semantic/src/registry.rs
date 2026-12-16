@@ -72,6 +72,28 @@ impl Registry {
             .copied()
     }
 
+    /// The data definition that defines the entity or `@AbapCatalog.sqlViewName`
+    /// of the name, and whether it was found by its entity name.
+    pub fn find_cds(&self, name: &str) -> Option<(ObjectId, bool)> {
+        let upper = name.to_ascii_uppercase();
+        self.objects
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| o.object_type == "DDLS")
+            .find_map(|(i, _)| {
+                let id: ObjectId = i;
+                self.files_of(id).find_map(|(_, info)| {
+                    if info.cds_entity.as_deref() == Some(upper.as_str()) {
+                        Some((id, true))
+                    } else if info.cds_sql_view.as_deref() == Some(upper.as_str()) {
+                        Some((id, false))
+                    } else {
+                        None
+                    }
+                })
+            })
+    }
+
     /// The object a file belongs to.
     pub fn object_of(&self, file: FileId) -> Option<ObjectId> {
         self.file_object.get(&file).copied()

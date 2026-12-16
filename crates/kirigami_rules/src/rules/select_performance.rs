@@ -113,7 +113,12 @@ impl Rule for SelectPerformance {
                         .filter(|n| n.kind() == K::SqlSource)
                         .filter_map(|n| n.children().find(|c| c.kind() == K::TypeName))
                         .collect();
-                    if let [table] = tables.as_slice() {
+                    // With FOR ALL ENTRIES abaplint opens a scope at the SELECT after
+                    // resolving the table and finds no table reference in it.
+                    let fae = concat.contains(" FOR ALL ENTRIES ");
+                    if let [table] = tables.as_slice()
+                        && !fae
+                    {
                         let name = table.text().to_string().trim().to_ascii_uppercase();
                         if ft.typer.registry.find("TABL", &name).is_some()
                             && let Type::Structure(st) = ft.typer.ddic.lookup_table_or_view(&name)

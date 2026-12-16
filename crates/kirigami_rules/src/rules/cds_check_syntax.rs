@@ -136,21 +136,12 @@ impl Checker<'_> {
     /// A data definition by its entity name, SQL view name or object name;
     /// the object name if found by entity name.
     fn ddls(&self, name: &str) -> Option<(Option<CdsInfo>, String, bool)> {
-        let upper = name.to_ascii_uppercase();
-        for o in self.registry.objects().iter().filter(|o| o.object_type == "DDLS") {
-            let id = self.registry.find("DDLS", &o.name)?;
-            for (_, info) in self.registry.files_of(id) {
-                let by_entity = info.cds_entity.as_deref() == Some(upper.as_str());
-                if by_entity || info.cds_sql_view.as_deref() == Some(upper.as_str()) {
-                    return Some((info.cds.clone(), o.name.to_string(), by_entity));
-                }
-            }
+        let info_of = |id| self.registry.files_of(id).find_map(|(_, i)| i.cds.clone());
+        if let Some((id, by_entity)) = self.registry.find_cds(name) {
+            return Some((info_of(id), self.registry.object(id).name.to_string(), by_entity));
         }
-        if let Some(id) = self.registry.find("DDLS", name) {
-            let info = self.registry.files_of(id).find_map(|(_, i)| i.cds.clone().map(Some)).unwrap_or(None);
-            return Some((info, name.to_ascii_uppercase(), false));
-        }
-        None
+        let id = self.registry.find("DDLS", name)?;
+        Some((info_of(id), name.to_ascii_uppercase(), false))
     }
 
     fn table_or_view(&self, name: &str) -> Found {
@@ -207,6 +198,18 @@ impl Checker<'_> {
         for n in def.descendants() {
             let toks: Vec<SyntaxToken> = match n.kind() {
                 K::TypeRef => tokens(&n).filter(|t| t.kind() != K::Colon).collect(),
+                // `… as name : localized`, which abaplint reads as a type
+                K::Element => {
+                    let all: Vec<SyntaxToken> = tokens(&n).collect();
+                    match all.iter().position(|t| t.kind() == K::Colon) {
+                        Some(i) if all.get(i + 1).is_some_and(|t| t.text().eq_ignore_ascii_case("localized")) => {
+                            let t = all[i + 1].clone();
+                            out.push((t.text().to_string(), t));
+                            continue;
+                        }
+                        _ => continue,
+                    }
+                }
                 K::CastExpr => {
                     let all: Vec<SyntaxToken> = tokens(&n).collect();
                     let Some(pos) = all.iter().rposition(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("as"))
