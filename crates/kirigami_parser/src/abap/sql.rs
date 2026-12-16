@@ -81,6 +81,30 @@ const SOURCE_STOP: &[&str] = &[
     "VALUES",
 ];
 
+/// Words before `JOIN`: the join type and the cardinality.
+const JOIN_WORDS: &[&str] = &[
+    "INNER",
+    "LEFT",
+    "RIGHT",
+    "CROSS",
+    "OUTER",
+    "EXCEPTION",
+    "MANY",
+    "ONE",
+    "EXACT",
+    "TO",
+];
+
+/// Hierarchy generator and navigators used as a data source.
+const HIERARCHY_SOURCES: &[&str] = &[
+    "HIERARCHY",
+    "HIERARCHY_DESCENDANTS",
+    "HIERARCHY_ANCESTORS",
+    "HIERARCHY_SIBLINGS",
+    "HIERARCHY_DESCENDANTS_AGGREGATE",
+    "HIERARCHY_ANCESTORS_AGGREGATE",
+];
+
 const SQL_BINARY: &[&str] = &["+", "-", "*", "/", "&&"];
 
 fn one_of(word: &str, list: &[&str]) -> bool {
@@ -101,12 +125,8 @@ impl Matcher<'_> {
                 let j = p.start();
                 let before = p.mark();
                 let mut kw = 0;
-                while p.word(0).is_some_and(|w| {
-                    one_of(
-                        w,
-                        &["INNER", "LEFT", "RIGHT", "CROSS", "OUTER", "EXCEPTION"],
-                    )
-                }) {
+                let cross = p.is_word(0, "CROSS");
+                while p.word(0).is_some_and(|w| one_of(w, JOIN_WORDS)) {
                     p.bump(K::Keyword);
                     kw += 1;
                 }
@@ -120,6 +140,12 @@ impl Matcher<'_> {
                 if !p.sql_source_primary() {
                     return false;
                 }
+                // A join as the right side: `a LEFT JOIN b INNER JOIN c ON … ON …`.
+                while !cross && p.starts_join() {
+                    if !p.sql_join_tail() {
+                        return false;
+                    }
+                }
                 if p.is_word(0, "ON") {
                     p.bump(K::Keyword);
                     if !p.sql_cond() {
@@ -131,6 +157,40 @@ impl Matcher<'_> {
             p.complete(m, K::SqlSource);
             true
         })
+    }
+
+    /// Whether a join (its keywords and `JOIN`) starts here.
+    fn starts_join(&self) -> bool {
+        let mut i = 0;
+        while self.word(i).is_some_and(|w| one_of(w, JOIN_WORDS)) {
+            i += 1;
+        }
+        self.is_word(i, "JOIN")
+    }
+
+    /// One join of a nested join: keywords, `JOIN`, the source and `ON`.
+    fn sql_join_tail(&mut self) -> bool {
+        let j = self.start();
+        while self.word(0).is_some_and(|w| one_of(w, JOIN_WORDS)) {
+            self.bump(K::Keyword);
+        }
+        self.bump(K::Keyword);
+        if !self.sql_source_primary() {
+            return false;
+        }
+        while self.starts_join() {
+            if !self.sql_join_tail() {
+                return false;
+            }
+        }
+        if self.is_word(0, "ON") {
+            self.bump(K::Keyword);
+            if !self.sql_cond() {
+                return false;
+            }
+        }
+        self.complete(j, K::SqlJoin);
+        true
     }
 
     fn sql_source_primary(&mut self) -> bool {
@@ -150,6 +210,14 @@ impl Matcher<'_> {
                 if !p.operand() {
                     return false;
                 }
+            } else if p.word(0).is_some_and(|w| one_of(w, HIERARCHY_SOURCES))
+                && p.is_kind(1, L::LParen)
+            {
+                // Hierarchy generator or navigator: `HIERARCHY( SOURCE … )`.
+                p.bump(K::Keyword);
+                if !p.balanced() {
+                    return false;
+                }
             } else {
                 match p.word(0) {
                     Some(w) if !is_operator_word(w) && !one_of(w, SOURCE_STOP) => {}
@@ -165,8 +233,23 @@ impl Matcher<'_> {
                 if p.is_kind(0, L::LParen) && p.glued(0) && !p.sql_args() {
                     return false;
                 }
+                // Path expression: `view\_assoc[ filter ]\_next`.
+                if p.is_kind(0, L::LBracket) && p.glued(0) && !p.balanced() {
+                    return false;
+                }
+                while p.word(0).is_some_and(|w| w.starts_with('\\')) {
+                    p.bump(K::Ident);
+                    if p.is_kind(0, L::LBracket) && !p.balanced() {
+                        return false;
+                    }
+                }
             }
             if p.is_word(0, "AS") && p.word(1).is_some() {
+                p.bump(K::Keyword);
+                p.bump(K::Ident);
+            }
+            if p.is_word(0, "DECLARE") && p.is_word(1, "CLIENT") && p.word(2).is_some() {
+                p.bump(K::Keyword);
                 p.bump(K::Keyword);
                 p.bump(K::Ident);
             }
@@ -398,6 +481,8 @@ impl Matcher<'_> {
                             if !p.balanced() {
                                 return false;
                             }
+                        } else if p.word(0).is_some_and(|w| w.starts_with('\\')) && p.glued(0) {
+                            p.bump(K::Ident);
                         } else if p.word(0).is_some_and(|w| w.starts_with('-') && w.len() > 1)
                             && p.glued(0)
                         {
@@ -434,7 +519,7 @@ impl Matcher<'_> {
     }
 
     /// Consumes a balanced group `( … )` or `[ … ]` as plain tokens.
-    fn balanced(&mut self) -> bool {
+    pub(crate) fn balanced(&mut self) -> bool {
         let mut depth = 0u32;
         while let Some(t) = self.peek() {
             match t.kind {

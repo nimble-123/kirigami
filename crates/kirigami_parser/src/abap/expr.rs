@@ -512,6 +512,16 @@ impl Matcher<'_> {
                         return None;
                     }
                 }
+                // Next association of a mesh path: `…[ … ]\_assoc[ … ]`.
+                L::Word
+                    if t.glued
+                        && (self.text_of(t).starts_with('\\')
+                            || (self.text_of(t).starts_with('_')
+                                && self.is_kind(1, L::LBracket)
+                                && self.glued(1))) =>
+                {
+                    self.bump(K::Ident);
+                }
                 // A component after a call or table expression:
                 // `meth( )-comp`, `itab[ 1 ]-comp`.
                 L::Word
@@ -736,9 +746,16 @@ impl Matcher<'_> {
         let mut any = false;
         while self.at_named_arg() {
             let m = self.start();
+            // `boolx( bool = log_exp bit = n )` takes a logical expression.
+            let logical = self.is_word(0, "BOOL");
             self.bump(K::Ident);
             self.bump(K::Operator);
-            if !self.expr() {
+            let before = self.mark();
+            let ok = (logical && self.cond()) || {
+                self.restore(before);
+                self.expr()
+            };
+            if !ok {
                 return false;
             }
             self.complete(m, K::NamedArg);
@@ -799,6 +816,12 @@ impl Matcher<'_> {
                         return false;
                     }
                     p.complete(n, K::NamedArg);
+                } else if word.is_some_and(|w| w.eq_ignore_ascii_case("WHERE")) {
+                    // Mesh path: `mesh-assoc[ source WHERE cond ]`.
+                    p.bump(K::Keyword);
+                    if !p.cond() {
+                        return false;
+                    }
                 } else if word.is_some_and(|w| one_of(w, &["KEY", "COMPONENTS", "INDEX", "TABLE"]))
                     && !p.is_kind(1, L::RBracket)
                 {

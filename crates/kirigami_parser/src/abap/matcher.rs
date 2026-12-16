@@ -307,6 +307,7 @@ impl<'a> Matcher<'a> {
                     true
                 }
             }
+            Builtin::Balanced => self.is_kind(0, L::LParen) && self.balanced(),
             Builtin::ParamGroups => self.param_groups(),
             Builtin::Pos => self.position(),
             Builtin::SqlCond => self.sql_cond(),

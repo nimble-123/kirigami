@@ -25,6 +25,9 @@ pub(crate) enum Builtin {
     Dyn,
     /// Any single token.
     Any,
+    /// A parenthesized group `( … )` with any tokens inside, nested
+    /// parentheses balanced.
+    Balanced,
     /// A list position: `/`, `/10`, `10`, `pos`, each with an optional
     /// length `(20)`.
     Pos,
@@ -52,6 +55,7 @@ impl Builtin {
             "type" => Builtin::Type,
             "dyn" => Builtin::Dyn,
             "any" => Builtin::Any,
+            "balanced" => Builtin::Balanced,
             "pos" => Builtin::Pos,
             "param_groups" => Builtin::ParamGroups,
             "sql_cond" => Builtin::SqlCond,
