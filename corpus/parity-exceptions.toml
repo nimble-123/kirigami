@@ -398,3 +398,21 @@ rule = "select_add_order_by"
 abaplint_parser_error = true
 reason = "abaplint prüft Dateien mit Parser-Fehlern nicht (neuere SQL-Syntax wie SELECT FROM @itab); kirigami parst und prüft sie."
 issue = 79
+
+[[exception]]
+id = "slow-parameter-passing-abaplint-parser-error"
+side = "kirigami"
+rule = "slow_parameter_passing"
+abaplint_parser_error = true
+reason = "abaplint parst die Methodendefinition mit AMDP OPTIONS … CDS SESSION CLIENT DEPENDENT nicht und kennt ihre Parameter daher nicht."
+issue = 79
+
+[[exception]]
+id = "slow-parameter-passing-redefinition-in-subclass"
+side = "abaplint"
+rule = "slow_parameter_passing"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zo365_sdk/zcl_o365_service.clas.abap"
+message = "REQUEST"
+reason = "Der Parameter gehört zu einer abstrakten Methode, die erst eine Unterklasse in einer anderen Datei implementiert; kirigami prüft nur Methoden, die in der Datei ihrer Definition implementiert sind."
+issue = 79

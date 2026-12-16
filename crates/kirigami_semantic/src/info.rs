@@ -96,6 +96,8 @@ pub struct MethodParam {
     pub direction: ParamDirection,
     /// `OPTIONAL` or `DEFAULT`
     pub optional: bool,
+    /// `VALUE( … )`
+    pub by_value: bool,
 }
 
 /// The section a component is declared in.
@@ -939,6 +941,7 @@ fn method_params(stmt: &Statement) -> Vec<MethodParam> {
                     name: unescape(&t),
                     direction: ParamDirection::Returning,
                     optional: false,
+                    by_value: true,
                 });
                 returning = false;
             }
@@ -960,11 +963,19 @@ fn method_params(stmt: &Statement) -> Vec<MethodParam> {
                                 "OPTIONAL" | "DEFAULT"
                             )
                     });
+                let by_value = n
+                    .children_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .find(|t| !t.kind().is_trivia())
+                    .is_some_and(|t| {
+                        t.kind() == K::Keyword && t.text().eq_ignore_ascii_case("VALUE")
+                    });
                 if let Some(t) = name {
                     out.push(MethodParam {
                         name: unescape(&t),
                         direction,
                         optional,
+                        by_value,
                     });
                 }
             }
