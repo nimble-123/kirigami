@@ -13,7 +13,7 @@ use crate::root;
 use kirigami_engine::{Config, check, import};
 use serde::Deserialize;
 use serde_json::Value;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -64,6 +64,10 @@ struct Exception {
     /// abaplint reports a parser error in the file.
     #[serde(default)]
     abaplint_parser_error: bool,
+    /// abaplint's syntax check (`check_syntax`) reports an error in the
+    /// object of the file: rules that need the syntax check skip it.
+    #[serde(default)]
+    abaplint_syntax_error: bool,
     /// The run (`clean` or `all`) the entry is for; both without it.
     profile: Option<String>,
     #[allow(dead_code, reason = "documents the entry; read by people")]
@@ -165,6 +169,76 @@ pub(crate) fn abaplint_config_all() -> Result<Value, String> {
         .collect();
     json["rules"] = Value::Object(rules);
     Ok(json)
+}
+
+/// abaplint's syntax check, run along for `abaplint_syntax_error`.
+const SYNTAX_CHECK: &str = "check_syntax";
+
+fn with_syntax_check(config: &Value) -> Value {
+    let mut c = config.clone();
+    if let Some(rules) = c.get_mut("rules").and_then(Value::as_object_mut) {
+        rules.entry(SYNTAX_CHECK).or_insert(Value::Bool(true));
+    }
+    c
+}
+
+/// Spreads syntax errors over programs and their includes: abaplint checks
+/// an include as part of its main program.
+fn with_program_includes(
+    dir: &Path,
+    mut errors: HashSet<(String, String)>,
+) -> HashSet<(String, String)> {
+    // includes by program, from `INCLUDE name.` lines of the sources
+    let mut edges: Vec<(String, String)> = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&d) else {
+            continue;
+        };
+        for e in entries.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+                continue;
+            }
+            let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            let Some(program) = name.strip_suffix(".prog.abap") else {
+                continue;
+            };
+            let Ok(text) = std::fs::read_to_string(&p) else {
+                continue;
+            };
+            for line in text.lines() {
+                let words: Vec<&str> = line.split_whitespace().collect();
+                if let [kw, inc, ..] = words.as_slice()
+                    && kw.eq_ignore_ascii_case("INCLUDE")
+                    && !matches!(inc.to_ascii_uppercase().as_str(), "TYPE" | "STRUCTURE")
+                {
+                    let inc = inc.trim_end_matches('.').to_ascii_uppercase();
+                    edges.push((program.replace('#', "/").to_ascii_uppercase(), inc));
+                }
+            }
+        }
+    }
+    loop {
+        let before = errors.len();
+        for (program, include) in &edges {
+            let p = ("PROG".to_string(), program.clone());
+            let i = ("PROG".to_string(), include.clone());
+            if errors.contains(&p) || errors.contains(&i) {
+                errors.insert(p);
+                errors.insert(i);
+            }
+        }
+        if errors.len() == before {
+            return errors;
+        }
+    }
+}
+
+/// The abapGit object (type and name) of a path.
+fn object_key(path: &str) -> Option<(String, String)> {
+    kirigami_semantic::abapgit::classify(path).map(|n| (n.object_type, n.object_name))
 }
 
 /// The path of a finding relative to the repository, with `/`.
@@ -334,12 +408,19 @@ fn differences<'f>(
     (out, same)
 }
 
+/// What abaplint finds wrong in a repository: files with parser errors,
+/// objects with syntax errors.
+struct AbaplintErrors<'a> {
+    parser: &'a [String],
+    syntax: &'a HashSet<(String, String)>,
+}
+
 fn matches(
     e: &Exception,
     profile: &str,
     repo: &str,
     d: &Difference<'_>,
-    parser_errors: &[String],
+    errors: &AbaplintErrors<'_>,
     sources: &mut Sources,
     dir: &Path,
 ) -> bool {
@@ -353,7 +434,9 @@ fn matches(
         && e.repo.as_ref().is_none_or(|r| r == repo)
         && e.path.as_ref().is_none_or(|p| glob(p, &f.path))
         && e.line.is_none_or(|l| l == f.line)
-        && (!e.abaplint_parser_error || parser_errors.contains(&f.path))
+        && (!e.abaplint_parser_error || errors.parser.contains(&f.path))
+        && (!e.abaplint_syntax_error
+            || object_key(&f.path).is_some_and(|k| errors.syntax.contains(&k)))
         && (!e.macro_call || sources.calls_macro(dir, &f.path, f.line))
         && (!e.block_calls_macro || sources.block_calls_macro(dir, &f.path, f.line))
 }
@@ -443,7 +526,17 @@ fn run_profile(
                 t.dir.display()
             ));
         }
-        let (a, ta) = run_abaplint(bin, &t, config)?;
+        let (mut a, ta) = run_abaplint(bin, &t, &with_syntax_check(config))?;
+        // the syntax check only tells which objects abaplint finds errors in
+        let syntax_errors: HashSet<(String, String)> = a
+            .iter()
+            .filter(|f| f.rule == SYNTAX_CHECK)
+            .filter_map(|f| object_key(&f.path))
+            .collect();
+        let syntax_errors = with_program_includes(&t.dir, syntax_errors);
+        if kirigami_rules::find(SYNTAX_CHECK).is_none() {
+            a.retain(|f| f.rule != SYNTAX_CHECK);
+        }
         let (k, tk) = run_kirigami(&t, &imported.toml)?;
         time_a += ta;
         time_k += tk;
@@ -452,6 +545,10 @@ fn run_profile(
             .filter(|f| f.rule == "parser_error" || f.rule == "structure")
             .map(|f| f.path.clone())
             .collect();
+        let errors = AbaplintErrors {
+            parser: &parser_errors,
+            syntax: &syntax_errors,
+        };
         let mut sources = Sources::default();
         let (diffs, same) = differences(&a, &k);
         for f in a.iter().chain(&k) {
@@ -461,9 +558,10 @@ fn run_profile(
             per_rule.entry(rule.to_string()).or_default().same += n;
         }
         for d in &diffs {
-            let hit = exceptions.exception.iter().position(|e| {
-                matches(e, profile, &t.name, d, &parser_errors, &mut sources, &t.dir)
-            });
+            let hit = exceptions
+                .exception
+                .iter()
+                .position(|e| matches(e, profile, &t.name, d, &errors, &mut sources, &t.dir));
             let c = per_rule.entry(d.finding.rule.clone()).or_default();
             match hit {
                 Some(i) => {

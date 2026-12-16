@@ -12,6 +12,7 @@ abap-syntax.workspace = true
 kirigami-engine.workspace = true
 kirigami-parser.workspace = true
 kirigami-rules.workspace = true
+kirigami-semantic.workspace = true
 peak_alloc = "0.3"
 serde.workspace = true
 serde_json.workspace = true

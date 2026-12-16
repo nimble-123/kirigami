@@ -188,6 +188,8 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `unnecessary_return` | Other | warning |  |  | ✓ |
 | `unreachable_code` | Sonstige | error | ✓ | ✓ |  |
 | `unused_macros` | Other | warning |  |  | ✓ |
+| `unused_types` | Other | warning |  |  | ✓ |
+| `unused_variables` | Other | warning |  |  | ✓ |
 | `use_bool_expression` | Styleguide | warning |  |  | ✓ |
 | `use_class_based_exceptions` | Styleguide | warning |  |  |  |
 | `use_line_exists` | Styleguide | warning |  |  |  |
@@ -254,3 +256,6 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `sicf_consistency` | Prüft alle Handler-Klassen eines Dienstes. | abaplint liest bei mehreren Handlern keine Namen. |
 | `forbidden_addition` | Ein unbekannter Anweisungsname oder eine leere Zusatzangabe treffen nichts. | abaplint bricht mit einem Konfigurationsfehler ab; kirigami meldet Konfigurationsfehler beim Laden, nicht je Regel. |
 | `definitions_top` | Der Fix verschiebt alle späteren Definitionen der Routine auf einmal, eine Kette ganz, und schreibt bei `BEGIN OF … END OF` jede Anweisung auf eine eigene Zeile. | abaplint verschiebt je Lauf eine Definition und ersetzt jedes Komma des Textes, auch in Literalen; so braucht `fix` keine weiteren Läufe. |
+| `unused_variables`, `unused_types` | Prüft auch Objekte, in denen abaplints Syntaxprüfung Fehler meldet, etwa weil SAP-Abhängigkeiten fehlen. | kirigami ist bei unbekannten SAP-Objekten tolerant; abaplint prüft Objekte mit Syntaxfehlern nicht. |
+| `unused_variables`, `unused_types` | `ref->name` gilt ohne Typanalyse als Verwendung jedes gleichnamigen Attributs (bei lokalen Klassen nur im eigenen Objekt); `zcl_a=>name` und `zif_a~name` nur für die genannte Klasse, ihre Ober- und Unterklassen. | Ohne Typen lässt sich der Typ von `ref` nicht bestimmen; kirigami meldet im Zweifel nichts. |
+| `unused_variables`, `unused_types` | Der Fix ist prüfbedürftig und wird von `kirigami fix` nicht angewendet. | Eine Variable kann dynamisch verwendet werden (`ASSIGN ('NAME')`), was keine statische Analyse sieht. |

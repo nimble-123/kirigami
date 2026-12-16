@@ -1,0 +1,17 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unused_variables/zuv_program.prog.abap
+---
+3:6-3:15 unused_variables Variable "gv_unused" not used
+  fix (unsafe): Remove unused variable "gv_unused"
+    -DATA gv_unused TYPE i.
+7:16-7:25 unused_variables Variable "gs_unused" not used
+13:12-13:20 unused_variables Variable "p_unused" not used
+14:16-14:24 unused_variables Variable "s_unused" not used
+20:32-20:41 unused_variables Variable "iv_unused" not used
+21:8-21:17 unused_variables Variable "lv_unused" not used
+  fix (unsafe): Remove unused variable "lv_unused"
+    -  DATA lv_unused TYPE string.
+24:17-24:28 unused_variables Variable "<ls_unused>" not used
+25:13-25:22 unused_variables Variable "lc_unused" not used
+28:8-28:17 unused_variables Variable "lv_inline" not used

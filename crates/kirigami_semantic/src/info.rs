@@ -309,6 +309,8 @@ pub struct FileInfo {
     /// The names of what the statements of the source may call as macros
     /// (macro calls and unknown statements), in upper case.
     pub macro_calls: Vec<String>,
+    /// What an ABAP source declares and which names it mentions where.
+    pub symbols: crate::symbols::Symbols,
 }
 
 /// A macro definition (`DEFINE`).
@@ -568,6 +570,7 @@ impl FileInfo {
             .filter_map(|stmt| include_ref(&stmt))
             .collect();
         info.first_statement = first_statement(file);
+        info.symbols = crate::symbols::Symbols::of(file);
         for node in file.syntax().descendants() {
             match node.kind() {
                 K::DefineBlock => {

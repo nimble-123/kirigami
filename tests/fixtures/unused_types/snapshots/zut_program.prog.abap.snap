@@ -1,0 +1,14 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/unused_types/zut_program.prog.abap
+---
+3:7-3:16 unused_types Type "ty_unused" not used
+  fix (unsafe): Remove unused type
+    -TYPES ty_unused TYPE i.
+6:17-6:33 unused_types Type "ty_struct_unused" not used
+9:7-9:13 unused_types Type "source" not used
+  fix (unsafe): Remove unused type
+    -TYPES source TYPE string.
+19:9-19:24 unused_types Type "ty_local_unused" not used
+  fix (unsafe): Remove unused type
+    -  TYPES ty_local_unused TYPE string.

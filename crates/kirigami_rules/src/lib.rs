@@ -26,6 +26,7 @@ mod keywords;
 mod meta;
 pub mod naming;
 mod settings;
+pub mod unused;
 pub mod util;
 
 pub use context::{Context, File, Finding, Fix, Source, TextEdit};
