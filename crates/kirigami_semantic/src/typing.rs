@@ -175,7 +175,7 @@ impl<'r> Typer<'r> {
     }
 
     /// The class and its superclasses, nearest first.
-    fn lineage(&self, name: &str) -> Vec<ClassInfo> {
+    pub fn lineage(&self, name: &str) -> Vec<ClassInfo> {
         let mut out: Vec<ClassInfo> = Vec::new();
         let mut next = Some(name.to_ascii_uppercase());
         while let Some(n) = next.take() {

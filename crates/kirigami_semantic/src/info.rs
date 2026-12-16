@@ -282,6 +282,10 @@ pub struct FileInfo {
     /// The messages that `MESSAGE` and `RAISE … MESSAGE` refer to
     /// statically: message class (upper case) and number.
     pub message_refs: Vec<(String, String)>,
+    /// The methods the file calls statically, in upper case, sorted,
+    /// without duplicates: `M` for `m( )`, `me->m( )` and `x=>m( )`,
+    /// `->M` for `x->m( )`, `INTF~M` for `intf~m( )`.
+    pub method_calls: Vec<String>,
     /// The fixed values of a domain (`DD07V_TAB`, `DOMVALUE_L`), in order.
     pub domain_values: Vec<String>,
     /// The ABAP source has syntax errors (set by the engine, which has the
@@ -719,9 +723,44 @@ impl FileInfo {
                         info.macro_calls.push(t.text().to_uppercase());
                     }
                 }
+                K::PathExpr => {
+                    let parts: Vec<_> = node
+                        .children_with_tokens()
+                        .filter(|e| !e.kind().is_trivia())
+                        .collect();
+                    let call_method = node.parent().is_some_and(|p| p.kind() == K::CallMethodStmt);
+                    for (i, e) in parts.iter().enumerate() {
+                        let Some(t) = e.as_token() else { continue };
+                        if t.kind() != K::Ident {
+                            continue;
+                        }
+                        let args = parts.get(i + 1).is_some_and(|a| a.kind() == K::ArgList);
+                        if args || (call_method && i + 1 == parts.len()) {
+                            let name = t.text().trim_start_matches('!').to_ascii_uppercase();
+                            let before = |k: usize| {
+                                i.checked_sub(k)
+                                    .and_then(|j| parts[j].as_token())
+                                    .map(|t| t.text())
+                            };
+                            let call = match (before(1), before(2)) {
+                                (Some("~"), Some(intf)) => {
+                                    format!("{}~{name}", intf.to_ascii_uppercase())
+                                }
+                                (Some("->"), Some(r)) if i == 2 && r.eq_ignore_ascii_case("me") => {
+                                    name
+                                }
+                                (Some("->"), _) => format!("->{name}"),
+                                _ => name,
+                            };
+                            info.method_calls.push(call);
+                        }
+                    }
+                }
                 _ => {}
             }
         }
+        info.method_calls.sort_unstable();
+        info.method_calls.dedup();
         info
     }
 }

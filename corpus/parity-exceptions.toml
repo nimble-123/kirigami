@@ -432,3 +432,11 @@ rule = "unhandled_classic_exception"
 abaplint_syntax_error = true
 reason = "abaplint prüft unhandled_classic_exception nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 79
+
+[[exception]]
+id = "unused-methods-abaplint-syntax-error"
+side = "kirigami"
+rule = "unused_methods"
+abaplint_syntax_error = true
+reason = "abaplint prüft unused_methods nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 79
