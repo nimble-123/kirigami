@@ -273,6 +273,9 @@ pub struct FileInfo {
     pub messages: Vec<crate::xml::T100Message>,
     /// The first statement of an ABAP file, comments counting.
     pub first_statement: Option<Span>,
+    /// The messages that `MESSAGE` and `RAISE … MESSAGE` refer to
+    /// statically: message class (upper case) and number.
+    pub message_refs: Vec<(String, String)>,
     /// The fixed values of a domain (`DD07V_TAB`, `DOMVALUE_L`), in order.
     pub domain_values: Vec<String>,
     /// The ABAP source has syntax errors (set by the engine, which has the
@@ -683,6 +686,13 @@ impl FileInfo {
                         });
                     }
                 }
+                K::MessageStmt | K::RaiseExceptionStmt => {
+                    if let Some(spec) = node.children().find(|n| n.kind() == K::MessageSpec)
+                        && let Some(r) = message_reference(&spec)
+                    {
+                        info.message_refs.push((r.class, r.number));
+                    }
+                }
                 K::MacroCallStmt | K::UnknownStmt => {
                     if let Some(stmt) = Statement::cast(node.clone())
                         && let Some(t) = stmt.tokens().first()
@@ -695,6 +705,78 @@ impl FileInfo {
         }
         info
     }
+}
+
+/// A static message reference: `e001(zcls)` or `ID 'ZCLS' TYPE … NUMBER '001'`.
+pub struct MessageReference {
+    /// The first token of the message specification.
+    pub token: SyntaxToken,
+    /// In upper case.
+    pub class: String,
+    pub number: String,
+}
+
+/// The text of a character literal without its quotes.
+fn msg_literal(node: &SyntaxNode) -> Option<String> {
+    let text = node.text().to_string();
+    let text = text.trim();
+    (text.len() >= 2 && text.starts_with('\'') && text.ends_with('\''))
+        .then(|| text[1..text.len() - 1].to_string())
+}
+
+/// The reference in a `MessageSpec`, if it names class and number statically.
+/// The message a `MessageSpec` node refers to statically.
+pub fn message_reference(spec: &SyntaxNode) -> Option<MessageReference> {
+    let first = msg_direct_tokens(spec).next()?;
+    if first.kind() == K::Keyword && first.text().eq_ignore_ascii_case("ID") {
+        // ID 'class' TYPE … NUMBER '001'
+        let operands: Vec<SyntaxNode> = spec.children().collect();
+        let class = msg_literal(operands.first()?)?.to_ascii_uppercase();
+        let after_number = spec
+            .children_with_tokens()
+            .skip_while(|e| {
+                !e.as_token()
+                    .is_some_and(|t| t.text().eq_ignore_ascii_case("NUMBER"))
+            })
+            .skip(1)
+            .find_map(|e| e.into_node())?;
+        let raw = after_number.text().to_string();
+        let raw = raw.trim();
+        let number = if raw.len() == 3 && raw.bytes().all(|b| b.is_ascii_digit()) {
+            raw.to_string()
+        } else {
+            msg_literal(&after_number)?.to_ascii_uppercase()
+        };
+        return Some(MessageReference {
+            token: first,
+            class,
+            number,
+        });
+    }
+    // e001(class)
+    let text = first.text();
+    let b = text.as_bytes();
+    let type_and_number =
+        b.len() == 4 && b"iweaxsIWEAXS".contains(&b[0]) && b[1..].iter().all(u8::is_ascii_digit);
+    if !type_and_number {
+        return None;
+    }
+    let tokens: Vec<SyntaxToken> = msg_direct_tokens(spec).collect();
+    let open = tokens.iter().position(|t| t.kind() == K::LParen)?;
+    let close = tokens.iter().rposition(|t| t.kind() == K::RParen)?;
+    let class: String = tokens[open + 1..close].iter().map(|t| t.text()).collect();
+    Some(MessageReference {
+        number: text[1..].to_string(),
+        class: class.to_ascii_uppercase(),
+        token: first,
+    })
+}
+
+/// The number of values after `WITH`.
+fn msg_direct_tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
+    node.children_with_tokens()
+        .filter_map(|e| e.into_token())
+        .filter(|t| !t.kind().is_trivia())
 }
 
 /// What abaplint sees as the first statement: a comment, or the first
