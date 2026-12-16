@@ -1006,6 +1006,16 @@ pub fn statement_targets(node: &SyntaxNode) -> Vec<SyntaxNode> {
             }
             right_after(&tails)
         }
+        K::ConvertStmt => operands
+            .iter()
+            .filter(|(_, w)| {
+                w.iter().any(|x| x == "INTO") && w.last().is_some_and(|x| matches!(x.as_str(), "DATE" | "TIME" | "STAMP"))
+            })
+            .map(|(n, _)| n.clone())
+            .collect(),
+        K::ReadEntitiesStmt | K::ModifyEntitiesStmt | K::CommitEntitiesStmt => {
+            right_after(&[&["RESULT"], &["LINK"], &["FAILED"], &["REPORTED"], &["MAPPED"]])
+        }
         K::DescribeStmt => right_after(&[
             &["LINES"],
             &["OCCURS"],

@@ -465,6 +465,9 @@ pub struct FunctionModule {
     pub name: String,
     /// The parameters: importing, changing, exporting, then tables.
     pub parameters: Vec<(String, FmDirection)>,
+    /// The exporting parameters: name, passed by reference (`REFERENCE`),
+    /// and the type (`TYP`, or the table of `DBFIELD`), in upper case.
+    pub exporting: Vec<(String, bool, Option<String>)>,
     /// `GLOBAL_FLAG`: the obsolete global parameters.
     pub global_parameters: bool,
     /// `SHORT_TEXT`, the description.
@@ -492,6 +495,21 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
         .into_iter()
         .map(|item| {
             let mut parameters = Vec::new();
+            let exporting = crate::xml::element(item, "EXPORT")
+                .map(|list| {
+                    crate::xml::blocks(list, "RSEXP")
+                        .into_iter()
+                        .filter_map(|p| {
+                            let name = crate::xml::unescape(xml_element(p, "PARAMETER")?.trim()).to_ascii_uppercase();
+                            let reference = xml_element(p, "REFERENCE").is_some_and(|r| r.trim() == "X");
+                            let ty = xml_element(p, "TYP")
+                                .or_else(|| xml_element(p, "DBFIELD").map(|f| f.split('-').next().unwrap_or(f)))
+                                .map(|t| t.trim().to_ascii_uppercase());
+                            Some((name, reference, ty))
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
             for (list, entry, direction) in [
                 ("IMPORT", "RSIMP", FmDirection::Importing),
                 ("CHANGING", "RSCHA", FmDirection::Changing),
@@ -513,6 +531,7 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
                     .trim()
                     .to_string(),
                 parameters,
+                exporting,
                 global_parameters: xml_element(item, "GLOBAL_FLAG")
                     .is_some_and(|f| f.trim() == "X"),
                 short_text: xml_element(item, "SHORT_TEXT").map(crate::xml::unescape),

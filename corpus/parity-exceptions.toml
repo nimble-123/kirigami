@@ -691,3 +691,11 @@ rule = "clear_before_overwrite"
 abaplint_syntax_error = true
 reason = "abaplint prüft clear_before_overwrite nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77
+
+[[exception]]
+id = "clear-exporting-parameters-abaplint-syntax-error"
+side = "kirigami"
+rule = "clear_exporting_parameters"
+abaplint_syntax_error = true
+reason = "abaplint prüft clear_exporting_parameters nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77
