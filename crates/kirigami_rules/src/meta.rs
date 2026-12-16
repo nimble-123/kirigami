@@ -47,6 +47,9 @@ pub enum Tag {
     Styleguide,
     /// The rule checks whitespace.
     Whitespace,
+    /// The rule checks how the source is written down (line lengths,
+    /// keyword case, line breaks); it does not see macro expansions.
+    Layout,
 }
 
 impl Tag {
@@ -56,6 +59,7 @@ impl Tag {
             Tag::Quickfix => "quickfix",
             Tag::Styleguide => "styleguide",
             Tag::Whitespace => "whitespace",
+            Tag::Layout => "layout",
         }
     }
 }
@@ -87,4 +91,16 @@ pub struct Meta {
     /// Pseudo comment code that suppresses a finding, without `"#EC`.
     pub pseudo_comment: Option<&'static str>,
     pub options: &'static [OptionDoc],
+}
+
+impl Meta {
+    /// Whether the rule checks the layout of the source: rules of the
+    /// whitespace group and rules tagged [`Tag::Whitespace`] or
+    /// [`Tag::Layout`]. The engine runs them on the source as written,
+    /// the others on the source with its macro calls expanded.
+    pub fn checks_layout(&self) -> bool {
+        self.group == Group::Whitespace
+            || self.tags.contains(&Tag::Whitespace)
+            || self.tags.contains(&Tag::Layout)
+    }
 }

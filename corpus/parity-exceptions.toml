@@ -56,21 +56,6 @@ message = "Implemented interface"
 reason = "Ohne Abhängigkeiten kennt keines der beiden Werkzeuge SAP-Standard-Interfaces wie IF_OO_ADT_CLASSRUN; abaplint meldet sie als nicht gefunden, kirigami überspringt sie (tolerant per Default, siehe docs/rules/README.md)."
 
 [[exception]]
-id = "macro-expansion-call"
-side = "abaplint"
-macro_call = true
-reason = "abaplint expandiert Makros und meldet Befunde aus dem Makro-Rumpf an der Aufrufstelle; kirigami expandiert keine Makros."
-issue = 63
-
-[[exception]]
-id = "macro-expansion-method-length"
-side = "abaplint"
-rule = "method_length"
-block_calls_macro = true
-reason = "abaplint zählt die Anweisungen expandierter Makros mit; kirigami zählt den Aufruf als eine Anweisung."
-issue = 63
-
-[[exception]]
 id = "amdp-method-length"
 side = "abaplint"
 rule = "method_length"
@@ -283,22 +268,6 @@ side = "abaplint"
 rule = "object_naming"
 path = "**/*.intf.*"
 reason = "Gegenstück zu object-naming-file-order-intf-kirigami."
-
-[[exception]]
-id = "in-statement-indentation-macro-body"
-side = "abaplint"
-rule = "in_statement_indentation"
-repo = "ABAP-SDK-for-Azure"
-path = "src/zadf/zcl_adf_service_*.clas.abap"
-reason = "Die Anweisungen stehen in einem Makrorumpf (DEFINE … END-OF-DEFINITION); abaplint prüft Makroinhalte als Anweisungen, kirigami liest Makrorümpfe nicht als Anweisungen."
-
-[[exception]]
-id = "identical-contents-macro-expansion"
-side = "abaplint"
-rule = "identical_contents"
-block_calls_macro = true
-reason = "abaplint vergleicht die Anweisungen expandierter Makros; kirigami vergleicht den Makroaufruf, wie er dasteht."
-issue = 63
 
 [[exception]]
 id = "nrob-consistency-abaplint-silent"
@@ -709,3 +678,39 @@ path = "src/zrest/zrest_monitor_archive_f01.prog.abap"
 message = "SELECT *"
 reason = "abaplint ordnet nach einem SELECT mit FOR ALL ENTRIES die Tabellenreferenzen späterer SELECT-Schleifen der Form einem anderen Gültigkeitsbereich zu, findet sie dort nicht und meldet SELECT * auch bei wenigen Spalten. kirigami zählt die Spalten aus den Metadaten."
 issue = 77
+
+[[exception]]
+id = "macro-expansion-virtual-concat"
+side = "abaplint"
+macro_call = true
+rule = "check_subrc"
+reason = "abaplint gibt allen Tokens einer Makroexpansion die Position des Aufrufs und trennt sie deshalb beim Zusammensetzen einer Anweisung alle durch Leerzeichen (`sy - subrc`); check_subrc erkennt dann die Prüfung von sy-subrc nicht. kirigami prüft die Expansion, wie sie lautet."
+
+[[exception]]
+id = "macro-expansion-virtual-concat-kirigami"
+side = "kirigami"
+macro_call = true
+rule = "use_line_exists"
+reason = "Gegenstück zu macro-expansion-virtual-concat: abaplint erkennt `sy-subrc` in der Expansion nicht als `SY-SUBRC`."
+
+[[exception]]
+id = "macro-expansion-virtual-concat-prefix"
+side = "kirigami"
+macro_call = true
+rule = "prefix_is_current_class"
+reason = "Gegenstück zu macro-expansion-virtual-concat: abaplint erkennt `klasse=>` in der Expansion nicht, weil es `=>` mit Leerzeichen anhängt."
+
+[[exception]]
+id = "macro-expansion-virtual-positions"
+side = "abaplint"
+macro_call = true
+rule = "align_parameters"
+reason = "abaplint misst die Ausrichtung auch in Makroexpansionen, in denen alle Tokens an der Position des Aufrufs stehen, und meldet sie deshalb als falsch ausgerichtet; kirigami prüft das Layout nur im Quelltext, wie er geschrieben ist."
+
+[[exception]]
+id = "in-statement-indentation-macro-body"
+side = "abaplint"
+rule = "in_statement_indentation"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf/zcl_adf_service_*.clas.abap"
+reason = "Die Anweisungen stehen in einem Makrorumpf (DEFINE … END-OF-DEFINITION); abaplint prüft Makroinhalte als Anweisungen, kirigami liest Makrorümpfe nicht als Anweisungen."

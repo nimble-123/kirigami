@@ -126,6 +126,7 @@ impl Rule for MethodLength {
                     kirigami_parser::abap::ast::structure(&b)
                         .filter(|n| n.kind().is_statement() && n.kind() != K::EmptyStmt)
                         .count()
+                        + macro_bodies(&b)
                 })
                 .unwrap_or(0);
             let span = node_span(opener.syntax());
@@ -151,6 +152,17 @@ impl Rule for MethodLength {
             }
         }
     }
+}
+
+/// The statements in the bodies of the macros defined in a block, which
+/// abaplint counts as statements of the block.
+fn macro_bodies(body: &kirigami_parser::abap::SyntaxNode) -> usize {
+    body.descendants()
+        .filter(|n| n.kind() == K::DefineBlock)
+        .flat_map(|n| n.children_with_tokens().filter_map(|e| e.into_token()))
+        .filter(|t| t.kind() == K::Opaque)
+        .map(|t| kirigami_parser::abap::macros::body_statements(t.text()).len())
+        .sum()
 }
 
 impl MethodLength {

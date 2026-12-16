@@ -12,7 +12,7 @@ static META: Meta = Meta {
     id: "line_length",
     title: "Line length",
     group: Group::Styleguide,
-    tags: &[Tag::Styleguide, Tag::SingleFile],
+    tags: &[Tag::Styleguide, Tag::SingleFile, Tag::Layout],
     severity: Severity::Warning,
     description: "Detects lines longer than the configured maximum, and lines longer than the \
                   255 characters ABAP allows. Lengths count UTF-16 code units, like abaplint. \

@@ -11,7 +11,7 @@ static META: Meta = Meta {
     id: "max_one_statement",
     title: "Max one statement per line",
     group: Group::Styleguide,
-    tags: &[Tag::Styleguide, Tag::Quickfix, Tag::SingleFile],
+    tags: &[Tag::Styleguide, Tag::Quickfix, Tag::SingleFile, Tag::Layout],
     severity: Severity::Warning,
     description: "Reports the second statement on a line, once per line. Empty statements \
                   and the parts of a chained statement before its last are not counted. The \
