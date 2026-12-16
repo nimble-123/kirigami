@@ -107,7 +107,7 @@ const tests: Test[] = [
           ? s
           : undefined;
       }, "the file's findings in the status");
-      assert.match(statusText(status), /^\$\((error|warning|info)\) kirigami 1$/);
+      assert.match(statusText(status), /^\$\(kirigami-logo\) kirigami \$\((error|warning|info)\) 1$/);
       assert.ok(status.workspace.files >= 1);
       assert.equal(status.config, "kirigami.toml");
       assert.equal(status.profile, "all");
@@ -123,7 +123,37 @@ const tests: Test[] = [
       await waitFor(() => (api.status().file?.name === "z_clean.prog.abap" ? true : undefined), "the clean file");
       // give the server a moment to publish (no findings: nothing changes)
       await new Promise((r) => setTimeout(r, 500));
-      assert.equal(statusText(api.status()), "$(check) kirigami");
+      assert.equal(statusText(api.status()), "$(kirigami-logo) kirigami");
+    },
+  ],
+  [
+    "the logo icon ships with the extension",
+    async () => {
+      const ext = vscode.extensions.all.find((e) => e.packageJSON.name === "kirigami");
+      assert.ok(ext);
+      const icon = ext.packageJSON.contributes.icons["kirigami-logo"].default;
+      assert.ok(fs.existsSync(path.join(ext.extensionPath, icon.fontPath)), icon.fontPath);
+      // the status item's click target
+      await vscode.commands.executeCommand("kirigami.showProblems");
+    },
+  ],
+  [
+    "Lint Workspace reports files that are not open",
+    async () => {
+      const dir = process.env.KIRIGAMI_E2E_WORKSPACE ?? "";
+      const file = path.join(dir, "z_unopened.prog.abap");
+      fs.writeFileSync(file, OBSOLETE("z_unopened"));
+      const uri = vscode.Uri.file(file);
+      const result = await vscode.commands.executeCommand<{ files: number; warnings: number }>(
+        "kirigami.lintWorkspace",
+      );
+      assert.ok(result, "no result");
+      assert.ok(result.files >= 3, JSON.stringify(result));
+      const findings = await waitFor(() => {
+        const d = vscode.languages.getDiagnostics(uri).filter((x) => x.source === "kirigami");
+        return d.length > 0 ? d : undefined;
+      }, "findings of the unopened file");
+      assert.equal(findings.length, 1);
     },
   ],
   [

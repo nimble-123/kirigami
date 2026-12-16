@@ -2,6 +2,7 @@
 !dist/extension.js
 !bin/**
 !images/icon.png
+!images/kirigami-icons.woff
 !package.json
 !README.md
 !LICENSE

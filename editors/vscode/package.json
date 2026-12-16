@@ -74,8 +74,27 @@
         "command": "kirigami.openConfig",
         "title": "Open Configuration",
         "category": "kirigami"
+      },
+      {
+        "command": "kirigami.showProblems",
+        "title": "Show Problems",
+        "category": "kirigami"
+      },
+      {
+        "command": "kirigami.lintWorkspace",
+        "title": "Lint Workspace",
+        "category": "kirigami"
       }
     ],
+    "icons": {
+      "kirigami-logo": {
+        "description": "kirigami logo",
+        "default": {
+          "fontPath": "./images/kirigami-icons.woff",
+          "fontCharacter": "\\E001"
+        }
+      }
+    },
     "configuration": {
       "title": "kirigami",
       "properties": {

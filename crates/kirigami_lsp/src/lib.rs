@@ -113,7 +113,22 @@ struct Server<'c> {
     open: HashMap<String, Uri>,
     /// The last diagnostics per path, with the text they refer to.
     last: HashMap<String, Report>,
+    /// Whether the client asked for the findings of the whole workspace.
+    whole: bool,
 }
+
+/// The answer to `kirigami/lintWorkspace`.
+#[derive(Debug, Default, serde::Serialize)]
+struct LintResult {
+    files: usize,
+    errors: usize,
+    warnings: usize,
+    infos: usize,
+}
+
+/// The request that checks every file of the workspace, not only the open
+/// ones; the VS Code command "kirigami: Lint Workspace" sends it.
+pub const LINT_WORKSPACE: &str = "kirigami/lintWorkspace";
 
 impl<'c> Server<'c> {
     fn new(connection: &'c Connection, root: PathBuf) -> Server<'c> {
@@ -124,6 +139,7 @@ impl<'c> Server<'c> {
             workspace: Workspace::default(),
             open: HashMap::new(),
             last: HashMap::new(),
+            whole: false,
         }
     }
 
@@ -143,9 +159,24 @@ impl<'c> Server<'c> {
             )));
     }
 
+    /// Reads the configuration and all files of the workspace again and
+    /// publishes the findings: of the whole workspace once the client asked
+    /// for them, else of the open buffers.
+    fn load(&mut self) {
+        self.read();
+        if self.whole {
+            self.publish_all();
+        } else {
+            let paths: Vec<String> = self.open.keys().cloned().collect();
+            for path in paths {
+                self.publish(&path);
+            }
+        }
+    }
+
     /// Reads the configuration and all files of the workspace; keeps the
     /// open buffers.
-    fn load(&mut self) {
+    fn read(&mut self) {
         self.config = match Config::discover(&self.root) {
             Some(file) => Config::load(&file).unwrap_or_else(|e| {
                 self.show(MessageType::ERROR, format!("kirigami: {e}"));
@@ -169,10 +200,6 @@ impl<'c> Server<'c> {
         self.workspace = Workspace::new(inputs);
         for (path, bytes) in open {
             self.set(&path, bytes);
-        }
-        let paths: Vec<String> = self.open.keys().cloned().collect();
-        for path in paths {
-            self.publish(&path);
         }
     }
 
@@ -219,19 +246,26 @@ impl<'c> Server<'c> {
     }
 
     /// Publishes the diagnostics of `files` from a report and keeps them for
-    /// code actions.
+    /// code actions. Linear in the report, also for the whole workspace.
     fn send(&mut self, report: &Report, files: &[String]) {
+        let index: HashMap<&str, usize> = report
+            .files
+            .iter()
+            .enumerate()
+            .map(|(i, f)| (f.path.as_str(), i))
+            .collect();
+        let mut by_file: HashMap<usize, Vec<kirigami_engine::Diagnostic>> = HashMap::new();
+        for d in &report.diagnostics {
+            by_file.entry(d.file).or_default().push(d.clone());
+        }
         for file in files {
-            let index = report.files.iter().position(|f| &f.path == file);
-            let mut own = report.clone();
-            own.diagnostics.retain(|d| Some(d.file) == index);
-            if let Some(i) = index {
+            let mut own = Report::default();
+            if let Some(&i) = index.get(file.as_str()) {
                 own.files = vec![report.files[i].clone()];
+                own.diagnostics = by_file.remove(&i).unwrap_or_default();
                 for d in &mut own.diagnostics {
                     d.file = 0;
                 }
-            } else {
-                own.files.clear();
             }
             let diagnostics = own.diagnostics.iter().map(diagnostic).collect();
             let uri = self
@@ -251,6 +285,54 @@ impl<'c> Server<'c> {
             }
             self.last.insert(file.clone(), own);
         }
+    }
+
+    /// Reads the workspace from disk again, checks every file of it and
+    /// publishes all findings (`kirigami/lintWorkspace`). From then on a
+    /// reload of the configuration checks the whole workspace again.
+    fn lint_workspace(&mut self) -> LintResult {
+        self.whole = true;
+        self.read();
+        self.publish_all()
+    }
+
+    /// Checks every file of the workspace and publishes its findings.
+    fn publish_all(&mut self) -> LintResult {
+        let report = self.workspace.check(&self.config, None);
+        let (excluded, checked): (Vec<String>, Vec<String>) = report
+            .files
+            .iter()
+            .map(|f| f.path.clone())
+            .partition(|p| discover::excluded(&self.config, Path::new(p)));
+        // an open buffer outside the excludes is in the workspace, too
+        self.send(&Report::default(), &excluded);
+        self.send(&report, &checked);
+        let mut result = LintResult {
+            files: checked.len(),
+            ..LintResult::default()
+        };
+        let index: HashMap<&str, usize> = report
+            .files
+            .iter()
+            .enumerate()
+            .map(|(i, f)| (f.path.as_str(), i))
+            .collect();
+        let skip: std::collections::HashSet<usize> = excluded
+            .iter()
+            .filter_map(|p| index.get(p.as_str()).copied())
+            .collect();
+        for d in report
+            .diagnostics
+            .iter()
+            .filter(|d| !skip.contains(&d.file))
+        {
+            match d.severity {
+                Severity::Error => result.errors += 1,
+                Severity::Warning => result.warnings += 1,
+                _ => result.infos += 1,
+            }
+        }
+        result
     }
 
     fn path_of(uri: &Uri) -> Option<String> {
@@ -346,6 +428,7 @@ impl<'c> Server<'c> {
                 Ok((_, params)) => serde_json::to_value(self.code_actions(params)).ok(),
                 Err(_) => None,
             },
+            LINT_WORKSPACE => serde_json::to_value(self.lint_workspace()).ok(),
             _ => {
                 let _ = self
                     .connection

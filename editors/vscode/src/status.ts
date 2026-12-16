@@ -30,7 +30,13 @@ export interface StatusInfo {
 }
 
 /** The commands the hover may run; the hover trusts only these. */
-export const HOVER_COMMANDS = ["kirigami.restartServer", "kirigami.showOutput", "kirigami.openConfig"];
+export const HOVER_COMMANDS = [
+  "kirigami.restartServer",
+  "kirigami.showOutput",
+  "kirigami.openConfig",
+  "kirigami.showProblems",
+  "kirigami.lintWorkspace",
+];
 
 export function total(c: Counts): number {
   return c.errors + c.warnings + c.infos;
@@ -51,7 +57,13 @@ export function describeCounts(c: Counts): string {
   return parts.join(", ");
 }
 
-/** The item's text: state icon, name, and the active file's finding count. */
+/** The kirigami logo from the extension's icon font (package.json `contributes.icons`). */
+export const LOGO = "$(kirigami-logo)";
+
+/**
+ * The item's text: the logo while the server runs, else the state; then the
+ * active file's findings with the icon of their worst severity.
+ */
 export function statusText(info: StatusInfo): string {
   switch (info.state) {
     case "starting":
@@ -62,13 +74,10 @@ export function statusText(info: StatusInfo): string {
       return "$(circle-slash) kirigami";
     case "running": {
       const c = info.file?.counts;
-      if (!c) {
-        return "$(check-all) kirigami";
+      if (!c || total(c) === 0) {
+        return `${LOGO} kirigami`;
       }
-      if (total(c) === 0) {
-        return "$(check) kirigami";
-      }
-      return `${c.errors ? "$(error)" : c.warnings ? "$(warning)" : "$(info)"} kirigami ${total(c)}`;
+      return `${LOGO} kirigami ${c.errors ? "$(error)" : c.warnings ? "$(warning)" : "$(info)"} ${total(c)}`;
     }
   }
 }
@@ -112,7 +121,7 @@ export function statusTooltip(info: StatusInfo): string {
   lines.push(
     total(ws.counts) === 0
       ? "$(files) Checked files: no findings"
-      : `$(files) Checked files: ${describeCounts(ws.counts)} in ${plural(ws.files, "file")}`,
+      : `$(files) Checked files: ${describeCounts(ws.counts)} in ${plural(ws.files, "file")} · [Show problems](command:kirigami.showProblems)`,
   );
   lines.push(
     info.config
@@ -122,7 +131,7 @@ export function statusTooltip(info: StatusInfo): string {
   lines.push(`$(terminal) ${code(info.command)} (${SOURCE_LABEL[info.source]})`);
   lines.push("---");
   lines.push(
-    "[$(debug-restart) Restart server](command:kirigami.restartServer) · [$(output) Show output](command:kirigami.showOutput)",
+    "[$(checklist) Lint workspace](command:kirigami.lintWorkspace) · [$(debug-restart) Restart server](command:kirigami.restartServer) · [$(output) Show output](command:kirigami.showOutput)",
   );
   // a paragraph each; "---" between paragraphs renders as a rule
   return lines.join("\n\n");
