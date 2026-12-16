@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/nimble-123/kirigami/compare/v0.3.0...v0.4.0) (2026-12-16)
+
+
+### Features
+
+* **parser:** expand macros like abaplint ([#122](https://github.com/nimble-123/kirigami/issues/122)) ([09ce79b](https://github.com/nimble-123/kirigami/commit/09ce79b7f8b8865dca2030507b62b390d6d0f00588ab57fb4ebd9d44b58b16df))
+* **vscode:** show the logo in the status bar and lint the whole workspace on demand ([#119](https://github.com/nimble-123/kirigami/issues/119)) ([0983f4d](https://github.com/nimble-123/kirigami/commit/0983f4d295ed50c905a7286368140049c7d32d64f5cf901e6ec89cf5ab8c8bdb))
+
+
+### Fixes
+
+* **parser:** accept all COMMIT ENTITIES forms and CONVERT KEY OF ([#120](https://github.com/nimble-123/kirigami/issues/120)) ([fa154e5](https://github.com/nimble-123/kirigami/commit/fa154e5f65f3157c9de99b8574d1cfe4ab2424ff58bf8177c870275ee17a1990))
+* **parser:** close gaps found in the ABAP keyword documentation examples ([#123](https://github.com/nimble-123/kirigami/issues/123)) ([590a30a](https://github.com/nimble-123/kirigami/commit/590a30a5c1e268de5612224db54aca546f2260a0460e27a4af8903ddd63e2c4c))
+
 ## [0.3.0](https://github.com/nimble-123/kirigami/compare/v0.2.0...v0.3.0) (2026-12-16)
 
 
