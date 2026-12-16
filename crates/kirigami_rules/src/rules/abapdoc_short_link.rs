@@ -1,6 +1,6 @@
 //! `abapdoc_short_link`: ABAP Doc links that repeat the object's own name.
 
-use crate::util::{StreamItem, statement_stream};
+use crate::util::StreamItem;
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxKind as K;
@@ -53,7 +53,7 @@ impl Rule for AbapdocShortLink {
         let object_name = name.object_name.to_ascii_lowercase();
         let mut out = Vec::new();
         let mut definition = false;
-        for item in statement_stream(file.syntax()) {
+        for item in cx.statement_stream(file).iter().cloned() {
             match item {
                 StreamItem::Statement(n) if matches!(n.kind(), K::ClassDefinitionStmt | K::InterfaceStmt) => {
                     definition = Statement::cast(n)

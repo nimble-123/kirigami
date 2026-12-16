@@ -1,7 +1,7 @@
 //! `cast_via_generic_reference`: a down cast from a local reference that
 //! only holds a copy of another reference.
 
-use crate::flow::{Procedure, object_supported, plain_data, plain_move, single_field};
+use crate::flow::{object_supported, plain_data, plain_move, single_field};
 use crate::rules::single_use_expression_temp::Checker;
 use crate::util::{delete_statement, node_span, token_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
@@ -104,11 +104,11 @@ impl Rule for CastViaGenericReference {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, String, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }
-                let checker = Checker { p: &p, ft, info };
+                let checker = Checker { p, ft, info };
                 for (index, v) in p.locals.iter().enumerate() {
                     let declaration = &p.statements[v.declaration].node;
                     let ty = ft.decl_type(v.decl);

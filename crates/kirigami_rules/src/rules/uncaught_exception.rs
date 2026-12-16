@@ -16,6 +16,9 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+static EXCEPTION_NAME: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"(?i)^(.?cx_.*|/.+/cx_.*)$").expect("valid"));
+
 static META: Meta = Meta {
     id: "uncaught_exception",
     title: "Uncaught Exception",
@@ -377,13 +380,13 @@ impl Rule for UncaughtException {
         }
         // exception classes with their superclasses
         let mut supers: HashMap<String, Option<String>> = HashMap::new();
-        let re = Regex::new(r"(?i)^(.?cx_.*|/.+/cx_.*)$").expect("valid");
+        let re = &*EXCEPTION_NAME;
         for (i, o) in registry.objects().iter().enumerate() {
             if o.object_type != "CLAS" {
                 continue;
             }
             let Some(def) = find_class(registry, &[], &o.name) else { continue };
-            if is_exception(registry, def, &re) {
+            if is_exception(registry, def, re) {
                 supers.insert(o.name.to_ascii_uppercase(), def.superclass.as_ref().map(|s| s.to_ascii_uppercase()));
             }
             let _ = i;

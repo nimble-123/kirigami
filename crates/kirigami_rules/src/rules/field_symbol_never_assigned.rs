@@ -1,7 +1,7 @@
 //! `field_symbol_never_assigned`: local field symbols that are used but
 //! never assigned in their procedure.
 
-use crate::util::{StreamItem, has_direct_keyword, statement_stream, token_span};
+use crate::util::{StreamItem, has_direct_keyword, token_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -129,7 +129,7 @@ impl Rule for FieldSymbolNeverAssigned {
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
         let mut found = Vec::new();
         let mut current: Option<(&'static str, Procedure)> = None;
-        for item in statement_stream(file.syntax()) {
+        for item in cx.statement_stream(file).iter().cloned() {
             let StreamItem::Statement(node) = item else { continue };
             let Some(stmt) = Statement::cast(node.clone()) else { continue };
             match stmt.kind() {

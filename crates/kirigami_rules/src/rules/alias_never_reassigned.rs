@@ -1,7 +1,7 @@
 //! `alias_never_reassigned`: `DATA(a) = b.` where neither `a` nor `b`
 //! changes afterwards.
 
-use crate::flow::{Kind, Procedure, object_supported, plain_move};
+use crate::flow::{Kind, object_supported, plain_move};
 use crate::rules::single_use_expression_temp::{Checker, SourceKind};
 use crate::util::{delete_statement, node_span, token_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
@@ -64,11 +64,11 @@ impl Rule for AliasNeverReassigned {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, String, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }
-                let checker = Checker { p: &p, ft, info };
+                let checker = Checker { p, ft, info };
                 for (index, v) in p.locals.iter().enumerate() {
                     let reads = &v.occurrences;
                     if !v.inline

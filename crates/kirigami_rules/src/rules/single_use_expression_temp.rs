@@ -1464,11 +1464,11 @@ impl Rule for SingleUseExpressionTemp {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, String, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }
-                let checker = Checker { p: &p, ft, info };
+                let checker = Checker { p, ft, info };
                 for v in &p.locals {
                     let temp = if v.inline { checker.inline_temp(v) } else { None }.or_else(|| checker.declared_temp(v));
                     let Some(read) = v.reads().next() else { continue };

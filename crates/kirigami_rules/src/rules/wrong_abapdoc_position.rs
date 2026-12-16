@@ -1,7 +1,7 @@
 //! `wrong_abapdoc_position`: ABAP Doc that documents nothing where it
 //! stands.
 
-use crate::util::{StreamItem, statement_stream, token_span};
+use crate::util::{StreamItem, token_span};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
@@ -90,8 +90,9 @@ impl Rule for WrongAbapdocPosition {
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
         let lines = cx.file.lines;
         let row = |offset: u32| lines.line_of(offset) as u32;
-        let items: Vec<Item> = statement_stream(file.syntax())
-            .into_iter()
+        let items: Vec<Item> = cx.statement_stream(file)
+            .iter()
+            .cloned()
             .filter_map(|i| match i {
                 StreamItem::Comment(t) => {
                     let span = token_span(&t);

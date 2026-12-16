@@ -1,7 +1,7 @@
 //! `clear_after_declaration`: `CLEAR` of a local variable that is still
 //! initial since its declaration.
 
-use crate::flow::{Kind, Procedure, initial_at_first_reference, object_supported, plain_clear};
+use crate::flow::{Kind, initial_at_first_reference, object_supported, plain_clear};
 use crate::util::{delete_part, node_span};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
@@ -49,7 +49,7 @@ impl Rule for ClearAfterDeclaration {
             return;
         }
         let mut found: Vec<(Span, String, Fix)> = Vec::new();
-        for p in Procedure::all(file, info) {
+        for p in cx.procedures(file).iter() {
             if !p.supported {
                 continue;
             }
@@ -58,7 +58,7 @@ impl Rule for ClearAfterDeclaration {
                 let node = &p.statements[first.statement].node;
                 if first.kind != Kind::Write
                     || plain_clear(node).is_none_or(|t| t != first.token)
-                    || !initial_at_first_reference(&p, v, first.statement)
+                    || !initial_at_first_reference(p, v, first.statement)
                 {
                     continue;
                 }

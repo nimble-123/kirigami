@@ -1,7 +1,7 @@
 //! `try_cast_empty_catch`: a down cast in `TRY` with an empty
 //! `CATCH cx_sy_move_cast_error`.
 
-use crate::flow::{Procedure, object_supported, plain_move, plain_target};
+use crate::flow::{object_supported, plain_move, plain_target};
 use crate::util::{delete_statement, node_span, token_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
@@ -56,14 +56,14 @@ impl Rule for TryCastEmptyCatch {
     }
 
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
-        let info = cx.registry.info(cx.file.id);
+        let _info = cx.registry.info(cx.file.id);
         if !file.syntax().descendants().any(|n| n.kind() == K::TryBlock) || !object_supported(cx) {
             return;
         }
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }

@@ -1,7 +1,7 @@
 //! `boolean_flag_via_if`: a flag initialized to false and set to true in a
 //! single `IF`, better `xsdbool( )`.
 
-use crate::flow::{Kind, Procedure, if_branches, if_structure, object_supported, plain_data, plain_move};
+use crate::flow::{Kind, if_branches, if_structure, object_supported, plain_data, plain_move};
 use crate::rules::constant_condition::{character_constant, constant_value, same_characters};
 use crate::util::{delete_statement, node_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
@@ -93,7 +93,7 @@ impl Rule for BooleanFlagViaIf {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, String, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }

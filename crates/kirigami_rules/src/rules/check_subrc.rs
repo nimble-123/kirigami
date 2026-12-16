@@ -1,6 +1,6 @@
 //! `check_subrc`: statements that set `sy-subrc` without a check after them.
 
-use crate::util::{StreamItem, concat_tokens, has_direct_keyword, is_plain_modify_from, statement_span, statement_stream};
+use crate::util::{StreamItem, concat_tokens, has_direct_keyword, is_plain_modify_from, statement_span};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -370,8 +370,9 @@ impl Rule for CheckSubrc {
     }
 
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
-        let items: Vec<Item> = statement_stream(file.syntax())
-            .into_iter()
+        let items: Vec<Item> = cx.statement_stream(file)
+            .iter()
+            .cloned()
             .filter_map(|i| match i {
                 StreamItem::Comment(t) => Some(Item::Comment(t)),
                 StreamItem::Statement(n) => Statement::cast(n).map(Item::Statement),

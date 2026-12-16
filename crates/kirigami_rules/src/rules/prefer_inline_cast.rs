@@ -1,7 +1,7 @@
 //! `prefer_inline_cast`: a `CAST` helper read only once, right in the next
 //! statement.
 
-use crate::flow::{Kind, Procedure, object_supported};
+use crate::flow::{Kind, object_supported};
 use crate::util::{delete_statement, node_span, token_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
@@ -305,7 +305,7 @@ impl Rule for PreferInlineCast {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }

@@ -1,7 +1,7 @@
 //! `bound_check_after_create`: `IF r IS BOUND` right after `r` was created.
 
 use crate::flow::{
-    FoldCandidate, Predicate, Procedure, fold_findings, fold_if, if_structure, object_supported, plain_move,
+    FoldCandidate, Predicate, fold_findings, fold_if, if_structure, object_supported, plain_move,
     simple_predicate,
 };
 use crate::rules::single_use_expression_temp::{Checker, tokens_of};
@@ -239,11 +239,11 @@ impl Rule for BoundCheckAfterCreate {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut out = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }
-                let checker = Checker { p: &p, ft, info };
+                let checker = Checker { p, ft, info };
                 let mut candidates = Vec::new();
                 for (index, s) in p.statements.iter().enumerate() {
                     if s.node.kind() != K::IfStmt {

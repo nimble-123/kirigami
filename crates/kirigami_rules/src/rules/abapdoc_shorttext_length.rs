@@ -1,10 +1,10 @@
 //! `abapdoc_shorttext_length`: ABAP Doc short texts longer than 60 characters.
 
-use crate::util::{StreamItem, statement_stream, token_span};
+use crate::util::{StreamItem, token_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxToken;
-use kirigami_parser::abap::ast::{AstNode, SourceFile};
+use kirigami_parser::abap::ast::SourceFile;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
@@ -75,7 +75,7 @@ impl Rule for AbapdocShorttextLength {
         let lines = cx.file.lines;
         let mut out = Vec::new();
         let mut block: Vec<SyntaxToken> = Vec::new();
-        for item in statement_stream(file.syntax()) {
+        for item in cx.statement_stream(file).iter().cloned() {
             let doc = match item {
                 StreamItem::Comment(t) if t.text().starts_with("\"!") => Some(t),
                 _ => None,

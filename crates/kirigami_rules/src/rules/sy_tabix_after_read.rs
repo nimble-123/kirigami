@@ -1,7 +1,7 @@
 //! `sy_tabix_after_read`: `sy-tabix` read after `READ TABLE` before
 //! `sy-subrc` is checked.
 
-use crate::util::{StreamItem, concat_tokens, ends_loop, starts_loop, statement_span, statement_stream};
+use crate::util::{StreamItem, concat_tokens, ends_loop, starts_loop, statement_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -107,8 +107,21 @@ fn target_name(stmt: &Statement) -> Option<String> {
 }
 
 fn checks_target(concat: &str, target: &str) -> bool {
-    let pattern = format!(r"(^|[^\w-]){} IS (NOT )?(ASSIGNED|BOUND|INITIAL)", regex::escape(target));
-    Regex::new(&pattern).is_ok_and(|r| r.is_match(concat))
+    // `(^|[^\w-])<target> IS (NOT )?(ASSIGNED|BOUND|INITIAL)`
+    if target.is_empty() {
+        return false;
+    }
+    concat.match_indices(target).any(|(at, _)| {
+        let before = concat[..at].chars().next_back();
+        if before.is_some_and(|c| c.is_alphanumeric() || c == '_' || c == '-') {
+            return false;
+        }
+        let Some(rest) = concat[at + target.len()..].strip_prefix(" IS ") else {
+            return false;
+        };
+        let rest = rest.strip_prefix("NOT ").unwrap_or(rest);
+        ["ASSIGNED", "BOUND", "INITIAL"].iter().any(|w| rest.starts_with(w))
+    })
 }
 
 fn assignment_target(stmt: &Statement) -> Option<String> {
@@ -229,8 +242,9 @@ impl Rule for SyTabixAfterRead {
     }
 
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
-        let items: Vec<Item> = statement_stream(file.syntax())
-            .into_iter()
+        let items: Vec<Item> = cx.statement_stream(file)
+            .iter()
+            .cloned()
             .filter_map(|i| match i {
                 StreamItem::Statement(n) => Statement::cast(n),
                 StreamItem::Comment(_) => None,

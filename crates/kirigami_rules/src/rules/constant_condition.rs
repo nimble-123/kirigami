@@ -319,7 +319,7 @@ impl Rule for ConstantCondition {
         let (folds, exclusive) = with_file_typer(cx, file, |ft| {
             let mut folds = Vec::new();
             let mut exclusive = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if self.exclusive_values {
                     exclusive_values(&p.block, ft, &mut exclusive);
                 }
@@ -329,11 +329,11 @@ impl Rule for ConstantCondition {
                 let mut candidates = Vec::new();
                 for v in &p.locals {
                     let name = &text[v.decl.span.start as usize..v.decl.span.end as usize];
-                    if initial_declaration(&p, v).is_some() {
-                        self.initial_variable(&p, v, text, info, name, &mut candidates);
+                    if initial_declaration(p, v).is_some() {
+                        self.initial_variable(p, v, text, info, name, &mut candidates);
                     } else if v.inline {
                         let ty = ft.decl_type(v.decl);
-                        self.constant_variable(&p, v, text, info, name, &ty, &mut candidates);
+                        self.constant_variable(p, v, text, info, name, &ty, &mut candidates);
                     }
                 }
                 folds.extend(fold_findings(candidates));

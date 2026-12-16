@@ -185,16 +185,16 @@ fn number(s: &str) -> Option<u32> {
 /// namespace that are not found are void, others unknown.
 pub struct Ddic<'r> {
     pub registry: &'r Registry,
-    in_error_namespace: &'r dyn Fn(&str) -> bool,
+    in_error_namespace: Box<dyn Fn(&str) -> bool + 'r>,
 }
 
 const MAX_DEPTH: usize = 24;
 
 impl<'r> Ddic<'r> {
-    pub fn new(registry: &'r Registry, in_error_namespace: &'r dyn Fn(&str) -> bool) -> Ddic<'r> {
+    pub fn new(registry: &'r Registry, in_error_namespace: impl Fn(&str) -> bool + 'r) -> Ddic<'r> {
         Ddic {
             registry,
-            in_error_namespace,
+            in_error_namespace: Box::new(in_error_namespace),
         }
     }
 

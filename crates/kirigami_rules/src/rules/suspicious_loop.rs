@@ -1,7 +1,7 @@
 //! `suspicious_loop`: `WHILE` loops whose condition the loop body never
 //! changes.
 
-use crate::flow::{Procedure, object_supported, plain_move};
+use crate::flow::{object_supported, plain_move};
 use crate::rules::single_use_expression_temp::{Checker, builtin_call, tokens_of};
 use crate::util::{node_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, declare_rule};
@@ -435,11 +435,11 @@ impl Rule for SuspiciousLoop {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut out = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }
-                let checker = Checker { p: &p, ft, info };
+                let checker = Checker { p, ft, info };
                 for block in p.block.descendants().filter(|n| n.kind() == K::WhileBlock) {
                     out.extend(checker.unchanged_condition(text, &block));
                 }

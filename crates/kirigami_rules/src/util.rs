@@ -819,9 +819,7 @@ pub fn with_file_typer<R>(
     f: impl FnOnce(&kirigami_semantic::exprtype::FileTyper<'_, '_>) -> R,
 ) -> R {
     use kirigami_parser::abap::ast::AstNode;
-    let namespace = &cx.settings.error_namespace;
-    let in_namespace = |n: &str| namespace.contains(n);
-    let typer = kirigami_semantic::typing::Typer::new(cx.registry, cx.file.id, &in_namespace);
-    let ft = kirigami_semantic::exprtype::FileTyper::new(&typer, cx.file.id, file.syntax().clone());
+    let ft =
+        kirigami_semantic::exprtype::FileTyper::new(cx.typer(), cx.file.id, file.syntax().clone());
     f(&ft)
 }

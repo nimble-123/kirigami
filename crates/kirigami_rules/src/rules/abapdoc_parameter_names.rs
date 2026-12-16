@@ -1,7 +1,7 @@
 //! `abapdoc_parameter_names`: ABAP Doc `@parameter` lines for parameters the
 //! method does not have.
 
-use crate::util::{StreamItem, statement_stream, token_span};
+use crate::util::{StreamItem, token_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -86,7 +86,7 @@ impl Rule for AbapdocParameterNames {
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
         let lines = cx.file.lines;
         let row = |t: &SyntaxToken| lines.line_of(t.text_range().start().into());
-        let items = statement_stream(file.syntax());
+        let items = cx.statement_stream(file);
         let mut out = Vec::new();
         for (i, item) in items.iter().enumerate() {
             let StreamItem::Statement(def) = item else { continue };

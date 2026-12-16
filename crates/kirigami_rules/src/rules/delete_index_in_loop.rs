@@ -1,6 +1,6 @@
 //! `delete_index_in_loop`: `DELETE itab INDEX sy-tabix` in a loop over itab.
 
-use crate::util::{StreamItem, concat_node, statement_span, statement_stream};
+use crate::util::{StreamItem, concat_node, statement_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -76,8 +76,9 @@ impl Rule for DeleteIndexInLoop {
     }
 
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
-        let items: Vec<Option<Statement>> = statement_stream(file.syntax())
-            .into_iter()
+        let items: Vec<Option<Statement>> = cx.statement_stream(file)
+            .iter()
+            .cloned()
             .map(|i| match i {
                 StreamItem::Comment(_) => None,
                 StreamItem::Statement(n) => Statement::cast(n),

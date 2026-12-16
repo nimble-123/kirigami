@@ -2,7 +2,7 @@
 //! always initial.
 
 use crate::flow::{
-    Procedure, identical_types, initial_declaration, is_reference, object_supported, plain_clear, plain_move,
+    identical_types, initial_declaration, is_reference, object_supported, plain_clear, plain_move,
     plain_target, single_field,
 };
 use crate::util::{delete_part, delete_statement, node_span, with_file_typer};
@@ -54,7 +54,7 @@ impl Rule for CopyOfInitialVariable {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, String, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }
@@ -64,7 +64,7 @@ impl Rule for CopyOfInitialVariable {
                         Statement::cast(n.clone()).is_some_and(|s| s.chain().is_some())
                     };
                     let reads: Vec<_> = v.reads().collect();
-                    if initial_declaration(&p, v).is_none()
+                    if initial_declaration(p, v).is_none()
                         || chained(declaration)
                         || v.escapes()
                         || reads.len() != 1

@@ -90,16 +90,16 @@ impl Rule for ClearBeforeOverwrite {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, String, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }
-                let checker = Checker { p: &p, ft, info };
+                let checker = Checker { p, ft, info };
                 for v in &p.locals {
                     let ty = ft.decl_type(v.decl);
                     if v.escapes()
                         || matches!(&ty, Type::Table(t) if t.header_line)
-                        || passed_by_reference(&checker, &p, v)
+                        || passed_by_reference(&checker, p, v)
                     {
                         continue;
                     }

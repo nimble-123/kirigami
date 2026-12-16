@@ -890,7 +890,7 @@ impl Rule for CdsCheckSyntax {
         let in_namespace = |n: &str| namespace.contains(n);
         let mut c = Checker {
             registry: cx.registry,
-            ddic: Ddic::new(cx.registry, &in_namespace),
+            ddic: Ddic::new(cx.registry, in_namespace),
             out: Vec::new(),
         };
         let sources = c.sources(&def);

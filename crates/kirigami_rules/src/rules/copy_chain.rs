@@ -216,13 +216,13 @@ impl Rule for CopyChain {
         let text = cx.text();
         let found = with_file_typer(cx, file, |ft| {
             let mut found: Vec<(Span, String, Fix)> = Vec::new();
-            for p in Procedure::all(file, info) {
+            for p in cx.procedures(file).iter() {
                 if !p.supported {
                     continue;
                 }
                 for v in &p.locals {
                     let declaration = &p.statements[v.declaration].node;
-                    if initial_declaration(&p, v).is_none() || chained(declaration) || v.escapes() {
+                    if initial_declaration(p, v).is_none() || chained(declaration) || v.escapes() {
                         continue;
                     }
                     let (clears, writes): (Vec<_>, Vec<_>) = v.writes().partition(|w| {
@@ -234,7 +234,7 @@ impl Rule for CopyChain {
                     let (wi, ri) = (write.statement, read.statement);
                     if p.statements[wi].node.kind() == K::CreateObjectStmt {
                         if clears.is_empty()
-                            && let Some(f) = create_object(&p, v, write, read, ft, info, text)
+                            && let Some(f) = create_object(p, v, write, read, ft, info, text)
                         {
                             found.push(f);
                         }
@@ -257,7 +257,7 @@ impl Rule for CopyChain {
                         continue;
                     }
                     // the source: a local variable or private parameter, unchanged in between
-                    let checker = Checker { p: &p, ft, info };
+                    let checker = Checker { p, ft, info };
                     let Some(src_token) = single_field(&src) else { continue };
                     let Some(data) = checker.data_source(&src) else { continue };
                     let own = p.locals.iter().position(|o| std::ptr::eq(o.decl, v.decl));

@@ -1,11 +1,11 @@
 //! `abapdoc_html_tag`: tag-like text in ABAP Doc that is no ABAP Doc tag.
 
-use crate::util::{StreamItem, statement_stream};
+use crate::util::StreamItem;
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxKind as K;
 use kirigami_parser::abap::SyntaxToken;
-use kirigami_parser::abap::ast::{AstNode, SourceFile};
+use kirigami_parser::abap::ast::SourceFile;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
@@ -70,7 +70,7 @@ impl Rule for AbapdocHtmlTag {
         let mut definition = false;
         // the ABAP Doc lines in front of CLASS ... DEFINITION or INTERFACE
         let mut header: Vec<SyntaxToken> = Vec::new();
-        for item in statement_stream(file.syntax()) {
+        for item in cx.statement_stream(file).iter().cloned() {
             match item {
                 StreamItem::Statement(n) if matches!(n.kind(), K::ClassDefinitionStmt | K::InterfaceStmt) => {
                     for token in header.drain(..) {

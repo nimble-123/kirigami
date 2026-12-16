@@ -251,7 +251,7 @@ impl<'r> Typer<'r> {
     pub fn new(
         registry: &'r Registry,
         file: FileId,
-        in_error_namespace: &'r dyn Fn(&str) -> bool,
+        in_error_namespace: impl Fn(&str) -> bool + 'r,
     ) -> Typer<'r> {
         Typer {
             registry,

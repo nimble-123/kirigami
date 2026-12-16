@@ -1,7 +1,7 @@
 //! `stale_subrc`: `sy-subrc` checked directly after a method call, which
 //! does not set it.
 
-use crate::util::{StreamItem, statement_span, statement_stream};
+use crate::util::{StreamItem, statement_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -104,7 +104,7 @@ impl Rule for StaleSubrc {
     fn check_abap(&self, file: &SourceFile, cx: &mut Context<'_>) {
         let mut found = Vec::new();
         let mut previous: Option<SyntaxNode> = None;
-        for item in statement_stream(file.syntax()) {
+        for item in cx.statement_stream(file).iter().cloned() {
             let StreamItem::Statement(stmt) = item else { continue };
             if matches!(stmt.kind(), K::IfStmt | K::CheckStmt | K::AssertStmt | K::CaseStmt)
                 && reads_subrc(&stmt)

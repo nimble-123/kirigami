@@ -64,7 +64,7 @@ impl Rule for CheckDdic {
         }
         let namespace = &cx.settings.error_namespace;
         let in_namespace = |n: &str| namespace.contains(n);
-        let ddic = Ddic::new(cx.registry, &in_namespace);
+        let ddic = Ddic::new(cx.registry, in_namespace);
         let object = name.object_name.to_ascii_uppercase();
         let text = cx.text();
         let tag = |t: &str| {
