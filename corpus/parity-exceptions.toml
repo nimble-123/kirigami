@@ -658,3 +658,20 @@ rule = "bound_check_after_create"
 abaplint_syntax_error = true
 reason = "abaplint prüft bound_check_after_create nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 77
+
+[[exception]]
+id = "select-performance-star-abaplint-syntax-error"
+side = "abaplint"
+rule = "select_performance"
+message = "SELECT *"
+abaplint_syntax_error = true
+reason = "abaplint zählt die Spalten der Tabelle nur über die Referenzen seiner Syntaxprüfung; bricht sie im Objekt vorher ab, kennt es die Tabelle nicht und meldet SELECT * auch bei wenigen Spalten. kirigami zählt die Spalten aus den Metadaten."
+issue = 77
+
+[[exception]]
+id = "modify-only-own-db-tables-abaplint-syntax-error"
+side = "kirigami"
+rule = "modify_only_own_db_tables"
+abaplint_syntax_error = true
+reason = "abaplint prüft modify_only_own_db_tables nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77

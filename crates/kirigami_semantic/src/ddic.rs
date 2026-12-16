@@ -48,6 +48,10 @@ pub enum DdicDef {
         decimals: String,
     },
     Table {
+        /// `TABCLASS`: `TRANSP`, `INTTAB`, `APPEND`, …
+        tabclass: String,
+        /// `SQLTAB`: the table an append structure extends.
+        sqltab: String,
         fields: Vec<TableField>,
     },
     TableType {
@@ -105,7 +109,7 @@ impl DdicDef {
                 decimals: val(d, "DECIMALS"),
             });
         }
-        if values.child("DD02V").is_some() {
+        if let Some(head) = values.child("DD02V") {
             let fields = values
                 .child("DD03P_TABLE")
                 .map(|t| {
@@ -125,7 +129,11 @@ impl DdicDef {
                         .collect()
                 })
                 .unwrap_or_default();
-            return Some(DdicDef::Table { fields });
+            return Some(DdicDef::Table {
+                tabclass: name(head, "TABCLASS"),
+                sqltab: name(head, "SQLTAB"),
+                fields,
+            });
         }
         if let Some(d) = values.child("DD40V") {
             let keys = values
@@ -261,7 +269,7 @@ impl<'r> Ddic<'r> {
     /// The key fields of a database table of the project, includes
     /// expanded, as abaplint's listKeys.
     pub fn table_keys(&self, name: &str) -> Option<Vec<String>> {
-        let Some(DdicDef::Table { fields }) = self.definition("TABL", name) else {
+        let Some(DdicDef::Table { fields, .. }) = self.definition("TABL", name) else {
             return None;
         };
         let mut out = Vec::new();
@@ -287,7 +295,7 @@ impl<'r> Ddic<'r> {
     /// has type `CLNT` (or is named `MANDT` or `CLIENT`).
     pub fn client_field(&self, name: &str) -> Option<String> {
         let first = self.table_keys(name)?.into_iter().next()?;
-        let Some(DdicDef::Table { fields }) = self.definition("TABL", name) else {
+        let Some(DdicDef::Table { fields, .. }) = self.definition("TABL", name) else {
             return None;
         };
         let field = fields
@@ -469,7 +477,7 @@ impl<'r> Ddic<'r> {
                     name: None,
                 })
             }
-            DdicDef::Table { fields } => self.table(name, fields, depth),
+            DdicDef::Table { fields, .. } => self.table(name, fields, depth),
             DdicDef::View { external, fields } => {
                 let mut components = Vec::new();
                 for f in fields {
