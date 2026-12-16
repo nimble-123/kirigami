@@ -1,7 +1,7 @@
 //! `select_single_full_key`: `SELECT SINGLE` that may not be unique.
 
 use crate::util::{StreamItem, node_span, statement_stream, with_file_typer};
-use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, TextEdit, declare_rule};
+use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
@@ -13,7 +13,7 @@ static META: Meta = Meta {
     id: "select_single_full_key",
     title: "Detect SELECT SINGLE which are possibily not unique",
     group: Group::Other,
-    tags: &[],
+    tags: &[Tag::Quickfix],
     severity: Severity::Error,
     description: "Reports `SELECT SINGLE` whose `WHERE` does not compare every key field of the \
                   database table (but the client) with `=` or `EQ`. Only database tables of the \

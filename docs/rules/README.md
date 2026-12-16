@@ -14,6 +14,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `abapdoc_shorttext_length` | Other | warning |  |  |  |
 | `add_test_attributes` | Other | warning |  |  |  |
 | `aff_and_xml` | Syntax | error | ✓ |  |  |
+| `alias_never_reassigned` | Other | error |  |  | ✓ |
 | `align_parameters` | Styleguide | warning |  |  | ✓ |
 | `align_pseudo_comments` | Whitespace | warning |  |  | ✓ |
 | `align_type_expressions` | Whitespace | warning |  |  | ✓ |
@@ -25,9 +26,13 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `bdef_parser_error` | Syntax | error | ✓ |  |  |
 | `begin_end_names` | Syntax | error | ✓ | ✓ | ✓ |
 | `begin_single_include` | Other | warning |  |  |  |
+| `boolean_flag_via_if` | Other | error |  |  | ✓ |
+| `bound_check_after_create` | Other | error |  |  | ✓ |
 | `call_transaction_authority_check` | Styleguide | warning |  |  |  |
+| `cast_via_generic_reference` | Other | error |  |  | ✓ |
 | `catch_and_raise` | Other | warning |  |  |  |
 | `cds_association_name` | Naming | warning |  |  |  |
+| `cds_check_syntax` | Syntax | error |  |  |  |
 | `cds_comment_style` | Other | warning |  |  |  |
 | `cds_field_order` | Other | warning |  |  |  |
 | `cds_legacy_view` | Upport | warning |  |  |  |
@@ -35,21 +40,30 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `cds_parser_error` | Syntax | error | ✓ |  |  |
 | `chain_mainly_declarations` | Other | warning |  |  | ✓ |
 | `change_if_to_case` | Styleguide | warning |  |  |  |
+| `changing_sorted_line` | Other | error |  |  |  |
 | `character_field_literal_blanks` | Other | warning |  |  | ✓ |
 | `check_abstract` | Other | warning |  |  |  |
 | `check_comments` | Styleguide | warning |  |  |  |
+| `check_ddic` | Syntax | error |  |  |  |
 | `check_include` | Syntax | error | ✓ |  |  |
 | `check_subrc` | Other | warning |  |  | ✓ |
 | `check_text_elements` | Other | warning |  |  |  |
 | `check_transformation_exists` | Syntax | error | ✓ | ✓ |  |
 | `class_attribute_names` | Naming | warning |  |  |  |
 | `classic_exceptions_overlap` | Other | warning |  |  |  |
+| `clear_after_declaration` | Other | warning |  |  | ✓ |
+| `clear_before_overwrite` | Other | error |  |  | ✓ |
+| `clear_exporting_parameters` | Styleguide | error |  |  |  |
 | `cloud_types` | Syntax | error | ✓ |  |  |
 | `colon_missing_space` | Whitespace | warning |  |  | ✓ |
 | `commented_code` | Styleguide | warning |  | ✓ | ✓ |
 | `constant_classes` | Styleguide | warning |  |  |  |
+| `constant_condition` | Other | warning |  |  | ✓ |
 | `constructor_visibility_public` | Styleguide | warning |  | ✓ |  |
 | `contains_tab` | Styleguide | warning |  |  | ✓ |
+| `copy_chain` | Other | warning |  |  | ✓ |
+| `copy_of_initial_variable` | Other | warning |  |  | ✓ |
+| `cyclic_oo` | Other | error |  |  |  |
 | `cyclomatic_complexity` | Other | warning |  |  |  |
 | `dangerous_statement` | Security | warning |  |  |  |
 | `db_operation_in_loop` | Performance | warning |  |  |  |
@@ -60,6 +74,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `double_space` | Whitespace | warning |  |  | ✓ |
 | `dynamic_where_empty` | Other | warning |  |  |  |
 | `dynpro_checks` | Syntax | error | ✓ |  |  |
+| `easy_to_find_messages` | Other | error |  |  |  |
 | `else_after_all_returns` | Styleguide | warning |  |  | ✓ |
 | `empty_event` | Other | warning |  |  |  |
 | `empty_line_in_statement` | Styleguide | warning |  | ✓ | ✓ |
@@ -68,6 +83,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `exit_or_check` | Styleguide | warning |  |  | ✓ |
 | `expand_macros` | Styleguide | warning |  |  |  |
 | `exporting` | Styleguide | warning |  | ✓ | ✓ |
+| `field_symbol_never_assigned` | Other | warning |  |  |  |
 | `final_newline` | Whitespace | warning |  |  | ✓ |
 | `fm_global_parameters_obsolete` | Other | warning |  |  |  |
 | `forbidden_addition` | Other | warning |  |  |  |
@@ -75,11 +91,14 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `forbidden_kernel_write` | Security | warning |  |  |  |
 | `forbidden_pseudo_and_pragma` | Other | warning |  |  | ✓ |
 | `forbidden_statement` | Other | warning |  |  |  |
+| `forbidden_types` | Other | error |  |  |  |
+| `forbidden_void_type` | Other | error |  |  |  |
 | `form_tables_obsolete` | Sonstige | warning |  | ✓ |  |
 | `fully_type_constants` | Other | warning |  |  |  |
 | `fully_type_itabs` | Other | warning |  |  |  |
 | `function_module_parameter_names` | Naming | warning |  |  |  |
 | `function_module_recommendations` | Other | warning |  |  |  |
+| `function_parameter_type` | Syntax | error |  |  |  |
 | `functional_writing` | Styleguide | warning |  | ✓ | ✓ |
 | `generic_regex` | Other | warning |  |  |  |
 | `global_class` | Syntax | error | ✓ | ✓ |  |
@@ -91,10 +110,15 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `if_in_if` | Styleguide | warning |  | ✓ | ✓ |
 | `implement_methods` | Syntax | error | ✓ | ✓ | ✓ |
 | `implicit_start_of_selection` | Other | warning |  |  |  |
+| `importing_reference_escapes` | Other | error |  |  |  |
 | `in_statement_indentation` | Whitespace | warning |  |  | ✓ |
 | `indentation` | Whitespace | warning |  | ✓ | ✓ |
 | `index_completely_contained` | Performance | warning |  |  |  |
 | `inline_data_old_versions` | Syntax | error |  | ✓ |  |
+| `inline_generic_source` | Other | error |  |  | ✓ |
+| `inline_packed_computation` | Other | error |  |  |  |
+| `intf_referencing_clas` | Other | error |  |  |  |
+| `invalid_date_literal` | Syntax | error |  |  |  |
 | `invalid_table_index` | Other | warning |  |  | ✓ |
 | `is_assigned_in_loop` | Other | warning |  |  | ✓ |
 | `keep_single_parameter_on_one_line` | Styleguide | warning |  |  | ✓ |
@@ -103,19 +127,24 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `line_break_style` | Whitespace | warning |  |  |  |
 | `line_length` | Styleguide | warning | ✓ | ✓ |  |
 | `line_only_punc` | Styleguide | warning |  |  | ✓ |
+| `literal_exceeds_target` | Syntax | error |  |  |  |
 | `local_class_naming` | Naming | warning |  |  |  |
 | `local_testclass_consistency` | Syntax | error | ✓ |  |  |
 | `local_variable_names` | Naming | warning |  |  |  |
 | `loop_target_misuse` | Other | warning |  |  |  |
 | `macro_naming` | Naming | warning |  |  |  |
 | `main_file_contents` | Syntax | error | ✓ | ✓ |  |
+| `many_parentheses` | Other | warning |  |  | ✓ |
 | `max_one_method_parameter_per_line` | Whitespace | warning |  |  | ✓ |
 | `max_one_statement` | Styleguide | warning |  | ✓ | ✓ |
 | `message_exists` | Syntax | error | ✓ | ✓ |  |
 | `method_implemented_twice` | Syntax | error | ✓ |  |  |
 | `method_length` | Styleguide | warning |  | ✓ |  |
+| `method_overwrites_builtin` | Naming | warning |  |  |  |
 | `method_parameter_names` | Naming | warning |  |  |  |
 | `mix_returning` | Syntax | warning |  | ✓ |  |
+| `modify_key_only_table` | Other | error |  |  |  |
+| `modify_only_own_db_tables` | Other | error |  |  |  |
 | `msag_consistency` | Sonstige | error | ✓ | ✓ |  |
 | `names_no_dash` | Naming | warning |  |  |  |
 | `nesting` | Styleguide | warning |  | ✓ |  |
@@ -123,6 +152,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `no_aliases` | Other | warning |  |  |  |
 | `no_chained_assignment` | Styleguide | warning |  |  | ✓ |
 | `no_comments_between_methods` | Syntax | error | ✓ |  |  |
+| `no_dynamic_stuff` | Security | error |  |  |  |
 | `no_exclamation_escape` | Other | warning |  |  | ✓ |
 | `no_external_form_calls` | Other | warning |  |  |  |
 | `no_inline_in_optional_branches` | Styleguide | warning |  |  |  |
@@ -134,6 +164,7 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `nrob_consistency` | Other | warning |  |  |  |
 | `object_naming` | Naming | warning |  |  |  |
 | `obsolete_statement` | Styleguide | warning | ✓ | ✓ | ✓ |
+| `omit_parameter_name` | Styleguide | error |  |  | ✓ |
 | `omit_preceding_zeros` | Other | warning |  |  | ✓ |
 | `omit_receiving` | Styleguide | warning |  |  | ✓ |
 | `parser_bad_exceptions` | Syntax | error | ✓ |  |  |
@@ -143,6 +174,8 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `prefer_abap_bool` | Styleguide | warning |  |  | ✓ |
 | `prefer_abap_bool_values` | Styleguide | warning |  |  | ✓ |
 | `prefer_corresponding` | Styleguide | warning |  |  |  |
+| `prefer_inline` | Styleguide | warning |  |  | ✓ |
+| `prefer_inline_cast` | Styleguide | warning |  |  | ✓ |
 | `prefer_insert_into_table` | Styleguide | warning |  |  | ✓ |
 | `prefer_is_not` | Styleguide | warning |  |  | ✓ |
 | `prefer_pragmas` | Styleguide | warning |  |  |  |
@@ -154,45 +187,70 @@ Die Regeln von kirigami, eine Datei je Regel unter [`crates/kirigami_rules/src/r
 | `preferred_compare_operator` | Sonstige | warning |  | ✓ | ✓ |
 | `preferred_parameter_ignored` | Other | warning |  |  | ✓ |
 | `prefix_is_current_class` | Styleguide | warning |  |  | ✓ |
+| `range_row_values` | Syntax | error |  |  |  |
 | `reduce_procedural_code` | Styleguide | warning |  |  |  |
 | `reduce_string_templates` | Other | warning |  |  |  |
+| `redundant_cast` | Other | error |  |  | ✓ |
+| `redundant_conversion` | Other | error |  |  | ✓ |
 | `release_idoc` | Other | warning |  |  |  |
 | `remove_descriptions` | Other | warning |  |  |  |
 | `rfc_error_handling` | Sonstige | warning | ✓ | ✓ |  |
+| `select_add_order_by` | Other | error |  |  |  |
+| `select_performance` | Performance | error |  |  |  |
+| `select_single_full_key` | Other | error |  |  | ✓ |
 | `selection_screen_naming` | Naming | warning |  |  |  |
 | `selection_screen_texts_missing` | Other | warning |  |  |  |
 | `sequential_blank` | Whitespace | warning | ✓ | ✓ | ✓ |
+| `sequential_read_sorted` | Performance | warning |  |  |  |
 | `short_case` | Sonstige | warning |  | ✓ |  |
 | `sicf_consistency` | Other | warning |  |  |  |
+| `single_use_expression_temp` | Other | warning |  |  | ✓ |
+| `slow_parameter_passing` | Performance | error |  |  | ✓ |
 | `smim_consistency` | Other | warning |  |  |  |
+| `sort_empty_key` | Other | error |  |  | ✓ |
+| `sort_required` | Other | warning |  |  |  |
 | `space_before_colon` | Whitespace | warning |  |  | ✓ |
 | `space_before_dot` | Styleguide | warning |  |  | ✓ |
 | `sql_escape_host_variables` | Syntax | error |  |  | ✓ |
+| `sql_value_conversion` | Other | warning |  |  |  |
+| `stale_subrc` | Other | warning |  |  |  |
 | `start_at_tab` | Styleguide | warning |  |  |  |
+| `static_call_via_instance` | Styleguide | error |  |  |  |
 | `strict_sql` | Upport | warning |  |  | ✓ |
 | `subrc_after_assign` | Other | warning |  |  | ✓ |
 | `superclass_final` | Syntax | error | ✓ | ✓ |  |
 | `superfluous_value` | Other | warning |  |  |  |
+| `suspicious_loop` | Other | warning |  |  |  |
 | `sy_modification` | Other | warning |  |  |  |
 | `sy_read_restriction` | Other | warning |  |  |  |
+| `sy_tabix_after_read` | Other | warning |  |  |  |
 | `tabl_enhancement_category` | Sonstige | warning |  | ✓ |  |
 | `tables_declared_locally` | Other | warning |  |  |  |
+| `try_cast_empty_catch` | Other | warning |  |  | ✓ |
 | `try_without_catch` | Other | warning |  |  |  |
 | `type_form_parameters` | Other | warning |  |  |  |
 | `types_naming` | Naming | warning |  |  |  |
+| `uncaught_exception` | Syntax | error |  |  |  |
+| `unhandled_classic_exception` | Other | warning |  |  |  |
 | `unit_test_assertions` | Other | warning |  |  |  |
+| `unknown_types` | Syntax | error |  |  |  |
 | `unnecessary_chaining` | Other | warning |  |  | ✓ |
 | `unnecessary_continue` | Other | warning |  |  | ✓ |
+| `unnecessary_copy` | Other | error |  |  | ✓ |
 | `unnecessary_loop_guard` | Styleguide | warning |  |  | ✓ |
 | `unnecessary_pragma` | Other | warning |  |  | ✓ |
 | `unnecessary_return` | Other | warning |  |  | ✓ |
 | `unreachable_code` | Sonstige | error | ✓ | ✓ |  |
+| `unsecure_fae` | Performance | warning |  |  |  |
+| `unused_ddic` | Other | warning |  |  |  |
 | `unused_macros` | Other | warning |  |  | ✓ |
+| `unused_methods` | Other | warning |  |  | ✓ |
 | `unused_types` | Other | warning |  |  | ✓ |
 | `unused_variables` | Other | warning |  |  | ✓ |
 | `use_bool_expression` | Styleguide | warning |  |  | ✓ |
 | `use_class_based_exceptions` | Styleguide | warning |  |  |  |
 | `use_line_exists` | Styleguide | warning |  |  |  |
+| `use_message_class` | Styleguide | error |  |  |  |
 | `use_new` | Styleguide | warning |  | ✓ | ✓ |
 | `when_others_last` | Sonstige | warning |  | ✓ |  |
 | `whitespace_end` | Whitespace | warning |  |  | ✓ |
@@ -259,3 +317,6 @@ Der Paritätstest (`cargo xtask parity`, DESIGN Kap. 11) vergleicht kirigami mit
 | `unused_variables`, `unused_types` | Prüft auch Objekte, in denen abaplints Syntaxprüfung Fehler meldet, etwa weil SAP-Abhängigkeiten fehlen. | kirigami ist bei unbekannten SAP-Objekten tolerant; abaplint prüft Objekte mit Syntaxfehlern nicht. |
 | `unused_variables`, `unused_types` | `ref->name` gilt ohne Typanalyse als Verwendung jedes gleichnamigen Attributs (bei lokalen Klassen nur im eigenen Objekt); `zcl_a=>name` und `zif_a~name` nur für die genannte Klasse, ihre Ober- und Unterklassen. | Ohne Typen lässt sich der Typ von `ref` nicht bestimmen; kirigami meldet im Zweifel nichts. |
 | `unused_variables`, `unused_types` | Der Fix ist prüfbedürftig und wird von `kirigami fix` nicht angewendet. | Eine Variable kann dynamisch verwendet werden (`ASSIGN ('NAME')`), was keine statische Analyse sieht. |
+| `prefer_inline_cast` | Dynamische Teile und unbekannte Anweisungen schließen die Datei aus, nicht das ganze Objekt; im Programmrumpf gilt der Helfer als einmal gelesen, wenn sein Name sonst nirgends in der Datei vorkommt. | kirigami prüft eine Datei für sich; Programmrumpf-Variablen haben keine Prozedur, deren Datenfluss kirigami verfolgt. |
+| `cds_check_syntax` | Einfache Typen (`DRTY`) sind unbekannt; Felder werden bei `UNION` und bei Pfadausdrücken als Join-Quelle nicht geprüft. | kirigami liest `DRTY`-Dateien nicht; der CDS-Parser gliedert diese Teile nicht. |
+| `no_dynamic_stuff` | Meldet auch dynamische Angaben in neuer Syntax, etwa `it[ 1 ]-('COL1')`, `USING KEY ('SK')` oder `WHERE (cond)` bei internen Tabellen. | abaplints Parser kennt diese Formen nicht und erkennt die Anweisungen nicht. |
