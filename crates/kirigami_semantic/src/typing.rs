@@ -556,6 +556,17 @@ impl<'r> Typer<'r> {
     /// The type of a declaration with a typing.
     pub fn decl_type(&self, d: &Decl) -> Type {
         match &d.typing {
+            // a parameter typed `c`, `n`, `x` or `p` without length is generic
+            Some(TypeRef::Type {
+                name,
+                length,
+                decimals,
+            }) if d.kind == DeclKind::Parameter
+                && matches!(name.as_str(), "C" | "N" | "X" | "P")
+                && length.is_none() =>
+            {
+                types::builtin(name, None, *decimals).unwrap_or(Type::Any)
+            }
             Some(t) => self.resolve(t, &d.place),
             None => Type::void("inline"),
         }

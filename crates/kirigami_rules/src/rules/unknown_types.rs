@@ -1,6 +1,8 @@
 //! `unknown_types`: declarations whose type cannot be resolved.
 
-use crate::util::with_file_typer;
+use crate::util::{node_span, with_file_typer};
+use kirigami_parser::abap::SyntaxKind as K;
+use rowan::NodeOrToken;
 use crate::{Context, Group, Interests, Meta, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::SourceFile;
@@ -70,6 +72,7 @@ impl Rule for UnknownTypes {
         // abaplint checks an include only as part of the programs that
         // include it
         if let Some(object) = registry.object_of(cx.file.id)
+            && registry.object(object).object_type == "PROG"
             && registry.files_of(object).any(|(_, i)| i.metadata && i.program_include)
             && registry.include_graph().includers(cx.file.id).is_empty()
         {
@@ -151,6 +154,34 @@ impl Rule for UnknownTypes {
             }
             for (span, m) in variables {
                 out.entry(span).or_insert(m);
+            }
+            // classes and interfaces named in RAISING and INTERFACES
+            for stmt in ft.root.descendants().filter(|n| {
+                matches!(n.kind(), K::MethodsStmt | K::ClassMethodsStmt | K::InterfacesStmt)
+            }) {
+                let mut raising = stmt.kind() == K::InterfacesStmt;
+                for e in stmt.children_with_tokens() {
+                    match e {
+                        NodeOrToken::Token(t) if t.kind() == K::Keyword => {
+                            let k = t.text();
+                            if k.eq_ignore_ascii_case("RAISING") {
+                                raising = true;
+                            } else if !k.eq_ignore_ascii_case("RESUMABLE") {
+                                raising = stmt.kind() == K::InterfacesStmt && raising;
+                            }
+                        }
+                        NodeOrToken::Node(n) if raising && n.kind() == K::TypeName => {
+                            let name = n.text().to_string().trim().to_ascii_uppercase();
+                            if !name.is_empty()
+                                && ft.typer.class(&name).is_none()
+                                && ft.typer.ddic.in_error_namespace(&name)
+                            {
+                                out.entry(node_span(&n)).or_insert(format!("{name} unknown"));
+                            }
+                        }
+                        _ => {}
+                    }
+                }
             }
             out
         });

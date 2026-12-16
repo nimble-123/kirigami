@@ -238,11 +238,20 @@ impl<'t, 'r> FileTyper<'t, 'r> {
                     None => Type::void("inline"),
                 }
             }
-            K::LoopStmt | K::ReadTableStmt if direct => {
+            K::LoopStmt | K::ReadTableStmt | K::InsertInternalStmt | K::AppendStmt if direct => {
                 let kws = keywords_before(&decl);
-                let table = stmt
-                    .children()
-                    .find(|c| c.kind() == K::PathExpr || c.kind() == K::ConstructorExpr);
+                let table = if matches!(stmt.kind(), K::LoopStmt | K::ReadTableStmt) {
+                    stmt.children()
+                        .find(|c| c.kind() == K::PathExpr || c.kind() == K::ConstructorExpr)
+                } else {
+                    // the target table follows `INTO`, `INTO TABLE` or `TO`
+                    stmt.children().find(|c| {
+                        c.kind() == K::PathExpr
+                            && keywords_before(c)
+                                .first()
+                                .is_some_and(|k| matches!(k.as_str(), "INTO" | "TABLE" | "TO"))
+                    })
+                };
                 let row = match table {
                     Some(t) => match self.type_of(&t) {
                         Type::Table(t) => t.row.clone(),

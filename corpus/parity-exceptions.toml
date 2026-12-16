@@ -572,3 +572,65 @@ rule = "unknown_types"
 path = "**/*.intf.abap"
 message = "Variable \""
 reason = "abaplint meldet Parameter einer Interface-Methode zusätzlich als Variable aus dem Lauf jeder implementierenden Klasse ohne Syntaxfehler (am Interface-Parameter); kirigami meldet den Parameter nur einmal im Interface."
+
+[[exception]]
+id = "unknown-types-function-module-parameters"
+side = "abaplint"
+rule = "unknown_types"
+repo = "abap-platform-refscen-flight"
+path = "src/**/*.fugr.*.abap"
+message = "Variable \""
+reason = "kirigami typisiert die Parameter von Funktionsbausteinen (Schnittstelle im FUGR-XML) und Inline-Deklarationen in der IMPORTING-Liste eines Methodenaufrufs noch nicht; abaplint meldet ihre unbekannten Typen."
+
+[[exception]]
+id = "unknown-types-function-module-parameter-unknown-to-kirigami"
+side = "kirigami"
+rule = "unknown_types"
+repo = "open-abap"
+path = "src/fugr/openabap.fugr.system_callstack.abap"
+line = 8
+reason = "kirigami kennt den Funktionsbaustein-Parameter CALLSTACK (Schnittstelle im FUGR-XML) noch nicht und hält LIKE LINE OF callstack für unbekannt."
+
+[[exception]]
+id = "unknown-types-select-inline-declaration"
+side = "abaplint"
+rule = "unknown_types"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zrest/*_archive_f01.prog.abap"
+message = "lookupDataElement"
+reason = "kirigami typisiert Inline-Deklarationen in SELECT … INTO TABLE @DATA(…) noch nicht aus der Feldliste; abaplint meldet das unbekannte Datenelement MANDT der Tabellenfelder."
+
+[[exception]]
+id = "unknown-types-reference-to-structure-with-unknown-include"
+side = "abaplint"
+rule = "unknown_types"
+repo = "abapGit"
+path = "src/objects/**/zif_abapgit_*.intf.abap"
+message = " not found, lookup"
+reason = "Eine Struktur mit unbekanntem INCLUDE TYPE ist in abaplint als Ganzes unbekannt, daher meldet abaplint zusätzlich jede Verwendung des Typs; kirigami meldet nur die Typdeklarationen."
+
+[[exception]]
+id = "prefer-inline-open-abap-datadescr-this"
+side = "kirigami"
+rule = "prefer_inline"
+repo = "open-abap"
+path = "src/rtti/cl_abap_datadescr.clas.abap"
+reason = "abaplint meldet in is_compatible nur die Variablen lo_other_line und lt_other, nicht die gleich gebauten lo_this_line und lt_this; kirigami behandelt beide Paare gleich."
+
+[[exception]]
+id = "prefer-inline-open-abap-sxml-spaces"
+side = "abaplint"
+rule = "prefer_inline"
+repo = "open-abap"
+path = "src/sxml/cl_sxml_string_reader.clas.locals_imp.abap"
+line = 731
+reason = "kirigami hält die erste Zuweisung (Verkettung mit Attributen von cl_abap_char_utilities) für das Lesen eines void-Typs und meldet die Variable nicht; abaplint meldet sie. Nur im Kontext dieses Objekts, in einem Minimalbeispiel melden beide."
+
+[[exception]]
+id = "use-message-class-chain-without-space"
+side = "kirigami"
+rule = "use_message_class"
+repo = "ABAP-SDK-for-Azure"
+path = "src/zadf_demo/zadf_demo_get_list_blob.prog.abap"
+line = 85
+reason = "In `MESSAGE:lv_str TYPE 'E'.` fehlt das Leerzeichen nach dem Doppelpunkt; abaplint erkennt die Anweisung darum nicht als MESSAGE."
