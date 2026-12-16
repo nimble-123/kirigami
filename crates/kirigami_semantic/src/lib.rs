@@ -13,6 +13,7 @@ pub mod abapgit;
 pub mod includes;
 pub mod info;
 mod registry;
+pub mod builtin;
 pub mod symbols;
 pub mod xml;
 

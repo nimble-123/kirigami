@@ -1,0 +1,6 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/method_overwrites_builtin/zmob_program.prog.abap
+---
+4:13-4:20 method_overwrites_builtin Method name "matches" overwrites built-in SAP function name
+5:13-5:18 method_overwrites_builtin Method name "lines" overwrites built-in SAP function name
