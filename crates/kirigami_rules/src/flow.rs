@@ -10,6 +10,7 @@ use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
 use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
 use kirigami_semantic::info::FileInfo;
 use kirigami_semantic::symbols::{Decl, DeclKind, Owner};
+use abap_syntax::Span;
 use std::collections::HashMap;
 
 /// How a statement uses a variable.
@@ -354,6 +355,9 @@ impl<'a> Procedure<'a> {
         if next.as_ref().is_some_and(|t| t.text() == "->") {
             return Kind::Read;
         }
+        if statement_targets(node).iter().any(|n| n.first_token().is_some_and(|t| &t == token)) {
+            return Kind::Write;
+        }
         // the target of CREATE OBJECT / CREATE DATA
         if matches!(node.kind(), K::CreateObjectStmt | K::CreateDataStmt)
             && node
@@ -660,5 +664,357 @@ pub fn identical_types(
         }
         (Type::ObjectRef(x), Type::ObjectRef(y)) => x.eq_ignore_ascii_case(y),
         _ => a == b,
+    }
+}
+
+/// `IF`/`ELSEIF` with a single comparison: `x IS [NOT] INITIAL`,
+/// `x IS [NOT] BOUND` or `a = b`/`a <> b`.
+pub enum Predicate {
+    Initial { left: SyntaxNode, negated: bool },
+    Bound { left: SyntaxNode, negated: bool },
+    Equal { left: SyntaxNode, right: SyntaxNode, negated: bool },
+}
+
+/// Strips `NOT`s: the comparison and whether it is negated.
+pub fn strip_not(mut node: SyntaxNode) -> (SyntaxNode, bool) {
+    let mut negated = false;
+    while node.kind() == K::NotExpr {
+        let Some(inner) = node.children().next() else { break };
+        negated = !negated;
+        node = inner;
+    }
+    (node, negated)
+}
+
+/// A comparison `a op b` with `NOT`s in front: left, operator in upper
+/// case, right and negation.
+pub fn split_comparison(node: &SyntaxNode) -> Option<(SyntaxNode, String, SyntaxNode, bool)> {
+    let (compare, negated) = strip_not(node.clone());
+    if compare.kind() != K::ComparisonExpr {
+        return None;
+    }
+    let mut nodes = Vec::new();
+    let mut words = Vec::new();
+    for e in compare.children_with_tokens().filter(|e| !e.kind().is_trivia()) {
+        match e {
+            NodeOrToken::Node(n) => nodes.push(n),
+            NodeOrToken::Token(t) => words.push(t.text().to_ascii_uppercase()),
+        }
+    }
+    let ([left, right], [operator]) = (nodes.as_slice(), words.as_slice()) else { return None };
+    let nodes_before = compare.children().next();
+    // the operator stands between the operands
+    if nodes_before.as_ref() != Some(left) {
+        return None;
+    }
+    Some((left.clone(), operator.clone(), right.clone(), negated))
+}
+
+pub fn simple_predicate(statement: &SyntaxNode) -> Option<Predicate> {
+    if !matches!(statement.kind(), K::IfStmt | K::ElseIfStmt)
+        || Statement::cast(statement.clone()).is_none_or(|s| s.chain().is_some())
+    {
+        return None;
+    }
+    let mut conditions = statement.children();
+    let cond = conditions.next()?;
+    if conditions.next().is_some() {
+        return None;
+    }
+    let (compare, negated) = strip_not(cond);
+    if compare.kind() != K::ComparisonExpr {
+        return None;
+    }
+    if let Some((left, operator, right, neg)) = split_comparison(&compare) {
+        if !matches!(operator.as_str(), "=" | "EQ" | "<>" | "NE") {
+            return None;
+        }
+        return Some(Predicate::Equal {
+            left,
+            right,
+            negated: negated != (neg != matches!(operator.as_str(), "<>" | "NE")),
+        });
+    }
+    let mut nodes = compare.children();
+    let left = nodes.next()?;
+    if nodes.next().is_some() {
+        return None;
+    }
+    let words: Vec<String> = compare
+        .children_with_tokens()
+        .filter_map(NodeOrToken::into_token)
+        .filter(|t| !t.kind().is_trivia())
+        .map(|t| t.text().to_ascii_uppercase())
+        .collect();
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    match words.as_slice() {
+        ["IS", "INITIAL"] => Some(Predicate::Initial { left, negated }),
+        ["IS", "NOT", "INITIAL"] => Some(Predicate::Initial { left, negated: !negated }),
+        ["IS", "BOUND"] => Some(Predicate::Bound { left, negated }),
+        ["IS", "NOT", "BOUND"] => Some(Predicate::Bound { left, negated: !negated }),
+        _ => None,
+    }
+}
+
+/// The `IF` block of an `IF` or `ELSEIF` statement.
+pub fn if_structure(statement: &SyntaxNode) -> Option<SyntaxNode> {
+    let mut parent = statement.parent()?;
+    if statement.kind() == K::ElseIfStmt {
+        parent = parent.parent()?;
+    }
+    (parent.kind() == K::IfBlock).then_some(parent)
+}
+
+/// A branch of an `IF` block: its head statement and body.
+struct Branch {
+    statement: SyntaxNode,
+    body: Option<SyntaxNode>,
+}
+
+fn if_branches(block: &SyntaxNode) -> Option<Vec<Branch>> {
+    let mut branches: Vec<Branch> = Vec::new();
+    for child in block.children() {
+        match child.kind() {
+            K::IfStmt => branches.push(Branch {
+                statement: child,
+                body: None,
+            }),
+            K::Body => {
+                if branches.len() != 1 {
+                    return None;
+                }
+                branches[0].body = Some(child);
+            }
+            K::ElseIfClause | K::ElseClause => {
+                let statement = child.children().find(|n| n.kind().is_statement())?;
+                let body = child.children().find(|n| n.kind() == K::Body);
+                branches.push(Branch { statement, body });
+            }
+            _ => {}
+        }
+    }
+    (!branches.is_empty()).then_some(branches)
+}
+
+/// The local declarations in `span` are not referenced outside it.
+pub fn self_contained(info: &FileInfo, span: Span) -> bool {
+    let inside = |s: &Span| s.start >= span.start && s.end <= span.end;
+    info.symbols
+        .decls
+        .iter()
+        .filter(|d| d.owner == Owner::Local && inside(&d.span))
+        .all(|d| d.refs.iter().all(inside))
+}
+
+fn span_of(node: &SyntaxNode) -> Span {
+    crate::util::node_span(node)
+}
+
+/// Removes the branches of an `IF` block that a decided condition never
+/// runs: `value` is the result of the condition of `decided`.
+pub fn fold_if(
+    text: &str,
+    info: &FileInfo,
+    block: &SyntaxNode,
+    decided: &SyntaxNode,
+    value: bool,
+) -> Option<Vec<crate::TextEdit>> {
+    use crate::TextEdit;
+    use crate::util::{delete_statement, token_span};
+    let branches = if_branches(block)?;
+    let end_if = block.children().find(|n| n.kind() == K::EndIfStmt)?;
+    let k = branches.iter().position(|b| &b.statement == decided)?;
+    let chained = |n: &SyntaxNode| Statement::cast(n.clone()).is_some_and(|s| s.chain().is_some());
+    if branches[k].statement.kind() == K::ElseStmt
+        || block.children().any(|c| c.kind().is_statement() && chained(&c))
+        || branches.iter().any(|b| chained(&b.statement))
+        || chained(&end_if)
+    {
+        return None;
+    }
+    let last_of = |i: usize| -> SyntaxNode {
+        branches[i]
+            .body
+            .as_ref()
+            .and_then(|b| b.descendants().filter(|n| n.kind().is_statement()).last())
+            .unwrap_or_else(|| branches[i].statement.clone())
+    };
+    let region = |a: &SyntaxNode, b: &SyntaxNode| Span::new(span_of(a).start, span_of(b).end);
+    let dead = |from: usize, to: usize| self_contained(info, region(&branches[from].statement, &last_of(to)));
+    let last = branches.len() - 1;
+    let mut edits = Vec::new();
+    if value {
+        if k < last && !dead(k + 1, last) {
+            return None;
+        }
+        if k == 0 {
+            edits.push(delete_statement(text, span_of(&branches[0].statement)));
+            edits.push(if k < last {
+                delete_statement(text, region(&branches[k + 1].statement, &end_if))
+            } else {
+                delete_statement(text, span_of(&end_if))
+            });
+        } else {
+            edits.push(TextEdit::replace(span_of(decided), "ELSE.".to_string()));
+            if k < last {
+                edits.push(delete_statement(text, region(&branches[k + 1].statement, &last_of(last))));
+            }
+        }
+    } else {
+        if !dead(k, k) {
+            return None;
+        }
+        if k == 0 {
+            if last == 0 {
+                edits.push(delete_statement(text, region(&branches[0].statement, &end_if)));
+            } else {
+                edits.push(delete_statement(text, region(&branches[0].statement, &last_of(0))));
+                let next = &branches[1].statement;
+                if next.kind() == K::ElseIfStmt {
+                    let first = next.first_token()?;
+                    edits.push(TextEdit::replace(token_span(&first), "IF".to_string()));
+                } else {
+                    edits.push(delete_statement(text, span_of(next)));
+                    edits.push(delete_statement(text, span_of(&end_if)));
+                }
+            }
+        } else {
+            edits.push(delete_statement(text, region(&branches[k].statement, &last_of(k))));
+        }
+    }
+    Some(edits)
+}
+
+/// A folded `IF`: findings in an `IF` block that another finding folds get
+/// no fix.
+pub struct FoldCandidate {
+    pub structure: SyntaxNode,
+    pub statement: SyntaxNode,
+    pub message: String,
+    pub edits: Vec<crate::TextEdit>,
+}
+
+/// The findings of fold candidates, with fixes only for the outermost.
+pub fn fold_findings(candidates: Vec<FoldCandidate>) -> Vec<(Span, String, Option<Vec<crate::TextEdit>>)> {
+    let contains = |outer: &SyntaxNode, inner: &SyntaxNode| {
+        let (o, i) = (outer.text_range(), inner.text_range());
+        o.start() <= i.start() && i.end() <= o.end()
+    };
+    let nested: Vec<bool> = candidates
+        .iter()
+        .enumerate()
+        .map(|(index, c)| {
+            candidates.iter().enumerate().any(|(other_index, o)| {
+                if o.structure == c.structure {
+                    other_index < index
+                } else {
+                    contains(&o.structure, &c.structure)
+                }
+            })
+        })
+        .collect();
+    candidates
+        .into_iter()
+        .zip(nested)
+        .map(|(c, nested)| (span_of(&c.statement), c.message, (!nested).then_some(c.edits)))
+        .collect()
+}
+
+/// The operands that statements with several or positional targets write,
+/// beyond what [`crate::util::write_targets`] finds: `SPLIT ... INTO a b`,
+/// `FIND ... SUBMATCHES`, `REPLACE ... IN v`, `CONDENSE v`, `SORT itab`,
+/// `DESCRIBE ... LINES l`, `INSERT ... INTO TABLE itab` and the like.
+pub fn statement_targets(node: &SyntaxNode) -> Vec<SyntaxNode> {
+    // the operands with the keywords before them, most recent last
+    let mut operands: Vec<(SyntaxNode, Vec<String>)> = Vec::new();
+    let mut words: Vec<String> = Vec::new();
+    for e in node.children_with_tokens().filter(|e| !e.kind().is_trivia()) {
+        match e {
+            NodeOrToken::Token(t) if t.kind() == K::Keyword => words.push(t.text().to_ascii_uppercase()),
+            NodeOrToken::Token(_) => {}
+            NodeOrToken::Node(n) => {
+                if matches!(n.kind(), K::PathExpr | K::InlineDecl) {
+                    operands.push((n, words.clone()));
+                } else {
+                    words.push(String::new());
+                }
+            }
+        }
+    }
+    let ends = |w: &[String], tail: &[&str]| w.len() >= tail.len() && w[w.len() - tail.len()..] == *tail;
+    let first = || operands.first().map(|o| o.0.clone()).into_iter().collect::<Vec<_>>();
+    // all operands from a keyword on
+    let after_word = |word: &str| -> Vec<SyntaxNode> {
+        operands
+            .iter()
+            .filter(|(_, w)| w.iter().any(|x| x == word))
+            .map(|(n, _)| n.clone())
+            .collect()
+    };
+    let right_after = |tails: &[&[&str]]| -> Vec<SyntaxNode> {
+        let mut out = Vec::new();
+        let mut seen = 0;
+        for (n, w) in &operands {
+            // only the first operand after the keywords
+            let fresh = w.len() > seen;
+            seen = w.len();
+            if fresh && tails.iter().any(|t| ends(w, t)) {
+                out.push(n.clone());
+            }
+        }
+        out
+    };
+    match node.kind() {
+        K::SplitStmt | K::CollectStmt | K::InsertInternalStmt => after_word("INTO"),
+        K::CondenseStmt | K::TranslateStmt | K::ShiftStmt | K::SortStmt | K::DeleteInternalStmt
+        | K::ModifyInternalStmt => first(),
+        K::WriteStmt => right_after(&[&["TO"]]),
+        K::FindStmt => {
+            let mut out = after_word("SUBMATCHES");
+            out.extend(right_after(&[
+                &["MATCH", "COUNT"],
+                &["MATCH", "OFFSET"],
+                &["MATCH", "LENGTH"],
+                &["MATCH", "LINE"],
+                &["RESULTS"],
+            ]));
+            out
+        }
+        K::ReplaceStmt => {
+            let section = node
+                .children_with_tokens()
+                .filter_map(NodeOrToken::into_token)
+                .filter(|t| t.kind() == K::Keyword)
+                .nth(1)
+                .is_some_and(|t| t.text().eq_ignore_ascii_case("SECTION"));
+            let mut tails: Vec<&[&str]> = vec![
+                &["IN"],
+                &["IN", "TABLE"],
+                &["INTO"],
+                &["REPLACEMENT", "COUNT"],
+                &["REPLACEMENT", "OFFSET"],
+                &["REPLACEMENT", "LENGTH"],
+                &["REPLACEMENT", "LINE"],
+                &["RESULTS"],
+            ];
+            if section {
+                tails.push(&["OF"]);
+            }
+            right_after(&tails)
+        }
+        K::DescribeStmt => right_after(&[
+            &["LINES"],
+            &["OCCURS"],
+            &["KIND"],
+            &["LENGTH"],
+            &["TYPE"],
+            &["COMPONENTS"],
+            &["DECIMALS"],
+            &["OUTPUT-LENGTH"],
+            &["MASK"],
+            &["HELP-ID"],
+            &["INTO"],
+        ]),
+        _ => Vec::new(),
     }
 }

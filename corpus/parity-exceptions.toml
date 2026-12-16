@@ -472,3 +472,11 @@ rule = "copy_of_initial_variable"
 abaplint_syntax_error = true
 reason = "abaplint prüft copy_of_initial_variable nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
 issue = 79
+
+[[exception]]
+id = "constant-condition-abaplint-syntax-error"
+side = "kirigami"
+rule = "constant_condition"
+abaplint_syntax_error = true
+reason = "abaplint prüft constant_condition nicht, wenn seine Syntaxprüfung im Objekt einen Fehler meldet; kirigami prüft diese Objekte."
+issue = 77

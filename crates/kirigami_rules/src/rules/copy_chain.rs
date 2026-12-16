@@ -151,7 +151,7 @@ fn create_object(
     };
     let ty = ft.decl_type(v.decl);
     let target_type = ft.decl_type(target_decl);
-    if !matches!(ty, Type::ObjectRef(_)) || !matches!(target_type, Type::ObjectRef(_)) {
+    if !matches!(ty, Type::ObjectRef(_)) || !matches!(target_type, Type::ObjectRef(_) | Type::GenericObjectRef) {
         return None;
     }
     let declaration = &p.statements[v.declaration].node;
