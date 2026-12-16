@@ -315,6 +315,8 @@ pub struct FileInfo {
     /// refers to by name (domain, data elements, included tables, row
     /// type, view tables), in upper case, as `DOMA NAME` or `* NAME`.
     pub ddic_refs: Vec<String>,
+    /// The definition of a dictionary object, from its metadata.
+    pub ddic: Option<crate::ddic::DdicDef>,
 }
 
 /// The prefix of the [`FileInfo::mention_keys`] of dictionary references.
@@ -495,6 +497,7 @@ impl FileInfo {
     pub fn of_xml(text: &str) -> FileInfo {
         FileInfo {
             ddic_refs: ddic_refs(text),
+            ddic: crate::ddic::DdicDef::parse(text),
             program_include: text.contains("<SUBC>I</SUBC>"),
             module_pool: text.contains("<SUBC>M</SUBC>"),
             metadata: true,

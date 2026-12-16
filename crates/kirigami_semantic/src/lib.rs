@@ -14,7 +14,9 @@ pub mod includes;
 pub mod info;
 mod registry;
 pub mod builtin;
+pub mod ddic;
 pub mod symbols;
+pub mod types;
 pub mod xml;
 
 pub use abapgit::{FileName, Language};
