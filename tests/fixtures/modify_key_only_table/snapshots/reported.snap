@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zfoo.prog.abap 2:1-2:25 modify_key_only_table Table ZINC contains only key fields. Entries can be inserted, but not modified

@@ -1,0 +1,10 @@
+CLASS lcl_bar DEFINITION.
+  PUBLIC SECTION.
+    CLASS-METHODS foo.
+ENDCLASS.
+
+CLASS lcl_bar IMPLEMENTATION.
+  METHOD foo.
+    lcl_bar=>foo( ).
+  ENDMETHOD.
+ENDCLASS.

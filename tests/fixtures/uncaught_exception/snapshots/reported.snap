@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zreport.prog.abap 8:7-8:38 uncaught_exception Uncaught exception LCX_ERROR

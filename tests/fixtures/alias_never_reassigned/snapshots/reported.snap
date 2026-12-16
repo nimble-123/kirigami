@@ -1,0 +1,10 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+51:1-51:13 alias_never_reassigned a is a copy of x, and neither changes
+  fix (unsafe): Read x instead
+    -DATA(a) = x.
+    -a->put( ).
+    -result = a->get( ).
+    +x->put( ).
+    +result = x->get( ).

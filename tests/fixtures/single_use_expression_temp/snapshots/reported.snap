@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+49:1-49:22 single_use_expression_temp Use the expression directly instead of via a
+  fix (unsafe): Use the expression directly
+    -DATA(a) = NEW lcl( ).
+    -ref = a.
+    +ref = NEW lcl( ).

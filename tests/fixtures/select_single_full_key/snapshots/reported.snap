@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zfoo.prog.abap 1:1-1:44 select_single_full_key SELECT SINGLE possibily not unique
+  fix (unsafe): Add "#EC CI_NOORDER
+    -SELECT SINGLE * FROM ztab INTO @DATA(sdfs).
+    +SELECT SINGLE * FROM ztab INTO @DATA(sdfs). "#EC CI_NOORDER

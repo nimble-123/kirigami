@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zcase0.prog.abap 3:43-3:52 function_parameter_type Function module parameter type not compatible, IV_NAME
+zcase1.prog.abap 4:43-4:51 function_parameter_type Function module parameter type not compatible, IV_NAME
+zcase1.prog.abap 4:61-4:68 function_parameter_type Function module parameter type not compatible, IV_KEY
+zcase2.prog.abap 3:43-3:50 function_parameter_type Function module parameter type not compatible, IV_TEXT
+zcase3.prog.abap 3:43-3:52 function_parameter_type Function module parameter type not compatible, EV_NAME
+zcase3.prog.abap 3:72-3:81 function_parameter_type Function module parameter type not compatible, CV_NAME

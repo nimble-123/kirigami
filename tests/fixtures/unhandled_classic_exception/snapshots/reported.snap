@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+84:5-84:15 unhandled_classic_exception EXCEPTIONS without OTHERS, an exception that is not listed ends in a runtime error

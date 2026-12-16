@@ -1,0 +1,10 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+50:1-50:18 constant_condition Condition is always true, c is constant
+  fix (unsafe): Remove the branches that never run
+    -DATA(c) = abap_true.
+    -IF c = abap_true.
+    -  result = 1.
+    -ENDIF.
+    +  result = 1.

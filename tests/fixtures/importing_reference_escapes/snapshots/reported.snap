@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+14:7-14:37 importing_reference_escapes Reference to IMPORTING parameter data leaves the method through parameter result, it is write-protected for whoever receives it

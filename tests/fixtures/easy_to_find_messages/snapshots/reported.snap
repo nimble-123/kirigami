@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zag_unit_test.msag.xml 1:1-1:1 easy_to_find_messages Message 000 not statically referenced

@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+3:3-3:36 modify_only_own_db_tables Modify only own DB tables

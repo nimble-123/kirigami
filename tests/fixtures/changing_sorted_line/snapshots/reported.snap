@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+27:28-27:33 changing_sorted_line Line of sorted or hashed table lt_sum passed to CHANGING cs_sum is write-protected, the call fails at runtime. Use a work area and MODIFY TABLE ... FROM, or pass only non-key fields

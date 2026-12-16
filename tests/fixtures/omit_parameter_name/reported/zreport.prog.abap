@@ -1,0 +1,13 @@
+
+CLASS lcl_bar DEFINITION.
+  PUBLIC SECTION.
+    CLASS-METHODS bar IMPORTING imp TYPE i.
+ENDCLASS.
+CLASS lcl_bar IMPLEMENTATION.
+  METHOD bar.
+  ENDMETHOD.
+ENDCLASS.
+
+FORM bar.
+  lcl_bar=>bar( imp = 2 ).
+ENDFORM.

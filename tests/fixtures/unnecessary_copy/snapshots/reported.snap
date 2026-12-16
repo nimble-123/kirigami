@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+49:1-49:16 unnecessary_copy Unnecessary copy a, read attr instead
+  fix (unsafe): Read attr instead
+    -DATA(a) = attr.
+    -result = a.
+    +result = attr.

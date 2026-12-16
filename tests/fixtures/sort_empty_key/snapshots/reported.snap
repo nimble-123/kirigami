@@ -1,0 +1,11 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+3:1-3:13 sort_empty_key SORT without BY on "result", a table with an empty primary key
+  fix (safe): Add BY table_line
+    -SORT result.
+    +SORT result BY table_line.
+4:1-4:40 sort_empty_key DELETE ADJACENT DUPLICATES without COMPARING on "result", a table with an empty primary key
+  fix (safe): Add COMPARING table_line
+    -DELETE ADJACENT DUPLICATES FROM result.
+    +DELETE ADJACENT DUPLICATES FROM result COMPARING table_line.

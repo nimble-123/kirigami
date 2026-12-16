@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+4:33-4:36 slow_parameter_passing Parameter sdf passed by VALUE but not changed
+  fix (unsafe): Pass by reference
+    -    METHODS bar IMPORTING VALUE(sdf) TYPE string.
+    +    METHODS bar IMPORTING sdf TYPE string.

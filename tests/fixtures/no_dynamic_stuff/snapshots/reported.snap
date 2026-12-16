@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+1:1-1:37 no_dynamic_stuff Dynamic method call

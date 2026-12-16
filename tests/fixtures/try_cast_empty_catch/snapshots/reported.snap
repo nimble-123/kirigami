@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+51:1-51:5 try_cast_empty_catch Check with IS INSTANCE OF instead of catching cx_sy_move_cast_error
+  fix (unsafe): Use IS INSTANCE OF
+    -TRY.
+    -    s ?= o.
+    -  CATCH cx_sy_move_cast_error.
+    -ENDTRY.
+    +IF o IS INSTANCE OF lsub OR o IS INITIAL.
+    +    s ?= o.
+    +ENDIF.

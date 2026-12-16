@@ -1,0 +1,9 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+51:1-51:15 bound_check_after_create r is always bound, it is created in line 50
+  fix (unsafe): Remove the bound check
+    -IF r IS BOUND.
+    -  r->put( ).
+    -ENDIF.
+    +  r->put( ).

@@ -1,0 +1,1 @@
+SELECT SINGLE * FROM ztab INTO @DATA(sdfs).

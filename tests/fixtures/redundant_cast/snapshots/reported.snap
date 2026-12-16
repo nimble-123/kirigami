@@ -1,0 +1,7 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+12:14-12:28 redundant_cast Redundant CAST expression
+  fix (safe): Remove the CAST
+    -  DATA(t2) = CAST lcl( t1 ).
+    +  DATA(t2) = t1.

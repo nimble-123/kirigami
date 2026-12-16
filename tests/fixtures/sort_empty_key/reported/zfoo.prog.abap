@@ -1,0 +1,4 @@
+TYPES ty_t_names TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+DATA result TYPE ty_t_names.
+SORT result.
+DELETE ADJACENT DUPLICATES FROM result.

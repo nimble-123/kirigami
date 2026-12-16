@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+2:25-2:30 forbidden_void_type Forbidden void type: datum
+4:5-4:31 forbidden_void_type Forbidden void type: cl_abapgit_2fa_github_auth

@@ -1,0 +1,8 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+3:8-3:11 prefer_inline Prefer Inline Declarations, MOO
+  fix (unsafe): Declare inline
+    -  DATA moo TYPE i.
+    -  moo = 2.
+    +  DATA(moo) = 2.

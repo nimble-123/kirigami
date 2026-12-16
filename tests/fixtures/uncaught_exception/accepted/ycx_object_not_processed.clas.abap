@@ -1,0 +1,8 @@
+class YCX_OBJECT_NOT_PROCESSED definition
+  public
+  inheriting from CX_STATIC_CHECK
+  create public .
+ENDCLASS.
+
+CLASS YCX_OBJECT_NOT_PROCESSED IMPLEMENTATION.
+ENDCLASS.

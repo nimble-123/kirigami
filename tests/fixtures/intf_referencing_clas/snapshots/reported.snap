@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zif_bar.intf.abap 2:53-2:60 intf_referencing_clas Referencing CLAS: zcl_foo

@@ -1,0 +1,1 @@
+SELECT SINGLE * FROM zbar INTO @DATA(bar).

@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+13:3-13:71 sort_required READ TABLE ... BINARY SEARCH on lt needs it sorted by a, the SORT before is by b

@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+4:6-4:12 inline_packed_computation "margin" gets type p LENGTH 8 DECIMALS 0 from this packed computation, declare it with the operands' type or use CONV

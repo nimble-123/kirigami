@@ -1,0 +1,14 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+4:14-4:21 unused_methods Method "method1" not used
+  fix (unsafe): Remove unused method
+    -    METHODS: method1.
+    -ENDCLASS.
+    -
+    -CLASS lcl_bar IMPLEMENTATION.
+    -  METHOD method1.
+    -  ENDMETHOD.
+    +ENDCLASS.
+    +
+    +CLASS lcl_bar IMPLEMENTATION.

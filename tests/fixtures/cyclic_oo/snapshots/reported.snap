@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zbar.intf.abap 1:11-1:15 cyclic_oo Cyclic definition/usage: ZBAR -> ZFOO -> ZBAR
+zfoo.intf.abap 1:11-1:15 cyclic_oo Cyclic definition/usage: ZFOO -> ZBAR -> ZFOO
