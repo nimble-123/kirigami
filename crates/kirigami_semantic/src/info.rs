@@ -295,8 +295,8 @@ fn cds_words(node: &kirigami_parser::cds::SyntaxNode) -> impl Iterator<Item = St
 
 impl CdsInfo {
     pub fn of(def: &kirigami_parser::cds::ast::Definition) -> CdsInfo {
-        use kirigami_parser::cds::ast::AstNode as _;
         use kirigami_parser::cds::SyntaxKind as C;
+        use kirigami_parser::cds::ast::AstNode as _;
         let node = def.syntax();
         let projection = node.children().any(|n| n.kind() == C::ProjectionSource);
         let kind = match def.kind() {
@@ -305,7 +305,9 @@ impl CdsInfo {
             C::ViewDef => CdsKind::View,
             _ => CdsKind::Other,
         };
-        let head: Vec<String> = cds_words(node).take_while(|w| w != "AS" && w != "{").collect();
+        let head: Vec<String> = cds_words(node)
+            .take_while(|w| w != "AS" && w != "{")
+            .collect();
         let mut info = CdsInfo {
             kind,
             root: def.is_root(),
@@ -337,7 +339,11 @@ impl CdsInfo {
                     .filter(|t| matches!(t.kind(), C::Ident | C::DollarIdent))
                     .map(|t| t.text().to_string())
                     .collect();
-                if redirected { names.first().cloned() } else { names.last().cloned() }
+                if redirected {
+                    names.first().cloned()
+                } else {
+                    names.last().cloned()
+                }
             });
             let Some(name) = name else { continue };
             let upper = name.to_ascii_uppercase();
@@ -628,9 +634,13 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
                 ("CHANGING", "RSCHA", FmDirection::Changing),
                 ("EXPORT", "RSEXP", FmDirection::Exporting),
             ] {
-                let Some(list) = crate::xml::element(item, list) else { continue };
+                let Some(list) = crate::xml::element(item, list) else {
+                    continue;
+                };
                 for p in crate::xml::blocks(list, entry) {
-                    let Some(name) = xml_element(p, "PARAMETER") else { continue };
+                    let Some(name) = xml_element(p, "PARAMETER") else {
+                        continue;
+                    };
                     typed.push(FmParameter {
                         name: crate::xml::unescape(name.trim()).to_ascii_uppercase(),
                         direction,

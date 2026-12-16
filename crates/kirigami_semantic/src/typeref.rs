@@ -294,10 +294,7 @@ pub fn of_declaration(node: &SyntaxNode) -> TypeRef {
                         }
                     }
                     "LENGTH" => {
-                        length = parts
-                            .get(i + 1)
-                            .and_then(element_number)
-                            .or(length);
+                        length = parts.get(i + 1).and_then(element_number).or(length);
                     }
                     "DECIMALS" => {
                         decimals = parts.get(i + 1).and_then(element_number);

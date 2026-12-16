@@ -387,7 +387,12 @@ fn without_repeats(findings: Vec<Finding>) -> Vec<Finding> {
         .into_iter()
         .filter(|f| {
             !REPEATING_RULES.contains(&f.rule.as_str())
-                || seen.insert((f.rule.clone(), f.path.clone(), f.line, unqualified(&f.message)))
+                || seen.insert((
+                    f.rule.clone(),
+                    f.path.clone(),
+                    f.line,
+                    unqualified(&f.message),
+                ))
         })
         .collect()
 }
@@ -422,7 +427,9 @@ fn differences<'f>(
     for f in a {
         let bucket = left.get_mut(&key(f));
         match bucket.and_then(|b| {
-            let i = b.iter().position(|k| first_word(&k.message) == first_word(&f.message))?;
+            let i = b
+                .iter()
+                .position(|k| first_word(&k.message) == first_word(&f.message))?;
             Some(b.swap_remove(i))
         }) {
             Some(_) => *same.entry(f.rule.as_str()).or_default() += 1,

@@ -26,7 +26,11 @@ pub struct Signature<'r> {
 impl Signature<'_> {
     /// The importing parameter a single actual parameter without name goes to.
     pub fn default_importing(&self) -> Option<&Param<'_>> {
-        let importing: Vec<&Param<'_>> = self.params.iter().filter(|p| p.direction == ParamDirection::Importing).collect();
+        let importing: Vec<&Param<'_>> = self
+            .params
+            .iter()
+            .filter(|p| p.direction == ParamDirection::Importing)
+            .collect();
         match importing.as_slice() {
             [] => None,
             [one] => Some(one),
@@ -34,7 +38,8 @@ impl Signature<'_> {
                 if let Some(p) = &self.preferred {
                     return importing.into_iter().find(|i| &i.name == p);
                 }
-                let required: Vec<&Param<'_>> = importing.into_iter().filter(|p| !p.optional).collect();
+                let required: Vec<&Param<'_>> =
+                    importing.into_iter().filter(|p| !p.optional).collect();
                 match required.as_slice() {
                     [one] => Some(one),
                     _ => None,
@@ -45,7 +50,9 @@ impl Signature<'_> {
 
     pub fn find(&self, name: &str, direction: ParamDirection) -> Option<&Param<'_>> {
         let name = name.trim_start_matches('!').to_ascii_uppercase();
-        self.params.iter().find(|p| p.direction == direction && p.name == name)
+        self.params
+            .iter()
+            .find(|p| p.direction == direction && p.name == name)
     }
 }
 
@@ -82,9 +89,16 @@ pub fn signature<'r>(ft: &FileTyper<'_, 'r>, class: &str, method: &str) -> Optio
 
 /// The class and method a call `path( args )` names: `m(`, `me->m(`,
 /// `ref->m(` or `class=>m(`.
-pub fn called_method(ft: &FileTyper<'_, '_>, path: &SyntaxNode, args: &SyntaxNode) -> Option<(String, String)> {
+pub fn called_method(
+    ft: &FileTyper<'_, '_>,
+    path: &SyntaxNode,
+    args: &SyntaxNode,
+) -> Option<(String, String)> {
     let mut tokens: Vec<SyntaxToken> = Vec::new();
-    for e in path.children_with_tokens().filter(|e| !e.kind().is_trivia()) {
+    for e in path
+        .children_with_tokens()
+        .filter(|e| !e.kind().is_trivia())
+    {
         match e {
             NodeOrToken::Token(t) => tokens.push(t),
             NodeOrToken::Node(n) if &n == args => break,
@@ -117,18 +131,22 @@ pub fn called_method(ft: &FileTyper<'_, '_>, path: &SyntaxNode, args: &SyntaxNod
 /// keyword of its group (`EXPORTING` without one) and the value.
 pub fn arguments(args: &SyntaxNode) -> Vec<(Option<String>, String, SyntaxNode)> {
     let mut out = Vec::new();
-    let named = |arg: &SyntaxNode, group: &str, out: &mut Vec<(Option<String>, String, SyntaxNode)>| {
-        let name = arg.first_token().map(|t| t.text().to_string());
-        if let Some(value) = arg.children().last() {
-            out.push((name, group.to_string(), value));
-        }
-    };
+    let named =
+        |arg: &SyntaxNode, group: &str, out: &mut Vec<(Option<String>, String, SyntaxNode)>| {
+            let name = arg.first_token().map(|t| t.text().to_string());
+            if let Some(value) = arg.children().last() {
+                out.push((name, group.to_string(), value));
+            }
+        };
     let children: Vec<SyntaxNode> = args.children().collect();
     for c in &children {
         match c.kind() {
             K::NamedArg => named(c, "EXPORTING", &mut out),
             K::ParamGroup => {
-                let group = c.first_token().map(|t| t.text().to_ascii_uppercase()).unwrap_or_default();
+                let group = c
+                    .first_token()
+                    .map(|t| t.text().to_ascii_uppercase())
+                    .unwrap_or_default();
                 for arg in c.children().filter(|a| a.kind() == K::NamedArg) {
                     named(&arg, &group, &mut out);
                 }

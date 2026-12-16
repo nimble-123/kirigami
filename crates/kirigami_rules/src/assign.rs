@@ -6,7 +6,9 @@ use kirigami_semantic::types::{TableKey, TableKind, TableType, Type};
 
 fn deep_string(t: &Type) -> bool {
     match t {
-        Type::Structure(s) => s.iter().any(|c| matches!(c.ty, Type::String) || deep_string(&c.ty)),
+        Type::Structure(s) => s
+            .iter()
+            .any(|c| matches!(c.ty, Type::String) || deep_string(&c.ty)),
         _ => false,
     }
 }
@@ -110,7 +112,10 @@ pub fn assignable_strict(source: &Type, target: &Type) -> bool {
         (Type::Structure(s), _) => {
             return match target {
                 Type::Structure(t) => {
-                    s.len() == t.len() && s.iter().zip(t.iter()).all(|(a, b)| assignable_strict(&a.ty, &b.ty))
+                    s.len() == t.len()
+                        && s.iter()
+                            .zip(t.iter())
+                            .all(|(a, b)| assignable_strict(&a.ty, &b.ty))
                 }
                 Type::Simple | Type::CLike => char_like_strict(source),
                 _ => open(target),
@@ -118,16 +123,33 @@ pub fn assignable_strict(source: &Type, target: &Type) -> bool {
         }
         (Type::Int8, Type::Integer { .. } | Type::String | Type::Float) => return false,
         (Type::Integer { .. }, _) => {
-            if matches!(target, Type::String | Type::Date | Type::Char(_) | Type::Int8 | Type::Packed { .. }) {
+            if matches!(
+                target,
+                Type::String | Type::Date | Type::Char(_) | Type::Int8 | Type::Packed { .. }
+            ) {
                 return false;
             }
         }
-        (Type::Packed { length: a, decimals: b }, Type::Packed { length: c, decimals: d }) => return a == c && b == d,
+        (
+            Type::Packed {
+                length: a,
+                decimals: b,
+            },
+            Type::Packed {
+                length: c,
+                decimals: d,
+            },
+        ) => return a == c && b == d,
         (Type::Float, Type::Integer { .. }) => return false,
         (Type::XString, _) => {
             if matches!(
                 target,
-                Type::Char(_) | Type::CLike | Type::Integer { .. } | Type::String | Type::ObjectRef(_) | Type::Hex(_)
+                Type::Char(_)
+                    | Type::CLike
+                    | Type::Integer { .. }
+                    | Type::String
+                    | Type::ObjectRef(_)
+                    | Type::Hex(_)
             ) {
                 return false;
             }

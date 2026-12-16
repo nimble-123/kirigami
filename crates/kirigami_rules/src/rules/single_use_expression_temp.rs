@@ -351,7 +351,7 @@ impl Checker<'_, '_, '_> {
                 return None;
             }
         }
-        if tokens.len() % 2 == 0 {
+        if tokens.len().is_multiple_of(2) {
             return None;
         }
         let (first, next, class) = if tokens.len() >= 3 && tokens[1].text() == "=>" {
@@ -1007,14 +1007,13 @@ impl Checker<'_, '_, '_> {
                         return false;
                     }
                 }
-                K::LogicalExpr => {
+                K::LogicalExpr
                     if node.children_with_tokens().filter_map(NodeOrToken::into_token).any(|t| {
                         t.text_range().start() < position
                             && matches!(t.text().to_ascii_uppercase().as_str(), "AND" | "OR" | "EQUIV")
-                    }) {
+                    }) => {
                         return false;
                     }
-                }
                 _ => {}
             }
         }

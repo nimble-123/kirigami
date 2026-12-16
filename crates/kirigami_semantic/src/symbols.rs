@@ -469,9 +469,7 @@ impl Walker {
             self.mention(name);
         }
         // `SELECT … FROM t` without `INTO` reads into the work area `TABLES t`
-        if matches!(kind, K::SelectStmt)
-            && !node.descendants().any(|n| n.kind() == K::SqlInto)
-        {
+        if matches!(kind, K::SelectStmt) && !node.descendants().any(|n| n.kind() == K::SqlInto) {
             for source in node.descendants().filter(|n| n.kind() == K::SqlSource) {
                 if let Some(name) = source.children().find(|n| n.kind() == K::TypeName) {
                     self.mention(name.text().to_string().trim().to_ascii_uppercase());

@@ -426,7 +426,12 @@ impl<'t, 'r> FileTyper<'t, 'r> {
             // a method of a class outside the project: void, named after the class as abaplint does
             None if self.typer.class(class).is_none() => Type::void(class),
             // inherited from a superclass outside the project: void, named after it
-            None => match self.typer.lineage(class).last().and_then(|c| c.superclass.clone()) {
+            None => match self
+                .typer
+                .lineage(class)
+                .last()
+                .and_then(|c| c.superclass.clone())
+            {
                 Some(s) if self.typer.class(&s).is_none() => Type::void(&s),
                 _ => Type::void(method),
             },
@@ -480,8 +485,7 @@ impl<'t, 'r> FileTyper<'t, 'r> {
                         None => return Type::void(&name),
                     };
                     i = 3;
-                } else
-                if is_args(elements.get(first)) {
+                } else if is_args(elements.get(first)) {
                     // a function or method of the own class
                     i = first + 1;
                     ty = if INTEGER_FUNCTIONS.contains(&name.as_str()) {
@@ -526,7 +530,8 @@ impl<'t, 'r> FileTyper<'t, 'r> {
             match ty {
                 // abaplint: a method call on a void object keeps its name
                 Type::Void(v)
-                    if sel(elements.get(i)).as_deref() == Some("->") && is_args(elements.get(i + 2)) =>
+                    if sel(elements.get(i)).as_deref() == Some("->")
+                        && is_args(elements.get(i + 2)) =>
                 {
                     return Type::Void(v);
                 }

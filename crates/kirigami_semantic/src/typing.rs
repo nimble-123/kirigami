@@ -14,7 +14,10 @@ use std::collections::HashMap;
 const MAX_DEPTH: usize = 32;
 
 /// The components of `SYST` as abaplint declares them, in order.
-const SYST: &[(&str, fn() -> Type)] = &[
+/// A component of `SYST`: its name and type.
+type SystComponent = (&'static str, fn() -> Type);
+
+const SYST: &[SystComponent] = &[
     ("INDEX", || Type::Integer { bytes: 4 }),
     ("PAGNO", || Type::Integer { bytes: 4 }),
     ("TABIX", || Type::Integer { bytes: 4 }),
@@ -740,9 +743,7 @@ impl<'r> Typer<'r> {
                 Context::Program => return name.to_string(),
             },
         };
-        if member.contains(['-', '~', '='])
-            || class.contains(['-', '~'])
-        {
+        if member.contains(['-', '~', '=']) || class.contains(['-', '~']) {
             return name.to_string();
         }
         if let Some((_, d)) = self.member(&class, member, true)
@@ -970,7 +971,13 @@ impl<'r> Typer<'r> {
         match self.local(name, place, false) {
             Some(d) => Some(self.decl_type(d)),
             // built-in constants of type abap_bool / c length 1
-            None if matches!(name, "ABAP_TRUE" | "ABAP_FALSE" | "ABAP_UNDEFINED" | "SPACE") => Some(Type::Char(1)),
+            None if matches!(
+                name,
+                "ABAP_TRUE" | "ABAP_FALSE" | "ABAP_UNDEFINED" | "SPACE"
+            ) =>
+            {
+                Some(Type::Char(1))
+            }
             None => None,
         }
     }

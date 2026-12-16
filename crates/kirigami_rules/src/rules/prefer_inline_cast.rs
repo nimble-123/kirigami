@@ -327,7 +327,7 @@ impl Rule for PreferInlineCast {
                     continue;
                 }
                 let Some((_, name)) = cast_declaration(&decl) else { continue };
-                let uses: Vec<SyntaxToken> = name_tokens(&root, name.text())
+                let uses: Vec<SyntaxToken> = name_tokens(root, name.text())
                     .into_iter()
                     .filter(|t| *t != name)
                     .collect();

@@ -5,12 +5,12 @@
 //! around local variables.
 
 use crate::rules::prefer_inline::{Use, token_at, use_of};
+use abap_syntax::Span;
 use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
 use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
 use kirigami_semantic::info::FileInfo;
 use kirigami_semantic::symbols::{Decl, DeclKind, Owner};
-use abap_syntax::Span;
 use std::collections::HashMap;
 
 /// How a statement uses a variable.
@@ -308,13 +308,20 @@ impl<'a> Procedure<'a> {
             .filter(|t| !t.kind().is_trivia())
         {
             let component = prev.as_ref().is_some_and(|p| {
-                matches!(p.text(), "-" | "->" | "=>" | "~") && p.text_range().end() == t.text_range().start()
+                matches!(p.text(), "-" | "->" | "=>" | "~")
+                    && p.text_range().end() == t.text_range().start()
             });
-            if t.kind() == K::Ident && !component && t.text().trim_start_matches('!').eq_ignore_ascii_case(name) {
-                if let Some(i) = self.statement_of(&t) {
-                    let kind = self.classify(&t, i);
-                    out.push(Occurrence { token: t.clone(), statement: i, kind });
-                }
+            if t.kind() == K::Ident
+                && !component
+                && t.text().trim_start_matches('!').eq_ignore_ascii_case(name)
+                && let Some(i) = self.statement_of(&t)
+            {
+                let kind = self.classify(&t, i);
+                out.push(Occurrence {
+                    token: t.clone(),
+                    statement: i,
+                    kind,
+                });
             }
             prev = Some(t);
         }
@@ -356,7 +363,10 @@ impl<'a> Procedure<'a> {
         if next.as_ref().is_some_and(|t| t.text() == "->") {
             return Kind::Read;
         }
-        if statement_targets(node).iter().any(|n| n.first_token().is_some_and(|t| &t == token)) {
+        if statement_targets(node)
+            .iter()
+            .any(|n| n.first_token().is_some_and(|t| &t == token))
+        {
             return Kind::Write;
         }
         // the target of CREATE OBJECT / CREATE DATA
@@ -674,16 +684,28 @@ pub fn identical_types(
 /// `IF`/`ELSEIF` with a single comparison: `x IS [NOT] INITIAL`,
 /// `x IS [NOT] BOUND` or `a = b`/`a <> b`.
 pub enum Predicate {
-    Initial { left: SyntaxNode, negated: bool },
-    Bound { left: SyntaxNode, negated: bool },
-    Equal { left: SyntaxNode, right: SyntaxNode, negated: bool },
+    Initial {
+        left: SyntaxNode,
+        negated: bool,
+    },
+    Bound {
+        left: SyntaxNode,
+        negated: bool,
+    },
+    Equal {
+        left: SyntaxNode,
+        right: SyntaxNode,
+        negated: bool,
+    },
 }
 
 /// Strips `NOT`s: the comparison and whether it is negated.
 pub fn strip_not(mut node: SyntaxNode) -> (SyntaxNode, bool) {
     let mut negated = false;
     while node.kind() == K::NotExpr {
-        let Some(inner) = node.children().next() else { break };
+        let Some(inner) = node.children().next() else {
+            break;
+        };
         negated = !negated;
         node = inner;
     }
@@ -699,13 +721,18 @@ pub fn split_comparison(node: &SyntaxNode) -> Option<(SyntaxNode, String, Syntax
     }
     let mut nodes = Vec::new();
     let mut words = Vec::new();
-    for e in compare.children_with_tokens().filter(|e| !e.kind().is_trivia()) {
+    for e in compare
+        .children_with_tokens()
+        .filter(|e| !e.kind().is_trivia())
+    {
         match e {
             NodeOrToken::Node(n) => nodes.push(n),
             NodeOrToken::Token(t) => words.push(t.text().to_ascii_uppercase()),
         }
     }
-    let ([left, right], [operator]) = (nodes.as_slice(), words.as_slice()) else { return None };
+    let ([left, right], [operator]) = (nodes.as_slice(), words.as_slice()) else {
+        return None;
+    };
     let nodes_before = compare.children().next();
     // the operator stands between the operands
     if nodes_before.as_ref() != Some(left) {
@@ -753,9 +780,15 @@ pub fn simple_predicate(statement: &SyntaxNode) -> Option<Predicate> {
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     match words.as_slice() {
         ["IS", "INITIAL"] => Some(Predicate::Initial { left, negated }),
-        ["IS", "NOT", "INITIAL"] => Some(Predicate::Initial { left, negated: !negated }),
+        ["IS", "NOT", "INITIAL"] => Some(Predicate::Initial {
+            left,
+            negated: !negated,
+        }),
         ["IS", "BOUND"] => Some(Predicate::Bound { left, negated }),
-        ["IS", "NOT", "BOUND"] => Some(Predicate::Bound { left, negated: !negated }),
+        ["IS", "NOT", "BOUND"] => Some(Predicate::Bound {
+            left,
+            negated: !negated,
+        }),
         _ => None,
     }
 }
@@ -830,7 +863,9 @@ pub fn fold_if(
     let k = branches.iter().position(|b| &b.statement == decided)?;
     let chained = |n: &SyntaxNode| Statement::cast(n.clone()).is_some_and(|s| s.chain().is_some());
     if branches[k].statement.kind() == K::ElseStmt
-        || block.children().any(|c| c.kind().is_statement() && chained(&c))
+        || block
+            .children()
+            .any(|c| c.kind().is_statement() && chained(&c))
         || branches.iter().any(|b| chained(&b.statement))
         || chained(&end_if)
     {
@@ -844,7 +879,9 @@ pub fn fold_if(
             .unwrap_or_else(|| branches[i].statement.clone())
     };
     let region = |a: &SyntaxNode, b: &SyntaxNode| Span::new(span_of(a).start, span_of(b).end);
-    let dead = |from: usize, to: usize| self_contained(info, region(&branches[from].statement, &last_of(to)));
+    let dead = |from: usize, to: usize| {
+        self_contained(info, region(&branches[from].statement, &last_of(to)))
+    };
     let last = branches.len() - 1;
     let mut edits = Vec::new();
     if value {
@@ -861,7 +898,10 @@ pub fn fold_if(
         } else {
             edits.push(TextEdit::replace(span_of(decided), "ELSE.".to_string()));
             if k < last {
-                edits.push(delete_statement(text, region(&branches[k + 1].statement, &last_of(last))));
+                edits.push(delete_statement(
+                    text,
+                    region(&branches[k + 1].statement, &last_of(last)),
+                ));
             }
         }
     } else {
@@ -870,9 +910,15 @@ pub fn fold_if(
         }
         if k == 0 {
             if last == 0 {
-                edits.push(delete_statement(text, region(&branches[0].statement, &end_if)));
+                edits.push(delete_statement(
+                    text,
+                    region(&branches[0].statement, &end_if),
+                ));
             } else {
-                edits.push(delete_statement(text, region(&branches[0].statement, &last_of(0))));
+                edits.push(delete_statement(
+                    text,
+                    region(&branches[0].statement, &last_of(0)),
+                ));
                 let next = &branches[1].statement;
                 if next.kind() == K::ElseIfStmt {
                     let first = next.first_token()?;
@@ -883,7 +929,10 @@ pub fn fold_if(
                 }
             }
         } else {
-            edits.push(delete_statement(text, region(&branches[k].statement, &last_of(k))));
+            edits.push(delete_statement(
+                text,
+                region(&branches[k].statement, &last_of(k)),
+            ));
         }
     }
     Some(edits)
@@ -899,7 +948,9 @@ pub struct FoldCandidate {
 }
 
 /// The findings of fold candidates, with fixes only for the outermost.
-pub fn fold_findings(candidates: Vec<FoldCandidate>) -> Vec<(Span, String, Option<Vec<crate::TextEdit>>)> {
+pub fn fold_findings(
+    candidates: Vec<FoldCandidate>,
+) -> Vec<(Span, String, Option<Vec<crate::TextEdit>>)> {
     let contains = |outer: &SyntaxNode, inner: &SyntaxNode| {
         let (o, i) = (outer.text_range(), inner.text_range());
         o.start() <= i.start() && i.end() <= o.end()
@@ -920,7 +971,13 @@ pub fn fold_findings(candidates: Vec<FoldCandidate>) -> Vec<(Span, String, Optio
     candidates
         .into_iter()
         .zip(nested)
-        .map(|(c, nested)| (span_of(&c.statement), c.message, (!nested).then_some(c.edits)))
+        .map(|(c, nested)| {
+            (
+                span_of(&c.statement),
+                c.message,
+                (!nested).then_some(c.edits),
+            )
+        })
         .collect()
 }
 
@@ -932,9 +989,14 @@ pub fn statement_targets(node: &SyntaxNode) -> Vec<SyntaxNode> {
     // the operands with the keywords before them, most recent last
     let mut operands: Vec<(SyntaxNode, Vec<String>)> = Vec::new();
     let mut words: Vec<String> = Vec::new();
-    for e in node.children_with_tokens().filter(|e| !e.kind().is_trivia()) {
+    for e in node
+        .children_with_tokens()
+        .filter(|e| !e.kind().is_trivia())
+    {
         match e {
-            NodeOrToken::Token(t) if t.kind() == K::Keyword => words.push(t.text().to_ascii_uppercase()),
+            NodeOrToken::Token(t) if t.kind() == K::Keyword => {
+                words.push(t.text().to_ascii_uppercase())
+            }
             NodeOrToken::Token(_) => {}
             NodeOrToken::Node(n) => {
                 if matches!(n.kind(), K::PathExpr | K::InlineDecl) {
@@ -945,8 +1007,15 @@ pub fn statement_targets(node: &SyntaxNode) -> Vec<SyntaxNode> {
             }
         }
     }
-    let ends = |w: &[String], tail: &[&str]| w.len() >= tail.len() && w[w.len() - tail.len()..] == *tail;
-    let first = || operands.first().map(|o| o.0.clone()).into_iter().collect::<Vec<_>>();
+    let ends =
+        |w: &[String], tail: &[&str]| w.len() >= tail.len() && w[w.len() - tail.len()..] == *tail;
+    let first = || {
+        operands
+            .first()
+            .map(|o| o.0.clone())
+            .into_iter()
+            .collect::<Vec<_>>()
+    };
     // all operands from a keyword on
     let after_word = |word: &str| -> Vec<SyntaxNode> {
         operands
@@ -970,7 +1039,11 @@ pub fn statement_targets(node: &SyntaxNode) -> Vec<SyntaxNode> {
     };
     match node.kind() {
         K::SplitStmt | K::CollectStmt | K::InsertInternalStmt => after_word("INTO"),
-        K::CondenseStmt | K::TranslateStmt | K::ShiftStmt | K::SortStmt | K::DeleteInternalStmt
+        K::CondenseStmt
+        | K::TranslateStmt
+        | K::ShiftStmt
+        | K::SortStmt
+        | K::DeleteInternalStmt
         | K::ModifyInternalStmt => first(),
         K::WriteStmt => right_after(&[&["TO"]]),
         K::FindStmt => {
@@ -1009,13 +1082,19 @@ pub fn statement_targets(node: &SyntaxNode) -> Vec<SyntaxNode> {
         K::ConvertStmt => operands
             .iter()
             .filter(|(_, w)| {
-                w.iter().any(|x| x == "INTO") && w.last().is_some_and(|x| matches!(x.as_str(), "DATE" | "TIME" | "STAMP"))
+                w.iter().any(|x| x == "INTO")
+                    && w.last()
+                        .is_some_and(|x| matches!(x.as_str(), "DATE" | "TIME" | "STAMP"))
             })
             .map(|(n, _)| n.clone())
             .collect(),
-        K::ReadEntitiesStmt | K::ModifyEntitiesStmt | K::CommitEntitiesStmt => {
-            right_after(&[&["RESULT"], &["LINK"], &["FAILED"], &["REPORTED"], &["MAPPED"]])
-        }
+        K::ReadEntitiesStmt | K::ModifyEntitiesStmt | K::CommitEntitiesStmt => right_after(&[
+            &["RESULT"],
+            &["LINK"],
+            &["FAILED"],
+            &["REPORTED"],
+            &["MAPPED"],
+        ]),
         K::DescribeStmt => right_after(&[
             &["LINES"],
             &["OCCURS"],

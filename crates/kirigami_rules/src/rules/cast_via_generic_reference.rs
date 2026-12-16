@@ -147,8 +147,8 @@ impl Rule for CastViaGenericReference {
                     let target = ft.type_of(&c_target);
                     if data.base == Some(index)
                         || !is_object_reference(&data.ty)
-                        || !is_supertype(&ft.typer, &ty, &data.ty)
-                        || !castable(&ft.typer, &data.ty, &target)
+                        || !is_supertype(ft.typer, &ty, &data.ty)
+                        || !castable(ft.typer, &data.ty, &target)
                         || !checker.unchanged_between(&data, write.statement, read.statement, &read.token)
                     {
                         continue;
