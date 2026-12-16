@@ -93,6 +93,9 @@ pub struct Decl {
     pub abstract_parameter: bool,
     /// The `RETURNING` parameter of a method: `RETURN value` writes it.
     pub returning: bool,
+    /// Where a local declaration is mentioned, in source order: the
+    /// identifiers that resolve to it (not its own name).
+    pub refs: Vec<Span>,
     /// The typing as written, `None` for inline declarations and the
     /// variables of constructor expressions.
     pub typing: Option<crate::typeref::TypeRef>,
@@ -372,6 +375,7 @@ impl Walker {
             handler_parameter: false,
             abstract_parameter: false,
             returning: false,
+            refs: Vec::new(),
             typing: None,
             place: self.place.clone(),
         });
@@ -382,9 +386,19 @@ impl Walker {
     }
 
     fn mention(&mut self, name: String) {
+        self.mention_at(name, None);
+    }
+
+    /// A mention by an identifier: a local declaration it resolves to
+    /// records where.
+    fn mention_at(&mut self, name: String, at: Option<&SyntaxToken>) {
         for scope in self.scopes.iter().rev() {
             if let Some(&i) = scope.get(&name) {
-                self.syms.decls[i].used = true;
+                let d = &mut self.syms.decls[i];
+                d.used = true;
+                if let Some(t) = at {
+                    d.refs.push(span_of(t.text_range()));
+                }
                 return;
             }
         }
@@ -849,7 +863,7 @@ impl Walker {
                             }
                         }
                     }
-                    _ => self.mention(key(t)),
+                    _ => self.mention_at(key(t), Some(t)),
                 }
             }
             K::Word | K::Opaque => {
