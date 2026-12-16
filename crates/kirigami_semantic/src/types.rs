@@ -32,7 +32,7 @@ pub enum TableKey {
     TableLine { unique: bool },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone)]
 pub struct TableType {
     pub row: Type,
     pub kind: TableKind,
@@ -43,6 +43,62 @@ pub struct TableType {
     pub header_line: bool,
     /// A range table (`RANGE OF`, `SELECT-OPTIONS`).
     pub range: bool,
+    /// The qualified name of the type it was declared with (`ZCL_X=>TY_TT`,
+    /// `TY_TT`, a DDIC name), in upper case; not part of equality.
+    pub name: Option<Arc<str>>,
+}
+
+impl PartialEq for TableType {
+    fn eq(&self, other: &Self) -> bool {
+        self.row == other.row
+            && self.kind == other.kind
+            && self.key == other.key
+            && self.secondary == other.secondary
+            && self.header_line == other.header_line
+            && self.range == other.range
+    }
+}
+
+impl Eq for TableType {}
+
+impl std::hash::Hash for TableType {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.row.hash(state);
+        self.kind.hash(state);
+        self.key.hash(state);
+        self.secondary.hash(state);
+        self.header_line.hash(state);
+        self.range.hash(state);
+    }
+}
+
+/// The components of a structure, with the qualified name of the type it
+/// was declared with (not part of equality).
+#[derive(Debug, Clone)]
+pub struct StructureType {
+    pub components: Vec<Component>,
+    pub name: Option<Arc<str>>,
+}
+
+impl std::ops::Deref for StructureType {
+    type Target = Vec<Component>;
+    fn deref(&self) -> &Vec<Component> {
+        &self.components
+    }
+}
+
+impl PartialEq for StructureType {
+    fn eq(&self, other: &Self) -> bool {
+        self.components == other.components
+    }
+}
+
+impl Eq for StructureType {}
+
+impl std::hash::Hash for StructureType {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.components.hash(state);
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -95,7 +151,7 @@ pub enum Type {
     DecFloat34,
     UtcLong,
     // complex types
-    Structure(Arc<Vec<Component>>),
+    Structure(Arc<StructureType>),
     Table(Arc<TableType>),
     DataRef(Arc<Type>),
     /// A reference to a class or interface, the name in upper case.
@@ -116,11 +172,40 @@ impl Type {
     }
 
     pub fn structure(components: Vec<Component>) -> Type {
-        Type::Structure(Arc::new(components))
+        Type::Structure(Arc::new(StructureType {
+            components,
+            name: None,
+        }))
     }
 
     pub fn table(t: TableType) -> Type {
         Type::Table(Arc::new(t))
+    }
+
+    /// The qualified name of a structure or table type, in upper case.
+    pub fn qualified_name(&self) -> Option<&str> {
+        match self {
+            Type::Structure(s) => s.name.as_deref(),
+            Type::Table(t) => t.name.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// The type with the qualified name set, if it is a structure or
+    /// table.
+    pub fn named(self, name: &str) -> Type {
+        match &self {
+            Type::Structure(s) => Type::Structure(Arc::new(StructureType {
+                components: s.components.clone(),
+                name: Some(Arc::from(name.to_ascii_uppercase())),
+            })),
+            Type::Table(t) => {
+                let mut t = (**t).clone();
+                t.name = Some(Arc::from(name.to_ascii_uppercase()));
+                Type::Table(Arc::new(t))
+            }
+            _ => self,
+        }
     }
 
     /// A standard table with default key of `row`.
@@ -132,6 +217,7 @@ impl Type {
             secondary: Vec::new(),
             header_line: false,
             range: false,
+            name: None,
         })
     }
 
@@ -319,6 +405,7 @@ pub fn builtin(name: &str, length: Option<u32>, decimals: Option<u32>) -> Option
             secondary: Vec::new(),
             header_line: false,
             range: false,
+            name: None,
         }),
         "INDEX TABLE" => Type::table(TableType {
             row: Type::Any,
@@ -327,6 +414,7 @@ pub fn builtin(name: &str, length: Option<u32>, decimals: Option<u32>) -> Option
             secondary: Vec::new(),
             header_line: false,
             range: false,
+            name: None,
         }),
         "UTCLONG" => Type::UtcLong,
         "DECFLOAT16" => Type::DecFloat16,

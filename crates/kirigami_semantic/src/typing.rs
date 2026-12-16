@@ -619,6 +619,7 @@ impl<'r> Typer<'r> {
                     secondary: Vec::new(),
                     header_line: *header_line,
                     range: *range,
+                    name: None,
                 })
             }
             TypeRef::GenericTable(kind) => Type::table(TableType {
@@ -632,6 +633,7 @@ impl<'r> Typer<'r> {
                 secondary: Vec::new(),
                 header_line: false,
                 range: false,
+                name: None,
             }),
             TypeRef::Structure(parts) => {
                 let mut components = Vec::new();
@@ -682,9 +684,35 @@ impl<'r> Typer<'r> {
         if let Some(t) = self.cache.borrow().get(&key) {
             return t.clone();
         }
-        let out = self.type_name_uncached(&upper, place);
+        let mut out = self.type_name_uncached(&upper, place);
+        if matches!(out, Type::Structure(_) | Type::Table(_)) {
+            out = out.named(&self.qualified_type_name(&upper, place));
+        }
         self.cache.borrow_mut().insert(key, out.clone());
         out
+    }
+
+    /// The qualified name of a type as abaplint gives it: `CLASS=>TYPE` for
+    /// types of classes and interfaces, the name otherwise.
+    fn qualified_type_name(&self, name: &str, place: &Place) -> String {
+        let (class, member) = match name.split_once("=>") {
+            Some((c, m)) => (c.to_string(), m),
+            None => match &place.context {
+                Context::Class(c) | Context::Interface(c) => (c.clone(), name),
+                Context::Program => return name.to_string(),
+            },
+        };
+        if member.contains(['-', '~', '='])
+            || class.contains(['-', '~'])
+        {
+            return name.to_string();
+        }
+        if let Some((_, d)) = self.member(&class, member, true)
+            && let Owner::Member { class: owner, .. } = &d.owner
+        {
+            return format!("{owner}=>{member}");
+        }
+        name.to_string()
     }
 
     fn type_name_uncached(&self, name: &str, place: &Place) -> Type {
@@ -901,8 +929,12 @@ impl<'r> Typer<'r> {
         if name == "SY" || name == "SYST" {
             return Some(syst());
         }
-        let d = self.local(name, place, false)?;
-        Some(self.decl_type(d))
+        match self.local(name, place, false) {
+            Some(d) => Some(self.decl_type(d)),
+            // built-in constants of type abap_bool / c length 1
+            None if matches!(name, "ABAP_TRUE" | "ABAP_FALSE" | "ABAP_UNDEFINED" | "SPACE") => Some(Type::Char(1)),
+            None => None,
+        }
     }
 }
 

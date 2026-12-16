@@ -231,7 +231,8 @@ impl<'a> Procedure<'a> {
                 && prev
                     .as_ref()
                     .is_some_and(|p| p.text_range().end() == t.text_range().start());
-            if t.kind() == K::Ident && !component {
+            // abaplint's lexer reads keywords as identifiers too: `DATA type TYPE i.`
+            if matches!(t.kind(), K::Ident | K::Keyword) && !component {
                 *names
                     .entry(t.text().trim_start_matches('!').to_ascii_uppercase())
                     .or_default() += 1;
@@ -659,6 +660,9 @@ pub fn identical_types(
         return false;
     }
     match (a, b) {
+        (Type::Structure(_), Type::Structure(_)) | (Type::Table(_), Type::Table(_)) => {
+            a.qualified_name().is_some() && a.qualified_name() == b.qualified_name()
+        }
         (Type::Structure(_) | Type::Table(_), _) | (_, Type::Structure(_) | Type::Table(_)) => {
             false
         }

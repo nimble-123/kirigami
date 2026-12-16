@@ -466,6 +466,7 @@ impl<'r> Ddic<'r> {
                     secondary: Vec::new(),
                     header_line: false,
                     range: false,
+                    name: None,
                 })
             }
             DdicDef::Table { fields } => self.table(name, fields, depth),
