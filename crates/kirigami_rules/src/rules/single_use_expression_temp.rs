@@ -170,7 +170,7 @@ fn compare_operator(t: &SyntaxToken) -> bool {
 }
 
 /// A call of a built-in function: `lines( tab )`.
-fn builtin_call(path: &SyntaxNode, args: &SyntaxNode) -> bool {
+pub(crate) fn builtin_call(path: &SyntaxNode, args: &SyntaxNode) -> bool {
     let mut name = None;
     for e in path.children_with_tokens().filter(|e| !e.kind().is_trivia()) {
         if let NodeOrToken::Node(n) = &e
@@ -300,7 +300,7 @@ impl Checker<'_, '_, '_> {
 
     /// A constant: `CONSTANTS`, a constant of the class, `me` or a built-in
     /// constant.
-    fn immutable(&self, token: &SyntaxToken, class: Option<&str>) -> bool {
+    pub(crate) fn immutable(&self, token: &SyntaxToken, class: Option<&str>) -> bool {
         let name = token.text().to_ascii_uppercase();
         if class.is_none() {
             if BUILTIN_CONSTANTS.contains(&name.as_str()) {
