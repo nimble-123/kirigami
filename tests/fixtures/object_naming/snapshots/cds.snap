@@ -1,0 +1,5 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+bad_name.ddls.xml 1:1-1:1 object_naming Object name does not match pattern ^Z[IRC]_: BAD_NAME
+ztravel.bdef.asbdef 1:1-1:1 object_naming Object name does not match pattern ^Z[IRC]_: ZTRAVEL

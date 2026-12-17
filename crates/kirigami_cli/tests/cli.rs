@@ -241,6 +241,42 @@ fn agent_format_names_the_next_step() {
 }
 
 #[test]
+fn strict_import_refuses_settings_it_cannot_honor() {
+    // issue 153
+    let json = r#"{"rules": {"line_length": {"length": 100}, "parser_702_chaining": true}}"#;
+    let dir = project(&[("abaplint.json", json), ("src/zr.prog.abap", CLEAN)]);
+    let out = kirigami()
+        .args(["src", "--strict-import"])
+        .current_dir(dir.path())
+        .assert()
+        .code(2);
+    let stderr = String::from_utf8(out.get_output().stderr.clone()).unwrap();
+    assert!(
+        stderr.contains("1 setting not imported (--strict-import)"),
+        "{stderr}"
+    );
+    // nothing was written, so the next run refuses too
+    assert!(!dir.path().join("kirigami.toml").exists());
+    kirigami()
+        .args(["--config", "abaplint.json", "--strict-import", "src"])
+        .current_dir(dir.path())
+        .assert()
+        .code(2);
+    kirigami()
+        .args(["import", "--strict-import"])
+        .current_dir(dir.path())
+        .assert()
+        .code(2);
+    assert!(!dir.path().join("kirigami.toml").exists());
+    // without the option, the same configuration only warns
+    kirigami()
+        .arg("src")
+        .current_dir(dir.path())
+        .assert()
+        .code(0);
+}
+
+#[test]
 fn import_writes_a_kirigami_toml_and_keeps_existing_files() {
     let dir = project(&[(
         "abaplint.json",

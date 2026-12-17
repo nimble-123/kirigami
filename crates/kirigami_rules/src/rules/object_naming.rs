@@ -15,7 +15,7 @@ static META: Meta = Meta {
     tags: &[],
     severity: Severity::Warning,
     description: "Allows you to enforce a pattern, such as a prefix, for object names. Every object \
-                  type has its own option, named by the type in lower case (`clas`, `intf`, `prog` …); \
+                  type abaplint knows has its own option, named by the type in lower case (`clas`, `intf`, `prog` …); \
                   as soon as one type has an option, types without one are not checked; without any, abaplint's \
                   defaults apply. Findings are reported in the object's metadata file (`.xml`) where it has one.",
     bad_example: "A report named `ZHELLO` with option `prog = \"^ZR_\"`.",
@@ -33,8 +33,32 @@ static META: Meta = Meta {
             name: "prog, fugr, tabl, ttyp, dtel, doma, msag, tran, auth, pinf, idoc, xslt, ssfo, ssst, shlp, sxci, enhs, enho, cmod, form, sfpf, sfpi, aqqu, aqsg, aqbg, suso, sucu, wdya, wdyn",
             description: "The patterns for these object types (default `^Z`).",
         },
+        OptionDoc {
+            name: "<type>",
+            description: "The pattern for any other object type abaplint knows, named in lower case, such as \
+                          `ddls`, `dcls`, `ddlx`, `bdef`, `srvd`, `srvb`, `devc`, `view`, `type`, `chdo` or `aplo` (no default).",
+        },
     ],
 };
+
+/// Every object type abaplint knows (2.120.146), in lower case. Each one
+/// takes a pattern; abaplint ignores options for other types.
+pub const OBJECT_TYPES: &[&str] = &[
+    "acid", "apis", "aplo", "aqbg", "aqqu", "aqsg", "area", "asfc", "auth", "avar", "avas", "bdef",
+    "bobf", "cdbo", "char", "chdo", "chkc", "chko", "chkv", "clas", "cmod", "cus0", "cus1", "cus2",
+    "dcls", "ddls", "ddlx", "devc", "dial", "doct", "docv", "doma", "drty", "dsfi", "dsys", "dteb",
+    "dtel", "ecat", "ecsd", "ectc", "ectd", "eeec", "enhc", "enho", "enhs", "enqu", "ensc", "evtb",
+    "fdt0", "form", "fugr", "g4ba", "http", "iamu", "iarp", "iasp", "iatu", "idoc", "iext", "intf",
+    "iobj", "iwmo", "iwom", "iwpr", "iwsg", "iwsv", "iwvb", "jobd", "msag", "nrob", "nspc", "oa2p",
+    "odso", "para", "pdts", "pers", "pinf", "prog", "sajc", "sajt", "samc", "sapc", "sco1", "sco2",
+    "sco3", "scp1", "scvi", "sfbf", "sfbs", "sfpf", "sfpi", "sfsw", "shi3", "shi5", "shi8", "shlp",
+    "shma", "sia1", "sia2", "sia3", "sia5", "sia6", "sia7", "sicf", "sktd", "smbc", "smim", "smtg",
+    "sobj", "sots", "splo", "sppf", "sprx", "srfc", "srvb", "srvd", "ssfo", "ssst", "stvi", "styl",
+    "sucu", "susc", "sush", "suso", "sxci", "sxsd", "tabl", "tobj", "tran", "ttyp", "type", "ueno",
+    "uiad", "vcls", "view", "w3ht", "w3mi", "wapa", "wdca", "wdcc", "wdya", "wdyn", "webi", "xinx",
+    "xslt", "zn00", "zn01", "zn02", "zn03", "zn04", "zn05", "zn06", "zn07", "zn08", "zn09", "zn10",
+    "zn11", "zn12", "zn13", "zn14", "zn15", "zn16", "zn17", "zn18", "zn19", "zn20", "zn21", "zn22",
+];
 
 /// abaplint's defaults, used when no type is configured; other object types
 /// are not checked.
