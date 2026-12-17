@@ -447,3 +447,18 @@ SELECT FROM zi_demo_a AS a LEFT OUTER JOIN zi_demo_b AS b WITH PRIVILEGED ACCESS
 ",
     );
 }
+
+/// Brackets that may open a condition or an operand are tried once per
+/// position: a fuzz input took seconds when each retry tried both again.
+#[test]
+fn nested_brackets_do_not_backtrack_exponentially() {
+    let src = "(/\0\0\0\0\0\0\0\0\0\0\0\0\0[\0?(\n(((\nh(\n((((\nh(\n((/%\0\0\0\0[\0?(\n(((\nh(\n((((\nh(\n((/%%/5-%%/5\0\0\0\0\0\0\0[\0?(\n(((\0\0[\0?(\n((((\n-e\0%/5-%%/5\0\0\0\0\0\0\0[\0?(\n(((\0\0[\0?(\n((((\n-e\0/!\0\0\0!\0\0\0\0\0\0\0)\n+(\n\0(!\0\0\0\0\0\0\0)\n++\0\0";
+    let start = std::time::Instant::now();
+    let p = parse(src);
+    assert_eq!(p.syntax().to_string(), src);
+    assert!(
+        start.elapsed() < std::time::Duration::from_secs(1),
+        "{:?}",
+        start.elapsed()
+    );
+}

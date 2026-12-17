@@ -1,0 +1,3679 @@
+---
+source: crates/kirigami_engine/tests/model.rs
+expression: text
+---
+{
+  "version": 1,
+  "kirigami": "0.4.0",
+  "syntax_version": {
+    "version": "v758",
+    "source": "config",
+    "config": "kirigami.toml"
+  },
+  "totals": {
+    "objects": 15,
+    "files": 20,
+    "lines": {
+      "code": 165,
+      "comment": 2,
+      "blank": 16
+    },
+    "statements": 118,
+    "unknown_statements": 0,
+    "parse_errors": 1
+  },
+  "packages": [
+    {
+      "id": "src",
+      "name": "ZMDL",
+      "description": "Model demo",
+      "parent": null
+    },
+    {
+      "id": "src/sub",
+      "name": "ZMDL_SUB",
+      "description": "Model demo helpers",
+      "parent": "src"
+    }
+  ],
+  "objects": [
+    {
+      "type": "BDEF",
+      "name": "ZI_MDL_TRAVEL",
+      "package": "src",
+      "files": [
+        "src/zi_mdl_travel.bdef.asbdef"
+      ],
+      "lines": {
+        "code": 9,
+        "comment": 0,
+        "blank": 1
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 0,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": []
+    },
+    {
+      "type": "CLAS",
+      "name": "ZBP_MDL_TRAVEL",
+      "package": "src",
+      "files": [
+        "src/zbp_mdl_travel.clas.abap"
+      ],
+      "lines": {
+        "code": 4,
+        "comment": 0,
+        "blank": 1
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 4,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": []
+    },
+    {
+      "type": "CLAS",
+      "name": "ZCL_MDL_BASE",
+      "package": "src/sub",
+      "files": [
+        "src/sub/zcl_mdl_base.clas.abap"
+      ],
+      "lines": {
+        "code": 14,
+        "comment": 0,
+        "blank": 2
+      },
+      "methods": 2,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 14,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": [
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_BASE",
+          "name": "DESCRIBE",
+          "file": "src/sub/zcl_mdl_base.clas.abap",
+          "line": 8,
+          "end_line": 10,
+          "entry_point": null,
+          "reachability": "unreachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 1,
+            "lines": 3,
+            "parameters": 1
+          }
+        },
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_BASE",
+          "name": "SHOW",
+          "file": "src/sub/zcl_mdl_base.clas.abap",
+          "line": 12,
+          "end_line": 15,
+          "entry_point": null,
+          "reachability": "unreachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 2,
+            "lines": 4,
+            "parameters": 0
+          }
+        }
+      ]
+    },
+    {
+      "type": "CLAS",
+      "name": "ZCL_MDL_HELPER",
+      "package": "src/sub",
+      "files": [
+        "src/sub/zcl_mdl_helper.clas.abap"
+      ],
+      "lines": {
+        "code": 28,
+        "comment": 0,
+        "blank": 3
+      },
+      "methods": 3,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 28,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": [
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_HELPER",
+          "name": "ASSIST",
+          "file": "src/sub/zcl_mdl_helper.clas.abap",
+          "line": 9,
+          "end_line": 23,
+          "entry_point": null,
+          "reachability": "reachable",
+          "metrics": {
+            "cyclomatic": 7,
+            "cyclomatic_abaplint": 4,
+            "cognitive": 10,
+            "max_nesting": 3,
+            "statements": 13,
+            "lines": 15,
+            "parameters": 0
+          }
+        },
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_HELPER",
+          "name": "ONLY_FOR_TESTS",
+          "file": "src/sub/zcl_mdl_helper.clas.abap",
+          "line": 25,
+          "end_line": 26,
+          "entry_point": null,
+          "reachability": "test_only",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 0,
+            "lines": 2,
+            "parameters": 0
+          }
+        },
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_HELPER",
+          "name": "NEVER_CALLED",
+          "file": "src/sub/zcl_mdl_helper.clas.abap",
+          "line": 28,
+          "end_line": 30,
+          "entry_point": null,
+          "reachability": "unreachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 1,
+            "lines": 3,
+            "parameters": 0
+          }
+        }
+      ]
+    },
+    {
+      "type": "CLAS",
+      "name": "ZCL_MDL_SERVICE",
+      "package": "src",
+      "files": [
+        "src/zcl_mdl_service.clas.abap",
+        "src/zcl_mdl_service.clas.testclasses.abap"
+      ],
+      "lines": {
+        "code": 45,
+        "comment": 1,
+        "blank": 5
+      },
+      "methods": 5,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 45,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": "interface_implementation",
+      "reachability": "reachable",
+      "procedures": [
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_SERVICE",
+          "name": "IF_OO_ADT_CLASSRUN~MAIN",
+          "file": "src/zcl_mdl_service.clas.abap",
+          "line": 10,
+          "end_line": 18,
+          "entry_point": "interface_implementation",
+          "reachability": "reachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 7,
+            "lines": 9,
+            "parameters": null
+          }
+        },
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_SERVICE",
+          "name": "ZIF_MDL_API~READ",
+          "file": "src/zcl_mdl_service.clas.abap",
+          "line": 20,
+          "end_line": 24,
+          "entry_point": null,
+          "reachability": "reachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 2,
+            "lines": 5,
+            "parameters": 1
+          }
+        },
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_SERVICE",
+          "name": "RUN",
+          "file": "src/zcl_mdl_service.clas.abap",
+          "line": 26,
+          "end_line": 36,
+          "entry_point": null,
+          "reachability": "reachable",
+          "metrics": {
+            "cyclomatic": 3,
+            "cyclomatic_abaplint": 1,
+            "cognitive": 2,
+            "max_nesting": 1,
+            "statements": 9,
+            "lines": 11,
+            "parameters": 1
+          }
+        },
+        {
+          "kind": "method",
+          "class": "ZCL_MDL_SERVICE",
+          "name": "DESCRIBE",
+          "file": "src/zcl_mdl_service.clas.abap",
+          "line": 38,
+          "end_line": 40,
+          "entry_point": null,
+          "reachability": "unreachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 1,
+            "lines": 3,
+            "parameters": 0
+          }
+        },
+        {
+          "kind": "method",
+          "class": "LTC_SERVICE",
+          "name": "CALLS_HELPER",
+          "file": "src/zcl_mdl_service.clas.testclasses.abap",
+          "line": 7,
+          "end_line": 9,
+          "entry_point": "test",
+          "reachability": "test_only",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 1,
+            "lines": 3,
+            "parameters": 0
+          }
+        }
+      ]
+    },
+    {
+      "type": "DCLS",
+      "name": "ZC_MDL_TRAVEL",
+      "package": "src",
+      "files": [
+        "src/zc_mdl_travel.dcls.asdcls"
+      ],
+      "lines": {
+        "code": 5,
+        "comment": 0,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 0,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": [],
+      "dcl": {
+        "role": "ZC_MDL_TRAVEL",
+        "grants": [
+          {
+            "entity": "ZC_MDL_TRAVEL",
+            "target": {
+              "kind": "cds",
+              "name": "ZC_MDL_TRAVEL",
+              "member": null,
+              "object": {
+                "type": "DDLS",
+                "name": "ZC_MDL_TRAVEL"
+              },
+              "resolved": "project"
+            },
+            "conditions": [
+              {
+                "kind": "projection",
+                "entity": "ZI_MDL_TRAVEL"
+              }
+            ],
+            "authorization_check": "NOT_REQUIRED"
+          }
+        ]
+      }
+    },
+    {
+      "type": "DCLS",
+      "name": "ZI_MDL_TRAVEL",
+      "package": "src",
+      "files": [
+        "src/zi_mdl_travel.dcls.asdcls"
+      ],
+      "lines": {
+        "code": 7,
+        "comment": 1,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 0,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": [],
+      "dcl": {
+        "role": "ZI_MDL_TRAVEL",
+        "grants": [
+          {
+            "entity": "ZI_MDL_TRAVEL",
+            "target": {
+              "kind": "cds",
+              "name": "ZI_MDL_TRAVEL",
+              "member": null,
+              "object": {
+                "type": "DDLS",
+                "name": "ZI_MDL_TRAVEL"
+              },
+              "resolved": "project"
+            },
+            "conditions": [
+              {
+                "kind": "aspect_pfcg_auth",
+                "authorization_objects": [
+                  "S_CARRID"
+                ]
+              },
+              {
+                "kind": "where"
+              }
+            ],
+            "authorization_check": "CHECK"
+          }
+        ]
+      }
+    },
+    {
+      "type": "DDLS",
+      "name": "ZC_MDL_TRAVEL",
+      "package": "src",
+      "files": [
+        "src/zc_mdl_travel.ddls.asddls"
+      ],
+      "lines": {
+        "code": 7,
+        "comment": 0,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 0,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": [],
+      "cds": {
+        "entity": "ZC_MDL_TRAVEL",
+        "kind": "projection_view",
+        "root": true,
+        "sql_view": null,
+        "annotations": [
+          {
+            "key": "AccessControl.authorizationCheck",
+            "value": "#NOT_REQUIRED"
+          }
+        ],
+        "sources": [
+          {
+            "role": "projection",
+            "join": null,
+            "name": "ZI_MDL_TRAVEL",
+            "alias": null,
+            "target": {
+              "kind": "cds",
+              "name": "ZI_MDL_TRAVEL",
+              "member": null,
+              "object": {
+                "type": "DDLS",
+                "name": "ZI_MDL_TRAVEL"
+              },
+              "resolved": "project"
+            }
+          }
+        ],
+        "associations": [],
+        "parameters": [],
+        "authorization_check": "NOT_REQUIRED",
+        "protected_by": [
+          "ZC_MDL_TRAVEL"
+        ]
+      }
+    },
+    {
+      "type": "DDLS",
+      "name": "ZI_MDL_TRAVEL",
+      "package": "src",
+      "files": [
+        "src/zi_mdl_travel.ddls.asddls"
+      ],
+      "lines": {
+        "code": 14,
+        "comment": 0,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 0,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": [],
+      "cds": {
+        "entity": "ZI_MDL_TRAVEL",
+        "kind": "view_entity",
+        "root": true,
+        "sql_view": null,
+        "annotations": [
+          {
+            "key": "AccessControl.authorizationCheck",
+            "value": "#CHECK"
+          },
+          {
+            "key": "EndUserText.label",
+            "value": "'Travel'"
+          },
+          {
+            "key": "ObjectModel.usageType.serviceQuality",
+            "value": "#A"
+          },
+          {
+            "key": "ObjectModel.usageType.dataClass",
+            "value": "#TRANSACTIONAL"
+          }
+        ],
+        "sources": [
+          {
+            "role": "from",
+            "join": null,
+            "name": "ztmdl_travel",
+            "alias": "t",
+            "target": {
+              "kind": "table",
+              "name": "ZTMDL_TRAVEL",
+              "member": null,
+              "object": {
+                "type": "TABL",
+                "name": "ZTMDL_TRAVEL"
+              },
+              "resolved": "project"
+            }
+          },
+          {
+            "role": "join",
+            "join": "left outer",
+            "name": "t000",
+            "alias": null,
+            "target": {
+              "kind": "table",
+              "name": "T000",
+              "member": null,
+              "object": null,
+              "resolved": "external"
+            }
+          }
+        ],
+        "associations": [
+          {
+            "name": "_Currency",
+            "composition": false,
+            "to_parent": false,
+            "cardinality": "[0..1]",
+            "target": {
+              "kind": "table",
+              "name": "I_CURRENCY",
+              "member": null,
+              "object": null,
+              "resolved": "external"
+            }
+          }
+        ],
+        "parameters": [
+          "p_date"
+        ],
+        "authorization_check": "CHECK",
+        "protected_by": [
+          "ZI_MDL_TRAVEL"
+        ]
+      }
+    },
+    {
+      "type": "FUGR",
+      "name": "ZMDL_FG",
+      "package": "src",
+      "files": [
+        "src/zmdl_fg.fugr.xml",
+        "src/zmdl_fg.fugr.z_mdl_local.abap",
+        "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+        "src/zmdl_fg.fugr.z_mdl_unused.abap"
+      ],
+      "lines": {
+        "code": 8,
+        "comment": 0,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 3,
+      "statements": 8,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": "rfc_function",
+      "reachability": "reachable",
+      "procedures": [
+        {
+          "kind": "function",
+          "class": null,
+          "name": "Z_MDL_LOCAL",
+          "file": "src/zmdl_fg.fugr.z_mdl_local.abap",
+          "line": 1,
+          "end_line": 3,
+          "entry_point": null,
+          "reachability": "reachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 1,
+            "lines": 3,
+            "parameters": 0
+          }
+        },
+        {
+          "kind": "function",
+          "class": null,
+          "name": "Z_MDL_RFC",
+          "file": "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+          "line": 1,
+          "end_line": 3,
+          "entry_point": "rfc",
+          "reachability": "reachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 1,
+            "lines": 3,
+            "parameters": 1
+          }
+        },
+        {
+          "kind": "function",
+          "class": null,
+          "name": "Z_MDL_UNUSED",
+          "file": "src/zmdl_fg.fugr.z_mdl_unused.abap",
+          "line": 1,
+          "end_line": 2,
+          "entry_point": null,
+          "reachability": "unknown",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 0,
+            "lines": 2,
+            "parameters": 0
+          }
+        }
+      ]
+    },
+    {
+      "type": "INTF",
+      "name": "ZIF_MDL_API",
+      "package": "src",
+      "files": [
+        "src/zif_mdl_api.intf.abap"
+      ],
+      "lines": {
+        "code": 3,
+        "comment": 0,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 3,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": []
+    },
+    {
+      "type": "PROG",
+      "name": "ZMDL_REPORT",
+      "package": "src",
+      "files": [
+        "src/zmdl_report.prog.abap",
+        "src/zmdl_report.prog.xml"
+      ],
+      "lines": {
+        "code": 17,
+        "comment": 0,
+        "blank": 4
+      },
+      "methods": 0,
+      "forms": 1,
+      "function_modules": 0,
+      "statements": 16,
+      "unknown_statements": 0,
+      "parse_errors": 1,
+      "entry_point": "report",
+      "reachability": "reachable",
+      "procedures": [
+        {
+          "kind": "form",
+          "class": null,
+          "name": "SELECT_ROWS",
+          "file": "src/zmdl_report.prog.abap",
+          "line": 17,
+          "end_line": 21,
+          "entry_point": null,
+          "reachability": "reachable",
+          "metrics": {
+            "cyclomatic": 1,
+            "cyclomatic_abaplint": 0,
+            "cognitive": 0,
+            "max_nesting": 0,
+            "statements": 3,
+            "lines": 5,
+            "parameters": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "SRVB",
+      "name": "ZUI_MDL_TRAVEL_O4",
+      "package": "src",
+      "files": [
+        "src/zui_mdl_travel_o4.srvb.xml"
+      ],
+      "lines": {
+        "code": 0,
+        "comment": 0,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 0,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": "service_binding",
+      "reachability": "reachable",
+      "procedures": []
+    },
+    {
+      "type": "SRVD",
+      "name": "ZUI_MDL_TRAVEL",
+      "package": "src",
+      "files": [
+        "src/zui_mdl_travel.srvd.srvdsrv"
+      ],
+      "lines": {
+        "code": 4,
+        "comment": 0,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 0,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": []
+    },
+    {
+      "type": "TABL",
+      "name": "ZTMDL_TRAVEL",
+      "package": "src",
+      "files": [
+        "src/ztmdl_travel.tabl.xml"
+      ],
+      "lines": {
+        "code": 0,
+        "comment": 0,
+        "blank": 0
+      },
+      "methods": 0,
+      "forms": 0,
+      "function_modules": 0,
+      "statements": 0,
+      "unknown_statements": 0,
+      "parse_errors": 0,
+      "entry_point": null,
+      "reachability": "reachable",
+      "procedures": []
+    }
+  ],
+  "references": [
+    {
+      "file": "src/sub/zcl_mdl_base.clas.abap",
+      "line": 13,
+      "column": 21,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_BASE",
+        "procedure": "ZCL_MDL_BASE=>SHOW"
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_BASE",
+        "member": "DESCRIBE",
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_BASE"
+        },
+        "resolved": "project"
+      },
+      "edge": "calls_instance",
+      "dynamic": false
+    },
+    {
+      "file": "src/sub/zcl_mdl_helper.clas.abap",
+      "line": 17,
+      "column": 39,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_HELPER",
+        "procedure": "ZCL_MDL_HELPER=>ASSIST"
+      },
+      "to": {
+        "kind": "table",
+        "name": "ZTMDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "TABL",
+          "name": "ZTMDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "db_read",
+      "dynamic": false,
+      "where": true,
+      "star": false,
+      "in_loop": true,
+      "for_all_entries": false
+    },
+    {
+      "file": "src/sub/zcl_mdl_helper.clas.abap",
+      "line": 29,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_HELPER",
+        "procedure": "ZCL_MDL_HELPER=>NEVER_CALLED"
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_HELPER",
+        "member": "SHOW_SOMETHING",
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_HELPER"
+        },
+        "resolved": "project"
+      },
+      "edge": "calls_instance",
+      "dynamic": false
+    },
+    {
+      "file": "src/zbp_mdl_travel.clas.abap",
+      "line": 1,
+      "column": 71,
+      "from": {
+        "type": "CLAS",
+        "name": "ZBP_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "cds",
+        "name": "ZI_MDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "DDLS",
+          "name": "ZI_MDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "uses_type",
+      "dynamic": false
+    },
+    {
+      "file": "src/zc_mdl_travel.dcls.asdcls",
+      "line": 3,
+      "column": 19,
+      "from": {
+        "type": "DCLS",
+        "name": "ZC_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "cds",
+        "name": "ZC_MDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "DDLS",
+          "name": "ZC_MDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "protects",
+      "dynamic": false
+    },
+    {
+      "file": "src/zc_mdl_travel.ddls.asddls",
+      "line": 3,
+      "column": 20,
+      "from": {
+        "type": "DDLS",
+        "name": "ZC_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "cds",
+        "name": "ZI_MDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "DDLS",
+          "name": "ZI_MDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "cds_source",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 1,
+      "column": 1,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": null
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_BASE",
+        "member": null,
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_BASE"
+        },
+        "resolved": "project"
+      },
+      "edge": "inherits",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 1,
+      "column": 57,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": null
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_BASE",
+        "member": null,
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_BASE"
+        },
+        "resolved": "project"
+      },
+      "edge": "uses_type",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 3,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": null
+      },
+      "to": {
+        "kind": "class",
+        "name": "IF_OO_ADT_CLASSRUN",
+        "member": null,
+        "object": null,
+        "resolved": "external",
+        "release_state": "released"
+      },
+      "edge": "implements",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 4,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": null
+      },
+      "to": {
+        "kind": "interface",
+        "name": "ZIF_MDL_API",
+        "member": null,
+        "object": {
+          "type": "INTF",
+          "name": "ZIF_MDL_API"
+        },
+        "resolved": "project"
+      },
+      "edge": "implements",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 4,
+      "column": 16,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": null
+      },
+      "to": {
+        "kind": "interface",
+        "name": "ZIF_MDL_API",
+        "member": null,
+        "object": {
+          "type": "INTF",
+          "name": "ZIF_MDL_API"
+        },
+        "resolved": "project"
+      },
+      "edge": "uses_type",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 11,
+      "column": 29,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN"
+      },
+      "to": {
+        "kind": "interface",
+        "name": "ZIF_MDL_API",
+        "member": null,
+        "object": {
+          "type": "INTF",
+          "name": "ZIF_MDL_API"
+        },
+        "resolved": "project"
+      },
+      "edge": "uses_type",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 12,
+      "column": 32,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN"
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_HELPER",
+        "member": null,
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_HELPER"
+        },
+        "resolved": "project"
+      },
+      "edge": "uses_type",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 13,
+      "column": 14,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN"
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_SERVICE",
+        "member": null,
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "resolved": "project"
+      },
+      "edge": "creates",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 14,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN"
+      },
+      "to": {
+        "kind": "interface",
+        "name": "ZIF_MDL_API",
+        "member": "READ",
+        "object": {
+          "type": "INTF",
+          "name": "ZIF_MDL_API"
+        },
+        "resolved": "project"
+      },
+      "edge": "calls_instance",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 15,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN"
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_HELPER",
+        "member": null,
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_HELPER"
+        },
+        "resolved": "project"
+      },
+      "edge": "creates",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 16,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN"
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_HELPER",
+        "member": "ASSIST",
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_HELPER"
+        },
+        "resolved": "project"
+      },
+      "edge": "calls_instance",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 17,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN"
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_SERVICE",
+        "member": "RUN",
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "resolved": "project"
+      },
+      "edge": "calls_instance",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 22,
+      "column": 19,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>ZIF_MDL_API~READ"
+      },
+      "to": {
+        "kind": "table",
+        "name": "IV_TABLE",
+        "member": null,
+        "object": null,
+        "resolved": "dynamic"
+      },
+      "edge": "db_read",
+      "dynamic": true,
+      "where": false,
+      "star": true,
+      "in_loop": false,
+      "for_all_entries": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 23,
+      "column": 23,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>ZIF_MDL_API~READ"
+      },
+      "to": {
+        "kind": "table",
+        "name": "T000",
+        "member": null,
+        "object": null,
+        "resolved": "external",
+        "release_state": "deprecated",
+        "successor": "I_CLIENT"
+      },
+      "edge": "db_read",
+      "dynamic": false,
+      "where": false,
+      "star": false,
+      "in_loop": false,
+      "for_all_entries": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 32,
+      "column": 12,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>RUN"
+      },
+      "to": {
+        "kind": "table",
+        "name": "ZTMDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "TABL",
+          "name": "ZTMDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "db_write",
+      "dynamic": false,
+      "where": true,
+      "in_loop": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 33,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>RUN"
+      },
+      "to": {
+        "kind": "function",
+        "name": "Z_MDL_LOCAL",
+        "member": null,
+        "object": {
+          "type": "FUGR",
+          "name": "ZMDL_FG"
+        },
+        "resolved": "project"
+      },
+      "edge": "calls_function",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 34,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>RUN"
+      },
+      "to": {
+        "kind": "function",
+        "name": "Z_MDL_RFC",
+        "member": null,
+        "object": {
+          "type": "FUGR",
+          "name": "ZMDL_FG"
+        },
+        "resolved": "project"
+      },
+      "edge": "rfc",
+      "dynamic": false,
+      "destination": "dynamic"
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "line": 35,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "ZCL_MDL_SERVICE=>RUN"
+      },
+      "to": {
+        "kind": "transaction",
+        "name": "SU01",
+        "member": null,
+        "object": null,
+        "resolved": "external",
+        "release_state": "notToBeReleased",
+        "successor": "S_USER_ADMIN"
+      },
+      "edge": "call_transaction",
+      "dynamic": false
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.testclasses.abap",
+      "line": 8,
+      "column": 5,
+      "from": {
+        "type": "CLAS",
+        "name": "ZCL_MDL_SERVICE",
+        "procedure": "LTC_SERVICE=>CALLS_HELPER"
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZCL_MDL_HELPER",
+        "member": "ONLY_FOR_TESTS",
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_HELPER"
+        },
+        "resolved": "project"
+      },
+      "edge": "calls_static",
+      "dynamic": false
+    },
+    {
+      "file": "src/zi_mdl_travel.bdef.asbdef",
+      "line": 1,
+      "column": 33,
+      "from": {
+        "type": "BDEF",
+        "name": "ZI_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "class",
+        "name": "ZBP_MDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "CLAS",
+          "name": "ZBP_MDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "behavior_implementation",
+      "dynamic": false
+    },
+    {
+      "file": "src/zi_mdl_travel.bdef.asbdef",
+      "line": 4,
+      "column": 21,
+      "from": {
+        "type": "BDEF",
+        "name": "ZI_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "cds",
+        "name": "ZI_MDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "DDLS",
+          "name": "ZI_MDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "behavior_for",
+      "dynamic": false
+    },
+    {
+      "file": "src/zi_mdl_travel.dcls.asdcls",
+      "line": 4,
+      "column": 19,
+      "from": {
+        "type": "DCLS",
+        "name": "ZI_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "cds",
+        "name": "ZI_MDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "DDLS",
+          "name": "ZI_MDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "protects",
+      "dynamic": false
+    },
+    {
+      "file": "src/zi_mdl_travel.ddls.asddls",
+      "line": 6,
+      "column": 18,
+      "from": {
+        "type": "DDLS",
+        "name": "ZI_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "table",
+        "name": "ZTMDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "TABL",
+          "name": "ZTMDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "cds_source",
+      "dynamic": false
+    },
+    {
+      "file": "src/zi_mdl_travel.ddls.asddls",
+      "line": 7,
+      "column": 21,
+      "from": {
+        "type": "DDLS",
+        "name": "ZI_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "table",
+        "name": "T000",
+        "member": null,
+        "object": null,
+        "resolved": "external",
+        "release_state": "deprecated",
+        "successor": "I_CLIENT"
+      },
+      "edge": "cds_source",
+      "dynamic": false
+    },
+    {
+      "file": "src/zi_mdl_travel.ddls.asddls",
+      "line": 8,
+      "column": 3,
+      "from": {
+        "type": "DDLS",
+        "name": "ZI_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "table",
+        "name": "I_CURRENCY",
+        "member": null,
+        "object": null,
+        "resolved": "external"
+      },
+      "edge": "cds_association",
+      "dynamic": false
+    },
+    {
+      "file": "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+      "line": 2,
+      "column": 17,
+      "from": {
+        "type": "FUGR",
+        "name": "ZMDL_FG",
+        "procedure": "FUNCTION Z_MDL_RFC"
+      },
+      "to": {
+        "kind": "table",
+        "name": "IV_TABLE",
+        "member": null,
+        "object": null,
+        "resolved": "dynamic"
+      },
+      "edge": "db_read",
+      "dynamic": true,
+      "where": false,
+      "star": true,
+      "in_loop": false,
+      "for_all_entries": false
+    },
+    {
+      "file": "src/zmdl_report.prog.abap",
+      "line": 11,
+      "column": 3,
+      "from": {
+        "type": "PROG",
+        "name": "ZMDL_REPORT",
+        "procedure": null
+      },
+      "to": {
+        "kind": "form",
+        "name": "ZMDL_REPORT",
+        "member": "SELECT_ROWS",
+        "object": {
+          "type": "PROG",
+          "name": "ZMDL_REPORT"
+        },
+        "resolved": "project"
+      },
+      "edge": "calls_form",
+      "dynamic": false
+    },
+    {
+      "file": "src/zmdl_report.prog.abap",
+      "line": 13,
+      "column": 3,
+      "from": {
+        "type": "PROG",
+        "name": "ZMDL_REPORT",
+        "procedure": null
+      },
+      "to": {
+        "kind": "function",
+        "name": "LV_FM",
+        "member": null,
+        "object": null,
+        "resolved": "dynamic"
+      },
+      "edge": "calls_function",
+      "dynamic": true
+    },
+    {
+      "file": "src/zmdl_report.prog.abap",
+      "line": 14,
+      "column": 3,
+      "from": {
+        "type": "PROG",
+        "name": "ZMDL_REPORT",
+        "procedure": null
+      },
+      "to": {
+        "kind": "program",
+        "name": "ZMDL_OTHER",
+        "member": null,
+        "object": null,
+        "resolved": "external"
+      },
+      "edge": "submit",
+      "dynamic": false
+    },
+    {
+      "file": "src/zmdl_report.prog.abap",
+      "line": 20,
+      "column": 15,
+      "from": {
+        "type": "PROG",
+        "name": "ZMDL_REPORT",
+        "procedure": "FORM SELECT_ROWS"
+      },
+      "to": {
+        "kind": "table",
+        "name": "LV_NAME",
+        "member": null,
+        "object": null,
+        "resolved": "dynamic"
+      },
+      "edge": "db_write",
+      "dynamic": true,
+      "where": false,
+      "in_loop": false
+    },
+    {
+      "file": "src/zui_mdl_travel.srvd.srvdsrv",
+      "line": 3,
+      "column": 10,
+      "from": {
+        "type": "SRVD",
+        "name": "ZUI_MDL_TRAVEL",
+        "procedure": null
+      },
+      "to": {
+        "kind": "cds",
+        "name": "ZC_MDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "DDLS",
+          "name": "ZC_MDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "exposes",
+      "dynamic": false
+    },
+    {
+      "file": "src/zui_mdl_travel_o4.srvb.xml",
+      "line": 6,
+      "column": 24,
+      "from": {
+        "type": "SRVB",
+        "name": "ZUI_MDL_TRAVEL_O4",
+        "procedure": null
+      },
+      "to": {
+        "kind": "srvd",
+        "name": "ZUI_MDL_TRAVEL",
+        "member": null,
+        "object": {
+          "type": "SRVD",
+          "name": "ZUI_MDL_TRAVEL"
+        },
+        "resolved": "project"
+      },
+      "edge": "metadata",
+      "dynamic": false
+    }
+  ],
+  "reachability": {
+    "entry_points": [
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": null,
+        "kind": "interface_implementation"
+      },
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": "LTC_SERVICE=>CALLS_HELPER",
+        "kind": "test"
+      },
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN",
+        "kind": "interface_implementation"
+      },
+      {
+        "object": {
+          "type": "FUGR",
+          "name": "ZMDL_FG"
+        },
+        "procedure": null,
+        "kind": "rfc_function"
+      },
+      {
+        "object": {
+          "type": "FUGR",
+          "name": "ZMDL_FG"
+        },
+        "procedure": "FUNCTION Z_MDL_RFC",
+        "kind": "rfc"
+      },
+      {
+        "object": {
+          "type": "PROG",
+          "name": "ZMDL_REPORT"
+        },
+        "procedure": null,
+        "kind": "report"
+      },
+      {
+        "object": {
+          "type": "SRVB",
+          "name": "ZUI_MDL_TRAVEL_O4"
+        },
+        "procedure": null,
+        "kind": "service_binding"
+      }
+    ],
+    "unreachable_objects": [],
+    "unreachable_procedures": [
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_BASE"
+        },
+        "procedure": "ZCL_MDL_BASE=>DESCRIBE"
+      },
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_BASE"
+        },
+        "procedure": "ZCL_MDL_BASE=>SHOW"
+      },
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_HELPER"
+        },
+        "procedure": "ZCL_MDL_HELPER=>NEVER_CALLED"
+      },
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": "ZCL_MDL_SERVICE=>DESCRIBE"
+      }
+    ],
+    "test_only_objects": [],
+    "test_only_procedures": [
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_HELPER"
+        },
+        "procedure": "ZCL_MDL_HELPER=>ONLY_FOR_TESTS"
+      },
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": "LTC_SERVICE=>CALLS_HELPER"
+      }
+    ],
+    "unknown_objects": [],
+    "unknown_procedures": [
+      {
+        "object": {
+          "type": "FUGR",
+          "name": "ZMDL_FG"
+        },
+        "procedure": "FUNCTION Z_MDL_UNUSED"
+      }
+    ],
+    "dynamic_references": [
+      {
+        "file": "src/zcl_mdl_service.clas.abap",
+        "line": 22,
+        "kind": "table"
+      },
+      {
+        "file": "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+        "line": 2,
+        "kind": "table"
+      },
+      {
+        "file": "src/zmdl_report.prog.abap",
+        "line": 13,
+        "kind": "function"
+      },
+      {
+        "file": "src/zmdl_report.prog.abap",
+        "line": 20,
+        "kind": "table"
+      }
+    ]
+  },
+  "security_facts": {
+    "procedures": [
+      {
+        "file": "src/sub/zcl_mdl_helper.clas.abap",
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_HELPER"
+        },
+        "procedure": "ZCL_MDL_HELPER=>ASSIST",
+        "authority_checks": [],
+        "sinks": [
+          {
+            "line": 17,
+            "column": 13,
+            "kind": "db_read",
+            "dynamic": false,
+            "guarded": false,
+            "tainted_by": "none"
+          }
+        ]
+      },
+      {
+        "file": "src/zcl_mdl_service.clas.abap",
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": "ZCL_MDL_SERVICE=>RUN",
+        "authority_checks": [
+          "S_CARRID"
+        ],
+        "sinks": [
+          {
+            "line": 32,
+            "column": 5,
+            "kind": "db_write",
+            "dynamic": false,
+            "guarded": true,
+            "tainted_by": "none"
+          },
+          {
+            "line": 34,
+            "column": 5,
+            "kind": "rfc",
+            "dynamic": false,
+            "guarded": true,
+            "tainted_by": "none"
+          },
+          {
+            "line": 35,
+            "column": 5,
+            "kind": "call_transaction",
+            "dynamic": false,
+            "guarded": true,
+            "tainted_by": "none"
+          }
+        ]
+      },
+      {
+        "file": "src/zcl_mdl_service.clas.abap",
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": "ZCL_MDL_SERVICE=>ZIF_MDL_API~READ",
+        "authority_checks": [],
+        "sinks": [
+          {
+            "line": 22,
+            "column": 5,
+            "kind": "dynamic_sql",
+            "dynamic": true,
+            "guarded": false,
+            "tainted_by": "parameter"
+          },
+          {
+            "line": 23,
+            "column": 5,
+            "kind": "db_read",
+            "dynamic": false,
+            "guarded": false,
+            "tainted_by": "none"
+          }
+        ]
+      },
+      {
+        "file": "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+        "object": {
+          "type": "FUGR",
+          "name": "ZMDL_FG"
+        },
+        "procedure": "FUNCTION Z_MDL_RFC",
+        "authority_checks": [],
+        "sinks": [
+          {
+            "line": 2,
+            "column": 3,
+            "kind": "dynamic_sql",
+            "dynamic": true,
+            "guarded": false,
+            "tainted_by": "parameter"
+          }
+        ]
+      },
+      {
+        "file": "src/zmdl_report.prog.abap",
+        "object": {
+          "type": "PROG",
+          "name": "ZMDL_REPORT"
+        },
+        "procedure": null,
+        "authority_checks": [],
+        "sinks": [
+          {
+            "line": 13,
+            "column": 3,
+            "kind": "dynamic_call",
+            "dynamic": true,
+            "guarded": false,
+            "tainted_by": "selection_screen"
+          },
+          {
+            "line": 14,
+            "column": 3,
+            "kind": "submit",
+            "dynamic": false,
+            "guarded": false,
+            "tainted_by": "none"
+          }
+        ]
+      },
+      {
+        "file": "src/zmdl_report.prog.abap",
+        "object": {
+          "type": "PROG",
+          "name": "ZMDL_REPORT"
+        },
+        "procedure": "FORM SELECT_ROWS",
+        "authority_checks": [],
+        "sinks": [
+          {
+            "line": 20,
+            "column": 3,
+            "kind": "dynamic_sql",
+            "dynamic": true,
+            "guarded": false,
+            "tainted_by": "parameter"
+          }
+        ]
+      }
+    ],
+    "entry_points": [
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": null,
+        "kind": "interface_implementation",
+        "authority_checks": [],
+        "unguarded_sinks": [],
+        "tainted_sinks": []
+      },
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": "LTC_SERVICE=>CALLS_HELPER",
+        "kind": "test",
+        "authority_checks": [],
+        "unguarded_sinks": [],
+        "tainted_sinks": []
+      },
+      {
+        "object": {
+          "type": "CLAS",
+          "name": "ZCL_MDL_SERVICE"
+        },
+        "procedure": "ZCL_MDL_SERVICE=>IF_OO_ADT_CLASSRUN~MAIN",
+        "kind": "interface_implementation",
+        "authority_checks": [
+          "S_CARRID"
+        ],
+        "unguarded_sinks": [
+          {
+            "file": "src/sub/zcl_mdl_helper.clas.abap",
+            "line": 17,
+            "kind": "db_read",
+            "procedure": "ZCL_MDL_HELPER=>ASSIST",
+            "tainted_by": "none"
+          },
+          {
+            "file": "src/zcl_mdl_service.clas.abap",
+            "line": 22,
+            "kind": "dynamic_sql",
+            "procedure": "ZCL_MDL_SERVICE=>ZIF_MDL_API~READ",
+            "tainted_by": "parameter"
+          },
+          {
+            "file": "src/zcl_mdl_service.clas.abap",
+            "line": 23,
+            "kind": "db_read",
+            "procedure": "ZCL_MDL_SERVICE=>ZIF_MDL_API~READ",
+            "tainted_by": "none"
+          }
+        ],
+        "tainted_sinks": [
+          {
+            "file": "src/zcl_mdl_service.clas.abap",
+            "line": 22,
+            "kind": "dynamic_sql",
+            "procedure": "ZCL_MDL_SERVICE=>ZIF_MDL_API~READ",
+            "tainted_by": "parameter"
+          },
+          {
+            "file": "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+            "line": 2,
+            "kind": "dynamic_sql",
+            "procedure": "FUNCTION Z_MDL_RFC",
+            "tainted_by": "parameter"
+          }
+        ]
+      },
+      {
+        "object": {
+          "type": "FUGR",
+          "name": "ZMDL_FG"
+        },
+        "procedure": null,
+        "kind": "rfc_function",
+        "authority_checks": [],
+        "unguarded_sinks": [],
+        "tainted_sinks": []
+      },
+      {
+        "object": {
+          "type": "FUGR",
+          "name": "ZMDL_FG"
+        },
+        "procedure": "FUNCTION Z_MDL_RFC",
+        "kind": "rfc",
+        "authority_checks": [],
+        "unguarded_sinks": [
+          {
+            "file": "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+            "line": 2,
+            "kind": "dynamic_sql",
+            "procedure": "FUNCTION Z_MDL_RFC",
+            "tainted_by": "parameter"
+          }
+        ],
+        "tainted_sinks": [
+          {
+            "file": "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+            "line": 2,
+            "kind": "dynamic_sql",
+            "procedure": "FUNCTION Z_MDL_RFC",
+            "tainted_by": "parameter"
+          }
+        ]
+      },
+      {
+        "object": {
+          "type": "PROG",
+          "name": "ZMDL_REPORT"
+        },
+        "procedure": null,
+        "kind": "report",
+        "authority_checks": [],
+        "unguarded_sinks": [
+          {
+            "file": "src/zmdl_report.prog.abap",
+            "line": 13,
+            "kind": "dynamic_call",
+            "procedure": null,
+            "tainted_by": "selection_screen"
+          },
+          {
+            "file": "src/zmdl_report.prog.abap",
+            "line": 14,
+            "kind": "submit",
+            "procedure": null,
+            "tainted_by": "none"
+          },
+          {
+            "file": "src/zmdl_report.prog.abap",
+            "line": 20,
+            "kind": "dynamic_sql",
+            "procedure": "FORM SELECT_ROWS",
+            "tainted_by": "parameter"
+          }
+        ],
+        "tainted_sinks": [
+          {
+            "file": "src/zmdl_report.prog.abap",
+            "line": 13,
+            "kind": "dynamic_call",
+            "procedure": null,
+            "tainted_by": "selection_screen"
+          },
+          {
+            "file": "src/zmdl_report.prog.abap",
+            "line": 20,
+            "kind": "dynamic_sql",
+            "procedure": "FORM SELECT_ROWS",
+            "tainted_by": "parameter"
+          }
+        ]
+      },
+      {
+        "object": {
+          "type": "SRVB",
+          "name": "ZUI_MDL_TRAVEL_O4"
+        },
+        "procedure": null,
+        "kind": "service_binding",
+        "authority_checks": [],
+        "unguarded_sinks": [],
+        "tainted_sinks": []
+      }
+    ]
+  },
+  "catalog": {
+    "path": "catalog.json",
+    "entries": 3,
+    "matched": 4,
+    "unmatched": [
+      {
+        "kind": "program",
+        "name": "ZMDL_OTHER"
+      },
+      {
+        "kind": "table",
+        "name": "I_CURRENCY"
+      }
+    ]
+  },
+  "statements": [
+    {
+      "file": "src/sub/zcl_mdl_base.clas.abap",
+      "statements": [
+        {
+          "kind": "ClassDefinition",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 61
+          },
+          "text": "CLASS zcl_mdl_base DEFINITION PUBLIC ABSTRACT CREATE PUBLIC."
+        },
+        {
+          "kind": "PublicSection",
+          "start": {
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "line": 2,
+            "column": 18
+          },
+          "text": "PUBLIC SECTION.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Methods",
+          "start": {
+            "line": 3,
+            "column": 5
+          },
+          "end": {
+            "line": 3,
+            "column": 59
+          },
+          "text": "METHODS describe RETURNING VALUE(rv_text) TYPE string.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Methods",
+          "start": {
+            "line": 4,
+            "column": 5
+          },
+          "end": {
+            "line": 4,
+            "column": 18
+          },
+          "text": "METHODS show.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 5,
+            "column": 1
+          },
+          "end": {
+            "line": 5,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "ClassImplementation",
+          "start": {
+            "line": 7,
+            "column": 1
+          },
+          "end": {
+            "line": 7,
+            "column": 35
+          },
+          "text": "CLASS zcl_mdl_base IMPLEMENTATION."
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 8,
+            "column": 3
+          },
+          "end": {
+            "line": 8,
+            "column": 19
+          },
+          "text": "METHOD describe."
+        },
+        {
+          "kind": "Assignment",
+          "start": {
+            "line": 9,
+            "column": 5
+          },
+          "end": {
+            "line": 9,
+            "column": 22
+          },
+          "text": "rv_text = `base`.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 10,
+            "column": 3
+          },
+          "end": {
+            "line": 10,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 12,
+            "column": 3
+          },
+          "end": {
+            "line": 12,
+            "column": 15
+          },
+          "text": "METHOD show."
+        },
+        {
+          "kind": "Assignment",
+          "start": {
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "line": 13,
+            "column": 33
+          },
+          "text": "DATA(lv_text) = describe( ).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "Write",
+          "start": {
+            "line": 14,
+            "column": 5
+          },
+          "end": {
+            "line": 14,
+            "column": 19
+          },
+          "text": "WRITE lv_text.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 15,
+            "column": 3
+          },
+          "end": {
+            "line": 15,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 16,
+            "column": 1
+          },
+          "end": {
+            "line": 16,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassImplementation"
+        }
+      ]
+    },
+    {
+      "file": "src/sub/zcl_mdl_helper.clas.abap",
+      "statements": [
+        {
+          "kind": "ClassDefinition",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 60
+          },
+          "text": "CLASS zcl_mdl_helper DEFINITION PUBLIC FINAL CREATE PUBLIC."
+        },
+        {
+          "kind": "PublicSection",
+          "start": {
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "line": 2,
+            "column": 18
+          },
+          "text": "PUBLIC SECTION.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Methods",
+          "start": {
+            "line": 3,
+            "column": 5
+          },
+          "end": {
+            "line": 3,
+            "column": 20
+          },
+          "text": "METHODS assist.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "ClassMethods",
+          "start": {
+            "line": 4,
+            "column": 5
+          },
+          "end": {
+            "line": 4,
+            "column": 34
+          },
+          "text": "CLASS-METHODS only_for_tests.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Methods",
+          "start": {
+            "line": 5,
+            "column": 5
+          },
+          "end": {
+            "line": 5,
+            "column": 26
+          },
+          "text": "METHODS never_called.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 6,
+            "column": 1
+          },
+          "end": {
+            "line": 6,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "ClassImplementation",
+          "start": {
+            "line": 8,
+            "column": 1
+          },
+          "end": {
+            "line": 8,
+            "column": 37
+          },
+          "text": "CLASS zcl_mdl_helper IMPLEMENTATION."
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 9,
+            "column": 3
+          },
+          "end": {
+            "line": 9,
+            "column": 17
+          },
+          "text": "METHOD assist."
+        },
+        {
+          "kind": "Loop",
+          "start": {
+            "line": 10,
+            "column": 5
+          },
+          "end": {
+            "line": 10,
+            "column": 70
+          },
+          "text": "LOOP AT VALUE string_table( ( `a` ) ( `b` ) ) INTO DATA(lv_line)."
+        },
+        {
+          "kind": "If",
+          "start": {
+            "line": 11,
+            "column": 7
+          },
+          "end": {
+            "line": 11,
+            "column": 60
+          },
+          "text": "IF lv_line = `a` OR lv_line = `b` AND lv_line <> `c`."
+        },
+        {
+          "kind": "Continue",
+          "start": {
+            "line": 12,
+            "column": 9
+          },
+          "end": {
+            "line": 12,
+            "column": 18
+          },
+          "text": "CONTINUE.",
+          "block_parent": "If"
+        },
+        {
+          "kind": "ElseIf",
+          "start": {
+            "line": 13,
+            "column": 7
+          },
+          "end": {
+            "line": 13,
+            "column": 33
+          },
+          "text": "ELSEIF lv_line IS INITIAL.",
+          "block_parent": "If"
+        },
+        {
+          "kind": "Exit",
+          "start": {
+            "line": 14,
+            "column": 9
+          },
+          "end": {
+            "line": 14,
+            "column": 14
+          },
+          "text": "EXIT.",
+          "block_parent": "If"
+        },
+        {
+          "kind": "Else",
+          "start": {
+            "line": 15,
+            "column": 7
+          },
+          "end": {
+            "line": 15,
+            "column": 12
+          },
+          "text": "ELSE.",
+          "block_parent": "If"
+        },
+        {
+          "kind": "Try",
+          "start": {
+            "line": 16,
+            "column": 9
+          },
+          "end": {
+            "line": 16,
+            "column": 13
+          },
+          "text": "TRY."
+        },
+        {
+          "kind": "Select",
+          "start": {
+            "line": 17,
+            "column": 13
+          },
+          "end": {
+            "line": 17,
+            "column": 99
+          },
+          "text": "SELECT SINGLE status FROM ztmdl_travel WHERE carrier = @lv_line INTO @DATA(lv_status).",
+          "block_parent": "Try"
+        },
+        {
+          "kind": "Catch",
+          "start": {
+            "line": 18,
+            "column": 11
+          },
+          "end": {
+            "line": 18,
+            "column": 35
+          },
+          "text": "CATCH cx_sy_open_sql_db.",
+          "block_parent": "Try"
+        },
+        {
+          "kind": "Return",
+          "start": {
+            "line": 19,
+            "column": 13
+          },
+          "end": {
+            "line": 19,
+            "column": 20
+          },
+          "text": "RETURN.",
+          "block_parent": "Try"
+        },
+        {
+          "kind": "EndTry",
+          "start": {
+            "line": 20,
+            "column": 9
+          },
+          "end": {
+            "line": 20,
+            "column": 16
+          },
+          "text": "ENDTRY.",
+          "block_parent": "Try"
+        },
+        {
+          "kind": "EndIf",
+          "start": {
+            "line": 21,
+            "column": 7
+          },
+          "end": {
+            "line": 21,
+            "column": 13
+          },
+          "text": "ENDIF.",
+          "block_parent": "If"
+        },
+        {
+          "kind": "EndLoop",
+          "start": {
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "line": 22,
+            "column": 13
+          },
+          "text": "ENDLOOP.",
+          "block_parent": "Loop"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 23,
+            "column": 3
+          },
+          "end": {
+            "line": 23,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 25,
+            "column": 3
+          },
+          "end": {
+            "line": 25,
+            "column": 25
+          },
+          "text": "METHOD only_for_tests."
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 26,
+            "column": 3
+          },
+          "end": {
+            "line": 26,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 28,
+            "column": 3
+          },
+          "end": {
+            "line": 28,
+            "column": 23
+          },
+          "text": "METHOD never_called."
+        },
+        {
+          "kind": "Call",
+          "start": {
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "line": 29,
+            "column": 23
+          },
+          "text": "show_something( ).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 30,
+            "column": 3
+          },
+          "end": {
+            "line": 30,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 31,
+            "column": 1
+          },
+          "end": {
+            "line": 31,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassImplementation"
+        }
+      ]
+    },
+    {
+      "file": "src/zbp_mdl_travel.clas.abap",
+      "statements": [
+        {
+          "kind": "ClassDefinition",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 85
+          },
+          "text": "CLASS zbp_mdl_travel DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zi_mdl_travel."
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 2,
+            "column": 1
+          },
+          "end": {
+            "line": 2,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "ClassImplementation",
+          "start": {
+            "line": 4,
+            "column": 1
+          },
+          "end": {
+            "line": 4,
+            "column": 37
+          },
+          "text": "CLASS zbp_mdl_travel IMPLEMENTATION."
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 5,
+            "column": 1
+          },
+          "end": {
+            "line": 5,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassImplementation"
+        }
+      ]
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.abap",
+      "statements": [
+        {
+          "kind": "ClassDefinition",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 90
+          },
+          "text": "CLASS zcl_mdl_service DEFINITION PUBLIC INHERITING FROM zcl_mdl_base FINAL CREATE PUBLIC."
+        },
+        {
+          "kind": "PublicSection",
+          "start": {
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "line": 2,
+            "column": 18
+          },
+          "text": "PUBLIC SECTION.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Interfaces",
+          "start": {
+            "line": 3,
+            "column": 5
+          },
+          "end": {
+            "line": 3,
+            "column": 35
+          },
+          "text": "INTERFACES if_oo_adt_classrun.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Interfaces",
+          "start": {
+            "line": 4,
+            "column": 5
+          },
+          "end": {
+            "line": 4,
+            "column": 28
+          },
+          "text": "INTERFACES zif_mdl_api.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Methods",
+          "start": {
+            "line": 5,
+            "column": 5
+          },
+          "end": {
+            "line": 5,
+            "column": 50
+          },
+          "text": "METHODS run IMPORTING iv_carrier TYPE string.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Methods",
+          "start": {
+            "line": 6,
+            "column": 5
+          },
+          "end": {
+            "line": 6,
+            "column": 35
+          },
+          "text": "METHODS describe REDEFINITION.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 7,
+            "column": 1
+          },
+          "end": {
+            "line": 7,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "ClassImplementation",
+          "start": {
+            "line": 9,
+            "column": 1
+          },
+          "end": {
+            "line": 9,
+            "column": 38
+          },
+          "text": "CLASS zcl_mdl_service IMPLEMENTATION."
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 10,
+            "column": 3
+          },
+          "end": {
+            "line": 10,
+            "column": 34
+          },
+          "text": "METHOD if_oo_adt_classrun~main."
+        },
+        {
+          "kind": "Data",
+          "start": {
+            "line": 11,
+            "column": 5
+          },
+          "end": {
+            "line": 11,
+            "column": 41
+          },
+          "text": "DATA lo_api TYPE REF TO zif_mdl_api.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "Data",
+          "start": {
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "line": 12,
+            "column": 47
+          },
+          "text": "DATA lo_helper TYPE REF TO zcl_mdl_helper.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "Assignment",
+          "start": {
+            "line": 13,
+            "column": 5
+          },
+          "end": {
+            "line": 13,
+            "column": 37
+          },
+          "text": "lo_api = NEW zcl_mdl_service( ).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "Call",
+          "start": {
+            "line": 14,
+            "column": 5
+          },
+          "end": {
+            "line": 14,
+            "column": 28
+          },
+          "text": "lo_api->read( `T000` ).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "CreateObject",
+          "start": {
+            "line": 15,
+            "column": 5
+          },
+          "end": {
+            "line": 15,
+            "column": 29
+          },
+          "text": "CREATE OBJECT lo_helper.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "Call",
+          "start": {
+            "line": 16,
+            "column": 5
+          },
+          "end": {
+            "line": 16,
+            "column": 26
+          },
+          "text": "lo_helper->assist( ).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "Call",
+          "start": {
+            "line": 17,
+            "column": 5
+          },
+          "end": {
+            "line": 17,
+            "column": 17
+          },
+          "text": "run( `LH` ).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 18,
+            "column": 3
+          },
+          "end": {
+            "line": 18,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 20,
+            "column": 3
+          },
+          "end": {
+            "line": 20,
+            "column": 27
+          },
+          "text": "METHOD zif_mdl_api~read."
+        },
+        {
+          "kind": "Select",
+          "start": {
+            "line": 22,
+            "column": 5
+          },
+          "end": {
+            "line": 22,
+            "column": 56
+          },
+          "text": "SELECT * FROM (iv_table) INTO TABLE @DATA(lt_rows).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "Select",
+          "start": {
+            "line": 23,
+            "column": 5
+          },
+          "end": {
+            "line": 23,
+            "column": 57
+          },
+          "text": "SELECT mandt FROM t000 INTO TABLE @DATA(lt_clients).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 24,
+            "column": 3
+          },
+          "end": {
+            "line": 24,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 26,
+            "column": 3
+          },
+          "end": {
+            "line": 26,
+            "column": 14
+          },
+          "text": "METHOD run."
+        },
+        {
+          "kind": "Data",
+          "start": {
+            "line": 27,
+            "column": 5
+          },
+          "end": {
+            "line": 27,
+            "column": 31
+          },
+          "text": "DATA lv_dest TYPE rfcdest.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "AuthorityCheck",
+          "start": {
+            "line": 28,
+            "column": 5
+          },
+          "end": {
+            "line": 28,
+            "column": 90
+          },
+          "text": "AUTHORITY-CHECK OBJECT 'S_CARRID' ID 'CARRID' FIELD iv_carrier ID 'ACTVT' FIELD '02'.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "If",
+          "start": {
+            "line": 29,
+            "column": 5
+          },
+          "end": {
+            "line": 29,
+            "column": 52
+          },
+          "text": "IF sy-subrc <> 0 AND iv_carrier IS NOT INITIAL."
+        },
+        {
+          "kind": "Return",
+          "start": {
+            "line": 30,
+            "column": 7
+          },
+          "end": {
+            "line": 30,
+            "column": 14
+          },
+          "text": "RETURN.",
+          "block_parent": "If"
+        },
+        {
+          "kind": "EndIf",
+          "start": {
+            "line": 31,
+            "column": 5
+          },
+          "end": {
+            "line": 31,
+            "column": 11
+          },
+          "text": "ENDIF.",
+          "block_parent": "If"
+        },
+        {
+          "kind": "UpdateDatabase",
+          "start": {
+            "line": 32,
+            "column": 5
+          },
+          "end": {
+            "line": 32,
+            "column": 69
+          },
+          "text": "UPDATE ztmdl_travel SET status = 'X' WHERE carrier = iv_carrier.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "CallFunction",
+          "start": {
+            "line": 33,
+            "column": 5
+          },
+          "end": {
+            "line": 33,
+            "column": 33
+          },
+          "text": "CALL FUNCTION 'Z_MDL_LOCAL'.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "CallFunction",
+          "start": {
+            "line": 34,
+            "column": 5
+          },
+          "end": {
+            "line": 34,
+            "column": 51
+          },
+          "text": "CALL FUNCTION 'Z_MDL_RFC' DESTINATION lv_dest.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "CallTransaction",
+          "start": {
+            "line": 35,
+            "column": 5
+          },
+          "end": {
+            "line": 35,
+            "column": 50
+          },
+          "text": "CALL TRANSACTION 'SU01' WITH AUTHORITY-CHECK.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 36,
+            "column": 3
+          },
+          "end": {
+            "line": 36,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 38,
+            "column": 3
+          },
+          "end": {
+            "line": 38,
+            "column": 19
+          },
+          "text": "METHOD describe."
+        },
+        {
+          "kind": "Assignment",
+          "start": {
+            "line": 39,
+            "column": 5
+          },
+          "end": {
+            "line": 39,
+            "column": 25
+          },
+          "text": "rv_text = `service`.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 40,
+            "column": 3
+          },
+          "end": {
+            "line": 40,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 41,
+            "column": 1
+          },
+          "end": {
+            "line": 41,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassImplementation"
+        }
+      ]
+    },
+    {
+      "file": "src/zcl_mdl_service.clas.testclasses.abap",
+      "statements": [
+        {
+          "kind": "ClassDefinition",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 83
+          },
+          "text": "CLASS ltc_service DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS."
+        },
+        {
+          "kind": "PrivateSection",
+          "start": {
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "line": 2,
+            "column": 19
+          },
+          "text": "PRIVATE SECTION.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "Methods",
+          "start": {
+            "line": 3,
+            "column": 5
+          },
+          "end": {
+            "line": 3,
+            "column": 38
+          },
+          "text": "METHODS calls_helper FOR TESTING.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 4,
+            "column": 1
+          },
+          "end": {
+            "line": 4,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassDefinition"
+        },
+        {
+          "kind": "ClassImplementation",
+          "start": {
+            "line": 6,
+            "column": 1
+          },
+          "end": {
+            "line": 6,
+            "column": 34
+          },
+          "text": "CLASS ltc_service IMPLEMENTATION."
+        },
+        {
+          "kind": "MethodImplementation",
+          "start": {
+            "line": 7,
+            "column": 3
+          },
+          "end": {
+            "line": 7,
+            "column": 23
+          },
+          "text": "METHOD calls_helper."
+        },
+        {
+          "kind": "Call",
+          "start": {
+            "line": 8,
+            "column": 5
+          },
+          "end": {
+            "line": 8,
+            "column": 39
+          },
+          "text": "zcl_mdl_helper=>only_for_tests( ).",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndMethod",
+          "start": {
+            "line": 9,
+            "column": 3
+          },
+          "end": {
+            "line": 9,
+            "column": 13
+          },
+          "text": "ENDMETHOD.",
+          "block_parent": "MethodImplementation"
+        },
+        {
+          "kind": "EndClass",
+          "start": {
+            "line": 10,
+            "column": 1
+          },
+          "end": {
+            "line": 10,
+            "column": 10
+          },
+          "text": "ENDCLASS.",
+          "block_parent": "ClassImplementation"
+        }
+      ]
+    },
+    {
+      "file": "src/zif_mdl_api.intf.abap",
+      "statements": [
+        {
+          "kind": "Interface",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 30
+          },
+          "text": "INTERFACE zif_mdl_api PUBLIC."
+        },
+        {
+          "kind": "Methods",
+          "start": {
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "line": 2,
+            "column": 47
+          },
+          "text": "METHODS read IMPORTING iv_table TYPE string.",
+          "block_parent": "Interface"
+        },
+        {
+          "kind": "EndInterface",
+          "start": {
+            "line": 3,
+            "column": 1
+          },
+          "end": {
+            "line": 3,
+            "column": 14
+          },
+          "text": "ENDINTERFACE.",
+          "block_parent": "Interface"
+        }
+      ]
+    },
+    {
+      "file": "src/zmdl_fg.fugr.z_mdl_local.abap",
+      "statements": [
+        {
+          "kind": "Function",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 22
+          },
+          "text": "FUNCTION z_mdl_local."
+        },
+        {
+          "kind": "Write",
+          "start": {
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "line": 2,
+            "column": 17
+          },
+          "text": "WRITE 'local'.",
+          "block_parent": "Function"
+        },
+        {
+          "kind": "EndFunction",
+          "start": {
+            "line": 3,
+            "column": 1
+          },
+          "end": {
+            "line": 3,
+            "column": 13
+          },
+          "text": "ENDFUNCTION.",
+          "block_parent": "Function"
+        }
+      ]
+    },
+    {
+      "file": "src/zmdl_fg.fugr.z_mdl_rfc.abap",
+      "statements": [
+        {
+          "kind": "Function",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 20
+          },
+          "text": "FUNCTION z_mdl_rfc."
+        },
+        {
+          "kind": "Select",
+          "start": {
+            "line": 2,
+            "column": 3
+          },
+          "end": {
+            "line": 2,
+            "column": 54
+          },
+          "text": "SELECT * FROM (iv_table) INTO TABLE @DATA(lt_rows).",
+          "block_parent": "Function"
+        },
+        {
+          "kind": "EndFunction",
+          "start": {
+            "line": 3,
+            "column": 1
+          },
+          "end": {
+            "line": 3,
+            "column": 13
+          },
+          "text": "ENDFUNCTION.",
+          "block_parent": "Function"
+        }
+      ]
+    },
+    {
+      "file": "src/zmdl_fg.fugr.z_mdl_unused.abap",
+      "statements": [
+        {
+          "kind": "Function",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 23
+          },
+          "text": "FUNCTION z_mdl_unused."
+        },
+        {
+          "kind": "EndFunction",
+          "start": {
+            "line": 2,
+            "column": 1
+          },
+          "end": {
+            "line": 2,
+            "column": 13
+          },
+          "text": "ENDFUNCTION.",
+          "block_parent": "Function"
+        }
+      ]
+    },
+    {
+      "file": "src/zmdl_report.prog.abap",
+      "statements": [
+        {
+          "kind": "Report",
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 20
+          },
+          "text": "REPORT zmdl_report."
+        },
+        {
+          "kind": "Parameters",
+          "start": {
+            "line": 3,
+            "column": 1
+          },
+          "end": {
+            "line": 3,
+            "column": 31
+          },
+          "text": "PARAMETERS p_tab TYPE tabname."
+        },
+        {
+          "kind": "Define",
+          "start": {
+            "line": 5,
+            "column": 1
+          },
+          "end": {
+            "line": 5,
+            "column": 13
+          },
+          "text": "DEFINE _log."
+        },
+        {
+          "kind": "EndOfDefinition",
+          "start": {
+            "line": 7,
+            "column": 1
+          },
+          "end": {
+            "line": 7,
+            "column": 19
+          },
+          "text": "END-OF-DEFINITION.",
+          "block_parent": "Define"
+        },
+        {
+          "kind": "StartOfSelection",
+          "start": {
+            "line": 9,
+            "column": 1
+          },
+          "end": {
+            "line": 9,
+            "column": 20
+          },
+          "text": "START-OF-SELECTION."
+        },
+        {
+          "kind": "MacroCall",
+          "start": {
+            "line": 10,
+            "column": 3
+          },
+          "end": {
+            "line": 10,
+            "column": 16
+          },
+          "text": "_log 'start'.",
+          "expansion": [
+            "Write"
+          ]
+        },
+        {
+          "kind": "Perform",
+          "start": {
+            "line": 11,
+            "column": 3
+          },
+          "end": {
+            "line": 11,
+            "column": 35
+          },
+          "text": "PERFORM select_rows USING p_tab."
+        },
+        {
+          "kind": "Assignment",
+          "start": {
+            "line": 12,
+            "column": 3
+          },
+          "end": {
+            "line": 12,
+            "column": 35
+          },
+          "text": "DATA(lv_fm) = `Z_MDL_` && p_tab."
+        },
+        {
+          "kind": "CallFunction",
+          "start": {
+            "line": 13,
+            "column": 3
+          },
+          "end": {
+            "line": 13,
+            "column": 23
+          },
+          "text": "CALL FUNCTION lv_fm."
+        },
+        {
+          "kind": "Submit",
+          "start": {
+            "line": 14,
+            "column": 3
+          },
+          "end": {
+            "line": 14,
+            "column": 32
+          },
+          "text": "SUBMIT zmdl_other AND RETURN."
+        },
+        {
+          "kind": "Data",
+          "start": {
+            "line": 15,
+            "column": 3
+          },
+          "end": {
+            "line": 15,
+            "column": 20
+          },
+          "text": "DATA broken TYPE."
+        },
+        {
+          "kind": "Form",
+          "start": {
+            "line": 17,
+            "column": 1
+          },
+          "end": {
+            "line": 17,
+            "column": 46
+          },
+          "text": "FORM select_rows USING pv_table TYPE tabname."
+        },
+        {
+          "kind": "Data",
+          "start": {
+            "line": 18,
+            "column": 3
+          },
+          "end": {
+            "line": 18,
+            "column": 29
+          },
+          "text": "DATA lv_name TYPE tabname.",
+          "block_parent": "Form"
+        },
+        {
+          "kind": "Assignment",
+          "start": {
+            "line": 19,
+            "column": 3
+          },
+          "end": {
+            "line": 19,
+            "column": 22
+          },
+          "text": "lv_name = pv_table.",
+          "block_parent": "Form"
+        },
+        {
+          "kind": "DeleteDatabase",
+          "start": {
+            "line": 20,
+            "column": 3
+          },
+          "end": {
+            "line": 20,
+            "column": 25
+          },
+          "text": "DELETE FROM (lv_name).",
+          "block_parent": "Form"
+        },
+        {
+          "kind": "EndForm",
+          "start": {
+            "line": 21,
+            "column": 1
+          },
+          "end": {
+            "line": 21,
+            "column": 9
+          },
+          "text": "ENDFORM.",
+          "block_parent": "Form"
+        }
+      ]
+    }
+  ]
+}

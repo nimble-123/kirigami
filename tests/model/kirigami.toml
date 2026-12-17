@@ -1,0 +1,6 @@
+# The demo project of `kirigami model` (FR-36): tests and the schema check
+# in CI read its model.
+version = "v758"
+
+[catalog]
+path = "catalog.json"

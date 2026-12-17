@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+ <asx:values>
+  <SRVB>
+   <SERVICE_BINDING_NAME>ZUI_MDL_TRAVEL_O4</SERVICE_BINDING_NAME>
+   <SERVICE_DEFINITION>ZUI_MDL_TRAVEL</SERVICE_DEFINITION>
+  </SRVB>
+ </asx:values>
+</asx:abap>

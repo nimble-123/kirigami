@@ -45,6 +45,45 @@ enum Command {
     Import(ImportArgs),
     /// List the rules, or show the documentation of one rule.
     Rules(RulesArgs),
+    /// Write a machine-readable model of the project: objects, packages,
+    /// metrics, references, CDS facts, reachability, security facts.
+    Model(ModelArgs),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum ModelFormat {
+    Json,
+}
+
+#[derive(Debug, Args)]
+struct ModelArgs {
+    /// Files and directories to model; the current directory by default.
+    paths: Vec<PathBuf>,
+    /// Output format.
+    #[arg(long, value_enum, default_value_t = ModelFormat::Json)]
+    format: ModelFormat,
+    /// Add the statement stream of every file.
+    #[arg(long)]
+    statements: bool,
+    /// The configuration file, as for `check`.
+    #[arg(long, value_name = "FILE")]
+    config: Option<PathBuf>,
+    /// Do not import an `abaplint.json` when there is no `kirigami.toml`.
+    #[arg(long, conflicts_with = "config")]
+    no_abaplint_config: bool,
+    /// Number of threads; all cores by default.
+    #[arg(long, value_name = "N")]
+    threads: Option<usize>,
+    /// Store per-file facts in this folder and reuse them.
+    #[arg(long, value_name = "DIR")]
+    cache_dir: Option<PathBuf>,
+    /// Only report the objects changed since this Git revision, with the
+    /// objects that reference them.
+    #[arg(long, value_name = "REV")]
+    changed_since: Option<String>,
+    /// The name of the topmost package, for the names of subpackages.
+    #[arg(long, value_name = "NAME")]
+    root_package: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -148,6 +187,7 @@ fn main() -> ExitCode {
         Some(Command::Fix(args)) => fix(args),
         Some(Command::Import(args)) => import(args),
         Some(Command::Rules(args)) => rules(args),
+        Some(Command::Model(args)) => model(args),
         None => check(cli.check),
     };
     match result {
@@ -387,4 +427,88 @@ fn rules(args: RulesArgs) -> Result<ExitCode, String> {
     };
     write_stdout(out.as_bytes());
     Ok(ExitCode::SUCCESS)
+}
+
+fn model(args: ModelArgs) -> Result<ExitCode, String> {
+    let check = CheckArgs {
+        paths: args.paths.clone(),
+        format: FormatArg::Json,
+        config: args.config.clone(),
+        no_abaplint_config: args.no_abaplint_config,
+        stdin_filepath: None,
+        threads: args.threads,
+        color: ColorArg::Never,
+    };
+    let (config, inputs) = prepare(&check)?;
+    let ModelFormat::Json = args.format;
+    let mut options = kirigami_engine::ModelOptions {
+        statements: args.statements,
+        cache_dir: args.cache_dir.clone(),
+        root_package: args.root_package.clone(),
+        ..Default::default()
+    };
+    if let Some(path) = &config.catalog {
+        let full = config.root.join(path);
+        options.catalog = Some(kirigami_engine::model::Catalog::load(&full)?);
+        options.catalog_path = Some(path.display().to_string().replace('\\', "/"));
+    }
+    if let Some(rev) = &args.changed_since {
+        options.changed = Some(changed_files(&config.root, rev)?);
+        options.changed_since = Some(rev.clone());
+    }
+    let model = kirigami_engine::model::model(&config, inputs, &options);
+    write_stdout(kirigami_engine::model::render(&model).as_bytes());
+    Ok(ExitCode::SUCCESS)
+}
+
+/// The files changed since a Git revision (committed, staged, in the
+/// working tree, and new files), relative to `root`, with `/`.
+fn changed_files(root: &Path, rev: &str) -> Result<Vec<String>, String> {
+    let git = |args: &[&str]| -> Result<String, String> {
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(args)
+            .output()
+            .map_err(|e| format!("cannot run git: {e}"))?;
+        if !out.status.success() {
+            return Err(format!(
+                "git {}: {}",
+                args.join(" "),
+                String::from_utf8_lossy(&out.stderr).trim()
+            ));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let top = git(&["rev-parse", "--show-toplevel"])?;
+    let top = PathBuf::from(top.trim());
+    let names: Vec<String> = git(&["diff", "--name-only", rev, "--"])?
+        .lines()
+        .map(str::to_string)
+        .collect();
+    // `ls-files` names files relative to `root`, `diff` relative to the top
+    let root_abs = std::fs::canonicalize(root).map_err(|e| e.to_string())?;
+    let top_abs = std::fs::canonicalize(&top).map_err(|e| e.to_string())?;
+    let prefix = root_abs
+        .strip_prefix(&top_abs)
+        .map(|p| p.to_string_lossy().replace('\\', "/"))
+        .unwrap_or_default();
+    let untracked: Vec<String> = git(&["ls-files", "--others", "--exclude-standard"])?
+        .lines()
+        .map(str::to_string)
+        .collect();
+    let mut out: Vec<String> = names
+        .into_iter()
+        .filter_map(|n| {
+            if prefix.is_empty() {
+                Some(n)
+            } else {
+                n.strip_prefix(&format!("{prefix}/")).map(str::to_string)
+            }
+        })
+        .chain(untracked)
+        .collect();
+    out.sort();
+    out.dedup();
+    Ok(out)
 }

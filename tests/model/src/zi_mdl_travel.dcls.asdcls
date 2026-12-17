@@ -1,0 +1,8 @@
+@EndUserText.label: 'Travel'
+@MappingRole: true
+define role ZI_MDL_TRAVEL {
+  grant select on ZI_MDL_TRAVEL
+    where ( Carrier ) = aspect pfcg_auth( S_CARRID, CARRID, ACTVT = '03' )
+      // and Status = 'X'
+      and Status <> 'D';
+}

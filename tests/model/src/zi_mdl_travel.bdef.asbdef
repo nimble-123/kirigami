@@ -1,0 +1,10 @@
+managed implementation in class zbp_mdl_travel unique;
+strict ( 2 );
+
+define behavior for ZI_MDL_TRAVEL alias Travel
+persistent table ztmdl_travel
+lock master
+authorization master ( instance )
+{
+  update;
+}
