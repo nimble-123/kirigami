@@ -4,7 +4,7 @@ expression: text
 ---
 {
   "version": 1,
-  "kirigami": "0.4.0",
+  "kirigami": "[version]",
   "syntax_version": {
     "version": "v758",
     "source": "config",
