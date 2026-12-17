@@ -2,7 +2,7 @@
   "name": "kirigami",
   "displayName": "kirigami – ABAP & CDS linter",
   "description": "Fast linter for ABAP and the CDS family, in the spirit of abaplint",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "nimble-123",
   "license": "MIT",
   "icon": "images/icon.png",

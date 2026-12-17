@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/nimble-123/kirigami/compare/v0.4.0...v0.5.0) (2026-12-17)
+
+
+### Features
+
+* kirigami model, a machine-readable project model ([#151](https://github.com/nimble-123/kirigami/issues/151)) ([13c3df1](https://github.com/nimble-123/kirigami/commit/13c3df17c558c9faccad218391b244aeba453522395a8b3b02d6d0e090e69dba))
+
+
+### Fixes
+
+* close the gaps found when switching from abaplint ([#139](https://github.com/nimble-123/kirigami/issues/139)) ([4086585](https://github.com/nimble-123/kirigami/commit/4086585300cdeed9220f5136088b6ebd4018cfc93005db7c0c59ffee6616f08a))
+
 ## [0.4.0](https://github.com/nimble-123/kirigami/compare/v0.3.0...v0.4.0) (2026-12-16)
 
 
