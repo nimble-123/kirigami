@@ -59,6 +59,10 @@ fn references(m: &Value) -> &Vec<Value> {
 fn the_demo_model_is_stable() {
     let (config, inputs) = demo();
     let text = render(&model::model(&config, inputs, &demo_options(&config)));
+    // The tool version changes with every release; keep it out of the snapshot.
+    let version = format!("\"kirigami\": \"{}\"", kirigami_engine::report::VERSION);
+    assert!(text.contains(&version), "the model names the tool version");
+    let text = text.replace(&version, "\"kirigami\": \"[version]\"");
     insta::assert_snapshot!("demo_model", text);
 }
 
