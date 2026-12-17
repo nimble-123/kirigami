@@ -177,12 +177,35 @@ impl<'c> Server<'c> {
     /// Reads the configuration and all files of the workspace; keeps the
     /// open buffers.
     fn read(&mut self) {
-        self.config = match Config::discover(&self.root) {
-            Some(file) => Config::load(&file).unwrap_or_else(|e| {
+        self.config = match Config::resolve(&self.root, true, &self.root) {
+            Ok(resolved) => {
+                if let (Some(json), Some(toml)) = (&resolved.imported_from, &resolved.written) {
+                    self.show(
+                        MessageType::INFO,
+                        format!(
+                            "kirigami: no kirigami.toml found; imported {} into {}{}",
+                            json.display(),
+                            toml.display(),
+                            if resolved.warnings.is_empty() {
+                                String::new()
+                            } else {
+                                format!(
+                                    " ({} settings not carried over, see the comments there)",
+                                    resolved.warnings.len()
+                                )
+                            }
+                        ),
+                    );
+                }
+                if let Some(e) = &resolved.write_error {
+                    self.show(MessageType::WARNING, format!("kirigami: {e}"));
+                }
+                resolved.config
+            }
+            Err(e) => {
                 self.show(MessageType::ERROR, format!("kirigami: {e}"));
                 Config::default_for(&self.root)
-            }),
-            None => Config::default_for(&self.root),
+            }
         };
         let cache = kirigami_engine::deps::default_cache_dir();
         for w in kirigami_engine::deps::resolve(&mut self.config, &cache) {
@@ -376,8 +399,11 @@ impl<'c> Server<'c> {
                         .filter_map(|c| uri_to_path(&c.uri))
                         .collect();
                     if paths.iter().any(|p| {
-                        p.file_name()
-                            .is_some_and(|n| n == kirigami_engine::CONFIG_FILE || n == ".gitignore")
+                        p.file_name().is_some_and(|n| {
+                            n == kirigami_engine::CONFIG_FILE
+                                || n == kirigami_engine::ABAPLINT_FILE
+                                || n == ".gitignore"
+                        })
                     }) {
                         self.load();
                         return;

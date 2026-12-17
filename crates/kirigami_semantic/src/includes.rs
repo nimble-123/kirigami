@@ -151,6 +151,36 @@ impl IncludeGraph {
         self.edges.get(&file).map_or(&[], Vec::as_slice)
     }
 
+    /// The files of the programs a file belongs to: its main programs and
+    /// everything they include, directly or not; the file itself without
+    /// includers.
+    pub fn program_files(&self, file: FileId) -> Vec<FileId> {
+        let mut down: HashMap<FileId, Vec<FileId>> = HashMap::new();
+        for (included, includers) in &self.edges {
+            for i in includers {
+                down.entry(*i).or_default().push(*included);
+            }
+        }
+        let mut tops = self.mains(file);
+        if tops.is_empty() {
+            self.find_top(file, &mut HashSet::new(), &mut tops);
+        }
+        let mut seen = HashSet::new();
+        let mut stack = tops;
+        let mut out = Vec::new();
+        while let Some(f) = stack.pop() {
+            if !seen.insert(f) {
+                continue;
+            }
+            out.push(f);
+            if let Some(next) = down.get(&f) {
+                stack.extend(next.iter().copied());
+            }
+        }
+        out.sort_unstable();
+        out
+    }
+
     /// The main programs on top of a file, through its includers: the file
     /// itself if it is a main program that no one includes.
     pub fn mains(&self, file: FileId) -> Vec<FileId> {

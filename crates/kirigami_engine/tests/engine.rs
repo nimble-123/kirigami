@@ -372,3 +372,74 @@ fn findings_in_macro_expansions_are_reported_at_the_call() {
         .expect("the fix outside the expansion stays");
     assert_eq!(&src[fix.edits[0].span.range()], "EQ");
 }
+
+#[test]
+fn fingerprints_survive_lines_inserted_above() {
+    let config = Config::from_toml("[rules.keyword_case]\n", ".").unwrap();
+    let src = "REPORT zr.\ndata a TYPE i.\ndata b TYPE i.\n";
+    let moved = "REPORT zr.\n\n\n* comment\ndata a TYPE i.\ndata b TYPE i.\n";
+    let prints = |text: &str| {
+        let report = check(&config, vec![input("zr.prog.abap", text)]);
+        assert!(report.diagnostics.len() >= 2, "{:?}", report.diagnostics);
+        kirigami_engine::report::fingerprints(&report)
+    };
+    let before = prints(src);
+    assert_eq!(before, prints(moved));
+    // findings on different lines differ
+    assert_ne!(before[0], before[1]);
+    let json = render(
+        Format::Json,
+        &check(&config, vec![input("zr.prog.abap", src)]),
+        &config,
+        false,
+    );
+    assert!(
+        json.contains(&format!("\"fingerprint\": \"{}\"", before[0])),
+        "{json}"
+    );
+    let sarif = render(
+        Format::Sarif,
+        &check(&config, vec![input("zr.prog.abap", src)]),
+        &config,
+        false,
+    );
+    assert!(sarif.contains("\"kirigami/v1\""), "{sarif}");
+}
+
+#[test]
+fn the_abaplint_format_has_abaplints_shape() {
+    let config = Config::from_toml("[rules.keyword_case]\n", ".").unwrap();
+    let report = check(
+        &config,
+        vec![input("zr.prog.abap", "REPORT zr.\ndata a TYPE i.\n")],
+    );
+    let out = render(Format::Abaplint, &report, &config, false);
+    let issues: serde_json::Value = serde_json::from_str(&out).unwrap();
+    let first = &issues[0];
+    assert_eq!(first["key"], "keyword_case");
+    assert_eq!(first["file"], "zr.prog.abap");
+    assert_eq!(first["start"]["row"], 2);
+    assert_eq!(first["start"]["col"], 1);
+    assert_eq!(first["severity"], "Warning");
+}
+
+#[test]
+fn no_issues_files_are_indexed_but_report_nothing() {
+    let config = Config::from_toml(
+        "no_issues = [\"src/zlegacy.fugr.*\"]\n[rules.keyword_case]\n",
+        ".",
+    )
+    .unwrap();
+    let a = input(
+        "src/zlegacy.fugr.lzlegacyu01.abap",
+        "FUNCTION zlegacy_get.\n  data lv type i.\nENDFUNCTION.\n",
+    );
+    let b = input("src/zr.prog.abap", "REPORT zr.\ndata a TYPE i.\n");
+    let report = check(&config, vec![a, b]);
+    let paths: Vec<&str> = report
+        .diagnostics
+        .iter()
+        .map(|d| report.files[d.file].path.as_str())
+        .collect();
+    assert_eq!(paths, ["src/zr.prog.abap"]);
+}

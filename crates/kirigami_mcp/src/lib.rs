@@ -148,14 +148,25 @@ impl Server {
                 .parent()
                 .map_or_else(|| self.cwd.clone(), Path::to_path_buf)
         };
-        let mut config = match Config::discover(&dir) {
-            Some(file) => Config::load(&file).map_err(|e| e.to_string())?,
-            None => Config::default_for(&self.cwd),
-        };
-        let warnings = kirigami_engine::deps::resolve(
+        let resolved = Config::resolve(&dir, true, &self.cwd).map_err(|e| e.to_string())?;
+        let mut warnings: Vec<String> = resolved
+            .warnings
+            .iter()
+            .map(|w| format!("not imported: {w}"))
+            .collect();
+        if let (Some(json), Some(toml)) = (&resolved.imported_from, &resolved.written) {
+            warnings.push(format!(
+                "no kirigami.toml found; imported {} into {}",
+                json.display(),
+                toml.display()
+            ));
+        }
+        warnings.extend(resolved.write_error.clone());
+        let mut config = resolved.config;
+        warnings.extend(kirigami_engine::deps::resolve(
             &mut config,
             &kirigami_engine::deps::default_cache_dir(),
-        );
+        ));
         Ok((config, warnings))
     }
 

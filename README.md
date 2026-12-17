@@ -62,6 +62,9 @@ cargo install abap-kirigami            # any platform with Rust
 
 The [release page](https://github.com/nimble-123/kirigami/releases/latest) has binaries for macOS, Linux (glibc and musl) and Windows, each with a `.sha256`, an SBOM, and the VS Code extension as a `.vsix` per platform.
 
+> [!NOTE]
+> The macOS binaries are not notarized yet. macOS stops a binary downloaded with a browser on its first start, without a message. Prefer `brew install nimble-123/tap/kirigami`, `gh release download` or `curl`, which do not mark the file; for a browser download, run `xattr -d com.apple.quarantine <file>` once.
+
 The VS Code extension is on [Open VSX](https://open-vsx.org/extension/nimble-123/kirigami) (VSCodium, Cursor, Windsurf and other editors that use Open VSX). It is not on the Visual Studio Marketplace yet; for VS Code itself, install the `.vsix` from the release page with *Extensions: Install from VSIX…*.
 
 To build from source, use the Rust version from `rust-toolchain.toml` (rustup installs it automatically):
@@ -79,6 +82,7 @@ kirigami                        # current directory, with kirigami.toml or the r
 kirigami src/ --format compact  # one line per finding
 kirigami --format sarif > kirigami.sarif
 kirigami --format agent         # compact, with a next step, for AI agents
+kirigami --format abaplint      # abaplint's JSON, for tools built on abaplint
 kirigami fix                    # apply safe fixes
 kirigami fix --diff             # only show what would change
 kirigami import abaplint.json   # kirigami.toml from an existing abaplint.json
@@ -87,12 +91,14 @@ kirigami rules line_length      # documentation and default configuration of one
 cat zcl_foo.clas.abap | kirigami --stdin-filepath zcl_foo.clas.abap
 ```
 
-Configuration, searched upwards from the first path:
+Configuration, searched upwards from the first path. Without a `kirigami.toml`, an `abaplint.json` found there is imported once: kirigami writes the `kirigami.toml` beside it (as `kirigami import` would, with what it cannot carry over as comments) and uses it from then on; `--no-abaplint-config` skips this, and `--config abaplint.json` reads it without writing anything. JSON and SARIF findings carry a `fingerprint` that stays the same when lines are added above them, for baselines.
 
 ```toml
 # kirigami.toml
 extends = "clean"               # recommended | clean | all
+paths = ["src"]                 # what to check without paths on the command line
 exclude = ["src/generated/"]
+no_issues = ["src/zlegacy.fugr.*"]  # read and known, but no findings
 
 [rules.line_length]
 length = 100

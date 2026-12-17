@@ -244,10 +244,13 @@ impl Matcher<'_> {
                     }
                 }
             }
+            // `WITH PRIVILEGED ACCESS` of a CDS entity, before or after the alias
+            p.privileged_access();
             if p.is_word(0, "AS") && p.word(1).is_some() {
                 p.bump(K::Keyword);
                 p.bump(K::Ident);
             }
+            p.privileged_access();
             if p.is_word(0, "DECLARE") && p.is_word(1, "CLIENT") && p.word(2).is_some() {
                 p.bump(K::Keyword);
                 p.bump(K::Keyword);
@@ -255,6 +258,15 @@ impl Matcher<'_> {
             }
             true
         })
+    }
+
+    /// `WITH PRIVILEGED ACCESS` after a data source.
+    fn privileged_access(&mut self) {
+        if self.is_word(0, "WITH") && self.is_word(1, "PRIVILEGED") && self.is_word(2, "ACCESS") {
+            for _ in 0..3 {
+                self.bump(K::Keyword);
+            }
+        }
     }
 
     fn dynamic_is_next(&self) -> bool {

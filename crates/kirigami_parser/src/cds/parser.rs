@@ -1118,6 +1118,9 @@ impl<'a> Parser<'a> {
                 if self.is_word(0, "case") && !self.is(1, L::Dot) && !self.is(1, L::Comma) {
                     return self.case();
                 }
+                if self.is_word(0, "inheriting") && self.is_word(1, "conditions") {
+                    return self.inherit_condition();
+                }
                 if self.is_word(0, "cast") && self.is(1, L::LParen) {
                     return self.cast();
                 }
@@ -1145,6 +1148,41 @@ impl<'a> Parser<'a> {
             }
             _ => false,
         }
+    }
+
+    /// An inherited condition of a DCL role, an operand of the condition:
+    /// `inheriting conditions from (entity <name> | super) [default true |
+    /// default false] [replacing { … }]`.
+    fn inherit_condition(&mut self) -> bool {
+        let start = self.here();
+        self.keyword();
+        self.keyword();
+        if !self.eat_word("from") {
+            return false;
+        }
+        if self.is_word(0, "entity") {
+            self.keyword();
+            if self.kind(0) != Some(L::Ident) || !self.path() {
+                return false;
+            }
+        } else if self.is_word(0, "super") {
+            self.keyword();
+        } else {
+            return false;
+        }
+        loop {
+            if self.is_word(0, "default") && self.is_any_word(1, &["true", "false"]) {
+                self.keyword();
+                self.keyword();
+            } else if self.is_word(0, "replacing") && self.is(1, L::LBrace) {
+                self.keyword();
+                self.group();
+            } else {
+                break;
+            }
+        }
+        self.wrap(start, K::InheritExpr);
+        true
     }
 
     /// `a.b._c[filter].d`, `$projection.x`, typed literal `abap.char'X'`.

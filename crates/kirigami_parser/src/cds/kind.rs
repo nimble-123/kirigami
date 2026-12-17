@@ -142,6 +142,8 @@ kinds! {
         /// `and`, `or`.
         LogicalExpr,
         NotExpr,
+        /// `inheriting conditions from entity … [replacing { … }]` (DCL).
+        InheritExpr,
     }
     definitions {
         /// `define [root] view entity … as select from | as projection on`.

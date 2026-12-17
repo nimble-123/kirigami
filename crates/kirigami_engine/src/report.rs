@@ -27,6 +27,8 @@ pub enum Format {
     Github,
     /// Compact, with the next step, for AI agents and the MCP server.
     Agent,
+    /// abaplint's JSON (`abaplint --format json`), for tools built on it.
+    Abaplint,
 }
 
 impl Format {
@@ -37,6 +39,7 @@ impl Format {
         Format::Sarif,
         Format::Github,
         Format::Agent,
+        Format::Abaplint,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -47,6 +50,7 @@ impl Format {
             Format::Sarif => "sarif",
             Format::Github => "github",
             Format::Agent => "agent",
+            Format::Abaplint => "abaplint",
         }
     }
 }
@@ -60,7 +64,72 @@ pub fn render(format: Format, report: &Report, config: &Config, color: bool) -> 
         Format::Sarif => sarif(report, config),
         Format::Github => github(report),
         Format::Agent => agent(report, config),
+        Format::Abaplint => abaplint_json(report),
     }
+}
+
+/// The 64-bit FNV-1a hash; stable across platforms and releases.
+fn fnv1a(bytes: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in bytes {
+        h ^= u64::from(*b);
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    h
+}
+
+/// A stable identity per finding, for baselines and code scanning: a hash
+/// of the rule, the path relative to the root, the text of the finding's
+/// line with its whitespace collapsed, and the number of findings before it
+/// with the same three. Line numbers are not part of it, so inserting
+/// lines above a finding keeps it; it changes when the line itself changes.
+pub fn fingerprints(report: &Report) -> Vec<String> {
+    let mut seen: std::collections::HashMap<(usize, &str, String), u32> =
+        std::collections::HashMap::new();
+    report
+        .diagnostics
+        .iter()
+        .map(|d| {
+            let file = &report.files[d.file];
+            let line = file
+                .text
+                .lines()
+                .nth(d.start.line.saturating_sub(1) as usize)
+                .unwrap_or("");
+            let line: String = line.split_whitespace().collect::<Vec<_>>().join(" ");
+            let n = seen.entry((d.file, d.rule, line.clone())).or_default();
+            let key = format!("{}\u{0}{}\u{0}{}\u{0}{}", d.rule, file.rel, line, n);
+            *n += 1;
+            format!("{:016x}", fnv1a(key.as_bytes()))
+        })
+        .collect()
+}
+
+/// abaplint's JSON: `[{description, key, file, start, end, severity}]`
+/// with 1-based rows and columns.
+fn abaplint_json(report: &Report) -> String {
+    let severity = |s: Severity| match s {
+        Severity::Error => "Error",
+        Severity::Warning => "Warning",
+        Severity::Info => "Info",
+    };
+    let issues: Vec<Value> = report
+        .diagnostics
+        .iter()
+        .map(|d| {
+            json!({
+                "description": d.message,
+                "key": d.rule,
+                "file": report.files[d.file].path,
+                "start": { "row": d.start.line, "col": d.start.column },
+                "end": { "row": d.end.line, "col": d.end.column },
+                "severity": severity(d.severity),
+            })
+        })
+        .collect();
+    let mut s = serde_json::to_string(&issues).unwrap_or_default();
+    s.push('\n');
+    s
 }
 
 fn level(severity: Severity) -> Level<'static> {
@@ -155,7 +224,7 @@ fn position(p: &abap_syntax::Position) -> Value {
     json!({ "line": p.line, "column": p.column, "offset": p.offset })
 }
 
-fn diagnostic_json(report: &Report, d: &Diagnostic) -> Value {
+fn diagnostic_json(report: &Report, d: &Diagnostic, fingerprint: &str) -> Value {
     let file = &report.files[d.file];
     let fix = d.fix.as_ref().map(|f| {
         let lines = abap_syntax::LineIndex::new(&file.text);
@@ -177,11 +246,13 @@ fn diagnostic_json(report: &Report, d: &Diagnostic) -> Value {
         "path": file.path,
         "message": d.message,
         "range": { "start": position(&d.start), "end": position(&d.end) },
+        "fingerprint": fingerprint,
         "fix": fix,
     })
 }
 
 fn json_report(report: &Report) -> String {
+    let prints = fingerprints(report);
     let value = json!({
         "version": JSON_SCHEMA_VERSION,
         "tool": { "name": "kirigami", "version": VERSION },
@@ -191,7 +262,12 @@ fn json_report(report: &Report) -> String {
             "warnings": report.count(Severity::Warning),
             "infos": report.count(Severity::Info),
         },
-        "diagnostics": report.diagnostics.iter().map(|d| diagnostic_json(report, d)).collect::<Vec<_>>(),
+        "diagnostics": report
+            .diagnostics
+            .iter()
+            .zip(&prints)
+            .map(|(d, p)| diagnostic_json(report, d, p))
+            .collect::<Vec<_>>(),
     });
     let mut s = serde_json::to_string_pretty(&value).unwrap_or_default();
     s.push('\n');
@@ -231,10 +307,12 @@ fn sarif(report: &Report, config: &Config) -> String {
             }),
         })
         .collect();
+    let prints = fingerprints(report);
     let results: Vec<Value> = report
         .diagnostics
         .iter()
-        .map(|d| {
+        .zip(&prints)
+        .map(|(d, print)| {
             let file = &report.files[d.file];
             let region = |s: &abap_syntax::Position, e: &abap_syntax::Position| {
                 json!({
@@ -255,6 +333,7 @@ fn sarif(report: &Report, config: &Config) -> String {
                         "region": region(&d.start, &d.end),
                     }
                 }],
+                "partialFingerprints": { "kirigami/v1": print },
             });
             if let Some(fix) = &d.fix {
                 let lines = abap_syntax::LineIndex::new(&file.text);

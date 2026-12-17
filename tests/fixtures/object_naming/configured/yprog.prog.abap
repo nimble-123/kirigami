@@ -1,0 +1,2 @@
+REPORT yprog.
+WRITE 1.

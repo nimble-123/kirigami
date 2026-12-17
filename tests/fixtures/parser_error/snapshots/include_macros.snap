@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+zr_demo_main.prog.abap 6:3-6:14 parser_error statement: unexpected `m_undefined`

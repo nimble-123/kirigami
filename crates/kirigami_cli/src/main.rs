@@ -55,6 +55,8 @@ enum FormatArg {
     Sarif,
     Github,
     Agent,
+    /// abaplint's JSON (`abaplint --format json`).
+    Abaplint,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -72,9 +74,14 @@ struct CheckArgs {
     #[arg(long, value_enum, default_value_t = FormatArg::Pretty)]
     format: FormatArg,
     /// The configuration file; by default `kirigami.toml` is searched in the
-    /// first path and its parents.
+    /// first path and its parents. Without one, an `abaplint.json` found
+    /// there is imported into a `kirigami.toml` beside it. A `.json` file
+    /// given here is read as abaplint configuration, without writing.
     #[arg(long, value_name = "FILE")]
     config: Option<PathBuf>,
+    /// Do not import an `abaplint.json` when there is no `kirigami.toml`.
+    #[arg(long, conflicts_with = "config")]
+    no_abaplint_config: bool,
     /// Read the source from stdin and report it under this path.
     #[arg(long, value_name = "PATH")]
     stdin_filepath: Option<PathBuf>,
@@ -154,7 +161,11 @@ fn main() -> ExitCode {
 
 fn load_config(args: &CheckArgs) -> Result<Config, String> {
     if let Some(path) = &args.config {
-        return Config::load(path).map_err(|e| e.to_string());
+        let config = Config::load(path).map_err(|e| e.to_string())?;
+        for w in &config.import_warnings {
+            eprintln!("kirigami: warning: {}: not imported: {w}", path.display());
+        }
+        return Ok(config);
     }
     let start = args
         .stdin_filepath
@@ -169,10 +180,26 @@ fn load_config(args: &CheckArgs) -> Result<Config, String> {
             .filter(|p| !p.as_os_str().is_empty())
             .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
     };
-    match Config::discover(&dir) {
-        Some(file) => Config::load(&file).map_err(|e| e.to_string()),
-        None => Ok(Config::default_for(".")),
+    let resolved = Config::resolve(&dir, !args.no_abaplint_config, Path::new("."))
+        .map_err(|e| e.to_string())?;
+    if let Some(json) = &resolved.imported_from {
+        for w in &resolved.warnings {
+            eprintln!("kirigami: warning: not imported: {w}");
+        }
+        match (&resolved.written, &resolved.write_error) {
+            (Some(toml), _) => eprintln!(
+                "kirigami: note: no kirigami.toml found; imported {} into {} (--no-abaplint-config skips this)",
+                json.display(),
+                toml.display()
+            ),
+            (None, Some(e)) => eprintln!(
+                "kirigami: warning: {e}; using {} as imported, without writing it",
+                json.display()
+            ),
+            (None, None) => {}
+        }
     }
+    Ok(resolved.config)
 }
 
 /// The configuration, the inputs and the source from stdin, if any.
@@ -200,10 +227,13 @@ fn prepare(args: &CheckArgs) -> Result<(Config, Vec<Input>), String> {
         let mut deps = collect(&config, &[]).map_err(|e| e.to_string())?;
         inputs.append(&mut deps);
     } else {
-        let paths = if args.paths.is_empty() {
-            vec![PathBuf::from(".")]
-        } else {
+        let paths = if !args.paths.is_empty() {
             args.paths.clone()
+        } else if !config.paths.is_empty() {
+            // the folders the configuration names, relative to its folder
+            config.paths.iter().map(|p| config.root.join(p)).collect()
+        } else {
+            vec![PathBuf::from(".")]
         };
         inputs = collect(&config, &paths).map_err(|e| e.to_string())?;
     }
@@ -218,6 +248,7 @@ fn format_of(arg: FormatArg) -> Format {
         FormatArg::Sarif => Format::Sarif,
         FormatArg::Github => Format::Github,
         FormatArg::Agent => Format::Agent,
+        FormatArg::Abaplint => Format::Abaplint,
     }
 }
 

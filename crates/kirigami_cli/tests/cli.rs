@@ -346,3 +346,91 @@ fn lsp_starts_with_and_without_stdio() {
 fn stdio_alone_is_rejected() {
     kirigami().arg("--stdio").assert().code(2);
 }
+
+const ABAPLINT_JSON: &str = r#"{
+  "global": { "files": "/src/**/*.*" },
+  "syntax": { "version": "v758", "errorNamespace": "^(Z|Y|LCL_|LIF_)" },
+  "rules": {
+    "keyword_case": { "style": "upper" },
+    "line_length": { "length": 80 }
+  }
+}"#;
+
+const DEMO_CLASS: &str = "CLASS zcl_demo DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    methods run.
+ENDCLASS.
+
+CLASS zcl_demo IMPLEMENTATION.
+  METHOD run.
+    DATA lv_text TYPE string VALUE `this literal makes the line deliberately longer than eighty characters`.
+  ENDMETHOD.
+ENDCLASS.
+";
+
+#[test]
+fn an_abaplint_json_without_kirigami_toml_is_imported() {
+    // issue 124: the import writes a kirigami.toml beside it and uses it
+    let dir = project(&[
+        ("abaplint.json", ABAPLINT_JSON),
+        ("src/zcl_demo.clas.abap", DEMO_CLASS),
+    ]);
+    let out = kirigami()
+        .args(["--format", "compact"])
+        .current_dir(dir.path())
+        .assert()
+        .code(1);
+    let stdout = String::from_utf8(out.get_output().stdout.clone()).unwrap();
+    let stderr = String::from_utf8(out.get_output().stderr.clone()).unwrap();
+    assert!(stdout.contains("keyword_case"), "{stdout}");
+    assert!(stdout.contains("line_length"), "{stdout}");
+    assert!(stderr.contains("imported"), "{stderr}");
+    let toml = std::fs::read_to_string(dir.path().join("kirigami.toml")).unwrap();
+    assert!(toml.contains("paths = [\"src\"]"), "{toml}");
+    // the second run reads the written file and says nothing about the import
+    let out = kirigami()
+        .args(["--format", "compact"])
+        .current_dir(dir.path())
+        .assert()
+        .code(1);
+    let stderr = String::from_utf8(out.get_output().stderr.clone()).unwrap();
+    assert!(!stderr.contains("imported"), "{stderr}");
+}
+
+#[test]
+fn no_abaplint_config_keeps_the_default_profile() {
+    let dir = project(&[
+        ("abaplint.json", ABAPLINT_JSON),
+        ("src/zcl_demo.clas.abap", DEMO_CLASS),
+    ]);
+    let out = stdout(
+        kirigami().args(["--format", "compact", "--no-abaplint-config"]),
+        dir.path(),
+        0,
+    );
+    assert_eq!(out, "");
+    assert!(!dir.path().join("kirigami.toml").exists());
+}
+
+#[test]
+fn config_accepts_an_abaplint_json() {
+    let dir = project(&[
+        ("abaplint.json", ABAPLINT_JSON),
+        ("src/zcl_demo.clas.abap", DEMO_CLASS),
+    ]);
+    let out = stdout(
+        kirigami().args(["src", "--format", "compact", "--config", "abaplint.json"]),
+        dir.path(),
+        1,
+    );
+    assert!(out.contains("keyword_case"), "{out}");
+    assert!(!dir.path().join("kirigami.toml").exists());
+    let dir = project(&[("broken.json", "{"), ("src/zr.prog.abap", CLEAN)]);
+    let out = kirigami()
+        .args(["--config", "broken.json"])
+        .current_dir(dir.path())
+        .assert()
+        .code(2);
+    let stderr = String::from_utf8(out.get_output().stderr.clone()).unwrap();
+    assert!(stderr.contains("kirigami import"), "{stderr}");
+}

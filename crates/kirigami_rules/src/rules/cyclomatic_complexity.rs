@@ -77,7 +77,14 @@ impl Rule for CyclomaticComplexity {
                 continue;
             };
             let Some(first) = stmt.tokens().into_iter().next() else { continue };
-            let name = stmt.tokens().get(1).map(|t| t.text().to_string()).unwrap_or_else(|| "Error!".into());
+            // the name with its interface: `zif_foo~run`
+            let tokens = stmt.tokens();
+            let mut name = tokens.get(1).map(|t| t.text().to_string()).unwrap_or_else(|| "Error!".into());
+            if tokens.get(2).is_some_and(|t| t.text() == "~")
+                && let Some(t) = tokens.get(3)
+            {
+                name = format!("{name}~{}", t.text());
+            }
             let start: u32 = first.text_range().start().into();
             let range = lines.line_range(lines.line_of(start));
             let end = (range.end as u32).max(start);

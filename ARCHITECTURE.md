@@ -173,6 +173,7 @@ Fixtures je Regel mit Snapshots, öffentlicher Korpus mit gepinnten Commits, Par
 | [ADR-0001](docs/adr/0001-gemeinsame-syntax-basis-mit-origami.md) | Gemeinsame Syntax-Basis mit origami | akzeptiert |
 | [ADR-0002](docs/adr/0002-regeln-zur-compile-zeit.md) | Regeln werden zur Compile-Zeit eingebunden | akzeptiert |
 | [ADR-0003](docs/adr/0003-anweisungsgrammatik-als-tabelle.md) | ABAP-Anweisungen werden über eine Grammatiktabelle geparst | akzeptiert |
+| [ADR-0004](docs/adr/0004-kein-check-syntax.md) | Keine Regel `check_syntax` | akzeptiert |
 
 ## 10. Qualitätsanforderungen
 

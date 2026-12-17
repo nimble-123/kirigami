@@ -1,0 +1,4 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+---
+ycl_x.clas.xml 1:1-1:1 object_naming Object name does not match pattern ^ZCL_: YCL_X
