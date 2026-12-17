@@ -1,0 +1,4 @@
+@EndUserText.label: 'Travel service'
+define service ZUI_MDL_TRAVEL {
+  expose ZC_MDL_TRAVEL as Travel;
+}

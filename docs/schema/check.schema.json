@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nimble-123/kirigami/blob/main/docs/schema/check.schema.json",
+  "title": "kirigami check --format json",
+  "description": "Output of `kirigami check --format json`, version 1. New fields and new string values may appear within version 1; consumers ignore what they do not know.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "kirigami"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "infos": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "errors",
+        "files",
+        "infos",
+        "warnings"
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "required": [
+    "diagnostics",
+    "summary",
+    "tool",
+    "version"
+  ],
+  "$defs": {
+    "position": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based byte offset."
+        }
+      },
+      "required": [
+        "column",
+        "line",
+        "offset"
+      ],
+      "description": "1-based line and column."
+    },
+    "range": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/position"
+        },
+        "end": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "end",
+        "start"
+      ]
+    },
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "range": {
+          "$ref": "#/$defs/range"
+        },
+        "fingerprint": {
+          "type": "string",
+          "description": "Stable id of the finding (16 hex digits), also SARIF partialFingerprints kirigami/v1."
+        },
+        "fix": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "safe": {
+                  "type": "boolean"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "range": {
+                        "$ref": "#/$defs/range"
+                      },
+                      "replacement": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "range",
+                      "replacement"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "edits",
+                "safe",
+                "title"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "fingerprint",
+        "fix",
+        "message",
+        "path",
+        "range",
+        "rule",
+        "severity"
+      ]
+    }
+  }
+}

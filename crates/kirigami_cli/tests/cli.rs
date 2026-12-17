@@ -434,3 +434,59 @@ fn config_accepts_an_abaplint_json() {
     let stderr = String::from_utf8(out.get_output().stderr.clone()).unwrap();
     assert!(stderr.contains("kirigami import"), "{stderr}");
 }
+
+#[test]
+fn model_writes_the_project_model() {
+    let dir = project(&[("src/zr.prog.abap", CLEAN)]);
+    let out = stdout(kirigami().args(["model", "--statements"]), dir.path(), 0);
+    assert!(out.starts_with("{\n  \"version\": 1,"), "{out}");
+    assert!(out.contains("\"name\": \"ZR\""), "{out}");
+    assert!(out.contains("\"statements\""), "{out}");
+}
+
+#[test]
+fn model_with_changed_since_keeps_only_changed_objects() {
+    let dir = project(&[
+        ("src/zr.prog.abap", CLEAN),
+        ("src/zs.prog.abap", "REPORT zs.\n"),
+    ]);
+    let git = |args: &[&str]| {
+        let ok = std::process::Command::new("git")
+            .args([
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .current_dir(dir.path())
+            .status()
+            .expect("git")
+            .success();
+        assert!(ok);
+    };
+    git(&["init", "-q"]);
+    git(&["add", "."]);
+    git(&["commit", "-qm", "init"]);
+    std::fs::write(
+        dir.path().join("src/zs.prog.abap"),
+        "REPORT zs.\nWRITE 1.\n",
+    )
+    .unwrap();
+    let out = stdout(
+        kirigami().args(["model", "--changed-since", "HEAD"]),
+        dir.path(),
+        0,
+    );
+    let model: serde_json::Value = serde_json::from_str(&out).expect("JSON");
+    let names: Vec<&str> = model["objects"]
+        .as_array()
+        .expect("objects")
+        .iter()
+        .map(|o| o["name"].as_str().expect("name"))
+        .collect();
+    assert_eq!(names, ["ZS"]);
+    assert_eq!(model["changed"]["since"], "HEAD");
+}

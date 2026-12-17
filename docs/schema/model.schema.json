@@ -1,0 +1,1124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nimble-123/kirigami/blob/main/docs/schema/model.schema.json",
+  "title": "kirigami model",
+  "description": "Output of `kirigami model`, version 1. New fields and new string values may appear within version 1; consumers ignore what they do not know.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "kirigami": {
+      "type": "string",
+      "description": "The kirigami version."
+    },
+    "syntax_version": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "config or default."
+        },
+        "config": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "config",
+        "source",
+        "version"
+      ]
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "objects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "$ref": "#/$defs/lines"
+        },
+        "statements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_statements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parse_errors": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "lines",
+        "objects",
+        "parse_errors",
+        "statements",
+        "unknown_statements"
+      ]
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/package"
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/object"
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      }
+    },
+    "reachability": {
+      "$ref": "#/$defs/reach"
+    },
+    "security_facts": {
+      "$ref": "#/$defs/security"
+    },
+    "catalog": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmatched": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "name"
+            ]
+          }
+        }
+      },
+      "required": [
+        "entries",
+        "matched",
+        "path",
+        "unmatched"
+      ]
+    },
+    "changed": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object_key"
+          }
+        },
+        "dependents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object_key"
+          }
+        }
+      },
+      "required": [
+        "dependents",
+        "objects",
+        "since"
+      ]
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/statement"
+            }
+          }
+        },
+        "required": [
+          "file",
+          "statements"
+        ]
+      }
+    }
+  },
+  "required": [
+    "kirigami",
+    "objects",
+    "packages",
+    "reachability",
+    "references",
+    "security_facts",
+    "syntax_version",
+    "totals",
+    "version"
+  ],
+  "$defs": {
+    "lines": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "comment": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blank": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "blank",
+        "code",
+        "comment"
+      ],
+      "description": "Line counts: code, comment (whole-line comments) and blank lines."
+    },
+    "object_key": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "abapGit object type, such as CLAS or DDLS."
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "pos": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "1-based line."
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "1-based column."
+        }
+      },
+      "required": [
+        "column",
+        "line"
+      ]
+    },
+    "package": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The package folder, relative to the project root."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The id of the parent package."
+        }
+      },
+      "required": [
+        "description",
+        "id",
+        "name",
+        "parent"
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "cyclomatic": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cyclomatic_abaplint": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "abaplint's cyclomatic complexity (rule cyclomatic_complexity)."
+        },
+        "cognitive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_nesting": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "statements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parameters": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "cognitive",
+        "cyclomatic",
+        "cyclomatic_abaplint",
+        "lines",
+        "max_nesting",
+        "parameters",
+        "statements"
+      ]
+    },
+    "procedure": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "method, form, function or module."
+        },
+        "class": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entry_point": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The kind of entry point, if the procedure is one."
+        },
+        "reachability": {
+          "$ref": "#/$defs/reachability"
+        },
+        "metrics": {
+          "$ref": "#/$defs/metrics"
+        }
+      },
+      "required": [
+        "class",
+        "end_line",
+        "entry_point",
+        "file",
+        "kind",
+        "line",
+        "metrics",
+        "name",
+        "reachability"
+      ]
+    },
+    "reachability": {
+      "type": "string",
+      "description": "reachable, unreachable, test_only, unknown or not_applicable."
+    },
+    "annotation": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "What the reference points at: class, interface, function, form, table, view, cds, data_element, table_type, type, type_pool, program, transaction, local_class, local_interface, dependency or unknown."
+        },
+        "name": {
+          "type": "string"
+        },
+        "member": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/object_key"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolved": {
+          "type": "string",
+          "description": "project, dependency, external or dynamic."
+        },
+        "release_state": {
+          "type": "string",
+          "description": "Release state from the catalog."
+        },
+        "successor": {
+          "type": "string",
+          "description": "Successor from the catalog."
+        }
+      },
+      "required": [
+        "kind",
+        "member",
+        "name",
+        "object",
+        "resolved"
+      ]
+    },
+    "cds": {
+      "type": "object",
+      "properties": {
+        "entity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "root": {
+          "type": "boolean"
+        },
+        "sql_view": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/annotation"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "from, join, union or projection."
+              },
+              "join": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "alias": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "target": {
+                "$ref": "#/$defs/target"
+              }
+            },
+            "required": [
+              "alias",
+              "join",
+              "name",
+              "role",
+              "target"
+            ]
+          }
+        },
+        "associations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "composition": {
+                "type": "boolean"
+              },
+              "to_parent": {
+                "type": "boolean"
+              },
+              "cardinality": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "target": {
+                "$ref": "#/$defs/target"
+              }
+            },
+            "required": [
+              "cardinality",
+              "composition",
+              "name",
+              "target",
+              "to_parent"
+            ]
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authorization_check": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "protected_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "annotations",
+        "associations",
+        "authorization_check",
+        "entity",
+        "kind",
+        "parameters",
+        "protected_by",
+        "root",
+        "sources",
+        "sql_view"
+      ]
+    },
+    "dcl": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity": {
+                "type": "string"
+              },
+              "target": {
+                "$ref": "#/$defs/target"
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "description": "literal_true, where, aspect_pfcg_auth, inherit, projection or none."
+                    },
+                    "authorization_objects": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "entity": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "authorization_check": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "authorization_check",
+              "conditions",
+              "entity",
+              "target"
+            ]
+          }
+        }
+      },
+      "required": [
+        "grants",
+        "role"
+      ]
+    },
+    "object": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "package": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The package id."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lines": {
+          "$ref": "#/$defs/lines"
+        },
+        "methods": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "forms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "function_modules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "statements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_statements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parse_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entry_point": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reachability": {
+          "$ref": "#/$defs/reachability"
+        },
+        "procedures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/procedure"
+          }
+        },
+        "cds": {
+          "$ref": "#/$defs/cds"
+        },
+        "dcl": {
+          "$ref": "#/$defs/dcl"
+        }
+      },
+      "required": [
+        "entry_point",
+        "files",
+        "forms",
+        "function_modules",
+        "lines",
+        "methods",
+        "name",
+        "package",
+        "parse_errors",
+        "procedures",
+        "reachability",
+        "statements",
+        "type",
+        "unknown_statements"
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "procedure": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "procedure",
+            "type"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/target"
+        },
+        "edge": {
+          "type": "string",
+          "description": "inherits, implements, calls_static, calls_instance, calls_function, calls_form, rfc, call_transaction, submit, creates, uses_type, db_read, db_write, cds_source, cds_association, protects, exposes, behavior_implementation, behavior_for or metadata."
+        },
+        "dynamic": {
+          "type": "boolean"
+        },
+        "where": {
+          "type": "boolean"
+        },
+        "star": {
+          "type": "boolean"
+        },
+        "in_loop": {
+          "type": "boolean"
+        },
+        "for_all_entries": {
+          "type": "boolean"
+        },
+        "destination": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "dynamic",
+        "edge",
+        "file",
+        "from",
+        "line",
+        "to"
+      ]
+    },
+    "procedure_ref": {
+      "type": "object",
+      "properties": {
+        "object": {
+          "$ref": "#/$defs/object_key"
+        },
+        "procedure": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "object",
+        "procedure"
+      ]
+    },
+    "reach": {
+      "type": "object",
+      "properties": {
+        "entry_points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/$defs/object_key"
+              },
+              "procedure": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "object",
+              "procedure"
+            ]
+          }
+        },
+        "unreachable_objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object_key"
+          }
+        },
+        "unreachable_procedures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/procedure_ref"
+          }
+        },
+        "test_only_objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object_key"
+          }
+        },
+        "test_only_procedures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/procedure_ref"
+          }
+        },
+        "unknown_objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object_key"
+          }
+        },
+        "unknown_procedures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/procedure_ref"
+          }
+        },
+        "dynamic_references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "kind",
+              "line"
+            ]
+          }
+        }
+      },
+      "required": [
+        "dynamic_references",
+        "entry_points",
+        "test_only_objects",
+        "test_only_procedures",
+        "unknown_objects",
+        "unknown_procedures",
+        "unreachable_objects",
+        "unreachable_procedures"
+      ]
+    },
+    "sink_ref": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "type": "string"
+        },
+        "procedure": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tainted_by": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "kind",
+        "line",
+        "procedure",
+        "tainted_by"
+      ]
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "procedures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "object": {
+                "$ref": "#/$defs/object_key"
+              },
+              "procedure": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "authority_checks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sinks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "line": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "column": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "db_read, dynamic_sql, db_write, call_transaction, dynamic_call, rfc, submit, file or code_generation."
+                    },
+                    "dynamic": {
+                      "type": "boolean"
+                    },
+                    "guarded": {
+                      "type": "boolean"
+                    },
+                    "tainted_by": {
+                      "type": "string",
+                      "description": "parameter, selection_screen, none or unknown."
+                    }
+                  },
+                  "required": [
+                    "column",
+                    "dynamic",
+                    "guarded",
+                    "kind",
+                    "line",
+                    "tainted_by"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "authority_checks",
+              "file",
+              "object",
+              "procedure",
+              "sinks"
+            ]
+          }
+        },
+        "entry_points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/$defs/object_key"
+              },
+              "procedure": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": "string"
+              },
+              "authority_checks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unguarded_sinks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sink_ref"
+                }
+              },
+              "tainted_sinks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sink_ref"
+                }
+              }
+            },
+            "required": [
+              "authority_checks",
+              "kind",
+              "object",
+              "procedure",
+              "tainted_sinks",
+              "unguarded_sinks"
+            ]
+          }
+        }
+      },
+      "required": [
+        "entry_points",
+        "procedures"
+      ]
+    },
+    "statement": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/pos"
+        },
+        "end": {
+          "$ref": "#/$defs/pos"
+        },
+        "text": {
+          "type": "string"
+        },
+        "block_parent": {
+          "type": "string"
+        },
+        "expansion": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "end",
+        "kind",
+        "start",
+        "text"
+      ]
+    }
+  }
+}

@@ -187,7 +187,7 @@ severity = <span class="str">"warning"</span></pre>
           <ul class="never">
             <li><strong>VS Code</strong>, through a language server: findings as you type, quick fixes from the rules, <em>Fix all</em> on save.</li>
             <li><strong>GitHub Actions</strong>: annotations in the pull request, SARIF for code scanning, a threshold for failing the job.</li>
-            <li><strong>AI agents</strong>: an MCP server with <code>check</code>, <code>fix</code>, <code>rules</code> and <code>rule</code>, or <code>--format agent</code>, which ends with the next step.</li>
+            <li><strong>AI agents</strong>: an MCP server with <code>check</code>, <code>fix</code>, <code>model</code>, <code>rules</code> and <code>rule</code>, or <code>--format agent</code>, which ends with the next step.</li>
           </ul>
         </article>
       </div>
@@ -353,7 +353,7 @@ jobs:
           </section>
           <section class="inst-panel" id="inst-mcp" aria-labelledby="inst-mcp-title">
             <h3 id="inst-mcp-title">AI agents (MCP)</h3>
-            <p><code>kirigami --mcp</code> runs an MCP server with the tools <code>check</code>, <code>fix</code>, <code>rules</code> and <code>rule</code>.</p>
+            <p><code>kirigami --mcp</code> runs an MCP server with the tools <code>check</code>, <code>fix</code>, <code>model</code>, <code>rules</code> and <code>rule</code>.</p>
             <div class="snippet">
               <pre id="inst-mcp-code">claude mcp add kirigami -- kirigami --mcp</pre>
               <button class="copy text" type="button" data-copy="#inst-mcp-code" aria-label="Copy the MCP command">Copy</button>

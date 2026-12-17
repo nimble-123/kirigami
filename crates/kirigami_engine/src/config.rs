@@ -105,6 +105,14 @@ struct RawConfig {
     skip_generated: SkipGenerated,
     #[serde(default)]
     rules: BTreeMap<String, toml::Table>,
+    catalog: Option<RawCatalog>,
+}
+
+/// `[catalog]`: the release catalog for `kirigami model`.
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawCatalog {
+    path: String,
 }
 
 /// Generated objects that are not checked (`[skip_generated]`), as
@@ -226,6 +234,12 @@ pub struct Config {
     /// What an `abaplint.json` read in place of a `kirigami.toml` could not
     /// carry over, one line each.
     pub import_warnings: Vec<String>,
+    /// Whether the configuration sets `version`; otherwise
+    /// `settings.version` is the default.
+    pub version_set: bool,
+    /// The release catalog for `kirigami model` (`[catalog] path`),
+    /// relative to the root.
+    pub catalog: Option<PathBuf>,
     exclude_matcher: Option<Gitignore>,
     no_issues_matcher: Option<Gitignore>,
 }
@@ -249,6 +263,8 @@ impl Config {
             skip_generated: SkipGenerated::default(),
             rules: Vec::new(),
             import_warnings: Vec::new(),
+            version_set: false,
+            catalog: None,
             exclude_matcher: None,
             no_issues_matcher: None,
         }
@@ -358,7 +374,9 @@ impl Config {
         }
         if let Some(v) = &raw.version {
             config.settings.version = v.parse::<Version>().map_err(ConfigError::new)?;
+            config.version_set = true;
         }
+        config.catalog = raw.catalog.map(|c| PathBuf::from(c.path));
         config.settings.cloud = raw.cloud.unwrap_or(false);
         if let Some(ns) = &raw.error_namespace {
             config.settings.error_namespace =

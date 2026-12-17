@@ -1,0 +1,3 @@
+INTERFACE zif_mdl_api PUBLIC.
+  METHODS read IMPORTING iv_table TYPE string.
+ENDINTERFACE.

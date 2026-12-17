@@ -69,7 +69,7 @@ pub fn render(format: Format, report: &Report, config: &Config, color: bool) -> 
 }
 
 /// The 64-bit FNV-1a hash; stable across platforms and releases.
-fn fnv1a(bytes: &[u8]) -> u64 {
+pub(crate) fn fnv1a(bytes: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for b in bytes {
         h ^= u64::from(*b);
@@ -282,6 +282,32 @@ fn sarif_level(severity: Severity) -> &'static str {
     }
 }
 
+/// The SARIF `security-severity` of the security rules, on GitHub's scale
+/// (0.0 to 10.0: from 7.0 high, from 4.0 medium, else low).
+const SECURITY_SEVERITY: &[(&str, &str)] = &[
+    ("dangerous_statement", "8.0"),
+    ("forbidden_kernel_write", "6.0"),
+    ("no_dynamic_stuff", "5.0"),
+];
+
+/// The `properties` of a SARIF rule: its group, its tags and, for rules of
+/// the security group, the tag `security` and a `security-severity`.
+fn sarif_properties(meta: &kirigami_rules::Meta) -> Value {
+    let mut tags: Vec<&str> = vec![meta.group.as_str()];
+    tags.extend(meta.tags.iter().map(|t| t.as_str()));
+    tags.sort_unstable();
+    tags.dedup();
+    let mut properties = json!({ "group": meta.group.as_str(), "tags": tags });
+    if meta.group == kirigami_rules::Group::Security {
+        let severity = SECURITY_SEVERITY
+            .iter()
+            .find(|(id, _)| *id == meta.id)
+            .map_or("5.0", |(_, s)| *s);
+        properties["security-severity"] = json!(severity);
+    }
+    properties
+}
+
 fn sarif(report: &Report, config: &Config) -> String {
     let mut ids: Vec<&'static str> = config.rules.iter().map(|r| r.entry.meta.id).collect();
     for d in &report.diagnostics {
@@ -298,7 +324,7 @@ fn sarif(report: &Report, config: &Config) -> String {
                 "shortDescription": { "text": r.entry.meta.title },
                 "fullDescription": { "text": r.entry.meta.description },
                 "defaultConfiguration": { "level": sarif_level(r.severity) },
-                "properties": { "group": r.entry.meta.group.as_str() },
+                "properties": sarif_properties(r.entry.meta),
             }),
             None => json!({
                 "id": id,

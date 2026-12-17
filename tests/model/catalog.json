@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "objects": [
+    { "type": "INTF", "name": "IF_OO_ADT_CLASSRUN", "state": "released" },
+    { "type": "TRAN", "name": "SU01", "state": "notToBeReleased", "successor": "S_USER_ADMIN" },
+    { "type": "TABL", "name": "T000", "state": "deprecated", "successor": "I_CLIENT" }
+  ]
+}

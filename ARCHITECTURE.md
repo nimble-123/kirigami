@@ -99,7 +99,7 @@ Jede Schicht nutzt nur Schichten unter sich.
 | `kirigami_parser` | Fehlertoleranter Parser, verlustfreier Syntaxbaum (CST) für ABAP-Anweisungen, CDS-Quellen und BDEF |
 | `kirigami_semantic` | Objekt-Registry über alle Dateien und Abhängigkeiten, Symbole, Typen, Objektbezüge |
 | `kirigami_rules` | Alle Regeln, eine Datei pro Regel, mit Metadaten und optionalem Fix |
-| `kirigami_engine` | Konfiguration und Profile, Dateiauswahl, Ausführung der Regeln, Unterdrückung, Fixes, Reporter |
+| `kirigami_engine` | Konfiguration und Profile, Dateiauswahl, Ausführung der Regeln, Unterdrückung, Fixes, Reporter, Projektmodell (`model`) |
 | `kirigami_cli` | Binary `kirigami` (Paket `abap-kirigami`, weil der Name `kirigami` auf crates.io vergeben ist): Befehle, Terminal-Ausgabe, Exit-Codes |
 | `kirigami_lsp` | Language Server für die VS Code Extension |
 | `kirigami_mcp` | MCP-Server für Agenten |
@@ -130,6 +130,9 @@ Wie der Lint-Lauf, danach werden die Fixes der gefundenen Befunde angewendet, si
 
 ### 6.4 `kirigami import`
 Liest eine `abaplint.json`, ordnet Regeln und Optionen den kirigami-Regeln zu, übernimmt Abhängigkeiten und schreibt eine `kirigami.toml`. Nicht übertragbare Einstellungen werden als Kommentar in der Datei und als Warnung ausgegeben.
+
+### 6.5 `kirigami model`
+Finden, Lexen und Parsen und Semantik wie beim Lint-Lauf, aber ohne Regeln. Danach entstehen je Datei parallel die Fakten, die nur die Datei brauchen (Zeilen, Anweisungen, Kennzahlen, Anweisungsstrom; aus dem Cache, wenn er den Inhalt kennt), und die Fakten, die die Registry brauchen (Referenzen, CDS und DCL, Einstiegspunkte, Sicherheitsfakten). Über alle Dateien folgen der Referenzgraph, die Erreichbarkeit ab den Einstiegspunkten, der Abgleich mit dem Freigabekatalog und die Sicherheitsfakten je Einstiegspunkt. Das Ergebnis ist ein JSON-Dokument nach `docs/schema/model.schema.json` (DESIGN Kap. 17).
 
 ## 7. Verteilungssicht
 

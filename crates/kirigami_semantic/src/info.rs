@@ -597,6 +597,8 @@ pub struct FunctionModule {
     pub exceptions: Vec<String>,
     /// `EXCEPTION_CLASSES`: the exceptions are classes.
     pub class_based: bool,
+    /// `REMOTE_CALL` is `R`: the function module is remote-enabled (RFC).
+    pub remote_call: bool,
 }
 
 /// A function module parameter with its typing.
@@ -686,6 +688,7 @@ fn function_modules(text: &str) -> Vec<FunctionModule> {
                     .collect(),
                 class_based: xml_element(item, "EXCEPTION_CLASSES")
                     .is_some_and(|f| f.trim() == "X"),
+                remote_call: xml_element(item, "REMOTE_CALL").is_some_and(|f| f.trim() == "R"),
             }
         })
         .collect()

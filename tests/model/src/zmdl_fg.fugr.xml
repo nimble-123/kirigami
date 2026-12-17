@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+ <asx:values>
+  <AREAT>Model demo functions</AREAT>
+  <FUNCTIONS>
+   <item>
+    <FUNCNAME>Z_MDL_LOCAL</FUNCNAME>
+    <SHORT_TEXT>Local</SHORT_TEXT>
+   </item>
+   <item>
+    <FUNCNAME>Z_MDL_RFC</FUNCNAME>
+    <REMOTE_CALL>R</REMOTE_CALL>
+    <SHORT_TEXT>Remote</SHORT_TEXT>
+    <IMPORT>
+     <RSIMP>
+      <PARAMETER>IV_TABLE</PARAMETER>
+      <TYP>TABNAME</TYP>
+     </RSIMP>
+    </IMPORT>
+   </item>
+   <item>
+    <FUNCNAME>Z_MDL_UNUSED</FUNCNAME>
+    <SHORT_TEXT>Unused</SHORT_TEXT>
+   </item>
+  </FUNCTIONS>
+ </asx:values>
+</asx:abap>

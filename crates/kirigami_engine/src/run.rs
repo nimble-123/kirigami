@@ -88,32 +88,32 @@ impl Report {
     }
 }
 
-enum Tree {
+pub(crate) enum Tree {
     Abap(abap::Parse),
     Cds(cds::Parse, cds::Dialect),
     Xml,
 }
 
-struct Parsed {
-    input: Input,
-    name: Option<FileName>,
-    text: SourceText,
-    error: Option<DecodeError>,
-    tree: Tree,
+pub(crate) struct Parsed {
+    pub(crate) input: Input,
+    pub(crate) name: Option<FileName>,
+    pub(crate) text: SourceText,
+    pub(crate) error: Option<DecodeError>,
+    pub(crate) tree: Tree,
     /// The source with its macro calls expanded, if it has any; the rules
     /// and the registry see this one (see [`abap::macros`]).
-    expanded: Option<Expanded>,
+    pub(crate) expanded: Option<Expanded>,
 }
 
-struct Expanded {
-    expansion: abap::macros::Expansion,
-    text: SourceText,
-    parse: abap::Parse,
+pub(crate) struct Expanded {
+    pub(crate) expansion: abap::macros::Expansion,
+    pub(crate) text: SourceText,
+    pub(crate) parse: abap::Parse,
 }
 
 impl Parsed {
     /// The text and ABAP tree the rules check.
-    fn checked(&self) -> (&SourceText, Option<&abap::Parse>) {
+    pub(crate) fn checked(&self) -> (&SourceText, Option<&abap::Parse>) {
         match (&self.expanded, &self.tree) {
             (Some(e), _) => (&e.text, Some(&e.parse)),
             (None, Tree::Abap(p)) => (&self.text, Some(p)),
@@ -183,9 +183,9 @@ pub(crate) fn syntax_errors(path: &str, text: &SourceText) -> usize {
 }
 
 /// A parsed file with what it declares.
-struct Entry {
-    parsed: Parsed,
-    info: FileInfo,
+pub(crate) struct Entry {
+    pub(crate) parsed: Parsed,
+    pub(crate) info: FileInfo,
 }
 
 fn entry(input: Input) -> Entry {
@@ -228,10 +228,10 @@ fn entry_with_macros(input: Input, macros: &HashMap<String, Vec<String>>) -> Ent
 #[derive(Default)]
 pub struct Workspace {
     /// Sorted by (dependency, path), unique.
-    entries: Vec<Entry>,
+    pub(crate) entries: Vec<Entry>,
     /// The registry of all entries, by index; kept up to date by `update`
     /// and `remove`.
-    registry: Registry,
+    pub(crate) registry: Registry,
 }
 
 impl std::fmt::Debug for Workspace {
@@ -584,7 +584,7 @@ struct Checked {
 /// Whether the ABAP of a file is checked: that of classes, interfaces,
 /// programs, function groups and type pools, and of files without an abapGit
 /// name.
-fn is_abap_object(name: Option<&kirigami_semantic::FileName>) -> bool {
+pub(crate) fn is_abap_object(name: Option<&kirigami_semantic::FileName>) -> bool {
     name.is_none_or(|n| {
         matches!(
             n.object_type.as_str(),

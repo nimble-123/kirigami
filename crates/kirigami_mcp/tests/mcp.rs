@@ -59,7 +59,7 @@ fn handshake_and_tool_list() {
         .iter()
         .map(|t| t["name"].as_str().unwrap())
         .collect();
-    assert_eq!(names, ["check", "fix", "rules", "rule"]);
+    assert_eq!(names, ["check", "fix", "model", "rules", "rule"]);
     assert_eq!(
         call(&mut server, 4, "nope", json!({}))["error"]["code"],
         -32601
@@ -121,4 +121,15 @@ fn rules_and_errors() {
     assert!(text.contains("unknown rule"));
     let (_, is_error) = tool(&mut server, "check", json!({ "source": "x" }));
     assert!(is_error);
+}
+
+#[test]
+fn model_tool() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/model");
+    let mut server = Server::new(root);
+    let (text, is_error) = tool(&mut server, "model", json!({}));
+    assert!(!is_error, "{text}");
+    let json: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(json["version"], 1);
+    assert!(json["objects"].as_array().unwrap().len() > 5);
 }

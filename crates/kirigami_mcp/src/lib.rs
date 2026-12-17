@@ -6,7 +6,9 @@
 //!   file name, in the `agent` format or as JSON;
 //! - `fix`: applies the safe fixes to source text (returns the fixed text)
 //!   or to files (writes them), with the remaining findings;
-//! - `rules`, `rule`: the rule list and the documentation of one rule.
+//! - `rules`, `rule`: the rule list and the documentation of one rule;
+//! - `model`: the machine-readable model of the project (`kirigami
+//!   model`), as JSON.
 //!
 //! The configuration is the `kirigami.toml` found from the first path, the
 //! file name of the source, or the working directory.
@@ -117,6 +119,7 @@ impl Server {
         let outcome = match name {
             "check" => self.check(&args),
             "fix" => self.fix(&args),
+            "model" => self.model(&args),
             "rules" => Ok(kirigami_engine::docs::rule_table()),
             "rule" => match args.get("id").and_then(Value::as_str) {
                 Some(id) => kirigami_engine::docs::rule_doc(id),
@@ -225,6 +228,29 @@ impl Server {
         ))
     }
 
+    fn model(&self, args: &Value) -> Result<String, String> {
+        let (config, inputs, warnings, _) = self.inputs(args)?;
+        let mut options = kirigami_engine::ModelOptions {
+            statements: args.get("statements").and_then(Value::as_bool) == Some(true),
+            root_package: args
+                .get("root_package")
+                .and_then(Value::as_str)
+                .map(str::to_string),
+            ..Default::default()
+        };
+        if let Some(path) = &config.catalog {
+            options.catalog = Some(kirigami_engine::model::Catalog::load(
+                &config.root.join(path),
+            )?);
+            options.catalog_path = Some(path.display().to_string().replace('\\', "/"));
+        }
+        let model = kirigami_engine::model::model(&config, inputs, &options);
+        Ok(with_warnings(
+            kirigami_engine::model::render(&model),
+            &warnings,
+        ))
+    }
+
     fn fix(&self, args: &Value) -> Result<String, String> {
         let (config, inputs, warnings, from_source) = self.inputs(args)?;
         let original = inputs.first().map(|i| i.bytes.clone()).unwrap_or_default();
@@ -309,6 +335,17 @@ pub fn tools() -> Value {
             "description": "Applies the safe fixes of the findings. With `source` it returns the fixed text; with `paths` it rewrites the files. Returns the remaining findings.",
             "inputSchema": { "type": "object", "properties": target },
             "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+        },
+        {
+            "name": "model",
+            "title": "Model the project",
+            "description": "The machine-readable model of the project as JSON (schema docs/schema/model.schema.json): objects with packages, sizes and parse statistics, per-procedure metrics, references (calls, inheritance, database access, RFC, dynamic), CDS and access-control facts, reachability from entry points and security facts.",
+            "inputSchema": { "type": "object", "properties": {
+                "paths": target["paths"].clone(),
+                "statements": { "type": "boolean", "description": "Add the statement stream of every file." },
+                "root_package": { "type": "string", "description": "The name of the topmost package, for the names of subpackages." }
+            } },
+            "annotations": { "readOnlyHint": true, "idempotentHint": true, "openWorldHint": false }
         },
         {
             "name": "rules",

@@ -1,0 +1,5 @@
+@MappingRole: true
+define role ZC_MDL_TRAVEL {
+  grant select on ZC_MDL_TRAVEL
+    where ( inheriting conditions from entity ZI_MDL_TRAVEL );
+}

@@ -1,0 +1,10 @@
+CLASS ltc_service DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    METHODS calls_helper FOR TESTING.
+ENDCLASS.
+
+CLASS ltc_service IMPLEMENTATION.
+  METHOD calls_helper.
+    zcl_mdl_helper=>only_for_tests( ).
+  ENDMETHOD.
+ENDCLASS.

@@ -81,11 +81,12 @@ Jede Anforderung hat eine stabile ID, auf die Issues und Tests verweisen.
 | ID | Anforderung | Umfang |
 |---|---|---|
 | FR-30 | Terminal: farbige Darstellung mit Codeausschnitt und Markierung (Stil rustc/clippy) und eine kompakte Einzeiler-Variante. | Erste Version |
-| FR-31 | JSON und SARIF. | Erste Version |
+| FR-31 | JSON und SARIF; JSON-Schemas der eigenen Formate unter `docs/schema/` mit Kompatibilitätsregel, SARIF-Regeln mit Tags und `security-severity` für Sicherheitsregeln. | Erste Version |
 | FR-32 | GitHub Action mit Annotationen. | Erste Version |
 | FR-33 | Checkstyle bzw. JUnit für GitLab und Azure Pipelines. | Später |
 | FR-34 | MCP-Server (`kirigami --mcp`) und kompakte Agenten-Ausgabe. | Erste Version |
 | FR-35 | VS Code Extension auf Basis eines Language Servers. | Erste Version |
+| FR-36 | Projektmodell (`kirigami model`, MCP-Werkzeug `model`): maschinenlesbare Fakten über ein Repository für Werkzeuge und Agenten, die selbst bewerten. Objekte mit Paket, Größe und Parse-Statistik; Kennzahlen je Prozedur (McCabe, kognitive Komplexität, Schachtelung); Referenzen (Aufrufe, Vererbung, Datenbankzugriffe, RFC, dynamische Aufrufe); CDS- und DCL-Fakten; Erreichbarkeit ab Einstiegspunkten und ungenutzte Objekte; Abdeckung durch `AUTHORITY-CHECK` und Herkunft von Eingaben an kritischen Anweisungen; optional der Anweisungsstrom. Ein lokaler Freigabekatalog ergänzt Referenzen auf Objekte außerhalb des Repositorys um ihren Freigabestatus. Ein Cache je Datei und `--changed-since` halten große Repositorys schnell. kirigami liefert Fakten, keine Bewertung. | Erste Version |
 
 ## 6. Nicht-funktionale Anforderungen
 

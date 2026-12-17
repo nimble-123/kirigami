@@ -23,6 +23,8 @@ kirigami/
 ├── site/                      # Website mit Playground (GitHub Pages)
 ├── tools/publish/             # gesperrte Werkzeuge zum Veröffentlichen der Extension
 ├── tests/fixtures/<regel_id>/ # Fixtures je Regel
+├── tests/model/               # Demo-Projekt für kirigami model
+├── docs/schema/               # JSON-Schemas der Ausgaben json und model
 ├── corpus/manifest.toml       # Öffentlicher Korpus, Quellen nie eingecheckt
 ├── corpus/parity/             # abaplint.json des Paritätstests
 ├── corpus/parity-exceptions.toml # begründete Abweichungen zu abaplint
@@ -240,6 +242,9 @@ function_groups = true             # Funktionsgruppen von Pflegedialogen (TOBJ)
 proxy_classes = true               # CLSPROXY in der Klassen-XML
 proxy_interfaces = true            # CLSPROXY in der Interface-XML
 bopf_interfaces = true             # Interfaces mit /BOBF/IF_LIB_CONSTANTS
+
+[catalog]                          # nur für kirigami model (Kap. 17)
+path = "released-objects.json"     # lokaler Freigabekatalog, relativ zur Wurzel
 ```
 
 - **Suche:** `--config`, sonst `kirigami.toml` im ersten geprüften Ordner und seinen Eltern; ihr Ordner ist die Wurzel. Gibt es keine, aber eine `abaplint.json` in diesen Ordnern, importiert `Config::resolve` sie (wie `kirigami import`), schreibt die `kirigami.toml` daneben und nutzt sie; Warnungen und ein Hinweis gehen auf stderr, im Language Server als Meldung. Lässt sich die Datei nicht schreiben, gilt der Import aus dem Speicher. `--no-abaplint-config` schaltet das ab. Eine `.json`-Datei bei `--config` wird als abaplint-Konfiguration gelesen, ohne zu schreiben. Ohne Datei gilt `recommended` mit dem Arbeitsverzeichnis als Wurzel.
@@ -259,8 +264,8 @@ bopf_interfaces = true             # Interfaces mit /BOBF/IF_LIB_CONSTANTS
 |---|---|
 | `pretty` (Standard) | Codeausschnitt mit Markierung über `annotate-snippets` wie bei rustc, Regel-ID, Meldung, Hinweis auf einen Fix; am Ende eine Zusammenfassung (`2 errors, 1 warning in 14 files`). Farbe bei Terminal ohne `NO_COLOR` oder mit `--color always`. |
 | `compact` | Eine Zeile je Befund: `datei:zeile:spalte: schweregrad regel meldung` |
-| `json` | Stabiles Schema mit Version (`version: 1`): `tool`, `summary` (Dateien, Fehler, Warnungen, Hinweise), `diagnostics` mit `rule`, `severity`, `path`, `message`, `range` (Zeile, Spalte, Offset), `fingerprint` und `fix` |
-| `sarif` | SARIF 2.1.0 mit `serde_json` geschrieben: Regeln der Konfiguration mit Titel, Beschreibung und Standard-Level, Ergebnisse mit Pfad relativ zur Wurzel (`%SRCROOT%`), `partialFingerprints` (`kirigami/v1`) und Fixes; Spalten in UTF-16-Einheiten. Die CI prüft die Ausgabe gegen das Schema 2.1.0 |
+| `json` | Stabiles Schema mit Version (`version: 1`, [docs/schema/check.schema.json](docs/schema/check.schema.json)): `tool`, `summary` (Dateien, Fehler, Warnungen, Hinweise), `diagnostics` mit `rule`, `severity`, `path`, `message`, `range` (Zeile, Spalte, Offset), `fingerprint` und `fix` |
+| `sarif` | SARIF 2.1.0 mit `serde_json` geschrieben: Regeln der Konfiguration mit Titel, Beschreibung, Standard-Level und `properties` (`group`, `tags` aus Gruppe und Tags der Regel; Regeln der Gruppe `security` zusätzlich mit `security-severity` auf der Skala von GitHub: `dangerous_statement` 8.0, `forbidden_kernel_write` 6.0, `no_dynamic_stuff` 5.0), Ergebnisse mit Pfad relativ zur Wurzel (`%SRCROOT%`), `partialFingerprints` (`kirigami/v1`) und Fixes; Spalten in UTF-16-Einheiten. Die CI prüft die Ausgabe gegen das Schema 2.1.0 |
 | `abaplint` | abaplints JSON (`abaplint --format json`): `[{description, key, file, start: {row, col}, end, severity}]`, damit Werkzeuge auf abaplint-Basis ohne Adapter umsteigen können; `file` ist der Pfad wie in den anderen Formaten |
 | `github` | Workflow-Kommandos für Annotationen in der Action: `::error file=…,line=…,col=…,endLine=…,endColumn=…,title=kirigami <regel>::<meldung>`; Hinweise werden `notice`, ein verfügbarer Fix steht hinter der Meldung |
 | `agent` | Für MCP und Agenten: je Befund `datei:zeile:spalte: schweregrad regel: meldung`, die Codezeile und der nächste Schritt (sicherer Fix mit `kirigami fix`, Fix zur Prüfung oder Code ändern, mit Pragma bzw. Pseudo-Kommentar zum Unterdrücken); am Ende die Zusammenfassung |
@@ -272,6 +277,7 @@ bopf_interfaces = true             # Interfaces mit /BOBF/IF_LIB_CONSTANTS
 | `kirigami [check] [pfade…]` | Prüft; Standard ist das aktuelle Verzeichnis |
 | `kirigami fix [pfade…]` | Wendet sichere Fixes an, schreibt die Dateien und gibt die verbleibenden Befunde aus; auf stderr `fixed N findings in M files`. `--diff` schreibt nichts und gibt einen Unified Diff aus (Exit-Code 1, wenn sich etwas ändern würde); mit `--stdin-filepath` geht der korrigierte Quelltext nach stdout |
 | `kirigami import [abaplint.json]` | Erzeugt `kirigami.toml` neben der Eingabe (`--output <datei>`, `-` für stdout); eine vorhandene Datei wird nur mit `--force` überschrieben; Warnungen auf stderr |
+| `kirigami model [pfade…]` | Schreibt das Projektmodell als JSON nach stdout (Kap. 17); Optionen `--statements`, `--cache-dir <ordner>`, `--changed-since <rev>`, `--root-package <name>`, dazu `--config`, `--no-abaplint-config`, `--threads`. Exit-Code `0`, auch bei Syntaxfehlern im Code; `2` bei Konfigurations- oder Aufruffehlern |
 | `kirigami rules [regel]` | Listet Regeln mit Gruppe, Schweregrad und Profilen bzw. zeigt Doku, Beispiele, Optionen und Standardkonfiguration einer Regel |
 | `kirigami --lsp` / `--mcp` | Startet Language Server (Kap. 12) bzw. MCP-Server (Kap. 14) über stdio |
 
@@ -323,6 +329,7 @@ TypeScript mit `vscode-languageclient`, mit esbuild zu `dist/extension.js` gebü
 |---|---|---|
 | `check` | `paths` (Dateien und Ordner, Standard das Arbeitsverzeichnis) oder `source` mit `filename` im abapGit-Format; `format` `agent` (Standard) oder `json` | Befunde im Format `agent` bzw. JSON |
 | `fix` | wie `check` | mit `source`: der korrigierte Quelltext; mit `paths`: die Dateien werden geschrieben; dazu die verbleibenden Befunde |
+| `model` | `paths`, `statements`, `root_package` | Projektmodell wie `kirigami model` (Kap. 17) |
 | `rules` | – | Regelliste wie `kirigami rules` |
 | `rule` | `id` | Doku einer Regel wie `kirigami rules <id>` (Modul `docs` der Engine) |
 
@@ -348,3 +355,28 @@ Eine statische Seite auf Englisch, im Aufbau wie die origami-Website (Tokyo Nigh
 - **Seite:** `worker.js` lädt `kirigami.wasm` in einem Web Worker, wärmt die Engine auf und startet sie nach einem Absturz oder einer Zeitüberschreitung neu. `render.js` macht aus Quelltext und Befunden HTML (Hervorhebung, Unterstreichungen, Diff); `fill.mjs` füllt mit demselben Code beim Bauen die Ansichten, die die Seite ohne JavaScript zeigt (Hero, Regelkatalog, Ausgaben, Fix-Diff). Die Beispiele liegen in `site/samples/`.
 - **Playground:** Quelltext und abapGit-Dateiname (bestimmt Objekttyp und Sprache), Profil, Modus Check oder Fix, Ansicht Befunde oder eine der vier Ausgaben. Nichts verlässt den Browser; die Content Security Policy erlaubt nur eigene Quellen.
 - **Vorschaubild:** `docs/assets/social-preview.png` wird mit `node site/og/render.cjs` (Playwright) aus `site/og/og.html` erzeugt.
+
+## 17. Projektmodell (`kirigami model`, Modul `model`)
+
+`kirigami model` liefert Fakten über ein Repository für Werkzeuge und Agenten, die selbst bewerten (FR-36); es meldet keine Befunde und vergibt keine Schweregrade. `Workspace::model(config, options)` nutzt die geparsten Dateien und die Registry des Lint-Laufs, aber keine Regeln. Die Ausgabe ist deterministisch (sortiert, `serde_json` mit Einrückung) und folgt [docs/schema/model.schema.json](docs/schema/model.schema.json); das Demo-Projekt `tests/model` zeigt jeden Teil, sein Modell ist ein Snapshot-Test.
+
+| Teil | Inhalt |
+|---|---|
+| `version`, `kirigami`, `syntax_version` | Schemaversion (`1`), kirigami-Version, Sprachversion mit Herkunft (`config` oder `default`) |
+| `totals`, `objects` | je Objekt Typ, Name, Paket, Dateien, Zeilen (Code, Kommentar, leer), Zahl der Methoden, Formroutinen und Funktionsbausteine, Anweisungen, unbekannte Anweisungen, Parse-Fehler, Einstiegspunkt, Erreichbarkeit, Prozeduren mit Kennzahlen, bei CDS und DCL deren Fakten |
+| `packages` | Pakete aus `package.devc.xml`: Ordner als `id`, Name, Beschreibung, Elternpaket. Mit `FULL` in `.abapgit.xml` ist der Name der Ordner, sonst (`PREFIX`) Elternname, `_` und Ordnername, beginnend mit `--root-package` |
+| `references` | Kanten mit Ort, Quelle (Objekt und Prozedur), Ziel (Art, Name, Member, Objekt, Auflösung `project`, `dependency`, `external` oder `dynamic`) und Art |
+| `reachability` | Einstiegspunkte, unerreichte, nur von Tests erreichte und wegen dynamischer Aufrufe unbestimmte Objekte und Prozeduren, die dynamischen Referenzen |
+| `security_facts` | je Prozedur geprüfte Berechtigungsobjekte und kritische Anweisungen, je Einstiegspunkt die auf dem Weg geprüften Objekte und die ungeschützt erreichten Anweisungen |
+| `catalog`, `changed`, `statements` | nur mit Katalog, `--changed-since` bzw. `--statements` |
+
+- **Anweisungsstrom (`statements`):** je Datei die Anweisungen der Quelle mit stabilem Namen der Art (Knotenart ohne `Stmt`, unbekannte als `Unknown`), Anfang und Ende (Zeile, Spalte), Text mit zusammengefassten Leerzeichen und ohne Kommentare, der Art des umgebenden Blocks und bei Makroaufrufen den Arten der Expansion. Die Namen stehen in [docs/model/statement-kinds.md](docs/model/statement-kinds.md), die ein Test mit `UPDATE_DOCS=1` erzeugt und sonst vergleicht.
+- **Kennzahlen (`metrics`):** je Methode, Formroutine und Funktionsbaustein `cyclomatic` (McCabe mit `AND`, `OR`, `EQUIV` und den `WHEN` von `COND`/`SWITCH`), `cyclomatic_abaplint` (wie die Regel `cyclomatic_complexity`), `cognitive` (nach G. Ann Campbell), `max_nesting`, `statements` (wie `method_length`), `lines` und `parameters`.
+- **Referenzen (`refs`):** `inherits`, `implements`, `calls_static`, `calls_instance` (über die Typanalyse, auch für Ketten und Referenzvariablen auf fremde Klassen), `calls_function`, `calls_form`, `rfc` (mit `destination`, auch `STARTING NEW TASK` und `IN BACKGROUND TASK`), `call_transaction`, `submit`, `creates`, `uses_type` (Typen aus dem Lauf, höchstens einmal je Prozedur und Ziel), `db_read` und `db_write` (mit `where`, `star`, `in_loop`, `for_all_entries`), aus CDS `cds_source`, `cds_association`, `protects` (DCL), `exposes` (SRVD), `behavior_implementation` und `behavior_for` (BDEF), aus den XML-Metadaten `metadata` (Namen von Objekten des Projekts in Elementwerten, etwa in einer Service-Bindung oder Transaktion). Ein dynamisches Ziel ist `dynamic: true`; eine nicht auflösbare Referenz bleibt als `external` erhalten.
+- **CDS und DCL (`cds`):** Entität, Art, `root`, SQL-View, Annotationen flach (`key`, `value`), Quellen (`from`, `join`, `union`, `projection`), Assoziationen und Kompositionen mit Kardinalität und `to_parent`, Parameter, `@AccessControl.authorizationCheck` und die schützenden DCL-Rollen. Je DCL-Rolle die Grants mit Entität und Bedingungen der Art `literal_true`, `where`, `aspect_pfcg_auth` (mit Berechtigungsobjekten), `inherit` oder `projection`.
+- **Erreichbarkeit (`reach`):** Einstiegspunkte sind ausführbare Programme (`report`), Modulpools, Transaktionen, RFC-Bausteine (`rfc`, an der Funktionsgruppe `rfc_function`), Testmethoden und Testklassen, Methoden eines Interfaces außerhalb des Projekts (`interface_implementation`), Ereignisbehandler, Service-Bindungen, HTTP-Services und Erweiterungen. Ab ihnen folgt eine Breitensuche den Referenzen, dazu Konstruktoren, schützenden DCL-Rollen, Verhaltensdefinitionen, Implementierungen von Interfacemethoden und Redefinitionen in globalen Unterklassen. Nicht Erreichtes ist `unreachable`, oder `unknown`, wenn eine erreichte dynamische Referenz es nennen könnte; nur von Tests Erreichtes ist `test_only`; Objekttypen ohne Code und Referenzen sind `not_applicable`.
+- **Sicherheitsfakten (`security`):** kritische Anweisungen sind Datenbankzugriffe, dynamisches SQL, dynamische Aufrufe, `CALL TRANSACTION`, RFC, `SUBMIT`, Dateizugriffe und Codegenerierung. `guarded` heißt: ein `AUTHORITY-CHECK` steht davor in derselben Prozedur (oder `CALL TRANSACTION … WITH AUTHORITY-CHECK`). `tainted_by` nennt die Herkunft des dynamischen Teils (`parameter`, `selection_screen`, `none`, `unknown`), über einen Datenfluss je Prozedur, der Strukturen als Ganzes behandelt. Je Einstiegspunkt folgt eine Tiefensuche den Aufrufen und Interface-Implementierungen.
+- **Freigabekatalog (`catalog`, `[catalog] path`):** eine lokale JSON-Datei, entweder `{"version": 1, "objects": [{"type", "name", "state", "successor"}]}` (`type` darf fehlen) oder SAPs Liste freigegebener Objekte (`objectReleaseInfo` mit `tadirObject`, `tadirObjName`, `state`, `successors`). Externe Referenzen bekommen `release_state` und `successor`; `catalog` im Modell nennt Einträge, Treffer und externe Ziele ohne Eintrag. kirigami liefert keine Katalogdaten und lädt nichts nach.
+- **Cache (`cache`, `--cache-dir`):** die Fakten, die nur aus einer Datei folgen (Zeilen, Anweisungen, Anweisungsstrom, Kennzahlen), je Datei unter einem Schlüssel aus kirigami-Version, Optionen, Pfad und Inhalt samt Makroexpansion (zwei FNV-1a-Hashes); geschrieben über eine temporäre Datei und Umbenennen. Parsen und alles, was andere Dateien braucht, wird immer berechnet; ein Lauf mit Cache gibt dieselben Bytes aus wie einer ohne.
+- **Geänderte Objekte (`--changed-since <rev>`):** die Dateien aus `git diff --name-only <rev>` und die unversionierten aus `git ls-files --others --exclude-standard`. Gerechnet wird über das ganze Projekt; ausgegeben werden die geänderten Objekte und die, die sie direkt oder indirekt referenzieren (`changed.dependents`), mit ihren Referenzen und Sicherheitsfakten.
+- **Kompatibilität der Schemas** ([docs/schema/README.md](docs/schema/README.md)): Innerhalb einer `version` kommen Felder und Werte nur hinzu; Umbenennen, Entfernen oder eine andere Bedeutung erhöhen `version`. Ein Test prüft, dass das Schema jedes Feld des Demo-Modells beschreibt, die CI prüft die Ausgaben `json` und `model` gegen die Schemas.

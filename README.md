@@ -52,6 +52,7 @@ A linter for ABAP and the CDS family, written in Rust, with abaplint's rules as 
 | **Suppression** | Pragmas and pseudo comments, as in abaplint. |
 | **Dependencies** | SAP standard objects as a folder or Git repository in `kirigami.toml`; without them, unknown objects are not errors. |
 | **Fixes** | `kirigami fix` on the command line, quick fixes and "Fix all" in VS Code, the `fix` tool in the MCP server. |
+| **Project model** | `kirigami model` writes facts about a repository as JSON for tools and agents: objects and packages, per-method metrics, references (calls, inheritance, database access, RFC), CDS and access-control facts, reachability from entry points and authority-check coverage. |
 
 ## Install
 
@@ -88,10 +89,12 @@ kirigami fix --diff             # only show what would change
 kirigami import abaplint.json   # kirigami.toml from an existing abaplint.json
 kirigami rules                  # all rules with group, severity and profiles
 kirigami rules line_length      # documentation and default configuration of one rule
+kirigami model > model.json     # machine-readable project model (docs/schema/model.schema.json)
+kirigami model --changed-since origin/main --cache-dir .kirigami-cache
 cat zcl_foo.clas.abap | kirigami --stdin-filepath zcl_foo.clas.abap
 ```
 
-Configuration, searched upwards from the first path. Without a `kirigami.toml`, an `abaplint.json` found there is imported once: kirigami writes the `kirigami.toml` beside it (as `kirigami import` would, with what it cannot carry over as comments) and uses it from then on; `--no-abaplint-config` skips this, and `--config abaplint.json` reads it without writing anything. JSON and SARIF findings carry a `fingerprint` that stays the same when lines are added above them, for baselines.
+Configuration, searched upwards from the first path. Without a `kirigami.toml`, an `abaplint.json` found there is imported once: kirigami writes the `kirigami.toml` beside it (as `kirigami import` would, with what it cannot carry over as comments) and uses it from then on; `--no-abaplint-config` skips this, and `--config abaplint.json` reads it without writing anything. JSON and SARIF findings carry a `fingerprint` that stays the same when lines are added above them, for baselines. The `json` and `model` outputs are versioned and described by JSON Schemas in [docs/schema/](docs/schema/README.md); within a `version`, fields are only added.
 
 ```toml
 # kirigami.toml
@@ -181,7 +184,7 @@ Findings appear as annotations in the pull request. Options: [action.yml](action
 claude mcp add kirigami -- kirigami --mcp
 ```
 
-The MCP server offers `check` (findings for files, folders or source text), `fix`, `rules` and `rule`. Without MCP, `--format agent` gives a compact output that ends with the next step.
+The MCP server offers `check` (findings for files, folders or source text), `fix`, `model` (the project model), `rules` and `rule`. Without MCP, `--format agent` gives a compact output that ends with the next step.
 
 </details>
 
@@ -241,6 +244,8 @@ Specification-driven, see [AGENTS.md](AGENTS.md): every piece of work starts wit
 | [docs/adr/](docs/adr/) | Architecture decision records, referenced from arc42 chapter 9 |
 | [docs/rules/](docs/rules/) | kirigami's rules with their differences from abaplint, and the rule catalog (abaplint as the model) |
 | [docs/diagrams/](docs/diagrams/) | Diagrams, all made with the diagram-design skill |
+| [docs/schema/](docs/schema/README.md) | JSON Schemas of the `json` and `model` outputs, compatibility policy |
+| [docs/model/statement-kinds.md](docs/model/statement-kinds.md) | Statement kind names of the model's statement stream |
 | [docs/testing/corpus.md](docs/testing/corpus.md) | Public test corpus |
 | [docs/brand.md](docs/brand.md) | Logo: idea, files, colours, rules |
 | [docs/releasing.md](docs/releasing.md) | Release process, channels and secrets |

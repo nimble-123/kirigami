@@ -16,6 +16,7 @@ pub mod docs;
 pub mod fix;
 mod generated;
 pub mod import;
+pub mod model;
 pub mod report;
 mod run;
 mod suppress;
@@ -27,6 +28,7 @@ pub use config::{
 pub use discover::{DiscoverError, collect};
 pub use fix::{FixOutcome, FixedFile, apply_edits, fix};
 pub use import::{ImportError, Imported, import};
+pub use model::{Model, ModelOptions};
 pub use report::{Format, render, summary};
 pub use run::{Diagnostic, INTERNAL_ERROR, Input, Report, ReportFile, Workspace, check};
 
