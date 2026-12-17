@@ -431,3 +431,19 @@ DELETE FROM scarr WHERE carrid = 'XX' OPTIONS CONNECTION @conn.
 ",
     );
 }
+
+#[test]
+fn privileged_access_of_a_data_source() {
+    // `WITH PRIVILEGED ACCESS` belongs to the data source, the alias may
+    // follow it (issue 133)
+    assert_clean(
+        "\
+SELECT FROM zi_demo_a WITH PRIVILEGED ACCESS FIELDS key_field INTO TABLE @DATA(lt_1).
+SELECT FROM zi_demo_a WITH PRIVILEGED ACCESS AS a FIELDS a~key_field INTO TABLE @DATA(lt_2).
+SELECT FROM zi_demo_a AS a WITH PRIVILEGED ACCESS FIELDS a~key_field INTO TABLE @DATA(lt_3).
+SELECT FROM zi_demo_a AS a FIELDS a~key_field INTO TABLE @DATA(lt_4) PRIVILEGED ACCESS.
+SELECT FROM zi_demo_a WITH PRIVILEGED ACCESS AS a INNER JOIN zi_demo_b WITH PRIVILEGED ACCESS AS b ON a~key_field = b~key_field FIELDS a~key_field INTO TABLE @DATA(lt_5).
+SELECT FROM zi_demo_a AS a LEFT OUTER JOIN zi_demo_b AS b WITH PRIVILEGED ACCESS ON a~key_field = b~key_field FIELDS a~key_field INTO TABLE @DATA(lt_6).
+",
+    );
+}

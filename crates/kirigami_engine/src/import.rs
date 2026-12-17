@@ -16,6 +16,11 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::{self, Write as _};
 
+/// The warning for abaplint's `check_syntax`, which kirigami does not have
+/// (ADR 0004).
+pub const CHECK_SYNTAX: &str = "rules.check_syntax: kirigami has no full syntax and type check; \
+     unknown variables, types and methods are not reported (use abaplint for that, see ADR 0004)";
+
 /// The result of an import.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Imported {
@@ -120,12 +125,22 @@ fn strip_json_comments_peek(rest: &str) -> Option<char> {
     }
 }
 
-/// `maxIssuesPerFile` → `max_issues_per_file`.
+/// `maxIssuesPerFile` → `max_issues_per_file`; a run of capitals is one
+/// word (`exitFromSQL` → `exit_from_sql`, `skipBOPFInterfaces` →
+/// `skip_bopf_interfaces`).
 pub fn snake_case(name: &str) -> String {
+    let chars: Vec<char> = name.chars().collect();
     let mut out = String::with_capacity(name.len() + 4);
-    for (i, c) in name.chars().enumerate() {
+    for (i, &c) in chars.iter().enumerate() {
         if c.is_ascii_uppercase() {
-            if i > 0 {
+            let prev = i.checked_sub(1).map(|j| chars[j]);
+            let next = chars.get(i + 1).copied();
+            let starts_word = match prev {
+                None | Some('_') => false,
+                Some(p) if p.is_ascii_lowercase() || p.is_ascii_digit() => true,
+                Some(p) => p.is_ascii_uppercase() && next.is_some_and(|n| n.is_ascii_lowercase()),
+            };
+            if starts_word {
                 out.push('_');
             }
             out.push(c.to_ascii_lowercase());
@@ -134,6 +149,48 @@ pub fn snake_case(name: &str) -> String {
         }
     }
     out
+}
+
+/// `max_statements` → `maxStatements`, for messages that name abaplint's
+/// option.
+fn camel_case(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    let mut upper = false;
+    for c in name.chars() {
+        if c == '_' {
+            upper = true;
+        } else if upper {
+            out.push(c.to_ascii_uppercase());
+            upper = false;
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// The options a rule accepts: those with defaults and those its
+/// documentation names (such as the per-type patterns of `object_naming`).
+fn option_names(entry: &kirigami_rules::RuleEntry, defaults: &toml::Table) -> Vec<String> {
+    let mut names: Vec<String> = defaults.keys().cloned().collect();
+    for doc in entry.meta.options {
+        for name in doc.name.split(',').map(str::trim) {
+            if !name.is_empty() && !names.iter().any(|n| n == name) {
+                names.push(name.to_string());
+            }
+        }
+    }
+    names
+}
+
+/// The kirigami name of an abaplint option. Names are compared without
+/// case and underscores, so `exitFromSQL` finds `exit_from_sql`.
+pub fn option_name<'a>(key: &str, names: &'a [String]) -> Option<&'a str> {
+    let key = key.replace('_', "").to_ascii_lowercase();
+    names
+        .iter()
+        .find(|n| n.replace('_', "").eq_ignore_ascii_case(&key))
+        .map(String::as_str)
 }
 
 /// abaplint's rule `exclude` entries are case-insensitive regular
@@ -159,15 +216,18 @@ pub fn exclude_pattern(regex: &str) -> Option<String> {
     {
         return None;
     }
-    let rooted = anchored || p.starts_with('/');
+    // abaplint searches the regex in the path (`/src/zfoo.prog.abap`): only
+    // `^` anchors it, a leading `/` starts a folder or file name anywhere
+    let segment = !anchored && p.starts_with('/');
+    let rooted = anchored;
     let core = p.trim_start_matches('/');
     let mut pattern = String::new();
     if rooted {
         pattern.push('/');
-    } else if core.contains('/') {
+    } else if segment || core.contains('/') {
         pattern.push_str("**/");
     }
-    if !rooted && !core.starts_with('*') {
+    if !rooted && !segment && !core.starts_with('*') {
         pattern.push('*');
     }
     pattern.push_str(core);
@@ -219,6 +279,210 @@ const SKIP_GENERATED: &[(&str, &str)] = &[
     ("skipGeneratedProxyClasses", "proxy_classes"),
     ("skipGeneratedProxyInterfaces", "proxy_interfaces"),
     ("skipGeneratedBOPFInterfaces", "bopf_interfaces"),
+];
+
+/// A string or the strings of an array.
+fn strings(v: &Value) -> Vec<&str> {
+    match v {
+        Value::String(s) => vec![s.as_str()],
+        _ => v
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect(),
+    }
+}
+
+/// The folder of a `global.files` glob and the rest: `/src/**/*.*` is
+/// `src` and `**/*.*`.
+fn files_folder(glob: &str) -> (&str, &str) {
+    let g = glob.trim_start_matches("./").trim_start_matches('/');
+    let mut end = 0;
+    while let Some(slash) = g[end..].find('/') {
+        if g[end..end + slash].contains(['*', '?', '[', '{']) {
+            break;
+        }
+        end += slash + 1;
+    }
+    let folder = g[..end].trim_end_matches('/');
+    (if folder.is_empty() { "." } else { folder }, &g[end..])
+}
+
+/// `syntax.version`: a release (`v757`), `Cloud`, or an object with
+/// `release` and `language`.
+fn version(w: &mut Writer, v: &Value) {
+    let (release, cloud) = match v {
+        Value::String(s) if s == "Cloud" => ("v816".to_string(), true),
+        Value::String(s) => (s.clone(), false),
+        Value::Object(o) => {
+            let release = o
+                .get("release")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
+            let cloud = match o.get("language").and_then(Value::as_str) {
+                Some(l) if l.eq_ignore_ascii_case("cloud") => true,
+                None | Some("") => false,
+                Some(l) if l.eq_ignore_ascii_case("normal") => false,
+                Some(l) => {
+                    w.unsupported(format!("syntax.version.language = {}", quote(l)));
+                    false
+                }
+            };
+            for key in o
+                .keys()
+                .filter(|k| !matches!(k.as_str(), "release" | "language"))
+            {
+                w.unsupported(format!("syntax.version.{key}"));
+            }
+            (release, cloud)
+        }
+        Value::Null => return,
+        other => {
+            w.unsupported(format!("syntax.version = {other}"));
+            return;
+        }
+    };
+    let newest = kirigami_rules::Version::ALL[kirigami_rules::Version::ALL.len() - 1].as_str();
+    match release.as_str() {
+        // abaplint's default version; kirigami has its own
+        "" => {}
+        s if s.parse::<kirigami_rules::Version>().is_ok() => {
+            w.line(format!("version = {}", quote(&s.to_ascii_lowercase())));
+        }
+        s if s.starts_with('v') && s < "v750" => {
+            w.line("version = \"v750\"");
+            w.unsupported(format!(
+                "syntax.version = {s}: kirigami checks S/4HANA code from v750 on"
+            ));
+        }
+        s if s.eq_ignore_ascii_case("newest") || (s.starts_with('v') && s > newest) => {
+            w.line(format!("version = {}", quote(newest)));
+            w.unsupported(format!(
+                "syntax.version = {s}: kirigami knows releases up to {newest} and checks with that"
+            ));
+        }
+        s => w.unsupported(format!("syntax.version = {s}")),
+    }
+    if cloud {
+        w.line("cloud = true");
+    }
+}
+
+/// What abaplint does when the object of a rule leaves out an option that
+/// is not a boolean: the option is `undefined` there.
+enum Unset {
+    /// The rule behaves as with the default.
+    Same,
+    /// The rule reports nothing.
+    Inert,
+    /// abaplint stops with an error.
+    Fails,
+    /// The rule behaves differently, or it is not known how.
+    Differs,
+}
+
+/// Measured with abaplint 2.120.146 on four repositories of the corpus:
+/// each option left out on its own, against `"rule": true`. Options the
+/// measurement could not tell (no findings either way) count as differing.
+fn unset_option(rule: &str, option: &str) -> Unset {
+    let key = option.replace('_', "");
+    let find = |table: &[(&str, &str)]| {
+        table
+            .iter()
+            .any(|(r, o)| *r == rule && o.eq_ignore_ascii_case(&key))
+    };
+    if find(UNSET_INERT) {
+        Unset::Inert
+    } else if find(UNSET_FAILS) {
+        Unset::Fails
+    } else if find(UNSET_SAME) {
+        Unset::Same
+    } else {
+        Unset::Differs
+    }
+}
+
+/// Options without which the rule reports nothing in abaplint.
+const UNSET_INERT: &[(&str, &str)] = &[
+    ("function_module_parameter_names", "importing"),
+    ("function_module_recommendations", "recommendations"),
+    ("line_length", "length"),
+    ("nesting", "depth"),
+    ("reduce_procedural_code", "maxStatements"),
+    ("sequential_blank", "lines"),
+    ("short_case", "length"),
+    ("types_naming", "pattern"),
+];
+
+/// Options without which abaplint stops with an error.
+const UNSET_FAILS: &[(&str, &str)] = &[
+    ("cds_naming", "abstractEntity"),
+    ("cds_naming", "basicInterfaceView"),
+    ("cds_naming", "basicRestrictedReuseView"),
+    ("cds_naming", "compositeInterfaceView"),
+    ("cds_naming", "compositeRestrictedReuseView"),
+    ("cds_naming", "consumptionView"),
+    ("cds_naming", "derivationFunction"),
+    ("cds_naming", "extensionIncludeView"),
+    ("cds_naming", "privateView"),
+    ("cds_naming", "remoteAPIView"),
+    ("cds_naming", "viewExtend"),
+    ("forbidden_pseudo_and_pragma", "pragmas"),
+    ("forbidden_pseudo_and_pragma", "pseudo"),
+    ("prefer_pragmas", "check"),
+    ("preferred_compare_operator", "badOperators"),
+];
+
+/// Options whose absence changes nothing in abaplint.
+const UNSET_SAME: &[(&str, &str)] = &[
+    ("change_if_to_case", "skipNames"),
+    ("check_comments", "maxIssuesPerFile"),
+    ("class_attribute_names", "constants"),
+    ("class_attribute_names", "ignoreNames"),
+    ("class_attribute_names", "ignorePatterns"),
+    ("class_attribute_names", "patternKind"),
+    ("cyclic_oo", "skip"),
+    ("cyclomatic_complexity", "max"),
+    ("double_space", "skipKeywords"),
+    ("dynamic_where_empty", "ignoreTables"),
+    ("function_module_parameter_names", "changing"),
+    ("function_module_parameter_names", "exporting"),
+    ("function_module_parameter_names", "ignoreNames"),
+    ("function_module_parameter_names", "ignorePatterns"),
+    ("function_module_parameter_names", "patternKind"),
+    ("function_module_parameter_names", "tables"),
+    ("indentation", "maxIssuesPerFile"),
+    ("intf_referencing_clas", "allow"),
+    ("keyword_case", "ignoreKeywords"),
+    ("keyword_case", "maxIssuesPerFile"),
+    ("keyword_case", "style"),
+    ("line_break_multiple_parameters", "count"),
+    ("line_length", "maxIssuesPerFile"),
+    ("local_class_naming", "ignoreNames"),
+    ("local_class_naming", "ignorePatterns"),
+    ("local_class_naming", "patternKind"),
+    ("local_variable_names", "ignoreNames"),
+    ("local_variable_names", "ignorePatterns"),
+    ("local_variable_names", "patternKind"),
+    ("method_parameter_names", "ignoreNames"),
+    ("method_parameter_names", "ignorePatterns"),
+    ("method_parameter_names", "patternKind"),
+    ("no_prefixes", "maxIssuesPerFile"),
+    ("no_prefixes", "statics"),
+    ("object_naming", "ignoreNames"),
+    ("object_naming", "ignorePatterns"),
+    ("object_naming", "patternKind"),
+    ("pragma_style", "style"),
+    ("prefer_raise_message", "ignoreExceptionClasses"),
+    ("short_case", "allow"),
+    ("unnecessary_chaining", "maxIssuesPerFile"),
+    ("unused_types", "skipNames"),
+    ("unused_variables", "skipNames"),
+    ("xml_consistency", "dataElementSeverity"),
+    ("xml_consistency", "textAndTranslationLengthSeverity"),
+    ("xml_consistency", "transparentTableSeverity"),
 ];
 
 struct Writer {
@@ -274,24 +538,7 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
     if let Some(syntax) = syntax {
         for (key, v) in syntax {
             match key.as_str() {
-                "version" => match v.as_str().unwrap_or("") {
-                    // abaplint's default version; kirigami has its own
-                    "" => {}
-                    "Cloud" => {
-                        w.line("version = \"v816\"");
-                        w.line("cloud = true");
-                    }
-                    s if s.parse::<kirigami_rules::Version>().is_ok() => {
-                        w.line(format!("version = {}", quote(&s.to_ascii_lowercase())));
-                    }
-                    s if s.starts_with('v') && s < "v750" => {
-                        w.line("version = \"v750\"");
-                        w.unsupported(format!(
-                            "syntax.version = {s}: kirigami checks S/4HANA code from v750 on"
-                        ));
-                    }
-                    s => w.unsupported(format!("syntax.version = {s}")),
-                },
+                "version" => version(&mut w, v),
                 "errorNamespace" => match v.as_str() {
                     Some(ns) if ns == kirigami_rules::DEFAULT_ERROR_NAMESPACE => {}
                     Some(ns) => w.line(format!("error_namespace = {}", quote(ns))),
@@ -304,6 +551,8 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
 
     // global
     let mut exclude = Vec::new();
+    let mut no_issues = Vec::new();
+    let mut paths = Vec::new();
     // abaplint skips generated objects only when asked to, kirigami by default
     let mut skip: BTreeMap<&str, bool> = SKIP_GENERATED.iter().map(|(_, k)| (*k, false)).collect();
     if let Some(global) = global {
@@ -313,20 +562,58 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
                 continue;
             }
             match key.as_str() {
-                "exclude" => {
-                    exclude.extend(v.as_array().into_iter().flatten().filter_map(Value::as_str))
+                "exclude" | "noIssues" => {
+                    let target = if key == "exclude" {
+                        &mut exclude
+                    } else {
+                        &mut no_issues
+                    };
+                    for p in strings(v) {
+                        match exclude_pattern(p) {
+                            Some(g) => target.push(g),
+                            None => w.unsupported(format!(
+                                "global.{key} pattern {}: not a plain path",
+                                quote(p)
+                            )),
+                        }
+                    }
                 }
                 "applyUnspecifiedRules" => {}
-                "files" => w.unsupported(format!(
-                    "global.files = {v}: name the folders to check on the command line"
-                )),
+                "files" => {
+                    for glob in strings(v) {
+                        let (folder, rest) = files_folder(glob);
+                        if !matches!(rest, "**/*.*" | "**/*" | "**") {
+                            w.unsupported(format!(
+                                "global.files = {}: kirigami checks every abapGit file in {}",
+                                quote(glob),
+                                if folder == "." { "the folder" } else { folder }
+                            ));
+                        }
+                        if !paths.contains(&folder) {
+                            paths.push(folder);
+                        }
+                    }
+                }
                 other => w.unsupported(format!("global.{other}")),
             }
         }
     }
+    let list = |items: &[String]| -> String {
+        items
+            .iter()
+            .map(|e| quote(e))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    if !paths.is_empty() && paths != ["."] {
+        let paths: Vec<String> = paths.iter().map(|p| p.to_string()).collect();
+        w.line(format!("paths = [{}]", list(&paths)));
+    }
     if !exclude.is_empty() {
-        let list: Vec<String> = exclude.iter().map(|e| quote(e)).collect();
-        w.line(format!("exclude = [{}]", list.join(", ")));
+        w.line(format!("exclude = [{}]", list(&exclude)));
+    }
+    if !no_issues.is_empty() {
+        w.line(format!("no_issues = [{}]", list(&no_issues)));
     }
     if skip.values().any(|on| !on) {
         w.line("");
@@ -438,18 +725,15 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
                     }
                 }
                 let defaults = entry.defaults();
+                let names = option_names(entry, &defaults);
                 let mut accepted = toml::Table::new();
+                let mut given = Vec::new();
                 for (key, value) in &options {
                     match key.as_str() {
                         "severity" => {}
                         "exclude" => {
                             let mut patterns = Vec::new();
-                            for p in value
-                                .as_array()
-                                .into_iter()
-                                .flatten()
-                                .filter_map(Value::as_str)
-                            {
+                            for p in strings(value) {
                                 match exclude_pattern(p) {
                                     Some(g) => patterns.push(quote(&g)),
                                     None => w.unsupported(format!(
@@ -463,35 +747,61 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
                             }
                         }
                         _ => {
-                            let name = snake_case(key);
+                            let Some(name) = option_name(key, &names) else {
+                                w.unsupported(format!("rules.{id}.{key} = {value}"));
+                                continue;
+                            };
+                            given.push(name.to_string());
                             let Some(tv) = toml_value(value) else {
                                 continue;
                             };
-                            if !defaults.contains_key(&name) {
-                                w.unsupported(format!("rules.{id}.{key} = {value}"));
-                                continue;
-                            }
                             let mut trial = accepted.clone();
-                            trial.insert(name.clone(), tv.clone());
+                            trial.insert(name.to_string(), tv.clone());
                             if entry.build(trial).is_err() {
                                 w.unsupported(format!("rules.{id}.{key} = {value}: invalid value"));
                                 continue;
                             }
                             // defaults are written only when they differ
-                            if defaults.get(&name) != Some(&tv) {
+                            if defaults.get(name) != Some(&tv) {
                                 w.line(format!("{name} = {tv}"));
                             }
-                            accepted.insert(name, tv);
+                            accepted.insert(name.to_string(), tv);
                         }
                     }
                 }
                 // `"rule": true` keeps the defaults; an object replaces them
                 if v.is_object() {
+                    let mut inert = Vec::new();
                     for (name, default) in &defaults {
-                        let given = options.keys().any(|k| snake_case(k) == *name);
-                        if !given && *default == toml::Value::Boolean(true) {
-                            w.line(format!("{name} = false"));
+                        if given.iter().any(|g| g == name) {
+                            continue;
                         }
+                        match default {
+                            toml::Value::Boolean(true) => w.line(format!("{name} = false")),
+                            toml::Value::Boolean(false) => {}
+                            _ => match unset_option(id, name) {
+                                Unset::Same => {}
+                                Unset::Inert => inert.push(camel_case(name)),
+                                Unset::Fails => w.unsupported(format!(
+                                    "rules.{id}.{}: abaplint stops with an error without the option, kirigami uses {default}",
+                                    camel_case(name)
+                                )),
+                                Unset::Differs => w.unsupported(format!(
+                                    "rules.{id}.{}: abaplint leaves the option unset, kirigami uses {default}",
+                                    camel_case(name)
+                                )),
+                            },
+                        }
+                    }
+                    if id == "object_naming" && !given.iter().any(|g| !defaults.contains_key(g)) {
+                        inert.push("the patterns of all object types".to_string());
+                    }
+                    if !inert.is_empty() {
+                        w.line("enabled = false");
+                        w.unsupported(format!(
+                            "rules.{id}: off, abaplint reports nothing without {}",
+                            inert.join(", ")
+                        ));
                     }
                 }
             }
@@ -513,6 +823,9 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
             "{} rules that kirigami does not have yet (listed at the end of the file)",
             unknown.len()
         ));
+        if unknown.iter().any(|id| id == "check_syntax") {
+            w.warnings.push(CHECK_SYNTAX.to_string());
+        }
     }
 
     // the result must load

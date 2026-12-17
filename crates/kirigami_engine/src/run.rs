@@ -8,6 +8,7 @@ use kirigami_parser::{abap, cds};
 use kirigami_rules::{Context, File, Finding, Fix, Rule, Source};
 use kirigami_semantic::{FileInfo, FileName, Language, Registry, RegistryBuilder, abapgit};
 use rayon::prelude::*;
+use std::collections::{HashMap, HashSet};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 /// The ID of findings for rules that failed internally.
@@ -121,7 +122,9 @@ impl Parsed {
     }
 }
 
-fn parse(input: Input) -> Parsed {
+/// Parses a file that may call `macros` defined in other files of its
+/// program (name in lower case, body statements).
+fn parse_with_macros(input: Input, macros: &HashMap<String, Vec<String>>) -> Parsed {
     let name = abapgit::classify(&input.path);
     let language = name.as_ref().map_or(Language::Abap, |n| n.language);
     let (text, error) = match SourceText::decode(&input.bytes) {
@@ -129,6 +132,10 @@ fn parse(input: Input) -> Parsed {
         Err(e) => (SourceText::from_normalized(String::new()), Some(e)),
     };
     let tree = match language {
+        Language::Abap if !macros.is_empty() => {
+            let names: HashSet<String> = macros.keys().cloned().collect();
+            Tree::Abap(abap::parse_with_macros(&text, &names))
+        }
         Language::Abap => Tree::Abap(abap::parse(&text)),
         Language::FlowLogic => Tree::Abap(abap::parse_with(&text, abap::Mode::FlowLogic)),
         Language::Cds(d) => Tree::Cds(cds::parse(&text, d), d),
@@ -136,9 +143,14 @@ fn parse(input: Input) -> Parsed {
     };
     let expanded = match (&tree, language) {
         (Tree::Abap(parse), Language::Abap) if error.is_none() => {
-            abap::macros::expand(text.text(), parse).map(|expansion| {
+            abap::macros::expand_with(text.text(), parse, macros).map(|expansion| {
                 let text = SourceText::from_normalized(expansion.text().to_string());
-                let parse = abap::parse(&text);
+                let parse = if macros.is_empty() {
+                    abap::parse(&text)
+                } else {
+                    let names: HashSet<String> = macros.keys().cloned().collect();
+                    abap::parse_with_macros(&text, &names)
+                };
                 Expanded {
                     expansion,
                     text,
@@ -177,7 +189,11 @@ struct Entry {
 }
 
 fn entry(input: Input) -> Entry {
-    let parsed = parse(input);
+    entry_with_macros(input, &HashMap::new())
+}
+
+fn entry_with_macros(input: Input, macros: &HashMap<String, Vec<String>>) -> Entry {
+    let parsed = parse_with_macros(input, macros);
     let info = match (&parsed.error, &parsed.tree) {
         (None, Tree::Abap(_)) => {
             let parse = parsed.checked().1.expect("ABAP is parsed");
@@ -240,7 +256,80 @@ impl Workspace {
             registry: Registry::default(),
         };
         w.rebuild();
+        w.resolve_include_macros(None);
         w
+    }
+
+    /// Parses again the files with syntax errors that call macros defined
+    /// in other files of their program, such as the `TOP` include of a
+    /// function group (abaplint knows macros through the includes). With
+    /// `only`, just that entry.
+    fn resolve_include_macros(&mut self, only: Option<usize>) {
+        let has_errors = |e: &Entry| {
+            !e.parsed.input.dependency
+                && matches!(&e.parsed.tree, Tree::Abap(p) if !p.errors().is_empty())
+                && e.parsed
+                    .name
+                    .as_ref()
+                    .is_some_and(|n| n.language == Language::Abap)
+        };
+        let candidates: Vec<usize> = match only {
+            Some(i) => vec![i]
+                .into_iter()
+                .filter(|i| has_errors(&self.entries[*i]))
+                .collect(),
+            None => (0..self.entries.len())
+                .filter(|i| has_errors(&self.entries[*i]))
+                .collect(),
+        };
+        if candidates.is_empty() {
+            return;
+        }
+        let defines = |e: &Entry| match &e.parsed.tree {
+            Tree::Abap(p) => abap::macros::definitions(p),
+            _ => Vec::new(),
+        };
+        let graph = kirigami_semantic::includes::IncludeGraph::build(&self.registry);
+        let registry = &self.registry;
+        let replaced: Vec<(usize, Entry)> = candidates
+            .into_par_iter()
+            .filter_map(|id| {
+                let mut family = graph.program_files(id);
+                if let Some(o) = registry.object_of(id)
+                    && registry.object(o).object_type == "FUGR"
+                {
+                    family.extend(registry.object(o).files.iter().copied());
+                }
+                // includes named directly, also without metadata
+                for inc in &registry.info(id).includes {
+                    if let Some(o) = registry.find("PROG", &inc.name) {
+                        family.extend(registry.object(o).files.iter().copied());
+                    }
+                }
+                family.sort_unstable();
+                family.dedup();
+                let mut macros: HashMap<String, Vec<String>> = HashMap::new();
+                for f in family.into_iter().filter(|f| *f != id) {
+                    for (name, body) in self.entries.get(f).map(defines).unwrap_or_default() {
+                        macros.entry(name).or_insert(body);
+                    }
+                }
+                if macros.is_empty() {
+                    return None;
+                }
+                let old = &self.entries[id];
+                let errors = |e: &Entry| match &e.parsed.tree {
+                    Tree::Abap(p) => p.errors().len(),
+                    _ => 0,
+                };
+                let again = entry_with_macros(old.parsed.input.clone(), &macros);
+                (errors(&again) < errors(old)).then_some((id, again))
+            })
+            .collect();
+        for (id, e) in replaced {
+            self.registry.set_info(id, e.info.clone());
+            self.entries[id] = e;
+        }
     }
 
     fn rebuild(&mut self) {
@@ -264,10 +353,12 @@ impl Workspace {
             Ok(i) => {
                 self.registry.set_info(i, e.info.clone());
                 self.entries[i] = e;
+                self.resolve_include_macros(Some(i));
             }
             Err(i) => {
                 self.entries.insert(i, e);
                 self.rebuild();
+                self.resolve_include_macros(Some(i));
             }
         }
     }
@@ -319,6 +410,7 @@ impl Workspace {
         let skipped = crate::generated::skipped(registry, config.skip_generated);
         let wanted = |id: usize, p: &Parsed| {
             !p.input.dependency
+                && !config.reports_nothing(&p.input.rel)
                 && only.is_none_or(|o| o.contains(&p.input.path))
                 && registry.object_of(id).is_none_or(|o| !skipped.contains(&o))
         };

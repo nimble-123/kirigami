@@ -1,0 +1,12 @@
+---
+source: crates/kirigami_engine/tests/fixtures.rs
+input_file: tests/fixtures/keyword_case/zcl_kc_dashes.clas.abap
+---
+3:5-3:18 keyword_case Keyword should be upper case: "class"
+  fix (safe): Change the case
+    -    class-methods build.
+    +    CLASS-METHODS build.
+4:11-4:18 keyword_case Keyword should be upper case: "methods"
+  fix (safe): Change the case
+    -    CLASS-methods other.
+    +    CLASS-METHODS other.

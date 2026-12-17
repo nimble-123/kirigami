@@ -236,6 +236,24 @@ fn checked(t: &SyntaxToken, keyword: bool) -> (Span, &str) {
 }
 
 impl KeywordCase {
+    /// The first part of a keyword with dashes (`CLASS-methods`) in the
+    /// wrong case, with its offset; the whole text if none is.
+    fn wrong_part<'a>(&self, text: &'a str) -> (u32, &'a str) {
+        let mut offset = 0;
+        for part in text.split('-') {
+            let wrong = if self.style == Style::Upper {
+                part != part.to_uppercase()
+            } else {
+                part != part.to_lowercase()
+            };
+            if wrong {
+                return (offset, part);
+            }
+            offset += part.len() as u32 + 1;
+        }
+        (0, text)
+    }
+
     /// The edits that change the case of all violating tokens.
     fn edits(&self, found: &[(SyntaxToken, bool)]) -> Vec<TextEdit> {
         found
@@ -337,7 +355,7 @@ impl Rule for KeywordCase {
         // The finding not yet reported: later parts of its chain, which
         // abaplint does not report on their own, add their edits to it, so
         // that one fix run changes the whole chain.
-        let mut pending: Option<(Span, String, Vec<TextEdit>)> = None;
+        let mut pending: Option<(u32, Span, String, Vec<TextEdit>)> = None;
         let mut count = 0;
         for stmt in file.statements() {
             if skip.statement(self, &stmt) {
@@ -349,8 +367,8 @@ impl Rule for KeywordCase {
             };
             let start = token_span(first).start;
             let edits = self.edits(&found);
-            if let Some((span, _, pending_edits)) = pending.as_mut()
-                && span.start == start
+            if let Some((key, _, _, pending_edits)) = pending.as_mut()
+                && *key == start
             {
                 for e in edits {
                     if !pending_edits.iter().any(|p| p.span == e.span) {
@@ -362,22 +380,25 @@ impl Rule for KeywordCase {
             if count >= max {
                 break;
             }
-            if let Some((span, message, edits)) = pending.take() {
+            if let Some((_, span, message, edits)) = pending.take() {
                 cx.report_with_fix(span, message, Fix::safe("Change the case", edits));
             }
             let in_chain = stmt.syntax().parent().is_some_and(|p| p.kind() == K::ChainStmt);
             let (last, last_keyword) = if in_chain { &found[0] } else { &found[found.len() - 1] };
-            let message = if *keyword {
+            let (report_start, message) = if *keyword {
                 let style = if self.style == Style::Upper { "upper" } else { "lower" };
-                format!("Keyword should be {style} case: \"{}\"", checked(first, true).1)
+                // abaplint's tokens end at a dash: it names the first part of
+                // `class-methods` that is wrong
+                let (offset, part) = self.wrong_part(checked(first, true).1);
+                (start + offset, format!("Keyword should be {style} case: \"{part}\""))
             } else {
-                format!("Identifiers should be lower case: \"{}\"", checked(first, false).1)
+                (start, format!("Identifiers should be lower case: \"{}\"", checked(first, false).1))
             };
-            let span = Span::new(start, checked(last, *last_keyword).0.end);
-            pending = Some((span, message, edits));
+            let span = Span::new(report_start, checked(last, *last_keyword).0.end.max(report_start));
+            pending = Some((start, span, message, edits));
             count += 1;
         }
-        if let Some((span, message, edits)) = pending {
+        if let Some((_, span, message, edits)) = pending {
             cx.report_with_fix(span, message, Fix::safe("Change the case", edits));
         }
     }

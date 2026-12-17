@@ -87,8 +87,25 @@ pub fn parse_with(src: &SourceText, mode: Mode) -> Parse {
     parse_lexed(src.text(), &lexed, mode)
 }
 
+/// Parses an ABAP program source that may call macros defined elsewhere,
+/// such as in an include of the same program: statements that start with
+/// one of `macros` (lower case) are macro calls.
+pub fn parse_with_macros(src: &SourceText, macros: &HashSet<String>) -> Parse {
+    let lexed = lexer::lex(src);
+    parse_lexed_with(src.text(), &lexed, Mode::Program, macros)
+}
+
 /// Parses an already lexed ABAP source.
 pub fn parse_lexed(text: &str, lexed: &lexer::Lexed, mode: Mode) -> Parse {
+    parse_lexed_with(text, lexed, mode, &HashSet::new())
+}
+
+fn parse_lexed_with(
+    text: &str,
+    lexed: &lexer::Lexed,
+    mode: Mode,
+    external: &HashSet<String>,
+) -> Parse {
     let mut errors: Vec<SyntaxError> = lexed
         .errors
         .iter()
@@ -109,7 +126,8 @@ pub fn parse_lexed(text: &str, lexed: &lexer::Lexed, mode: Mode) -> Parse {
         Mode::Program => grammar::grammar(),
         Mode::FlowLogic => grammar::flow_grammar(),
     };
-    let macros = macro_names(text, &toks, &raw);
+    let mut macros = macro_names(text, &toks, &raw);
+    macros.extend(external.iter().cloned());
     let mut p = StatementParser {
         g,
         text,

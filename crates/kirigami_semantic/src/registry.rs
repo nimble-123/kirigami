@@ -57,6 +57,15 @@ impl Registry {
             .or_else(|| files.first().copied())
     }
 
+    /// The metadata file of an object (`zcl_foo.clas.xml`), if it has one.
+    pub fn main_xml(&self, object: ObjectId) -> Option<FileId> {
+        self.objects[object].files.iter().copied().find(|f| {
+            self.names
+                .get(f)
+                .is_some_and(|n| n.is_main() && n.language == crate::Language::Xml)
+        })
+    }
+
     pub fn objects(&self) -> &[Object] {
         &self.objects
     }

@@ -208,6 +208,27 @@ define role ZI_Travel {
 }
 
 #[test]
+fn inherited_conditions_are_operands() {
+    // issue 134: the inherited condition may be parenthesised and combined
+    for cond in [
+        "inheriting conditions from entity ZR_Demo_Root",
+        "( inheriting conditions from entity ZR_Demo_Root )",
+        "( inheriting conditions from entity ZR_Demo_Root replacing { root with _Root } )",
+        "inheriting conditions from entity ZR_Demo_Root replacing { root with _Root }",
+        "( inheriting conditions from entity ZR_Demo_Root ) and Status is not null",
+        "inheriting conditions from super",
+        "inheriting conditions from entity ZR_Demo_Root default true replacing { root with _Root, entity ZR_Demo_Root with _Parent._Root }",
+        "Status = 'A' or ( inheriting conditions from entity ZR_Demo_Root replacing { root with _Root } and Owner = 'X' )",
+    ] {
+        let src = format!(
+            "@MappingRole: true\ndefine role ZR_Demo_Item {{\n  grant select on ZR_Demo_Item\n    where {cond};\n}}\n"
+        );
+        let k = assert_clean(&src, Dialect::Dcl);
+        has(&k, &[K::RoleDef, K::WhereClause, K::InheritExpr]);
+    }
+}
+
+#[test]
 fn comments_stay_in_the_tree() {
     assert_clean(
         "// header\ndefine view entity Z as select from t /* inline */ {\n  key a, -- dash comment\n  b // end\n}\n",

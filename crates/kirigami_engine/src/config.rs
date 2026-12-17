@@ -11,6 +11,9 @@ use std::path::{Path, PathBuf};
 /// The file name of the configuration.
 pub const CONFIG_FILE: &str = "kirigami.toml";
 
+/// abaplint's configuration, read when there is no [`CONFIG_FILE`].
+pub const ABAPLINT_FILE: &str = "abaplint.json";
+
 /// A built-in profile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Profile {
@@ -91,7 +94,11 @@ struct RawConfig {
     cloud: Option<bool>,
     error_namespace: Option<String>,
     #[serde(default)]
+    paths: Vec<String>,
+    #[serde(default)]
     exclude: Vec<String>,
+    #[serde(default)]
+    no_issues: Vec<String>,
     #[serde(default)]
     dependencies: BTreeMap<String, RawDependency>,
     #[serde(default)]
@@ -205,12 +212,22 @@ pub struct Config {
     pub file: Option<PathBuf>,
     pub profile: Profile,
     pub settings: Settings,
+    /// What to check when the command line names nothing, relative to the
+    /// root.
+    pub paths: Vec<String>,
     pub exclude: Vec<String>,
+    /// Files that are read and indexed but report nothing (abaplint's
+    /// `global.noIssues`), in the gitignore style.
+    pub no_issues: Vec<String>,
     pub dependencies: Vec<Dependency>,
     pub skip_generated: SkipGenerated,
     /// The enabled rules, sorted by ID.
     pub rules: Vec<ActiveRule>,
+    /// What an `abaplint.json` read in place of a `kirigami.toml` could not
+    /// carry over, one line each.
+    pub import_warnings: Vec<String>,
     exclude_matcher: Option<Gitignore>,
+    no_issues_matcher: Option<Gitignore>,
 }
 
 impl Config {
@@ -225,15 +242,22 @@ impl Config {
             file: None,
             profile: Profile::Recommended,
             settings: Settings::default(),
+            paths: Vec::new(),
             exclude: Vec::new(),
+            no_issues: Vec::new(),
             dependencies: Vec::new(),
             skip_generated: SkipGenerated::default(),
             rules: Vec::new(),
+            import_warnings: Vec::new(),
             exclude_matcher: None,
+            no_issues_matcher: None,
         }
     }
 
-    /// Reads `kirigami.toml` from a file; its directory is the root.
+    /// Reads a configuration from a file; its directory is the root. A
+    /// `*.json` file is an abaplint configuration and is imported as
+    /// `kirigami import` would; what it cannot carry over is in
+    /// [`Config::import_warnings`].
     pub fn load(path: &Path) -> Result<Config, ConfigError> {
         let text = std::fs::read_to_string(path)
             .map_err(|e| ConfigError::new(format!("cannot read {}: {e}", path.display())))?;
@@ -242,8 +266,23 @@ impl Config {
             .map(Path::to_path_buf)
             .filter(|p| !p.as_os_str().is_empty())
             .unwrap_or_else(|| PathBuf::from("."));
-        let mut config = Config::from_toml(&text, root)
-            .map_err(|e| ConfigError::new(format!("{}: {}", path.display(), e.message)))?;
+        let in_context =
+            |e: &dyn fmt::Display| ConfigError::new(format!("{}: {e}", path.display()));
+        let is_json = path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("json"));
+        let mut config = if is_json {
+            let imported = crate::import::import(&text).map_err(|e| {
+                in_context(&format!(
+                    "{e} (kirigami reads a .json file as abaplint configuration, see `kirigami import`)"
+                ))
+            })?;
+            let mut config = Config::from_toml(&imported.toml, root).map_err(|e| in_context(&e))?;
+            config.import_warnings = imported.warnings;
+            config
+        } else {
+            Config::from_toml(&text, root).map_err(|e| in_context(&e))?
+        };
         config.file = Some(path.to_path_buf());
         Ok(config)
     }
@@ -255,6 +294,54 @@ impl Config {
             .ancestors()
             .map(|d| d.join(CONFIG_FILE))
             .find(|p| p.is_file())
+    }
+
+    /// Searches `abaplint.json` in `start` and its parents.
+    pub fn discover_abaplint(start: &Path) -> Option<PathBuf> {
+        let start = std::path::absolute(start).ok()?;
+        start
+            .ancestors()
+            .map(|d| d.join(ABAPLINT_FILE))
+            .find(|p| p.is_file())
+    }
+
+    /// The configuration for `start`: the nearest `kirigami.toml` in it or
+    /// its parents. Without one, and with `abaplint`, the nearest
+    /// `abaplint.json` is imported into a `kirigami.toml` beside it, which
+    /// is then used; if that file cannot be written, the import is used
+    /// from memory. Without either, the profile `recommended` with `root`.
+    pub fn resolve(start: &Path, abaplint: bool, root: &Path) -> Result<Resolved, ConfigError> {
+        if let Some(file) = Config::discover(start) {
+            return Ok(Resolved::plain(Config::load(&file)?));
+        }
+        let Some(json) = abaplint.then(|| Config::discover_abaplint(start)).flatten() else {
+            return Ok(Resolved::plain(Config::default_for(root)));
+        };
+        let text = std::fs::read_to_string(&json)
+            .map_err(|e| ConfigError::new(format!("cannot read {}: {e}", json.display())))?;
+        let imported = crate::import::import(&text)
+            .map_err(|e| ConfigError::new(format!("{}: {e}", json.display())))?;
+        let target = json.with_file_name(CONFIG_FILE);
+        match std::fs::write(&target, &imported.toml) {
+            Ok(()) => Ok(Resolved {
+                config: Config::load(&target)?,
+                imported_from: Some(json),
+                written: Some(target),
+                warnings: imported.warnings,
+                write_error: None,
+            }),
+            Err(e) => {
+                let mut config = Config::load(&json)?;
+                let warnings = std::mem::take(&mut config.import_warnings);
+                Ok(Resolved {
+                    config,
+                    imported_from: Some(json),
+                    written: None,
+                    warnings,
+                    write_error: Some(format!("cannot write {}: {e}", target.display())),
+                })
+            }
+        }
     }
 
     /// Resolves a configuration from TOML text.
@@ -277,8 +364,11 @@ impl Config {
             config.settings.error_namespace =
                 kirigami_rules::Namespace::new(ns).map_err(ConfigError::new)?;
         }
+        config.paths = raw.paths;
         config.exclude_matcher = matcher(&raw.exclude, "exclude")?;
         config.exclude = raw.exclude;
+        config.no_issues_matcher = matcher(&raw.no_issues, "no_issues")?;
+        config.no_issues = raw.no_issues;
         config.skip_generated = raw.skip_generated;
         for (name, dep) in raw.dependencies {
             config.dependencies.push(match (dep.path, dep.git) {
@@ -352,6 +442,14 @@ impl Config {
         self.exclusion().excludes(rel, is_dir)
     }
 
+    /// Whether a file (a path relative to the root) is read but reports
+    /// nothing (`no_issues`).
+    pub fn reports_nothing(&self, rel: &str) -> bool {
+        self.no_issues_matcher
+            .as_ref()
+            .is_some_and(|g| matches(g, rel))
+    }
+
     /// The global exclusion patterns, detached from the configuration.
     pub fn exclusion(&self) -> Exclusion {
         Exclusion(self.exclude_matcher.clone())
@@ -360,6 +458,33 @@ impl Config {
     /// The enabled rule with this ID.
     pub fn rule(&self, id: &str) -> Option<&ActiveRule> {
         self.rules.iter().find(|r| r.entry.meta.id == id)
+    }
+}
+
+/// The outcome of [`Config::resolve`].
+#[derive(Debug)]
+pub struct Resolved {
+    pub config: Config,
+    /// The `abaplint.json` that was imported, if any.
+    pub imported_from: Option<PathBuf>,
+    /// The `kirigami.toml` the import wrote.
+    pub written: Option<PathBuf>,
+    /// What the import could not carry over, one line each.
+    pub warnings: Vec<String>,
+    /// Why the `kirigami.toml` could not be written; the import is then
+    /// used from memory.
+    pub write_error: Option<String>,
+}
+
+impl Resolved {
+    fn plain(config: Config) -> Resolved {
+        Resolved {
+            config,
+            imported_from: None,
+            written: None,
+            warnings: Vec::new(),
+            write_error: None,
+        }
     }
 }
 

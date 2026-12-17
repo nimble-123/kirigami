@@ -21,7 +21,8 @@ mod run;
 mod suppress;
 
 pub use config::{
-    ActiveRule, CONFIG_FILE, Config, ConfigError, Dependency, Profile, SkipGenerated,
+    ABAPLINT_FILE, ActiveRule, CONFIG_FILE, Config, ConfigError, Dependency, Profile, Resolved,
+    SkipGenerated,
 };
 pub use discover::{DiscoverError, collect};
 pub use fix::{FixOutcome, FixedFile, apply_edits, fix};

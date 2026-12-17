@@ -417,6 +417,19 @@ jobs:
               --title "kirigami $GITHUB_REF_NAME" \
               --notes "See CHANGELOG.md. Checksums: *.sha256. Provenance: gh attestation verify FILE --repo $GITHUB_REPOSITORY. SBOM: *.sbom.cdx.json."
           fi
+      - name: Note the unnotarized macOS binaries
+        # without the Apple secrets the macOS binaries are not notarized, and
+        # macOS stops a browser download on its first start
+        env:
+          HAVE_APPLE: ${{ secrets.APPLE_CERT_P12 != '' && secrets.APPLE_API_KEY != '' }}
+        run: |
+          [ "$HAVE_APPLE" = true ] && exit 0
+          note='> **macOS:** the binaries are not notarized. macOS stops a binary downloaded with a browser on its first start; use `brew install nimble-123/tap/kirigami`, `gh release download` or `curl`, or run `xattr -d com.apple.quarantine <file>` once.'
+          body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)
+          case "$body" in
+            *"not notarized"*) ;;
+            *) gh release edit "$GITHUB_REF_NAME" --notes "$body"$'\n\n'"$note" ;;
+          esac
 
   homebrew:
     # Writes Formula/kirigami.rb to nimble-123/homebrew-tap. Needs a token with

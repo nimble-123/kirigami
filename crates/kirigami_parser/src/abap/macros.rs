@@ -113,9 +113,32 @@ impl Expansion {
     }
 }
 
+/// The macros a source defines: name (lower case) and body statements, in
+/// order of definition.
+pub fn definitions(parse: &Parse) -> Vec<(String, Vec<String>)> {
+    parse
+        .syntax()
+        .descendants()
+        .filter(|n| n.kind() == SyntaxKind::DefineBlock)
+        .filter_map(|n| definition(&n))
+        .map(|(name, body)| (name, body_statements(&body)))
+        .collect()
+}
+
 /// Expands the calls of the macros defined in the source; `None` if there
 /// is no call with a non-empty expansion.
 pub fn expand(text: &str, parse: &Parse) -> Option<Expansion> {
+    expand_with(text, parse, &HashMap::new())
+}
+
+/// Expands the calls of the macros defined in the source and of `external`
+/// ones (defined in an include, name in lower case); those of the source
+/// come first.
+pub fn expand_with(
+    text: &str,
+    parse: &Parse,
+    external: &HashMap<String, Vec<String>>,
+) -> Option<Expansion> {
     let root = parse.syntax();
     let mut macros: HashMap<String, Vec<String>> = HashMap::new();
     let mut calls: Vec<(u32, Span, String)> = Vec::new();
@@ -134,6 +157,9 @@ pub fn expand(text: &str, parse: &Parse) -> Option<Expansion> {
             }
             _ => {}
         }
+    }
+    for (name, body) in external {
+        macros.entry(name.clone()).or_insert_with(|| body.clone());
     }
     if calls.is_empty() || macros.is_empty() {
         return None;

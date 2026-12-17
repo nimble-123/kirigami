@@ -47,21 +47,27 @@ export function serverBinary(context: vscode.ExtensionContext): ServerBinary {
   return resolveBinary(configured, context.extensionPath, process.platform, fs.existsSync);
 }
 
-/** The kirigami.toml the server finds: in the root folder or above it. */
+/**
+ * The configuration the server finds: a kirigami.toml in the root folder or
+ * above it, else an abaplint.json there.
+ */
 function configFile(): string | undefined {
   const root = vscode.workspace.workspaceFolders?.[0]?.uri;
   if (root?.scheme !== "file") {
     return undefined;
   }
-  for (let dir = root.fsPath; ; dir = path.dirname(dir)) {
-    const file = path.join(dir, "kirigami.toml");
-    if (fs.existsSync(file)) {
-      return file;
-    }
-    if (path.dirname(dir) === dir) {
-      return undefined;
+  for (const name of ["kirigami.toml", "abaplint.json"]) {
+    for (let dir = root.fsPath; ; dir = path.dirname(dir)) {
+      const file = path.join(dir, name);
+      if (fs.existsSync(file)) {
+        return file;
+      }
+      if (path.dirname(dir) === dir) {
+        break;
+      }
     }
   }
+  return undefined;
 }
 
 function count(diagnostics: readonly vscode.Diagnostic[], into: Counts): number {
@@ -106,7 +112,7 @@ function currentStatus(): StatusInfo {
     source: binary.source,
     error: failure,
     config: config ? vscode.workspace.asRelativePath(config) : undefined,
-    profile: profileOf(toml),
+    profile: config?.endsWith(".json") ? "imported from abaplint.json" : profileOf(toml),
     file,
     workspace,
   };
@@ -144,7 +150,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     documentSelector: SELECTOR,
     synchronize: {
       fileEvents: vscode.workspace.createFileSystemWatcher(
-        "**/{kirigami.toml,.gitignore,*.abap,*.asddls,*.asddlxs,*.asdcls,*.asbdef,*.srvdsrv,*.xml}",
+        "**/{kirigami.toml,abaplint.json,.gitignore,*.abap,*.asddls,*.asddlxs,*.asdcls,*.asbdef,*.srvdsrv,*.xml}",
       ),
     },
     outputChannel: output,
@@ -252,7 +258,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Kiriga
     vscode.languages.onDidChangeDiagnostics(render),
     vscode.window.onDidChangeActiveTextEditor(render),
     vscode.workspace.onDidSaveTextDocument((doc) => {
-      if (path.basename(doc.uri.fsPath) === "kirigami.toml") render();
+      if (["kirigami.toml", "abaplint.json"].includes(path.basename(doc.uri.fsPath))) render();
     }),
   );
   await start(context);

@@ -16,7 +16,8 @@ static META: Meta = Meta {
     severity: Severity::Warning,
     description: "Allows you to enforce a pattern, such as a prefix, for object names. Every object \
                   type has its own option, named by the type in lower case (`clas`, `intf`, `prog` …); \
-                  types without an option are not checked.",
+                  as soon as one type has an option, types without one are not checked; without any, abaplint's \
+                  defaults apply. Findings are reported in the object's metadata file (`.xml`) where it has one.",
     bad_example: "A report named `ZHELLO` with option `prog = \"^ZR_\"`.",
     good_example: "A report named `ZR_HELLO`.",
     pragma: None,
@@ -35,7 +36,8 @@ static META: Meta = Meta {
     ],
 };
 
-/// abaplint's defaults; other object types are not checked.
+/// abaplint's defaults, used when no type is configured; other object types
+/// are not checked.
 const DEFAULTS: &[(&str, &str)] = &[
     ("clas", "^ZC(L|X)"),
     ("intf", "^ZIF"),
@@ -80,7 +82,7 @@ pub struct ObjectNaming {
     pub ignore_names: Vec<String>,
     #[serde(alias = "ignorePatterns")]
     pub ignore_patterns: Vec<String>,
-    /// Patterns per object type in lower case, over the defaults.
+    /// Patterns per object type in lower case; without any, the defaults.
     #[serde(flatten)]
     pub patterns: BTreeMap<String, String>,
     #[serde(skip)]
@@ -101,11 +103,12 @@ impl Clone for Compiled {
 impl ObjectNaming {
     fn patterns(&self) -> &BTreeMap<String, (String, Option<Regex>)> {
         self.compiled.0.get_or_init(|| {
-            let mut all: BTreeMap<String, String> =
-                DEFAULTS.iter().map(|(t, p)| (t.to_string(), p.to_string())).collect();
-            for (t, p) in &self.patterns {
-                all.insert(t.to_ascii_lowercase(), p.clone());
-            }
+            // as in abaplint: the defaults apply only when no type is configured
+            let all: BTreeMap<String, String> = if self.patterns.is_empty() {
+                DEFAULTS.iter().map(|(t, p)| (t.to_string(), p.to_string())).collect()
+            } else {
+                self.patterns.iter().map(|(t, p)| (t.to_ascii_lowercase(), p.clone())).collect()
+            };
             all.into_iter()
                 .map(|(t, p)| {
                     let regex = RegexBuilder::new(&p).case_insensitive(true).build().ok();
@@ -131,7 +134,10 @@ impl Rule for ObjectNaming {
     fn check_file(&self, cx: &mut Context<'_>) {
         let registry = cx.registry;
         let Some(object) = registry.object_of(cx.file.id) else { return };
-        if registry.first_file(object) != Some(cx.file.id) {
+        // abaplint reports on the object's first file, which is its metadata
+        // where it has one
+        let anchor = registry.main_xml(object).or_else(|| registry.first_file(object));
+        if anchor != Some(cx.file.id) {
             return;
         }
         let obj = registry.object(object);

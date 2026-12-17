@@ -246,14 +246,7 @@ id = "object-naming-file-order-clas-kirigami"
 side = "kirigami"
 rule = "object_naming"
 path = "**/*.clas.abap"
-reason = "abaplint meldet auf obj.getFiles()[0], dessen Reihenfolge von der Verzeichnisreihenfolge des Dateisystems abhängt; kirigami meldet stabil auf der Hauptdatei."
-
-[[exception]]
-id = "object-naming-file-order-intf-kirigami"
-side = "kirigami"
-rule = "object_naming"
-path = "**/*.intf.abap"
-reason = "Wie object-naming-file-order-clas-kirigami, für Interfaces."
+reason = "abaplint meldet auf obj.getFiles()[0], dessen Reihenfolge von der Verzeichnisreihenfolge des Dateisystems abhängt; meist ist das die XML-Datei, bei Klassen mit Nebendateien aber oft eine davon. kirigami meldet stabil auf der XML-Datei, ohne sie auf der Hauptdatei."
 
 [[exception]]
 id = "object-naming-file-order-clas-abaplint"
@@ -261,13 +254,6 @@ side = "abaplint"
 rule = "object_naming"
 path = "**/*.clas.*"
 reason = "Gegenstück zu object-naming-file-order-clas-kirigami: abaplint meldet dieselbe Klasse auf der XML-Datei oder einer Nebendatei."
-
-[[exception]]
-id = "object-naming-file-order-intf-abaplint"
-side = "abaplint"
-rule = "object_naming"
-path = "**/*.intf.*"
-reason = "Gegenstück zu object-naming-file-order-intf-kirigami."
 
 [[exception]]
 id = "nrob-consistency-abaplint-silent"
