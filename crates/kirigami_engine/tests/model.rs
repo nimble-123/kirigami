@@ -182,7 +182,10 @@ fn select_loops_have_their_own_kind() {
 #[test]
 fn the_statement_kinds_are_documented() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/model/statement-kinds.md");
-    let doc = std::fs::read_to_string(&path).unwrap_or_default();
+    // Git may check the file out with CRLF line ends (Windows)
+    let doc = std::fs::read_to_string(&path)
+        .unwrap_or_default()
+        .replace("\r\n", "\n");
     let table = statements::kind_table();
     let begin = "<!-- kinds:begin -->\n";
     let end = "<!-- kinds:end -->";

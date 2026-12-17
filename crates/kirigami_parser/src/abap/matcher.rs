@@ -8,6 +8,7 @@ use super::grammar::dsl::{Node, NodeId};
 use crate::event::{Event, TOMBSTONE};
 use abap_syntax::Span;
 use abap_syntax::abap::TokenKind as L;
+use std::collections::HashMap;
 
 /// A significant token of a statement: not trivia, not a pragma.
 #[derive(Debug, Clone, Copy)]
@@ -41,6 +42,11 @@ pub(crate) struct Matcher<'a> {
     /// The furthest token any attempt reached, for error messages.
     pub furthest: usize,
     depth: u32,
+    /// Bracketed conditions that failed or were taken back, by position of
+    /// the `(` and depth, with the furthest token the attempt reached. The
+    /// outcome depends only on these, so a retry from another alternative
+    /// is skipped; without this, nested brackets backtrack exponentially.
+    pub failed_paren_conds: HashMap<(usize, u32), usize>,
 }
 
 impl<'a> Matcher<'a> {
@@ -53,7 +59,12 @@ impl<'a> Matcher<'a> {
             events: Vec::new(),
             furthest: 0,
             depth: 0,
+            failed_paren_conds: HashMap::new(),
         }
+    }
+
+    pub fn depth(&self) -> u32 {
+        self.depth
     }
 
     pub fn reset(&mut self) {

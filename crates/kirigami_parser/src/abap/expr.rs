@@ -966,27 +966,44 @@ impl Matcher<'_> {
                 p.complete(m, K::NotExpr);
                 return true;
             }
-            if p.is_kind(0, L::LParen) {
+            let key = (p.pos, p.depth());
+            if let Some(&reached) = p.failed_paren_conds.get(&key) {
+                p.furthest = p.furthest.max(reached);
+            } else if p.is_kind(0, L::LParen) {
                 let before = p.mark();
-                let m = p.start();
-                p.bump(K::LParen);
-                if p.cond() && p.is_kind(0, L::RParen) {
-                    p.bump(K::RParen);
-                    let continues = p
-                        .word(0)
-                        .is_some_and(|w| one_of(w, BINARY_OPS) || one_of(w, COMPARISON_OPS))
-                        || p.is_word(0, "IS")
-                        || p.is_word(0, "BETWEEN")
-                        || p.is_word(0, "IN");
-                    if !continues {
-                        p.complete(m, K::ParenExpr);
-                        return true;
-                    }
+                let outer = std::mem::replace(&mut p.furthest, 0);
+                if p.paren_cond() {
+                    p.furthest = p.furthest.max(outer);
+                    return true;
                 }
+                let reached = p.furthest;
+                p.furthest = reached.max(outer);
                 p.restore(before);
+                p.failed_paren_conds.insert(key, reached);
             }
             p.comparison()
         })
+    }
+
+    /// A condition in brackets that is not the start of an operand, such
+    /// as `( a = b ) + 1`.
+    fn paren_cond(&mut self) -> bool {
+        let m = self.start();
+        self.bump(K::LParen);
+        if self.cond() && self.is_kind(0, L::RParen) {
+            self.bump(K::RParen);
+            let continues = self
+                .word(0)
+                .is_some_and(|w| one_of(w, BINARY_OPS) || one_of(w, COMPARISON_OPS))
+                || self.is_word(0, "IS")
+                || self.is_word(0, "BETWEEN")
+                || self.is_word(0, "IN");
+            if !continues {
+                self.complete(m, K::ParenExpr);
+                return true;
+            }
+        }
+        false
     }
 
     fn comparison(&mut self) -> bool {

@@ -143,6 +143,7 @@ Benannte Regeln können ihre Treffer in einen Knoten fassen (`Declaration`, `Typ
 ### 3.7 Grenzen
 
 - Die Rekursion ist in beiden Parsern auf 200 Ebenen begrenzt; tiefere Klammerungen werden zu Fehlern statt zu einem Stapelüberlauf.
+- Eine Klammer in einer Bedingung kann eine geklammerte Bedingung oder einen Operanden öffnen. Der ABAP-Parser merkt sich je Anweisung, an welcher Position und Tiefe der Versuch als Bedingung gescheitert ist, samt dem weitesten erreichten Token, und versucht ihn dort nicht erneut; sonst wüchse die Laufzeit bei verschachtelten Klammern exponentiell.
 - Sprachversion: Der Parser kennt die Syntax von S/4HANA (bis SAP_BASIS 8.16); Konstrukte, die in der konfigurierten Version nicht erlaubt sind, meldet eine Regel, nicht der Parser.
 
 ## 4. Semantische Analyse (`kirigami_semantic`)
