@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/nimble-123/kirigami/compare/v0.6.0...v0.7.0) (2026-12-18)
+
+
+### Features
+
+* **engine:** reference static member access and list every AUTHORITY-CHECK in the model ([#163](https://github.com/nimble-123/kirigami/issues/163)) ([7f3ddcb](https://github.com/nimble-123/kirigami/commit/7f3ddcbbbaef41a3ed86d9c1daf685180de82366e5868d8800a6feab9f9a8dca))
+
+
+### Fixes
+
+* **engine:** find more database writes, DCL rule kinds and dynamic RFC destinations ([#159](https://github.com/nimble-123/kirigami/issues/159)) ([51b4707](https://github.com/nimble-123/kirigami/commit/51b4707413a2449d384ee17747ad77026e6c67f283fd1c9546db4da9680b3127))
+
 ## [0.6.0](https://github.com/nimble-123/kirigami/compare/v0.5.0...v0.6.0) (2026-12-18)
 
 
