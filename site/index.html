@@ -53,7 +53,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-light" aria-hidden="true"><div class="grid-bg"></div><div class="cone"></div><div class="pool"></div></div>
       <div class="hero-copy">
-        <a class="badge" href="https://github.com/nimble-123/kirigami/blob/main/CHANGELOG.md"><span class="badge-tag" id="version">0.5.0</span><!-- x-release-please-version --><span>abaplint's rules, written in Rust</span></a>
+        <a class="badge" href="https://github.com/nimble-123/kirigami/blob/main/CHANGELOG.md"><span class="badge-tag" id="version">0.6.0</span><!-- x-release-please-version --><span>abaplint's rules, written in Rust</span></a>
         <h1 id="hero-title"><span class="l1">Lint ABAP.</span> <span class="l2">Cut out the trouble spots.</span></h1>
         <p class="sub">A linter for ABAP, CDS and RAP with the rules and profiles of abaplint. Same findings, half a million lines in under a second, and fixes where they are safe.</p>
         <div class="cta">
@@ -343,7 +343,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: nimble-123/kirigami@v0.5.0<!-- x-release-please-version -->
+      - uses: nimble-123/kirigami@v0.6.0<!-- x-release-please-version -->
         with:
           paths: src
           sarif: kirigami.sarif

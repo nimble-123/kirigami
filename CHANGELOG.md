@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/nimble-123/kirigami/compare/v0.5.0...v0.6.0) (2026-12-18)
+
+
+### Features
+
+* **engine:** check object_naming for every object type abaplint knows ([#154](https://github.com/nimble-123/kirigami/issues/154)) ([a538c1d](https://github.com/nimble-123/kirigami/commit/a538c1d4d8b73b084775b2498817098f1b5df6b26fac763d6237a7b21e807c23))
+
 ## [0.5.0](https://github.com/nimble-123/kirigami/compare/v0.4.0...v0.5.0) (2026-12-17)
 
 
