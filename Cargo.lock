@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "abap-kirigami"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "abap-syntax",
  "assert_cmd",
@@ -22,7 +22,7 @@ dependencies = [
 
 [[package]]
 name = "abap-syntax"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "proptest",
 ]
@@ -477,7 +477,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "kirigami-engine"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "abap-syntax",
  "annotate-snippets",
@@ -495,7 +495,7 @@ dependencies = [
 
 [[package]]
 name = "kirigami-lsp"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "abap-syntax",
  "kirigami-engine",
@@ -508,7 +508,7 @@ dependencies = [
 
 [[package]]
 name = "kirigami-mcp"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "kirigami-engine",
  "serde_json",
@@ -517,7 +517,7 @@ dependencies = [
 
 [[package]]
 name = "kirigami-parser"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "abap-syntax",
  "proptest",
@@ -526,7 +526,7 @@ dependencies = [
 
 [[package]]
 name = "kirigami-rules"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "abap-syntax",
  "kirigami-parser",
@@ -539,7 +539,7 @@ dependencies = [
 
 [[package]]
 name = "kirigami-semantic"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "abap-syntax",
  "kirigami-parser",
@@ -548,7 +548,7 @@ dependencies = [
 
 [[package]]
 name = "kirigami-wasm"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "kirigami-engine",
  "kirigami-rules",
@@ -1118,7 +1118,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "abap-syntax",
  "kirigami-engine",
