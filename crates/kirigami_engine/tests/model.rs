@@ -506,6 +506,52 @@ fn database_writes_without_a_host_variable() {
 }
 
 #[test]
+fn static_member_access_is_a_reference() {
+    let config = Config::default_for(".");
+    let intf = "INTERFACE zif_cfg PUBLIC.\n  CONSTANTS c_max TYPE i VALUE 10.\n  CLASS-DATA gv_x TYPE i.\nENDINTERFACE.\n";
+    let class = "CLASS zcl_u DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    CONSTANTS c_own TYPE i VALUE 1.\n    METHODS run.\nENDCLASS.\nCLASS zcl_u IMPLEMENTATION.\n  METHOD run.\n    DATA(lv) = zif_cfg=>c_max.\n    lv = zif_cfg=>c_max + zif_cfg=>gv_x + zcl_u=>c_own + cl_abap_char_utilities=>newline.\n  ENDMETHOD.\nENDCLASS.\n";
+    let m = model::model(
+        &config,
+        vec![
+            Input::new("zif_cfg.intf.abap", intf),
+            Input::new("zcl_u.clas.abap", class),
+        ],
+        &ModelOptions::default(),
+    );
+    let refs: Vec<(u32, &str, Option<&str>)> = m
+        .references
+        .iter()
+        .filter(|r| r.edge == "uses_static")
+        .map(|r| (r.line, r.to.name.as_str(), r.to.member.as_deref()))
+        .collect();
+    assert_eq!(
+        refs,
+        vec![(8, "ZIF_CFG", Some("C_MAX")), (9, "ZIF_CFG", Some("GV_X"))]
+    );
+}
+
+#[test]
+fn every_authority_check_statement_is_listed() {
+    let config = Config::default_for(".");
+    let src = "REPORT zp.\nFORM f.\n  AUTHORITY-CHECK OBJECT 'Z_DEMO' ID 'ACTVT' FIELD '03'.\n  AUTHORITY-CHECK OBJECT 'Z_DEMO' ID 'ACTVT' FIELD '02' ID 'BUKRS' DUMMY.\nENDFORM.\n";
+    let m = model::model(
+        &config,
+        vec![Input::new("zp.prog.abap", src)],
+        &ModelOptions::default(),
+    );
+    let v = serde_json::to_value(&m.security_facts).unwrap();
+    let p = &v["procedures"][0];
+    assert_eq!(p["authority_checks"], serde_json::json!(["Z_DEMO"]));
+    assert_eq!(
+        p["authority_check_statements"],
+        serde_json::json!([
+            { "line": 3, "column": 3, "object": "Z_DEMO", "fields": ["ACTVT"] },
+            { "line": 4, "column": 3, "object": "Z_DEMO", "fields": ["ACTVT", "BUKRS"] },
+        ])
+    );
+}
+
+#[test]
 fn a_dynamic_rfc_destination_is_not_a_name() {
     let config = Config::default_for(".");
     let src = "REPORT zp.\nDATA iv_dest TYPE rfcdest.\nCALL FUNCTION 'ZA' DESTINATION iv_dest.\nCALL FUNCTION 'ZB' DESTINATION 'DYNAMIC'.\nCALL FUNCTION 'ZC' STARTING NEW TASK 'T' DESTINATION IN GROUP DEFAULT.\nCALL FUNCTION 'ZD' IN BACKGROUND TASK.\n";

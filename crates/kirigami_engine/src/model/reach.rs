@@ -327,7 +327,9 @@ impl<'a> Graph<'a> {
                 if !self.objects.contains_key(target) {
                     continue;
                 }
-                let proc_id = match (r.to.kind.as_str(), &r.to.member) {
+                // a constant or static attribute reaches its object only
+                let member = r.to.member.as_ref().filter(|_| r.edge != "uses_static");
+                let proc_id = match (r.to.kind.as_str(), member) {
                     ("function", _) => Some(format!("FUNCTION {}", r.to.name)),
                     ("form", Some(m)) => Some(format!("FORM {m}")),
                     ("program", Some(m)) => Some(format!("FORM {m}")),
@@ -340,7 +342,7 @@ impl<'a> Graph<'a> {
                     }
                     _ => queue.push_back(Item::Object(target.clone())),
                 }
-                if let Some(m) = &r.to.member {
+                if let Some(m) = member {
                     // implementations of an interface method
                     let name = format!("{}~{m}", r.to.name);
                     for (k, id) in self.by_method.get(&name).into_iter().flatten() {

@@ -789,7 +789,7 @@
         },
         "edge": {
           "type": "string",
-          "description": "inherits, implements, calls_static, calls_instance, calls_function, calls_form, rfc, call_transaction, submit, creates, uses_type, db_read, db_write, cds_source, cds_association, protects, exposes, behavior_implementation, behavior_for or metadata."
+          "description": "inherits, implements, uses_static, calls_static, calls_instance, calls_function, calls_form, rfc, call_transaction, submit, creates, uses_type, db_read, db_write, cds_source, cds_association, protects, exposes, behavior_implementation, behavior_for or metadata."
         },
         "dynamic": {
           "type": "boolean"
@@ -995,6 +995,35 @@
                 "type": "array",
                 "items": {
                   "type": "string"
+                }
+              },
+              "authority_check_statements": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "line": {
+                      "type": "integer"
+                    },
+                    "column": {
+                      "type": "integer"
+                    },
+                    "object": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "column",
+                    "fields",
+                    "line",
+                    "object"
+                  ]
                 }
               },
               "sinks": {
