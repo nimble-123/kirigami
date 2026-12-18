@@ -619,7 +619,7 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "description": "literal_true, where, aspect_pfcg_auth, inherit, projection or none."
+                      "description": "literal_true, literal_false, where, aspect_pfcg_auth, inherit, projection, inherit_role or none."
                     },
                     "authorization_objects": {
                       "type": "array",
@@ -628,6 +628,9 @@
                       }
                     },
                     "entity": {
+                      "type": "string"
+                    },
+                    "role": {
                       "type": "string"
                     }
                   },
@@ -804,6 +807,12 @@
           "type": "boolean"
         },
         "destination": {
+          "type": "string"
+        },
+        "destination_dynamic": {
+          "type": "boolean"
+        },
+        "destination_operand": {
           "type": "string"
         }
       },

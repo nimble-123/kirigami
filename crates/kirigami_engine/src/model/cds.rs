@@ -86,9 +86,12 @@ pub struct Grant {
 /// A classified part of an access condition.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Condition {
-    /// `literal_true`, `where` (a comparison of fields), `aspect_pfcg_auth`,
-    /// `inherit`, `projection` (inherits from the data source of the
-    /// protected projection view) or `none`.
+    /// `literal_true` (`true` or a comparison of two equal literals such
+    /// as `1 = 1`), `literal_false` (two different literals), `where` (a
+    /// comparison of fields), `aspect_pfcg_auth`, `inherit`, `projection`
+    /// (inherits from the data source of the protected projection view, or
+    /// a projection rule `as projection on`), `inherit_role` (the obsolete
+    /// `inherit parent_role`) or `none`.
     pub kind: String,
     /// For `aspect_pfcg_auth`: the authorization objects, upper case.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -96,6 +99,20 @@ pub struct Condition {
     /// For `inherit` and `projection`: the entity (or `super`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entity: Option<String>,
+    /// For `inherit_role`: the parent role as written.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub role: Option<String>,
+}
+
+impl Condition {
+    fn of(kind: &str) -> Condition {
+        Condition {
+            kind: kind.into(),
+            authorization_objects: Vec::new(),
+            entity: None,
+            role: None,
+        }
+    }
 }
 
 fn tokens(node: &SyntaxNode) -> Vec<SyntaxToken> {
@@ -375,6 +392,7 @@ fn classify(conds: &[SyntaxToken]) -> Vec<Condition> {
                     kind: "aspect_pfcg_auth".into(),
                     authorization_objects: objects,
                     entity: None,
+                    role: None,
                 },
                 &mut out,
             );
@@ -396,6 +414,7 @@ fn classify(conds: &[SyntaxToken]) -> Vec<Condition> {
                     kind: "inherit".into(),
                     authorization_objects: Vec::new(),
                     entity,
+                    role: None,
                 },
                 &mut out,
             );
@@ -412,30 +431,55 @@ fn classify(conds: &[SyntaxToken]) -> Vec<Condition> {
                     entity: at("on")
                         .and_then(|i| plain.get(i + 1))
                         .map(|t| t.text().to_string()),
+                    role: None,
                 },
                 &mut out,
             );
         } else if words == ["true"] {
-            add(
-                Condition {
-                    kind: "literal_true".into(),
-                    authorization_objects: Vec::new(),
-                    entity: None,
-                },
-                &mut out,
-            );
+            add(Condition::of("literal_true"), &mut out);
+        } else if words == ["false"] {
+            add(Condition::of("literal_false"), &mut out);
+        } else if let Some(kind) = constant_comparison(part) {
+            add(Condition::of(kind), &mut out);
         } else if words.iter().any(|w| w != "not") {
             add(
                 Condition {
                     kind: "where".into(),
                     authorization_objects: Vec::new(),
                     entity: None,
+                    role: None,
                 },
                 &mut out,
             );
         }
     }
     out
+}
+
+/// A comparison of two literals (`1 = 1`, `'a' <> 'b'`): always true or
+/// always false.
+fn constant_comparison(part: &[SyntaxToken]) -> Option<&'static str> {
+    let plain: Vec<&SyntaxToken> = part
+        .iter()
+        .filter(|t| !matches!(t.kind(), K::LParen | K::RParen))
+        .collect();
+    let literal = |t: &SyntaxToken| matches!(t.kind(), K::Number | K::String);
+    let (left, right) = (plain.first()?, plain.last()?);
+    if plain.len() < 3 || !literal(left) || !literal(right) {
+        return None;
+    }
+    let op: String = plain[1..plain.len() - 1].iter().map(|t| t.text()).collect();
+    let equal = left.text() == right.text();
+    let truth = match op.as_str() {
+        "=" => equal,
+        "<>" | "!=" => !equal,
+        _ => return None,
+    };
+    Some(if truth {
+        "literal_true"
+    } else {
+        "literal_false"
+    })
 }
 
 /// The facts and references of an access control.
@@ -451,10 +495,18 @@ pub fn dcl(
     for stmt in def.statements() {
         let ts = tokens(stmt.syntax());
         let words: Vec<String> = ts.iter().map(|t| t.text().to_ascii_lowercase()).collect();
-        if words.first().map(String::as_str) != Some("grant") {
-            continue;
-        }
-        let Some(on) = words.iter().position(|w| w == "on") else {
+        let word = |i: usize| words.get(i).map(String::as_str);
+        // `grant select on …`, or the old `inherit parent_role for grant select on …`
+        let (start, mut parent) = match word(0) {
+            Some("grant") => (0, None),
+            Some("inherit") if word(2) == Some("for") && word(3) == Some("grant") => (3, ts.get(1)),
+            _ => continue,
+        };
+        let Some(on) = words[start..]
+            .iter()
+            .position(|w| w == "on")
+            .map(|i| i + start)
+        else {
             continue;
         };
         let Some(entity) = ts.get(on + 1) else {
@@ -469,20 +521,50 @@ pub fn dcl(
             target.clone(),
             "protects",
         ));
-        let conditions = match words.iter().position(|w| w == "where") {
-            None => vec![Condition {
-                kind: "none".into(),
-                authorization_objects: Vec::new(),
-                entity: None,
-            }],
-            Some(w) => {
-                let end = if ts.last().is_some_and(|t| t.kind() == K::Semicolon) {
-                    ts.len() - 1
-                } else {
-                    ts.len()
-                };
-                classify(&ts[w + 1..end])
+        let end = if ts.last().is_some_and(|t| t.kind() == K::Semicolon) {
+            ts.len() - 1
+        } else {
+            ts.len()
+        };
+        let after = on + 2;
+        let conditions = if word(after) == Some("as")
+            && word(after + 1) == Some("projection")
+            && word(after + 2) == Some("on")
+        {
+            // a projection rule: the conditions of the base entity apply
+            vec![Condition {
+                entity: ts.get(after + 3).map(|t| t.text().to_string()),
+                ..Condition::of("projection")
+            }]
+        } else {
+            let mut conditions = Vec::new();
+            // `grant select on e inherit parent_role [and|or cond]` (obsolete)
+            let mut rest = None;
+            if word(after) == Some("inherit") {
+                parent = ts.get(after + 1);
+                if matches!(word(after + 2), Some("and" | "or")) {
+                    rest = Some(after + 3);
+                }
             }
+            if let Some(r) = parent {
+                conditions.push(Condition {
+                    role: Some(r.text().to_string()),
+                    ..Condition::of("inherit_role")
+                });
+            }
+            match words[after.min(words.len())..]
+                .iter()
+                .position(|w| w == "where")
+                .map(|i| i + after + 1)
+                .or(rest)
+            {
+                Some(from) if from < end => conditions.extend(classify(&ts[from..end])),
+                _ => {}
+            }
+            if conditions.is_empty() {
+                conditions.push(Condition::of("none"));
+            }
+            conditions
         };
         grants.push(Grant {
             entity: entity.text().to_string(),

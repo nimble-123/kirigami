@@ -308,6 +308,8 @@ fn database_and_rfc_edges_carry_their_details() {
     assert_eq!(write["to"]["resolved"], "project");
     let rfc = find_ref(&m, "rfc", "Z_MDL_RFC");
     assert_eq!(rfc["destination"], "dynamic");
+    assert_eq!(rfc["destination_dynamic"], true);
+    assert_eq!(rfc["destination_operand"], "LV_DEST");
     assert_eq!(rfc["to"]["object"]["name"], "ZMDL_FG");
 }
 
@@ -413,6 +415,127 @@ fn grant_conditions_of_every_kind() {
         ]
     );
     assert!(d.grants.iter().all(|g| g.target.resolved == "external"));
+}
+
+#[test]
+fn constant_projection_and_role_inheritance_conditions() {
+    let config = Config::default_for(".");
+    let src = "define role ZR {\n  grant select on ZA where 1 = 1;\n  grant select on ZB where 1 = 0;\n  grant select on ZC as projection on ZI_BASE;\n  grant select on ZD inherit ZR_BASE;\n  grant select on ZE inherit ZR_BASE or F = 'X';\n  grant select on ZF inherit ZR_BASE and where ( a ) = aspect pfcg_auth( S_X, F, ACTVT = '03' );\n}\n";
+    let old = "define role ZR2 {\n  inherit ZR_BASE for grant select on ZG;\n}\n";
+    let m = model::model(
+        &config,
+        vec![
+            Input::new("zr.dcls.asdcls", src),
+            Input::new("zr2.dcls.asdcls", old),
+        ],
+        &ModelOptions::default(),
+    );
+    type Conditions = Vec<(String, Option<String>)>;
+    let kinds: Vec<(String, Conditions)> = m
+        .objects
+        .iter()
+        .filter_map(|o| o.dcl.as_ref())
+        .flat_map(|d| &d.grants)
+        .map(|g| {
+            (
+                g.entity.clone(),
+                g.conditions
+                    .iter()
+                    .map(|c| (c.kind.clone(), c.entity.clone().or(c.role.clone())))
+                    .collect(),
+            )
+        })
+        .collect();
+    let s = |x: &str| x.to_string();
+    let base = Some(s("ZR_BASE"));
+    assert_eq!(
+        kinds,
+        vec![
+            (s("ZA"), vec![(s("literal_true"), None)]),
+            (s("ZB"), vec![(s("literal_false"), None)]),
+            (s("ZC"), vec![(s("projection"), Some(s("ZI_BASE")))]),
+            (s("ZD"), vec![(s("inherit_role"), base.clone())]),
+            (
+                s("ZE"),
+                vec![(s("inherit_role"), base.clone()), (s("where"), None)]
+            ),
+            (
+                s("ZF"),
+                vec![
+                    (s("inherit_role"), base.clone()),
+                    (s("aspect_pfcg_auth"), None)
+                ]
+            ),
+            (s("ZG"), vec![(s("inherit_role"), base)]),
+        ]
+    );
+    let protected: Vec<&str> = m
+        .references
+        .iter()
+        .filter(|r| r.edge == "protects")
+        .map(|r| r.to.name.as_str())
+        .collect();
+    assert!(protected.contains(&"ZG"), "{protected:?}");
+}
+
+#[test]
+fn database_writes_without_a_host_variable() {
+    let config = Config::default_for(".");
+    let src = "CLASS zcl_m DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    METHODS run.\n  PRIVATE SECTION.\n    DATA mt TYPE STANDARD TABLE OF zlog.\nENDCLASS.\nCLASS zcl_m IMPLEMENTATION.\n  METHOD run.\n    DATA ls_log TYPE zlog.\n    DATA lt TYPE STANDARD TABLE OF zlog.\n    MODIFY zlog FROM ls_log.\n    MODIFY zlog FROM @( VALUE zlog( id = 1 ) ).\n    DELETE zlog3 FROM ls_log.\n    MODIFY lt FROM ls_log.\n    DELETE lt FROM ls_log.\n    MODIFY mt FROM ls_log.\n    DELETE lt FROM 1.\n    MODIFY lt FROM ls_log INDEX 1.\n  ENDMETHOD.\nENDCLASS.\n";
+    let m = model::model(
+        &config,
+        vec![Input::new("zcl_m.clas.abap", src)],
+        &ModelOptions::default(),
+    );
+    let writes: Vec<(u32, &str)> = m
+        .references
+        .iter()
+        .filter(|r| r.edge == "db_write")
+        .map(|r| (r.line, r.to.name.as_str()))
+        .collect();
+    assert_eq!(writes, vec![(11, "ZLOG"), (12, "ZLOG"), (13, "ZLOG3")]);
+    let v = serde_json::to_value(&m).unwrap();
+    let sinks: Vec<u64> = v["security_facts"]["procedures"][0]["sinks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s["kind"] == "db_write")
+        .map(|s| s["line"].as_u64().unwrap())
+        .collect();
+    assert_eq!(sinks, vec![11, 12, 13]);
+}
+
+#[test]
+fn a_dynamic_rfc_destination_is_not_a_name() {
+    let config = Config::default_for(".");
+    let src = "REPORT zp.\nDATA iv_dest TYPE rfcdest.\nCALL FUNCTION 'ZA' DESTINATION iv_dest.\nCALL FUNCTION 'ZB' DESTINATION 'DYNAMIC'.\nCALL FUNCTION 'ZC' STARTING NEW TASK 'T' DESTINATION IN GROUP DEFAULT.\nCALL FUNCTION 'ZD' IN BACKGROUND TASK.\n";
+    let m = model::model(
+        &config,
+        vec![Input::new("zp.prog.abap", src)],
+        &ModelOptions::default(),
+    );
+    let rfc: Vec<(&str, &str, bool, Option<&str>)> = m
+        .references
+        .iter()
+        .filter(|r| r.edge == "rfc")
+        .map(|r| {
+            (
+                r.to.name.as_str(),
+                r.destination.as_deref().unwrap(),
+                r.destination_dynamic.unwrap(),
+                r.destination_operand.as_deref(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        rfc,
+        vec![
+            ("ZA", "dynamic", true, Some("IV_DEST")),
+            ("ZB", "DYNAMIC", false, None),
+            ("ZC", "dynamic", true, Some("IN GROUP DEFAULT")),
+            ("ZD", "NONE", false, None),
+        ]
+    );
 }
 
 #[test]

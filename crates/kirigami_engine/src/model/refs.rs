@@ -54,9 +54,19 @@ pub struct Reference {
     /// Database read: `FOR ALL ENTRIES`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub for_all_entries: Option<bool>,
-    /// RFC: the destination as written in a literal, or `dynamic`.
+    /// RFC: the destination as written in a literal, `NONE` without
+    /// `DESTINATION`, or `dynamic`; [`Reference::destination_dynamic`]
+    /// tells a destination literally called `DYNAMIC` apart.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub destination: Option<String>,
+    /// RFC: the destination is only known at runtime (a variable or
+    /// `IN GROUP`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub destination_dynamic: Option<bool>,
+    /// RFC with a dynamic destination: the operand as written, upper case
+    /// (`IV_DEST`, `IN GROUP DEFAULT`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub destination_operand: Option<String>,
 }
 
 /// Where a reference is: object and procedure.
@@ -235,6 +245,8 @@ struct Walker<'a, 'r> {
     /// The object of the file.
     object: Option<ObjectId>,
     out: Vec<Reference>,
+    /// Statements on internal tables that write to the database.
+    db_writes: Vec<SyntaxNode>,
 }
 
 fn significant(node: &SyntaxNode) -> Vec<NodeOrToken<SyntaxNode, SyntaxToken>> {
@@ -313,6 +325,8 @@ impl Walker<'_, '_> {
             in_loop: None,
             for_all_entries: None,
             destination: None,
+            destination_dynamic: None,
+            destination_operand: None,
         });
         self.out.last_mut().expect("just pushed")
     }
@@ -385,6 +399,7 @@ impl Walker<'_, '_> {
                 | K::UpdateDatabaseStmt
                 | K::ModifyDatabaseStmt
                 | K::DeleteDatabaseStmt => self.write(&node),
+                K::ModifyInternalStmt | K::DeleteInternalStmt => self.ambiguous_write(&node),
                 K::CreateObjectStmt => self.create_object(&node),
                 K::ConstructorExpr => self.new_expr(&node),
                 K::ClassDefinitionStmt => self.class_head(&node),
@@ -668,18 +683,28 @@ impl Walker<'_, '_> {
             }
             None => dynamic_target("function", &dynamic_text(name)),
         };
+        // the destination: (literal, operand of a dynamic one)
         let destination = elements.iter().enumerate().find_map(|(i, e)| match e {
             NodeOrToken::Token(k)
                 if k.kind() == K::Keyword && k.text().eq_ignore_ascii_case("DESTINATION") =>
             {
                 Some(match elements.get(i + 1) {
                     Some(NodeOrToken::Token(x)) if x.text().eq_ignore_ascii_case("IN") => {
-                        "dynamic".to_string()
+                        let group: Vec<String> = elements[i + 1..]
+                            .iter()
+                            .take(3)
+                            .map(|e| match e {
+                                NodeOrToken::Token(t) => t.text().to_string(),
+                                NodeOrToken::Node(n) => n.text().to_string(),
+                            })
+                            .collect();
+                        (None, Some(group.join(" ").trim().to_ascii_uppercase()))
                     }
-                    Some(NodeOrToken::Node(n)) => {
-                        literal(n).unwrap_or_else(|| "dynamic".to_string())
-                    }
-                    _ => "dynamic".to_string(),
+                    Some(NodeOrToken::Node(n)) => match literal(n) {
+                        Some(l) => (Some(l), None),
+                        None => (None, Some(n.text().to_string().trim().to_ascii_uppercase())),
+                    },
+                    _ => (None, None),
                 })
             }
             _ => None,
@@ -693,7 +718,14 @@ impl Walker<'_, '_> {
         }
         let r = self.push(node, t, if rfc { "rfc" } else { "calls_function" });
         if rfc {
-            r.destination = Some(destination.unwrap_or_else(|| "NONE".to_string()));
+            let (name, dynamic, operand) = match destination {
+                Some((Some(l), _)) => (l, false, None),
+                Some((None, operand)) => ("dynamic".to_string(), true, operand),
+                None => ("NONE".to_string(), false, None),
+            };
+            r.destination_dynamic = Some(dynamic);
+            r.destination = Some(name);
+            r.destination_operand = operand;
         }
     }
 
@@ -808,6 +840,52 @@ impl Walker<'_, '_> {
         }
     }
 
+    /// `MODIFY x FROM wa` and `DELETE x FROM wa` without `@` read as
+    /// statements on internal tables; they write to the database table `x`
+    /// when no data object of that name is declared.
+    fn ambiguous_write(&mut self, node: &SyntaxNode) {
+        let elements = significant(node);
+        let [
+            _,
+            NodeOrToken::Node(name),
+            NodeOrToken::Token(from),
+            NodeOrToken::Node(source),
+            rest @ ..,
+        ] = elements.as_slice()
+        else {
+            return;
+        };
+        if !from.text().eq_ignore_ascii_case("FROM")
+            || source.kind() == K::Literal
+            || !rest
+                .iter()
+                .all(|e| matches!(e, NodeOrToken::Token(t) if t.kind() == K::Period))
+        {
+            return;
+        }
+        // a plain name: no component, no field symbol, no dereference
+        let mut tokens = name
+            .descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .filter(|t| !t.kind().is_trivia());
+        let (Some(ident), None) = (tokens.next(), tokens.next()) else {
+            return;
+        };
+        let text = ident.text();
+        if name.kind() != K::PathExpr || ident.kind() != K::Ident || text.starts_with('<') {
+            return;
+        }
+        // as in ABAP, a data object of that name makes it an internal table
+        if self.ft.is_data_object(text, node) {
+            return;
+        }
+        self.db_writes.push(node.clone());
+        let in_loop = Self::in_loop(node, None);
+        let r = self.push(name, data_source(self.registry, text), "db_write");
+        r.with_where = Some(false);
+        r.in_loop = Some(in_loop);
+    }
+
     fn create_object(&mut self, node: &SyntaxNode) {
         let elements = significant(node);
         let typed = elements.iter().position(|e| {
@@ -892,9 +970,9 @@ pub fn abap(
     root: &SyntaxNode,
     lines: &LineIndex<'_>,
     map: &dyn Fn(Span) -> Span,
-) -> Vec<Reference> {
+) -> (Vec<Reference>, Vec<SyntaxNode>) {
     let Some(object) = registry.object_of(id) else {
-        return Vec::new();
+        return (Vec::new(), Vec::new());
     };
     let settings = &config.settings;
     let typer = Typer::new(registry, id, move |n: &str| {
@@ -910,15 +988,17 @@ pub fn abap(
         from: super::key_of(registry.object(object)),
         object: Some(object),
         out: Vec::new(),
+        db_writes: Vec::new(),
     };
     w.walk(root);
+    let db_writes = w.db_writes;
     let mut out = w.out;
     out.sort();
     out.dedup();
     // one `uses_type` per procedure and target, at its first use
     let mut seen = std::collections::HashSet::new();
     out.retain(|r| r.edge != "uses_type" || seen.insert((r.from.procedure.clone(), r.to.clone())));
-    out
+    (out, db_writes)
 }
 
 /// A reference from a CDS source.
@@ -949,5 +1029,7 @@ pub fn cds_reference(
         in_loop: None,
         for_all_entries: None,
         destination: None,
+        destination_dynamic: None,
+        destination_operand: None,
     })
 }

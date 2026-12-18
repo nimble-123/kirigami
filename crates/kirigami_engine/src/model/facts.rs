@@ -223,8 +223,8 @@ pub(crate) fn global(
             let root = parse.syntax();
             let map = mapper(p);
             g.parameters = parameters(registry, id, &root);
-            let found = refs::abap(config, registry, index, id, &root, &lines, &map);
-            g.security = security::procedures(registry, id, &root, &lines, &map);
+            let (found, db_writes) = refs::abap(config, registry, index, id, &root, &lines, &map);
+            g.security = security::procedures(registry, id, &root, &db_writes, &lines, &map);
             g.references = found;
         }
         Tree::Cds(parse, d) => match d {
