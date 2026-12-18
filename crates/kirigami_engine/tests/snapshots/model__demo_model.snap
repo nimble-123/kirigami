@@ -1800,6 +1800,7 @@ expression: text
         },
         "procedure": "ZCL_MDL_HELPER=>ASSIST",
         "authority_checks": [],
+        "authority_check_statements": [],
         "sinks": [
           {
             "line": 17,
@@ -1820,6 +1821,17 @@ expression: text
         "procedure": "ZCL_MDL_SERVICE=>RUN",
         "authority_checks": [
           "S_CARRID"
+        ],
+        "authority_check_statements": [
+          {
+            "line": 28,
+            "column": 5,
+            "object": "S_CARRID",
+            "fields": [
+              "CARRID",
+              "ACTVT"
+            ]
+          }
         ],
         "sinks": [
           {
@@ -1856,6 +1868,7 @@ expression: text
         },
         "procedure": "ZCL_MDL_SERVICE=>ZIF_MDL_API~READ",
         "authority_checks": [],
+        "authority_check_statements": [],
         "sinks": [
           {
             "line": 22,
@@ -1883,6 +1896,7 @@ expression: text
         },
         "procedure": "FUNCTION Z_MDL_RFC",
         "authority_checks": [],
+        "authority_check_statements": [],
         "sinks": [
           {
             "line": 2,
@@ -1902,6 +1916,7 @@ expression: text
         },
         "procedure": null,
         "authority_checks": [],
+        "authority_check_statements": [],
         "sinks": [
           {
             "line": 13,
@@ -1929,6 +1944,7 @@ expression: text
         },
         "procedure": "FORM SELECT_ROWS",
         "authority_checks": [],
+        "authority_check_statements": [],
         "sinks": [
           {
             "line": 20,

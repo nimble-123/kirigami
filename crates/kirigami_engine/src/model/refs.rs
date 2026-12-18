@@ -32,7 +32,7 @@ pub struct Reference {
     pub column: u32,
     pub from: Source,
     pub to: Target,
-    /// `inherits`, `implements`, `uses_type`, `calls_static`,
+    /// `inherits`, `implements`, `uses_type`, `uses_static`, `calls_static`,
     /// `calls_instance`, `calls_function`, `calls_form`, `rfc`, `creates`,
     /// `submit`, `call_transaction`, `db_read`, `db_write`, `cds_source`,
     /// `cds_association`, `exposes`, `behavior_for`,
@@ -532,9 +532,39 @@ impl Walker<'_, '_> {
         self.push(node, t, "implements");
     }
 
+    /// A static member access `zif_a=>c_max` or `zcl_a=>gv_count` (a
+    /// constant or static attribute) of a class or interface of the run;
+    /// like types, members of objects outside the run are left out.
+    fn static_member(&mut self, path: &SyntaxNode) {
+        let elements = significant(path);
+        let (
+            Some(NodeOrToken::Token(name)),
+            Some(NodeOrToken::Token(sel)),
+            Some(NodeOrToken::Token(member)),
+        ) = (elements.first(), elements.get(1), elements.get(2))
+        else {
+            return;
+        };
+        if name.kind() != K::Ident || sel.text() != "=>" || member.kind() != K::Ident {
+            return;
+        }
+        for (ty, kind) in [("CLAS", "class"), ("INTF", "interface")] {
+            if let Some(o) = self.registry.find(ty, name.text()) {
+                if Some(o) == self.object {
+                    return;
+                }
+                let mut t = target(self.registry, kind, name.text(), Some(o));
+                t.member = Some(member.text().to_ascii_uppercase());
+                self.push(path, t, "uses_static");
+                return;
+            }
+        }
+    }
+
     /// A method call `m( )`, `x->m( )`, `x=>m( )`.
     fn path(&mut self, path: &SyntaxNode) {
         let Some(args) = path.children().find(|n| n.kind() == K::ArgList) else {
+            self.static_member(path);
             return;
         };
         let elements = significant(path);
@@ -995,9 +1025,13 @@ pub fn abap(
     let mut out = w.out;
     out.sort();
     out.dedup();
-    // one `uses_type` per procedure and target, at its first use
+    // one `uses_type` or `uses_static` per procedure and target, at its
+    // first use
     let mut seen = std::collections::HashSet::new();
-    out.retain(|r| r.edge != "uses_type" || seen.insert((r.from.procedure.clone(), r.to.clone())));
+    out.retain(|r| {
+        !matches!(r.edge.as_str(), "uses_type" | "uses_static")
+            || seen.insert((r.edge.clone(), r.from.procedure.clone(), r.to.clone()))
+    });
     (out, db_writes)
 }
 

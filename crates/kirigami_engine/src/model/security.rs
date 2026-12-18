@@ -52,7 +52,20 @@ pub struct ProcedureSecurity {
     /// The checked authorization objects, upper case; `dynamic` for one
     /// not given as a literal.
     pub authority_checks: Vec<String>,
+    /// Every `AUTHORITY-CHECK` statement of the procedure, in order.
+    pub authority_check_statements: Vec<AuthorityCheck>,
     pub sinks: Vec<Sink>,
+}
+
+/// One `AUTHORITY-CHECK` statement.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct AuthorityCheck {
+    pub line: u32,
+    pub column: u32,
+    /// The authorization object, upper case, or `dynamic`.
+    pub object: String,
+    /// The authorization fields after `ID` given as literals, upper case.
+    pub fields: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -287,7 +300,12 @@ fn dynamic_parts(node: &SyntaxNode) -> Vec<SyntaxNode> {
 }
 
 /// The checks (offset, object), sinks and block of a procedure.
-type PerProcedure = (Vec<(u32, String)>, Vec<Found>, Option<SyntaxNode>);
+type PerProcedure = (
+    Vec<(u32, String)>,
+    Vec<Found>,
+    Option<SyntaxNode>,
+    Vec<AuthorityCheck>,
+);
 
 /// A procedure (or the code outside procedures) of an object.
 type Node = (ObjectKey, Option<String>);
@@ -530,20 +548,45 @@ pub(crate) fn procedures(
             .and_then(|c| literal_text(&c))
             .unwrap_or_else(|| "dynamic".to_string());
         let start: u32 = n.text_range().start().into();
+        let span = map(span_of(kirigami_parser::abap::ast::trimmed_range(&n)));
+        let p = lines.position(span.start);
+        let elements: Vec<_> = n
+            .children_with_tokens()
+            .filter(|e| e.as_token().is_none_or(|t| !t.kind().is_trivia()))
+            .collect();
+        let fields = elements
+            .windows(2)
+            .filter_map(|w| match (&w[0], &w[1]) {
+                (NodeOrToken::Token(k), NodeOrToken::Node(v))
+                    if k.kind() == K::Keyword
+                        && k.text().eq_ignore_ascii_case("ID")
+                        && v.kind() == K::Literal =>
+                {
+                    literal_text(v)
+                }
+                _ => None,
+            })
+            .collect();
         let e = by_proc
             .entry(proc_id)
-            .or_insert_with(|| (Vec::new(), Vec::new(), block));
+            .or_insert_with(|| (Vec::new(), Vec::new(), block, Vec::new()));
+        e.3.push(AuthorityCheck {
+            line: p.line,
+            column: p.column,
+            object: object_name.clone(),
+            fields,
+        });
         e.0.push((start, object_name));
     }
     for f in sinks(root, db_writes) {
         let (block, proc_id) = procedure_of(&f.node);
         let e = by_proc
             .entry(proc_id)
-            .or_insert_with(|| (Vec::new(), Vec::new(), block));
+            .or_insert_with(|| (Vec::new(), Vec::new(), block, Vec::new()));
         e.1.push(f);
     }
     let mut out = Vec::new();
-    for (proc_id, (checks, found, block)) in by_proc {
+    for (proc_id, (checks, found, block, authority_check_statements)) in by_proc {
         let params = proc_id
             .as_ref()
             .and_then(|p| parameters.get(p))
@@ -580,6 +623,7 @@ pub(crate) fn procedures(
             object: object.clone(),
             procedure: proc_id,
             authority_checks,
+            authority_check_statements,
             sinks,
         });
     }
