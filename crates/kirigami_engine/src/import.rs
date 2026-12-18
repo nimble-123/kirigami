@@ -173,11 +173,19 @@ fn camel_case(name: &str) -> String {
 /// documentation names (such as the per-type patterns of `object_naming`).
 fn option_names(entry: &kirigami_rules::RuleEntry, defaults: &toml::Table) -> Vec<String> {
     let mut names: Vec<String> = defaults.keys().cloned().collect();
-    for doc in entry.meta.options {
-        for name in doc.name.split(',').map(str::trim) {
-            if !name.is_empty() && !names.iter().any(|n| n == name) {
-                names.push(name.to_string());
-            }
+    let per_type: &[&str] = if entry.meta.id == "object_naming" {
+        kirigami_rules::rules::object_naming::OBJECT_TYPES
+    } else {
+        &[]
+    };
+    let documented = entry
+        .meta
+        .options
+        .iter()
+        .flat_map(|doc| doc.name.split(',').map(str::trim));
+    for name in documented.chain(per_type.iter().copied()) {
+        if !name.is_empty() && !name.starts_with('<') && !names.iter().any(|n| n == name) {
+            names.push(name.to_string());
         }
     }
     names
@@ -751,6 +759,16 @@ pub fn import(json: &str) -> Result<Imported, ImportError> {
                                 w.unsupported(format!("rules.{id}.{key} = {value}"));
                                 continue;
                             };
+                            // abaplint looks the pattern up by the type in lower case
+                            if id == "object_naming"
+                                && key.chars().any(|c| c.is_ascii_uppercase())
+                                && !defaults.contains_key(name)
+                            {
+                                w.unsupported(format!(
+                                    "rules.{id}.{key} = {value}: abaplint ignores it, object types are written in lower case"
+                                ));
+                                continue;
+                            }
                             given.push(name.to_string());
                             let Some(tv) = toml_value(value) else {
                                 continue;

@@ -94,7 +94,7 @@ kirigami model --changed-since origin/main --cache-dir .kirigami-cache
 cat zcl_foo.clas.abap | kirigami --stdin-filepath zcl_foo.clas.abap
 ```
 
-Configuration, searched upwards from the first path. Without a `kirigami.toml`, an `abaplint.json` found there is imported once: kirigami writes the `kirigami.toml` beside it (as `kirigami import` would, with what it cannot carry over as comments) and uses it from then on; `--no-abaplint-config` skips this, and `--config abaplint.json` reads it without writing anything. JSON and SARIF findings carry a `fingerprint` that stays the same when lines are added above them, for baselines. The `json` and `model` outputs are versioned and described by JSON Schemas in [docs/schema/](docs/schema/README.md); within a `version`, fields are only added.
+Configuration, searched upwards from the first path. Without a `kirigami.toml`, an `abaplint.json` found there is imported once: kirigami writes the `kirigami.toml` beside it (as `kirigami import` would, with what it cannot carry over as comments) and uses it from then on; `--no-abaplint-config` skips this, and `--config abaplint.json` reads it without writing anything. With `--strict-import` (also for `kirigami import`), settings that kirigami cannot carry over are an error (exit code 2) instead of a warning, and nothing is written, so a CI gate can refuse a configuration it cannot honor. JSON and SARIF findings carry a `fingerprint` that stays the same when lines are added above them, for baselines. The `json` and `model` outputs are versioned and described by JSON Schemas in [docs/schema/](docs/schema/README.md); within a `version`, fields are only added.
 
 ```toml
 # kirigami.toml

@@ -265,6 +265,31 @@ fn object_naming_keeps_its_patterns() {
 }
 
 #[test]
+fn object_naming_imports_every_abaplint_object_type() {
+    // issue 153
+    let (config, imported) = load(
+        r#"{"rules": {"object_naming": {"patternKind": "required", "ddls": "^Z[IRC]_",
+            "bdef": "^Z[IRC]_", "srvb": "^Z(UI|API)_", "devc": "^Z", "chdo": "^Z", "aplo": "^Z"}}}"#,
+    );
+    assert!(imported.warnings.is_empty(), "{:?}", imported.warnings);
+    let options = &config.rule("object_naming").unwrap().options;
+    for t in ["ddls", "bdef", "srvb", "devc", "chdo", "aplo"] {
+        assert!(options.contains_key(t), "{t}: {}", imported.toml);
+    }
+    // abaplint looks a pattern up by the type in lower case
+    let (_, imported) = load(r#"{"rules": {"object_naming": {"DDLS": "^Z", "prog": "^Z"}}}"#);
+    assert_eq!(imported.warnings.len(), 1, "{:?}", imported.warnings);
+    assert!(
+        imported.warnings[0].contains("lower case"),
+        "{:?}",
+        imported.warnings
+    );
+    // a key that is no object type is still reported
+    let (_, imported) = load(r#"{"rules": {"object_naming": {"zzzz": "^Z", "prog": "^Z"}}}"#);
+    assert_eq!(imported.warnings.len(), 1, "{:?}", imported.warnings);
+}
+
+#[test]
 fn global_excludes_no_issues_and_files() {
     // issues 128, 129 and 124
     let (config, imported) = load(

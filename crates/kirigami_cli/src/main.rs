@@ -121,6 +121,10 @@ struct CheckArgs {
     /// Do not import an `abaplint.json` when there is no `kirigami.toml`.
     #[arg(long, conflicts_with = "config")]
     no_abaplint_config: bool,
+    /// Stop with an error when an imported `abaplint.json` has settings
+    /// that kirigami cannot honor, instead of warning.
+    #[arg(long)]
+    strict_import: bool,
     /// Read the source from stdin and report it under this path.
     #[arg(long, value_name = "PATH")]
     stdin_filepath: Option<PathBuf>,
@@ -154,6 +158,9 @@ struct ImportArgs {
     /// Overwrite an existing file.
     #[arg(long)]
     force: bool,
+    /// Stop with an error, without writing, when settings are not imported.
+    #[arg(long)]
+    strict_import: bool,
 }
 
 #[derive(Debug, Args)]
@@ -205,6 +212,7 @@ fn load_config(args: &CheckArgs) -> Result<Config, String> {
         for w in &config.import_warnings {
             eprintln!("kirigami: warning: {}: not imported: {w}", path.display());
         }
+        strict(args.strict_import, &config.import_warnings, path)?;
         return Ok(config);
     }
     let start = args
@@ -220,6 +228,18 @@ fn load_config(args: &CheckArgs) -> Result<Config, String> {
             .filter(|p| !p.as_os_str().is_empty())
             .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
     };
+    // checked before `resolve`, which writes the import
+    if args.strict_import
+        && !args.no_abaplint_config
+        && Config::discover(&dir).is_none()
+        && let Some(json) = Config::discover_abaplint(&dir)
+    {
+        let config = Config::load(&json).map_err(|e| e.to_string())?;
+        for w in &config.import_warnings {
+            eprintln!("kirigami: warning: not imported: {w}");
+        }
+        strict(true, &config.import_warnings, &json)?;
+    }
     let resolved = Config::resolve(&dir, !args.no_abaplint_config, Path::new("."))
         .map_err(|e| e.to_string())?;
     if let Some(json) = &resolved.imported_from {
@@ -240,6 +260,23 @@ fn load_config(args: &CheckArgs) -> Result<Config, String> {
         }
     }
     Ok(resolved.config)
+}
+
+/// With `--strict-import`, settings that were not imported are an error.
+fn strict(strict: bool, warnings: &[String], json: &Path) -> Result<(), String> {
+    if strict && !warnings.is_empty() {
+        return Err(format!(
+            "{}: {} {} not imported (--strict-import)",
+            json.display(),
+            warnings.len(),
+            if warnings.len() == 1 {
+                "setting"
+            } else {
+                "settings"
+            }
+        ));
+    }
+    Ok(())
 }
 
 /// The configuration, the inputs and the source from stdin, if any.
@@ -388,6 +425,7 @@ fn import(args: ImportArgs) -> Result<ExitCode, String> {
     for w in &imported.warnings {
         eprintln!("kirigami: warning: not imported: {w}");
     }
+    strict(args.strict_import, &imported.warnings, &args.file)?;
     let output = args.output.unwrap_or_else(|| {
         args.file
             .parent()
@@ -435,6 +473,7 @@ fn model(args: ModelArgs) -> Result<ExitCode, String> {
         format: FormatArg::Json,
         config: args.config.clone(),
         no_abaplint_config: args.no_abaplint_config,
+        strict_import: false,
         stdin_filepath: None,
         threads: args.threads,
         color: ColorArg::Never,
