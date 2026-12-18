@@ -147,6 +147,26 @@ impl<'t, 'r> FileTyper<'t, 'r> {
         })
     }
 
+    /// Whether a data object of this name is declared at a node: local,
+    /// inline, an attribute or global data of the program.
+    pub fn is_data_object(&self, name: &str, at: &SyntaxNode) -> bool {
+        let name = name.to_ascii_uppercase();
+        let place = place_of(at);
+        if self.local_decl(&name, &place).is_some() {
+            return true;
+        }
+        let info = self.typer.registry.info(self.file);
+        if info
+            .symbols
+            .decls
+            .iter()
+            .any(|d| d.name == name && d.kind == DeclKind::Inline && d.place == place)
+        {
+            return true;
+        }
+        self.typer.variable_type(&name, &place).is_some()
+    }
+
     /// The type of a data object by name at a node.
     pub fn variable(&self, name: &str, at: &SyntaxNode) -> Type {
         let name = name.to_ascii_uppercase();

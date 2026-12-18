@@ -301,10 +301,13 @@ struct Found {
     guarded: bool,
 }
 
-fn sinks(root: &SyntaxNode) -> Vec<Found> {
+fn sinks(root: &SyntaxNode, db_writes: &[SyntaxNode]) -> Vec<Found> {
     let mut out = Vec::new();
     for n in root.descendants() {
         let found = match n.kind() {
+            K::ModifyInternalStmt | K::DeleteInternalStmt if db_writes.contains(&n) => {
+                Some(("db_write", Vec::new(), false))
+            }
             K::SqlSelect => {
                 let mut parts = dynamic_parts(&n);
                 // `WHERE (cond)` is a parenthesized expression
@@ -490,11 +493,14 @@ fn parameter_names(
     out
 }
 
-/// The security facts of the procedures of an ABAP file.
+/// The security facts of the procedures of an ABAP file; `db_writes` are
+/// the statements on internal tables that the references found to write
+/// to the database.
 pub(crate) fn procedures(
     registry: &Registry,
     id: usize,
     root: &SyntaxNode,
+    db_writes: &[SyntaxNode],
     lines: &LineIndex<'_>,
     map: &dyn Fn(Span) -> Span,
 ) -> Vec<ProcedureSecurity> {
@@ -529,7 +535,7 @@ pub(crate) fn procedures(
             .or_insert_with(|| (Vec::new(), Vec::new(), block));
         e.0.push((start, object_name));
     }
-    for f in sinks(root) {
+    for f in sinks(root, db_writes) {
         let (block, proc_id) = procedure_of(&f.node);
         let e = by_proc
             .entry(proc_id)

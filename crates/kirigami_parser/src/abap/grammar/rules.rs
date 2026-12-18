@@ -876,6 +876,13 @@ pub(crate) const STATEMENTS: &[(K, &str)] = &[
          (ASSIGNING <target> [CASTING] | REFERENCE INTO <target> | INDEX <expr>)*",
     ),
     (K::ModifyScreenStmt, "MODIFY SCREEN [FROM <operand>]"),
+    // `MODIFY dbtab FROM @( … )`: a host expression makes it a database
+    // statement (the expression parser would take `@( … )` as a call)
+    (
+        K::ModifyDatabaseStmt,
+        "MODIFY <sql_source> FROM [TABLE] &'@' <sql_target> \
+         (<sql_client> | OPTIONS | CONNECTION <sql_conn> | MAPPING FROM ENTITY)*",
+    ),
     (
         K::ModifyInternalStmt,
         "MODIFY ((TABLE <target> | <target> (USING KEY <key_name> | INDEX <expr>)*) \
