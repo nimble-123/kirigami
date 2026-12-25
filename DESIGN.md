@@ -62,6 +62,14 @@ Das Crate hat keine Abhängigkeiten und kennt keine Schlüsselwörter: ABAP hat 
 - **CDS-Familie:** ein Lexer für alle fünf Sprachen; `--` ist nur in DDLS, DDLX und DCL ein Kommentar. Bezeichner mit Namensraum (`/DMO/I_Travel`), `$projection`, `#ENUM` und `@<` sind je ein Token.
 - **Tests:** Beispieltests je Sprache und Eigenschaftstests (`proptest`) über beliebige und ABAP-ähnliche Eingaben: kein Absturz, lückenlose Überdeckung, Tokens auf Zeichengrenzen, deterministisch.
 
+### 2.2 Version und Stabilität
+
+origami bindet `abap-syntax` von crates.io ein (ADR-0001). Deshalb hat das Crate eine eigene Versionslinie: release-please führt es als Komponente `abap-syntax` mit dem Tag `abap-syntax-vX.Y.Z` und hebt seine Version nur, wenn sich `crates/abap_syntax` ändert. Die übrigen Crates hängen über die Workspace-Abhängigkeit von genau dieser Version ab.
+
+- **SemVer in 0.x:** Eine Patch-Version (`fix`, `perf` …) ändert die öffentliche API nicht. Eine Minor-Version (`feat` oder `!`) darf sie brechen. Der CI-Job `semver` prüft das mit `cargo-semver-checks` gegen die letzte Version auf crates.io.
+- **Tokenarten:** Die Werte von `abap::TokenKind` und `cds::TokenKind` sind innerhalb einer Minor-Version fest; eine neue Tokenart ist eine Minor-Version.
+- **Verhalten der Lexer:** Andere Tokengrenzen für dieselbe Eingabe gelten wie eine API-Änderung, weil origami seine Selbstprüfung auf den Tokens aufbaut.
+
 ## 3. Parser und Syntaxbaum (`kirigami_parser`)
 
 Zwei Parser, `abap` und `cds`, bauen aus den Tokens von `abap-syntax` je einen `rowan`-Baum (Green/Red Tree): verlustfrei, unveränderlich, mit günstigen Teilbäumen für inkrementelles Neuparsen im Editor. Beide scheitern nie; Fehler stehen als `SyntaxError { message, span }` neben dem Baum.
