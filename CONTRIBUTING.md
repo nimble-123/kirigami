@@ -9,6 +9,10 @@ Read [AGENTS.md](AGENTS.md) first; its rules apply to people and agents alike.
 3. If behaviour or structure changes, the same PR updates [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).
 4. PRs are squash-merged once CI is green, with the commit message set explicitly (see below).
 
+## korsai
+
+Next to Clippy, CI runs [korsai](https://github.com/PfauLabs/korsai), a linter for whole workspaces (job `korsai`, rules in `Cargo.toml`). To run it yourself, install it and call `korsai check`. When a finding does not apply, say why in the line above it: `// korsai-ignore[<rule>]: <reason>`.
+
 ## Commits and PR titles
 
 Commit messages, PR titles and PR descriptions are written in English. The PR title becomes the commit on `main` and feeds release-please. The squash commit's body is the PR description as readable plain text: without the attribution block at the top (the HTML comment and the italic "Requested by" line) and without Markdown links, set explicitly when merging, for example with `gh pr merge --squash --subject "<PR title> (#<number>)" --body "<text>"`. The PR description itself stays as it is. The title is a [Conventional Commit](https://www.conventionalcommits.org/en/): `type(scope): what changes`, in the imperative mood, for example `feat(rules): add rule keyword_case`.

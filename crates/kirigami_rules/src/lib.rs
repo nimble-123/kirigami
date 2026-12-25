@@ -146,6 +146,7 @@ fn build<T: Rule + DeserializeOwned>(options: toml::Table) -> Result<Box<dyn Rul
 }
 
 fn defaults<T: Default + Serialize>() -> toml::Table {
+    // korsai-ignore[silent-error]: rule options are plain structs, which always serialize
     toml::Table::try_from(T::default()).unwrap_or_default()
 }
 

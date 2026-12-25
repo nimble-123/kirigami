@@ -39,6 +39,7 @@ struct Entry {
 
 impl Cache {
     pub fn new(dir: PathBuf, statements: bool) -> Cache {
+        // korsai-ignore[silent-error]: a run without the cache gives the same model; `prepare_dir` reports the reason
         let _ = std::fs::create_dir_all(&dir);
         Cache { dir, statements }
     }
@@ -81,6 +82,7 @@ impl Cache {
             len: p.input.bytes.len(),
             local,
         };
+        // korsai-ignore[silent-error]: a missing entry is computed again
         if let Ok(json) = serde_json::to_string(&entry) {
             // write and rename, so that a parallel run never reads half a file
             let tmp = self.dir.join(format!("{key}.{}.tmp", std::process::id()));

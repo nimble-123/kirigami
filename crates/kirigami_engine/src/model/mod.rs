@@ -206,6 +206,7 @@ pub fn model(config: &Config, inputs: Vec<Input>, options: &ModelOptions) -> Mod
 
 /// Writes a model as JSON, pretty-printed, with a final line break.
 pub fn render(model: &Model) -> String {
+    // korsai-ignore[silent-error]: plain structs always serialize
     let mut out = serde_json::to_string_pretty(model).unwrap_or_default();
     out.push('\n');
     out

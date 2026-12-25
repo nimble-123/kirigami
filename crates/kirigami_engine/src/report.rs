@@ -127,6 +127,7 @@ fn abaplint_json(report: &Report) -> String {
             })
         })
         .collect();
+    // korsai-ignore[silent-error]: plain JSON values always serialize
     let mut s = serde_json::to_string(&issues).unwrap_or_default();
     s.push('\n');
     s

@@ -98,6 +98,24 @@ jobs:
           fi
           cargo semver-checks --package abap-syntax "${args[@]}"
 
+  # korsai (https://github.com/PfauLabs/korsai): Prüfungen über den ganzen
+  # Workspace, die rustc und Clippy nicht leisten, etwa verworfene Fehler,
+  # kopierte Funktionen und nur von Tests genutzter Code. Funde erscheinen als
+  # Annotationen im PR. Die Regeln stehen in Cargo.toml,
+  # `[workspace.metadata.korsai]`.
+  korsai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target/korsai
+          key: korsai-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: korsai-
+      - uses: PfauLabs/korsai@5c12e63e6b950e4ce565df678099411726da413f # v0.21.1
+
   # Der öffentliche Korpus (corpus/manifest.toml): jede Datei verlustfrei und
   # ohne Lexer- und Parser-Fehler, mit Profil `all` ohne internal_error; die
   # Zeiten und Befunde je Regel stehen im Log (NFR-01, noch ohne Schwelle);

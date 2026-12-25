@@ -453,6 +453,7 @@ SELECT FROM zi_demo_a AS a LEFT OUTER JOIN zi_demo_b AS b WITH PRIVILEGED ACCESS
 #[test]
 fn nested_brackets_do_not_backtrack_exponentially() {
     let src = "(/\0\0\0\0\0\0\0\0\0\0\0\0\0[\0?(\n(((\nh(\n((((\nh(\n((/%\0\0\0\0[\0?(\n(((\nh(\n((((\nh(\n((/%%/5-%%/5\0\0\0\0\0\0\0[\0?(\n(((\0\0[\0?(\n((((\n-e\0%/5-%%/5\0\0\0\0\0\0\0[\0?(\n(((\0\0[\0?(\n((((\n-e\0/!\0\0\0!\0\0\0\0\0\0\0)\n+(\n\0(!\0\0\0\0\0\0\0)\n++\0\0";
+    // korsai-ignore[time-in-test]: guards against exponential run time; it takes milliseconds, the bound is a second
     let start = std::time::Instant::now();
     let p = parse(src);
     assert_eq!(p.syntax().to_string(), src);
