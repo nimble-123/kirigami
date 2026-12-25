@@ -197,11 +197,11 @@ The MCP server offers `check` (findings for files, folders or source text), `fix
   </picture>
 </div>
 
-- **Lossless lexer.** Every byte of the input is a token or trivia (whitespace, comment). The file can be restored from them exactly, and fixes change only what they are meant to change.
+- **Lossless lexer.** Every byte of the input is a token or trivia (whitespace, comment). The file can be restored from them exactly, and fixes change only what they are meant to change. The lexers live in the crate [abap-syntax](crates/abap_syntax/README.md), which the formatter origami uses too ([ADR 0001](docs/adr/0001-gemeinsame-syntax-basis-mit-origami.md)).
 - **Error-tolerant parser.** A grammar table for ABAP and dedicated parsers for the CDS dialects; the tree is complete even with syntax errors.
 - **Semantics.** abapGit file names, objects and their parts (such as a class's `locals_imp`), and a registry of all objects in the project, so that rules can check across files.
 - **Rules at compile time.** Each rule is one file and is registered at build time ([ADR 0002](docs/adr/0002-regeln-zur-compile-zeit.md)); fixtures per rule pin findings and fixes.
-- **Tested on real code.** CI runs the lexer, the parser, all rules and all fixes over a public corpus of ten open-source repositories: lossless, without a crash, and a second fix run changes nothing. Plus fuzzing.
+- **Tested on real code.** CI runs the lexer, the parser, all rules and all fixes over a public corpus of ten open-source repositories: lossless, without a crash, and a second fix run changes nothing. Plus fuzzing, whole-workspace checks with [korsai](https://github.com/PfauLabs/korsai) and an API check of `abap-syntax`.
 
 The building blocks in detail: [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).
 
@@ -224,6 +224,7 @@ The building blocks in detail: [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
+korsai check               # whole-workspace checks, as in CI (see CONTRIBUTING.md)
 cargo xtask corpus fetch   # download the public corpus into corpus/repos/
 cargo xtask corpus lex     # lexer over the corpus: lossless, no errors, time
 cargo xtask corpus parse   # parser over the corpus: lossless, no syntax errors, time

@@ -41,11 +41,11 @@
       <rect x="120" y="344" width="800" height="56" fill="#1a1b26"/>
       <text x="140" y="376" fill="#a9b1d6" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">L1</text>
       <text x="192" y="378" fill="#c0caf5" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Syntax-Basis</text>
-      <text x="900" y="377" fill="#a9b1d6" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.04em">abap-syntax: Lexer, Tokens, Diagnosen</text>
+      <text x="900" y="377" fill="#a9b1d6" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.04em">abap-syntax: Lexer, Tokens, Diagnosen · auch in origami</text>
       <line x1="120" y1="64" x2="920" y2="64" stroke="#c0caf5" stroke-width="1" stroke-opacity="0.3"/>
       <line x1="120" y1="400" x2="920" y2="400" stroke="#c0caf5" stroke-width="1" stroke-opacity="0.3"/>
       <text x="40" y="416" fill="#a9b1d6" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">BASIS</text>
       <text x="120" y="448" fill="#a9b1d6" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">FOKUS</text>
-      <text x="184" y="448" fill="#a9b1d6" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Der Parser ist die größte neue Arbeit. abap-syntax teilt kirigami mit origami (ADR-0001).</text>
+      <text x="184" y="448" fill="#a9b1d6" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Der Parser trägt die meiste Logik. origami nutzt abap-syntax über crates.io (ADR-0001).</text>
 
     </svg>
