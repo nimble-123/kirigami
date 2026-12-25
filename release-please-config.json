@@ -5,6 +5,7 @@
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": false,
   "initial-version": "0.1.0",
+  "last-release-sha": "7e3f139d5a3519bb48b460f4b03c936620867cf0df3b2b36447a14b912d659f3",
   "pull-request-title-pattern": "chore${scope}: release ${version}",
   "changelog-sections": [
     {

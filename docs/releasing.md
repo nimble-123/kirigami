@@ -32,6 +32,7 @@ Ein Release entsteht aus den Conventional Commits auf `main` (siehe [CONTRIBUTIN
 
 `abap-syntax` hat eine eigene Versionslinie, weil origami es von crates.io einbindet ([ADR-0001](adr/0001-gemeinsame-syntax-basis-mit-origami.md), [DESIGN.md Kap. 2.2](../DESIGN.md#22-version-und-stabilität)). release-please führt es als zweite Komponente:
 
+- Die eigene Versionslinie beginnt bei 0.7.0, das mit kirigami 0.7.0 veröffentlicht wurde: `last-release-sha` in `release-please-config.json` zeigt auf diesen Release-Commit, weil es für `abap-syntax` noch keinen eigenen Tag gibt. release-please sammelt Commits nur bis zu diesem Commit.
 - Commits, die `crates/abap_syntax` ändern, heben seine Version in `crates/abap_syntax/Cargo.toml` und in der Workspace-Abhängigkeit in `Cargo.toml`; das Changelog steht in `crates/abap_syntax/CHANGELOG.md`.
 - Ändert ein Release beide Komponenten, enthält ein gemeinsamer Release-PR beide; sonst trägt der PR nur die eine.
 - Der Merge setzt den Tag `abap-syntax-vX.Y.Z` und legt ein GitHub-Release an, das nicht als neuestes Release gilt (`releases/latest` bleibt bei kirigami).
