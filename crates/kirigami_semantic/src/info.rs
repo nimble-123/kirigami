@@ -2,7 +2,7 @@
 //! interfaces, with their methods, implemented interfaces and aliases.
 
 use abap_syntax::Span;
-use kirigami_parser::abap::ast::{AstNode, Block, SourceFile, Statement};
+use kirigami_parser::abap::ast::{AstNode, Block, SourceFile, Statement, direct_tokens};
 use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
 use kirigami_parser::span_of;
 
@@ -1051,7 +1051,7 @@ fn msg_literal(node: &SyntaxNode) -> Option<String> {
 /// The reference in a `MessageSpec`, if it names class and number statically.
 /// The message a `MessageSpec` node refers to statically.
 pub fn message_reference(spec: &SyntaxNode) -> Option<MessageReference> {
-    let first = msg_direct_tokens(spec).next()?;
+    let first = direct_tokens(spec).next()?;
     if first.kind() == K::Keyword && first.text().eq_ignore_ascii_case("ID") {
         // ID 'class' TYPE … NUMBER '001'
         let operands: Vec<SyntaxNode> = spec.children().collect();
@@ -1085,7 +1085,7 @@ pub fn message_reference(spec: &SyntaxNode) -> Option<MessageReference> {
     if !type_and_number {
         return None;
     }
-    let tokens: Vec<SyntaxToken> = msg_direct_tokens(spec).collect();
+    let tokens: Vec<SyntaxToken> = direct_tokens(spec).collect();
     let open = tokens.iter().position(|t| t.kind() == K::LParen)?;
     let close = tokens.iter().rposition(|t| t.kind() == K::RParen)?;
     let class: String = tokens[open + 1..close].iter().map(|t| t.text()).collect();
@@ -1094,13 +1094,6 @@ pub fn message_reference(spec: &SyntaxNode) -> Option<MessageReference> {
         class: class.to_ascii_uppercase(),
         token: first,
     })
-}
-
-/// The number of values after `WITH`.
-fn msg_direct_tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
-    node.children_with_tokens()
-        .filter_map(|e| e.into_token())
-        .filter(|t| !t.kind().is_trivia())
 }
 
 /// What abaplint sees as the first statement: a comment, or the first

@@ -1,6 +1,6 @@
 //! `sql_escape_host_variables`: host variables in Open SQL without `@`.
 
-use crate::util::token_span;
+use crate::util::{first_significant_token, token_span};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::ast::{AstNode, Statement};
@@ -64,13 +64,13 @@ impl Rule for SqlEscapeHostVariables {
             .filter(is_operand)
             .filter(|p| {
                 is_source(p)
-                    && first_token(p).is_some_and(|t| t.text() != "@")
+                    && first_significant_token(p).is_some_and(|t| t.text() != "@")
                     && !p.ancestors().take_while(|a| a != node).any(|a| a.kind() == K::SqlHost)
                     && !((modify_db || kind == K::ModifyDatabaseStmt)
-                        && first_token(p)
+                        && first_significant_token(p)
                             .is_some_and(|t| t.text().to_ascii_uppercase().starts_with("LS_")))
             })
-            .filter_map(|p| first_token(&p))
+            .filter_map(|p| first_significant_token(&p))
             .collect();
         report(&sources, cx);
         let targets: Vec<SyntaxToken> = node
@@ -124,12 +124,6 @@ fn report(tokens: &[SyntaxToken], cx: &mut Context<'_>) {
         .map(|t| TextEdit::insert(token_span(t).start, "@"))
         .collect();
     cx.report_with_fix(token_span(first), MESSAGE, Fix::safe("Escape with @", edits));
-}
-
-fn first_token(node: &SyntaxNode) -> Option<SyntaxToken> {
-    node.descendants_with_tokens()
-        .filter_map(SyntaxElement::into_token)
-        .find(|t| !t.kind().is_trivia())
 }
 
 /// The element before `e` among its siblings, trivia skipped.
@@ -196,7 +190,7 @@ fn unescaped_targets(into: &SyntaxNode) -> Vec<SyntaxToken> {
             NodeOrToken::Token(t) if t.kind() == K::At => escaped = true,
             NodeOrToken::Node(n) if matches!(n.kind(), K::PathExpr | K::InlineDecl) => {
                 if !escaped {
-                    out.extend(first_token(&n));
+                    out.extend(first_significant_token(&n));
                 }
                 escaped = false;
             }

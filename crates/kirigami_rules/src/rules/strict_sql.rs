@@ -1,6 +1,6 @@
 //! `strict_sql`: `INTO`/`APPENDING` last in strict mode Open SQL.
 
-use crate::util::{concat_node, join_tokens, token_span};
+use crate::util::{concat_node, is_word, join_tokens, token_span};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
@@ -33,10 +33,6 @@ fn start(e: &SyntaxElement) -> u32 {
 
 fn end(e: &SyntaxElement) -> u32 {
     e.text_range().end().into()
-}
-
-fn is_word(e: &SyntaxElement, word: &str) -> bool {
-    e.as_token().is_some_and(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case(word))
 }
 
 /// The parts of a SELECT that strict mode cares about.

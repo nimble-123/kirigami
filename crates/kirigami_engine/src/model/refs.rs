@@ -447,12 +447,7 @@ impl Walker<'_, '_> {
     /// out, there are too many of them.
     fn type_name(&mut self, node: &SyntaxNode) {
         let text = node.text().to_string();
-        let name = text
-            .split(['=', '~', '-'])
-            .next()
-            .unwrap_or("")
-            .trim()
-            .to_string();
+        let name = text.split(['=', '~', '-']).next().unwrap_or("").trim();
         if name.is_empty() || name == "#" {
             return;
         }
@@ -485,19 +480,19 @@ impl Walker<'_, '_> {
             ("TTYP", "table_type"),
             ("TYPE", "type_pool"),
         ] {
-            if let Some(o) = self.registry.find(ty, &name) {
+            if let Some(o) = self.registry.find(ty, name) {
                 if Some(o) == self.object {
                     return;
                 }
-                let t = target(self.registry, kind, &name, Some(o));
+                let t = target(self.registry, kind, name, Some(o));
                 self.push(node, t, "uses_type");
                 return;
             }
         }
-        if let Some((o, _)) = self.registry.find_cds(&name)
+        if let Some((o, _)) = self.registry.find_cds(name)
             && Some(o) != self.object
         {
-            let t = target(self.registry, "cds", &name, Some(o));
+            let t = target(self.registry, "cds", name, Some(o));
             self.push(node, t, "uses_type");
         }
     }
@@ -629,8 +624,8 @@ impl Walker<'_, '_> {
         if selector.is_some() && path.parent().is_some_and(|p| p.kind() == K::CallStmt) {
             // a call on something the typing does not resolve
             let text = path.text().to_string();
-            let name = text.split('(').next().unwrap_or("").trim().to_string();
-            let mut t = target(self.registry, "unknown", &name, None);
+            let name = text.split('(').next().unwrap_or("").trim();
+            let mut t = target(self.registry, "unknown", name, None);
             if let Some((_, m)) = name.rsplit_once(['>', '~']) {
                 t.member = Some(m.to_ascii_uppercase());
             }

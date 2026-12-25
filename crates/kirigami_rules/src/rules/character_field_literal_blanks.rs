@@ -1,11 +1,11 @@
 //! `character_field_literal_blanks`: blanks of character field literals
 //! that are ignored where the code relies on them.
 
-use crate::util::token_span;
+use crate::util::{significant, token_span};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
-use kirigami_parser::abap::{SyntaxElement, SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxElement, SyntaxKind as K, SyntaxToken};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -74,10 +74,6 @@ fn content(token: &SyntaxToken) -> String {
     } else {
         " ".to_string()
     }
-}
-
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect()
 }
 
 /// The leaf at one end of an operand: the left one (`leftmost`) or the

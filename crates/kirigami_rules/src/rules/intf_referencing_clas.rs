@@ -104,7 +104,7 @@ impl Rule for IntfReferencingClas {
                 continue;
             }
             // `TYPE zcl=>ty` in a type name: the class part
-            let text = t.text().to_string();
+            let text = t.text();
             let written = text.split("=>").next().unwrap_or_default().to_string();
             let class = written.to_ascii_uppercase();
             // abaplint names classes of `TYPE zcl=>ty` in upper case

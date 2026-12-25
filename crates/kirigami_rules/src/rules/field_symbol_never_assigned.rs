@@ -1,7 +1,7 @@
 //! `field_symbol_never_assigned`: local field symbols that are used but
 //! never assigned in their procedure.
 
-use crate::util::{StreamItem, has_direct_keyword, token_span};
+use crate::util::{StreamItem, has_direct_keyword, prev_significant_token, token_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -38,13 +38,6 @@ fn is_field_symbol(t: &SyntaxToken) -> bool {
     t.kind() == K::Ident && t.text().starts_with('<') && t.text().ends_with('>')
 }
 
-fn prev_token(node: &SyntaxNode) -> Option<SyntaxToken> {
-    node.siblings_with_tokens(rowan::Direction::Prev)
-        .skip(1)
-        .filter_map(|e| e.into_token())
-        .find(|t| !t.kind().is_trivia())
-}
-
 /// The field symbol a path binds: a path of a single field symbol after
 /// `ASSIGNING`, `TO` of `ASSIGN` or `FOR`/`GROUPS`/`OF` of a `FOR`.
 fn binds(path: &SyntaxNode, stmt: K) -> Option<SyntaxToken> {
@@ -56,7 +49,7 @@ fn binds(path: &SyntaxNode, stmt: K) -> Option<SyntaxToken> {
     if path.children().next().is_some() || tokens.len() != 1 || !is_field_symbol(&tokens[0]) {
         return None;
     }
-    let before = prev_token(path)?.text().to_ascii_uppercase();
+    let before = prev_significant_token(path)?.text().to_ascii_uppercase();
     let parent = path.parent()?.kind();
     let ok = match before.as_str() {
         "ASSIGNING" => true,

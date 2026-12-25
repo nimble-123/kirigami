@@ -5,7 +5,7 @@ use crate::flow::{
     Initial, Kind, Occurrence, Procedure, Variable, identical_types, initial_declaration, is_reference,
     object_supported, plain_clear, plain_move, single_field,
 };
-use crate::util::{delete_statement, node_span, token_span, with_file_typer};
+use crate::util::{chained, delete_statement, node_span, token_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -119,10 +119,6 @@ fn first_word(node: &SyntaxNode) -> String {
     node.first_token()
         .map(|t| t.text().to_ascii_uppercase())
         .unwrap_or_default()
-}
-
-fn chained(node: &SyntaxNode) -> bool {
-    Statement::cast(node.clone()).is_some_and(|s| s.chain().is_some())
 }
 
 fn constructor_type(source: &SyntaxNode) -> Option<SyntaxNode> {

@@ -1,7 +1,9 @@
 //! `modify_key_only_table`: `MODIFY` on a database table whose fields are
 //! all key fields.
 
-use crate::util::{is_plain_modify_from, node_span, statement_span, with_file_typer};
+use crate::util::{
+    is_plain_modify_from, statement_or_node_span, with_file_typer,
+};
 use crate::{Context, Group, Interests, Meta, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxKind as K;
@@ -85,7 +87,7 @@ impl Rule for ModifyKeyOnlyTable {
                     continue;
                 }
                 out.push((
-                    span_of(&node),
+                    statement_or_node_span(&node),
                     format!("Table {name} contains only key fields. Entries can be inserted, but not modified"),
                 ));
             }
@@ -95,10 +97,6 @@ impl Rule for ModifyKeyOnlyTable {
             cx.report(span, message);
         }
     }
-}
-
-fn span_of(node: &kirigami_parser::abap::SyntaxNode) -> Span {
-    kirigami_parser::abap::ast::Statement::cast(node.clone()).map_or_else(|| node_span(node), |s| statement_span(&s))
 }
 
 declare_rule!(ModifyKeyOnlyTable);

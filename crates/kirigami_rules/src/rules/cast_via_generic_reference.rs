@@ -6,7 +6,6 @@ use crate::rules::single_use_expression_temp::Checker;
 use crate::util::{delete_statement, node_span, token_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
-use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::SyntaxKind as K;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
 use kirigami_semantic::typing::Typer;
@@ -71,19 +70,6 @@ fn castable(typer: &Typer<'_>, source: &Type, target: &Type) -> bool {
     }
 }
 
-/// The target is one field, not declared inline: its token.
-fn single_target(target: &kirigami_parser::abap::SyntaxNode) -> Option<kirigami_parser::abap::SyntaxToken> {
-    if target.kind() != K::PathExpr {
-        return None;
-    }
-    let mut tokens = target
-        .descendants_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia());
-    let first = tokens.next()?;
-    (tokens.next().is_none() && first.kind() == K::Ident).then_some(first)
-}
-
 impl Rule for CastViaGenericReference {
     fn meta(&self) -> &'static Meta {
         &META
@@ -134,7 +120,7 @@ impl Rule for CastViaGenericReference {
                     };
                     if a_op != "="
                         || c_op != "?="
-                        || single_target(&a_target).as_ref() != Some(&write.token)
+                        || single_field(&a_target).as_ref() != Some(&write.token)
                         || single_field(&c_source).as_ref() != Some(&read.token)
                         || c_target.kind() == K::InlineDecl
                         || c_target.descendants().any(|n| n.kind() == K::InlineDecl)

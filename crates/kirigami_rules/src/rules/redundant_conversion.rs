@@ -3,7 +3,7 @@
 use crate::flow::{identical_types, object_supported, plain_move, plain_target};
 use crate::rules::prefer_inline::literal_type;
 use crate::rules::single_use_expression_temp::builtin_call;
-use crate::util::{node_span, with_file_typer};
+use crate::util::{node_span, parenthesized, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -110,16 +110,6 @@ fn is_concat(node: &SyntaxNode) -> bool {
 
 fn is_arithmetic(node: &SyntaxNode) -> bool {
     node.kind() == K::BinaryExpr && operators(node).iter().any(|o| o != "&&")
-}
-
-/// The expression in parentheses `( x )`.
-fn parenthesized(node: &SyntaxNode) -> Option<SyntaxNode> {
-    if !matches!(node.kind(), K::RowExpr | K::ParenExpr) {
-        return None;
-    }
-    let mut inner = node.children();
-    let first = inner.next()?;
-    inner.next().is_none().then_some(first)
 }
 
 struct Checker<'a, 't, 'r> {

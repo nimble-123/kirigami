@@ -2,7 +2,7 @@
 //! `CHANGING` parameter.
 
 use crate::flow::plain_target;
-use crate::util::{token_span, with_file_typer};
+use crate::util::{significant, token_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -34,10 +34,6 @@ static META: Meta = Meta {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ChangingSortedLine {}
-
-fn significant(node: &SyntaxNode) -> Vec<NodeOrToken<SyntaxNode, SyntaxToken>> {
-    node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect()
-}
 
 /// A field symbol on its own: `<fs>` or `FIELD-SYMBOL(<fs>)`.
 fn field_symbol(node: &SyntaxNode) -> Option<SyntaxToken> {

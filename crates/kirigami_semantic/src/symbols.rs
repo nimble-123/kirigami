@@ -10,7 +10,7 @@
 
 use abap_syntax::Span;
 use kirigami_parser::NodeOrToken;
-use kirigami_parser::abap::ast::{AstNode, Declaration, SourceFile};
+use kirigami_parser::abap::ast::{AstNode, Declaration, SourceFile, is_keyword};
 use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
 use kirigami_parser::span_of;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -225,10 +225,6 @@ fn name_of(node: &SyntaxNode) -> Option<String> {
 pub fn opener_name(block: &SyntaxNode) -> Option<String> {
     let opener = block.children().find(|n| n.kind().is_statement())?;
     name_of(&opener).or_else(|| first_ident(&opener).map(|t| upper(&t)))
-}
-
-fn is_keyword(t: &SyntaxToken, word: &str) -> bool {
-    t.kind() == K::Keyword && t.text().eq_ignore_ascii_case(word)
 }
 
 fn significant(t: &SyntaxToken) -> bool {

@@ -934,7 +934,7 @@ impl Matcher<'_> {
         self.nested(|p| p.logical(&["OR", "EQUIV"], |p| p.logical(&["AND"], |p| p.not_cond())))
     }
 
-    fn logical(&mut self, ops: &[&str], next: impl Fn(&mut Self) -> bool) -> bool {
+    pub(super) fn logical(&mut self, ops: &[&str], next: impl Fn(&mut Self) -> bool) -> bool {
         let m = self.start();
         if !next(self) {
             return false;

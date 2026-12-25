@@ -1,12 +1,12 @@
 //! `many_parentheses`: parentheses that can be removed without changing
 //! the meaning.
 
-use crate::util::{node_span, token_span};
+use crate::util::{node_span, significant, token_span};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
-use kirigami_parser::abap::{SyntaxElement, SyntaxNode};
+use kirigami_parser::abap::SyntaxNode;
 use kirigami_parser::NodeOrToken;
 use serde::{Deserialize, Serialize};
 
@@ -42,10 +42,6 @@ const SQL_STATEMENTS: &[K] = &[
     K::OpenCursorStmt,
     K::FetchStmt,
 ];
-
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect()
-}
 
 /// The node between the parentheses of a `ParenExpr`.
 fn inner(paren: &SyntaxNode) -> Option<SyntaxNode> {

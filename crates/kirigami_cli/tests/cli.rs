@@ -481,6 +481,39 @@ fn model_writes_the_project_model() {
 }
 
 #[test]
+fn model_warns_about_an_unusable_cache_folder() {
+    let dir = project(&[("src/zr.prog.abap", CLEAN), ("file", "")]);
+    let plain = stdout(kirigami().arg("model"), dir.path(), 0);
+    // a folder below a file cannot be created
+    let out = kirigami()
+        .args(["model", "--cache-dir", "file/cache"])
+        .current_dir(dir.path())
+        .assert()
+        .code(0);
+    let stderr = String::from_utf8(out.get_output().stderr.clone()).unwrap();
+    assert!(
+        stderr.contains("warning: cannot use the cache folder"),
+        "{stderr}"
+    );
+    assert_eq!(
+        String::from_utf8(out.get_output().stdout.clone()).unwrap(),
+        plain
+    );
+    // a usable folder gives no warning and keeps no probe file
+    let out = kirigami()
+        .args(["model", "--cache-dir", "cache"])
+        .current_dir(dir.path())
+        .assert()
+        .code(0);
+    assert!(out.get_output().stderr.is_empty());
+    let left = std::fs::read_dir(dir.path().join("cache")).unwrap();
+    assert!(
+        left.flatten()
+            .all(|e| e.path().extension().is_some_and(|x| x == "json"))
+    );
+}
+
+#[test]
 fn model_with_changed_since_keeps_only_changed_objects() {
     let dir = project(&[
         ("src/zr.prog.abap", CLEAN),

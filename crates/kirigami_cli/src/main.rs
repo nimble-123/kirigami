@@ -486,6 +486,15 @@ fn model(args: ModelArgs) -> Result<ExitCode, String> {
         root_package: args.root_package.clone(),
         ..Default::default()
     };
+    if let Some(dir) = &args.cache_dir
+        && let Err(e) = kirigami_engine::model::prepare_cache_dir(dir)
+    {
+        eprintln!(
+            "kirigami: warning: cannot use the cache folder {} ({e}); running without a cache",
+            dir.display()
+        );
+        options.cache_dir = None;
+    }
     if let Some(path) = &config.catalog {
         let full = config.root.join(path);
         options.catalog = Some(kirigami_engine::model::Catalog::load(&full)?);

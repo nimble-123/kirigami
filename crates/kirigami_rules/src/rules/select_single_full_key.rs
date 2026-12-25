@@ -1,6 +1,6 @@
 //! `select_single_full_key`: `SELECT SINGLE` that may not be unique.
 
-use crate::util::{StreamItem, node_span, statement_stream, with_file_typer};
+use crate::util::{StreamItem, direct_words, node_span, statement_stream, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -44,15 +44,6 @@ impl Default for SelectSingleFullKey {
 
 fn compact(node: &SyntaxNode) -> String {
     node.text().to_string().split_whitespace().collect::<String>().to_ascii_uppercase()
-}
-
-fn words(select: &SyntaxNode) -> Vec<String> {
-    select
-        .children_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia())
-        .map(|t| t.text().to_ascii_uppercase())
-        .collect()
 }
 
 /// The fields compared with `=` or `EQ` in the `WHERE` condition.
@@ -126,7 +117,7 @@ impl Rule for SelectSingleFullKey {
             if select.descendants().any(|n| n.kind() == K::SqlJoin) {
                 continue;
             }
-            let w = words(&select);
+            let w = direct_words(&select);
             if !w.windows(2).any(|p| p[0] == "SELECT" && p[1] == "SINGLE") {
                 continue;
             }

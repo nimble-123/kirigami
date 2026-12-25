@@ -1,12 +1,12 @@
 //! `sql_value_conversion`: comparisons in SQL conditions whose value is
 //! converted to the type of the database field.
 
-use crate::util::{token_span, with_file_typer};
+use crate::util::{first_significant_token, token_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode};
 use kirigami_semantic::types::Type;
 use serde::{Deserialize, Serialize};
 
@@ -29,12 +29,6 @@ static META: Meta = Meta {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SqlValueConversion {}
-
-fn first_token(node: &SyntaxNode) -> Option<SyntaxToken> {
-    node.descendants_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .find(|t| !t.kind().is_trivia())
-}
 
 /// The database tables of a statement: the names after `FROM`, `UPDATE`,
 /// `DELETE FROM` and the like.
@@ -92,12 +86,12 @@ impl Rule for SqlValueConversion {
                 let (source_type, token) = match value {
                     NodeOrToken::Token(t) if t.kind() == K::Number => (Type::Integer { bytes: 4 }, t.clone()),
                     NodeOrToken::Node(n) if n.kind() == K::Literal => {
-                        let Some(t) = first_token(n) else { continue };
+                        let Some(t) = first_significant_token(n) else { continue };
                         (ft.type_of(n), t)
                     }
                     NodeOrToken::Node(n) if n.kind() == K::SqlHost => {
                         let Some(inner) = n.children().next() else { continue };
-                        let Some(t) = first_token(&inner) else { continue };
+                        let Some(t) = first_significant_token(&inner) else { continue };
                         (ft.type_of(&inner), t)
                     }
                     _ => continue,

@@ -1,8 +1,10 @@
 //! Helpers shared by rules.
 
 use abap_syntax::Span;
+use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::ast::{AstNode, Statement};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+pub use kirigami_parser::abap::ast::{direct_tokens, is_keyword};
+use kirigami_parser::abap::{SyntaxElement, SyntaxKind as K, SyntaxNode, SyntaxToken};
 use kirigami_parser::span_of;
 
 /// The span of a node without leading and trailing trivia.
@@ -185,11 +187,154 @@ pub fn first_token_span(stmt: &Statement) -> Span {
         .map_or_else(|| node_span(stmt.syntax()), |t| token_span(&t))
 }
 
-/// The direct child tokens of a node that are no trivia.
-pub fn direct_tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
+/// The direct children of a node, nodes and tokens, that are no trivia.
+pub fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
     node.children_with_tokens()
+        .filter(|e| !e.kind().is_trivia())
+        .collect()
+}
+
+/// All tokens under a node that are no trivia; unlike [`node_tokens`] with
+/// pragmas and verbatim text.
+pub fn all_tokens(node: &SyntaxNode) -> Vec<SyntaxToken> {
+    node.descendants_with_tokens()
         .filter_map(|e| e.into_token())
         .filter(|t| !t.kind().is_trivia())
+        .collect()
+}
+
+/// The first token under a node that is no trivia.
+pub fn first_significant_token(node: &SyntaxNode) -> Option<SyntaxToken> {
+    node.descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .find(|t| !t.kind().is_trivia())
+}
+
+/// The first name token directly in a node.
+pub fn name_token(node: &SyntaxNode) -> Option<SyntaxToken> {
+    direct_tokens(node).find(|t| t.kind() == K::Ident)
+}
+
+/// The direct tokens of a node in upper case.
+pub fn direct_words(node: &SyntaxNode) -> Vec<String> {
+    direct_tokens(node)
+        .map(|t| t.text().to_ascii_uppercase())
+        .collect()
+}
+
+/// The direct keywords of a node in upper case.
+pub fn direct_keywords(node: &SyntaxNode) -> Vec<String> {
+    direct_tokens(node)
+        .filter(|t| t.kind() == K::Keyword)
+        .map(|t| t.text().to_ascii_uppercase())
+        .collect()
+}
+
+/// The text of a node in upper case, without any blanks and comments.
+pub fn compact_upper(node: &SyntaxNode) -> String {
+    all_tokens(node)
+        .iter()
+        .map(|t| t.text().to_ascii_uppercase())
+        .collect()
+}
+
+/// The text of a node in upper case, with one blank for each run of white
+/// space.
+pub fn spaced_upper(node: &SyntaxNode) -> String {
+    node.text()
+        .to_string()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_ascii_uppercase()
+}
+
+/// Whether an element is the keyword `word`, in any case.
+pub fn is_word(e: &SyntaxElement, word: &str) -> bool {
+    e.as_token().is_some_and(|t| is_keyword(t, word))
+}
+
+/// Whether the token at `i` is a component name (after `-`, `->`, `=>`).
+pub fn is_component(tokens: &[SyntaxToken], i: usize) -> bool {
+    i > 0 && matches!(tokens[i - 1].kind(), K::Dash | K::Selector)
+}
+
+/// Whether a node is a statement of a chain (`DATA: a, b.`).
+pub fn chained(node: &SyntaxNode) -> bool {
+    Statement::cast(node.clone()).is_some_and(|s| s.chain().is_some())
+}
+
+/// The span of a statement as [`statement_span`], of any other node as
+/// [`node_span`].
+pub fn statement_or_node_span(node: &SyntaxNode) -> Span {
+    Statement::cast(node.clone()).map_or_else(|| node_span(node), |s| statement_span(&s))
+}
+
+/// The only operand inside parentheses.
+pub fn parenthesized(node: &SyntaxNode) -> Option<SyntaxNode> {
+    if !matches!(node.kind(), K::RowExpr | K::ParenExpr) {
+        return None;
+    }
+    let mut inner = node.children();
+    let first = inner.next()?;
+    inner.next().is_none().then_some(first)
+}
+
+/// The class and the name of the method a method block implements, in
+/// upper case.
+pub fn method_name(block: &SyntaxNode) -> Option<(String, String)> {
+    let name = block
+        .children()
+        .find(|n| n.kind() == K::MethodStmt)?
+        .children()
+        .find(|n| n.kind() == K::Name)?
+        .text()
+        .to_string()
+        .trim()
+        .to_ascii_uppercase();
+    let class = block
+        .ancestors()
+        .find(|n| n.kind() == K::ClassImplementationBlock)?
+        .children()
+        .find(|n| n.kind() == K::ClassImplementationStmt)?;
+    let class = name_token(&class)?.text().to_ascii_uppercase();
+    Some((class, name))
+}
+
+/// The field symbol a target names: `<fs>` or `FIELD-SYMBOL(<fs>)`.
+pub fn field_symbol(node: &SyntaxNode) -> Option<SyntaxToken> {
+    if !matches!(node.kind(), K::PathExpr | K::InlineDecl) {
+        return None;
+    }
+    node.descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .find(|t| t.kind() == K::Ident && t.text().starts_with('<'))
+}
+
+/// The field-symbol targets of a statement: after `TO` of `ASSIGN`, after
+/// any `ASSIGNING`.
+pub fn field_symbol_targets(stmt: &Statement) -> Vec<SyntaxNode> {
+    let mut out = Vec::new();
+    let mut after = false;
+    for e in stmt.syntax().descendants_with_tokens() {
+        match e {
+            NodeOrToken::Token(t) if !t.kind().is_trivia() => {
+                let word = t.text();
+                let to = word.eq_ignore_ascii_case("TO")
+                    && stmt.kind() == K::AssignStmt
+                    && t.parent().is_some_and(|p| &p == stmt.syntax());
+                after = t.kind() == K::Keyword && (to || word.eq_ignore_ascii_case("ASSIGNING"));
+            }
+            NodeOrToken::Node(n) => {
+                if after {
+                    out.push(n);
+                }
+                after = false;
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 /// Whether a statement has the keyword as a direct token.
@@ -670,7 +815,8 @@ fn classify_top_level(node: &SyntaxNode) -> Option<TopLevel> {
     })
 }
 
-fn prev_significant_token(node: &SyntaxNode) -> Option<SyntaxToken> {
+/// The last significant token before a node among its siblings.
+pub fn prev_significant_token(node: &SyntaxNode) -> Option<SyntaxToken> {
     node.siblings_with_tokens(rowan::Direction::Prev)
         .skip(1)
         .filter_map(|e| e.into_token())

@@ -3,15 +3,15 @@
 
 use crate::rules::single_use_expression_temp::{Checker, SourceKind};
 use crate::flow::{
-    Procedure, identical_types, initial_declaration, is_reference, object_supported, plain_clear, plain_move,
-    single_field,
+    Procedure, identical_types, initial_declaration, is_reference, object_supported, plain_clear,
+    plain_move, single_field,
 };
-use crate::util::{delete_statement, node_span, token_span, with_file_typer};
+use crate::util::{chained, delete_statement, node_span, token_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode};
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -37,19 +37,6 @@ static META: Meta = Meta {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct CopyChain {}
-
-/// The target is one field, not declared inline: its token.
-fn single_target(target: &SyntaxNode) -> Option<SyntaxToken> {
-    if target.kind() != K::PathExpr {
-        return None;
-    }
-    let mut tokens = target
-        .descendants_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia());
-    let first = tokens.next()?;
-    (tokens.next().is_none() && first.kind() == K::Ident).then_some(first)
-}
 
 /// `CREATE OBJECT a [TYPE c] [EXPORTING ...].` without chain or pragmas:
 /// the target and the class.
@@ -103,9 +90,9 @@ fn create_object(
     let (wi, ri) = (write.statement, read.statement);
     let (create_target, class) = plain_create_object(&p.statements[wi].node)?;
     let (use_target, op, use_source) = plain_move(&p.statements[ri].node)?;
-    let target_token = single_target(&use_target)?;
+    let target_token = single_field(&use_target)?;
     if op != "="
-        || single_target(&create_target).is_none_or(|t| t != write.token)
+        || single_field(&create_target).is_none_or(|t| t != write.token)
         || single_field(&use_source).is_none_or(|t| t != read.token)
         || p.next_executed(wi) != Some(ri)
         || !p.statements[ri].simple
@@ -192,10 +179,6 @@ fn create_object(
     ))
 }
 
-fn chained(node: &SyntaxNode) -> bool {
-    Statement::cast(node.clone()).is_some_and(|s| s.chain().is_some())
-}
-
 impl Rule for CopyChain {
     fn meta(&self) -> &'static Meta {
         &META
@@ -248,7 +231,7 @@ impl Rule for CopyChain {
                     let target_of_write = plain_move(&p.statements[wi].node).map(|m| m.0);
                     if op1 != "="
                         || op2 != "="
-                        || target_of_write.as_ref().and_then(single_target).is_none_or(|t| t != write.token)
+                        || target_of_write.as_ref().and_then(single_field).is_none_or(|t| t != write.token)
                         || single_field(&use_source).is_none_or(|t| t != read.token)
                         || clears.iter().any(|c| c.statement > wi)
                         || !p.dominates(wi, ri)
@@ -275,11 +258,11 @@ impl Rule for CopyChain {
                     {
                         continue;
                     }
-                    let src_text = src_token.text().to_string();
+                    let src_text = src_token.text();
                     let mut edits = vec![
                         delete_statement(text, node_span(declaration)),
                         delete_statement(text, node_span(&p.statements[wi].node)),
-                        TextEdit::replace(token_span(&read.token), src_text.clone()),
+                        TextEdit::replace(token_span(&read.token), src_text),
                     ];
                     for c in &clears {
                         edits.push(delete_statement(text, node_span(&p.statements[c.statement].node)));

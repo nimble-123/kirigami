@@ -2,7 +2,10 @@
 //! local table that is not sorted by the key fields.
 
 use crate::flow::statement_targets;
-use crate::util::{ends_loop, starts_loop, statement_span, with_file_typer, write_targets};
+use crate::util::{
+    compact_upper, direct_keywords, ends_loop, starts_loop, statement_span, with_file_typer,
+    write_targets,
+};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -69,22 +72,6 @@ struct SortField {
     descending: bool,
 }
 
-fn keywords(node: &SyntaxNode) -> Vec<String> {
-    node.children_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| t.kind() == K::Keyword)
-        .map(|t| t.text().to_ascii_uppercase())
-        .collect()
-}
-
-fn compact(node: &SyntaxNode) -> String {
-    node.descendants_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia())
-        .map(|t| t.text().to_ascii_uppercase())
-        .collect()
-}
-
 fn starts_procedure(s: &Statement) -> bool {
     matches!(s.kind(), K::MethodStmt | K::FormStmt | K::FunctionStmt | K::ModuleStmt)
 }
@@ -131,7 +118,7 @@ fn innermost_loop(index: usize, statements: &[Statement]) -> Option<usize> {
 
 /// The components of `WITH KEY` of a `READ TABLE … BINARY SEARCH`.
 fn read_key(node: &SyntaxNode) -> Option<Vec<String>> {
-    let w = keywords(node);
+    let w = direct_keywords(node);
     if !w.iter().any(|x| x == "BINARY") || w.iter().any(|x| x == "USING" || x == "COMPONENTS") {
         return None;
     }
@@ -148,7 +135,7 @@ fn read_key(node: &SyntaxNode) -> Option<Vec<String>> {
             break;
         }
         match name.as_node() {
-            Some(n) if n.kind() == K::PathExpr => fields.push(compact(n)),
+            Some(n) if n.kind() == K::PathExpr => fields.push(compact_upper(n)),
             _ => return None,
         }
         i += 3;
@@ -158,7 +145,7 @@ fn read_key(node: &SyntaxNode) -> Option<Vec<String>> {
 
 /// The fields after `COMPARING` of a `DELETE ADJACENT DUPLICATES`.
 fn comparing(node: &SyntaxNode) -> Option<Vec<String>> {
-    let w = keywords(node);
+    let w = direct_keywords(node);
     let has = |x: &str| w.iter().any(|y| y == x);
     if !has("ADJACENT") || has("USING") || has("ALL") || !has("COMPARING") {
         return None;
@@ -172,7 +159,7 @@ fn comparing(node: &SyntaxNode) -> Option<Vec<String>> {
                 if n.kind() != K::PathExpr || n.descendants().any(|d| matches!(d.kind(), K::OffsetLength | K::Dynamic)) {
                     return None;
                 }
-                fields.push(compact(&n));
+                fields.push(compact_upper(&n));
             }
             NodeOrToken::Node(n) if matches!(n.kind(), K::Dynamic) => return None,
             _ => {}
@@ -194,7 +181,7 @@ fn primary_key(t: &TableType) -> Option<Vec<String>> {
 }
 
 fn sort_fields(node: &SyntaxNode, t: &TableType) -> Option<Vec<SortField>> {
-    if keywords(node).iter().any(|w| w == "STABLE") || node.descendants().any(|d| d.kind() == K::Dynamic) {
+    if direct_keywords(node).iter().any(|w| w == "STABLE") || node.descendants().any(|d| d.kind() == K::Dynamic) {
         return None;
     }
     let parts: Vec<_> = node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect();
@@ -209,7 +196,7 @@ fn sort_fields(node: &SyntaxNode, t: &TableType) -> Option<Vec<SortField>> {
     for e in &parts[by + 1..] {
         match e {
             NodeOrToken::Node(n) if n.kind() == K::PathExpr => {
-                let name = compact(n);
+                let name = compact_upper(n);
                 if name.starts_with('<') {
                     return None;
                 }
@@ -251,12 +238,12 @@ fn target_name(n: &SyntaxNode) -> String {
             .map(|t| t.text().to_ascii_uppercase())
             .unwrap_or_default();
     }
-    compact(n)
+    compact_upper(n)
 }
 
 fn sql_into_table(node: &SyntaxNode) -> Option<SyntaxNode> {
     let into = node.descendants().find(|d| d.kind() == K::SqlInto)?;
-    if !keywords(&into).iter().any(|w| w == "TABLE") {
+    if !direct_keywords(&into).iter().any(|w| w == "TABLE") {
         return None;
     }
     into.children().find(|c| matches!(c.kind(), K::PathExpr | K::InlineDecl))
@@ -299,7 +286,7 @@ fn fill_kind(index: usize, statements: &[Statement], name: &str) -> Fill {
     match s.kind() {
         K::ClearStmt | K::RefreshStmt | K::FreeStmt | K::DeleteInternalStmt | K::ModifyInternalStmt | K::SortStmt => Fill::None,
         K::AppendStmt | K::InsertInternalStmt | K::CollectStmt => {
-            if keywords(s.syntax()).iter().any(|w| w == "LINES" || w == "SORTED") {
+            if direct_keywords(s.syntax()).iter().any(|w| w == "LINES" || w == "SORTED") {
                 return Fill::Unknown;
             }
             match innermost_loop(index, statements) {
@@ -324,7 +311,7 @@ fn filled(name: &str, statements: &[Statement], from: usize, to: usize, kind: Fi
 
 fn is_sort_of(s: &Statement, name: &str) -> bool {
     s.kind() == K::SortStmt
-        && s.syntax().children().find(|c| c.kind() == K::PathExpr).is_some_and(|t| compact(&t) == name)
+        && s.syntax().children().find(|c| c.kind() == K::PathExpr).is_some_and(|t| compact_upper(&t) == name)
 }
 
 fn sorted_later_in_loop(name: &str, statements: &[Statement], index: usize) -> bool {
@@ -387,7 +374,7 @@ impl Rule for SortRequired {
                     _ => continue,
                 };
                 let (Some(table), Some(fields)) = (table, fields) else { continue };
-                let text = compact(&table);
+                let text = compact_upper(&table);
                 if table.kind() != K::PathExpr
                     || text.is_empty()
                     || !text.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '/')

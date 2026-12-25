@@ -557,6 +557,18 @@ fn direct_statements(body: &SyntaxNode) -> Vec<Statement> {
     out
 }
 
+/// The direct child tokens of a node that are no trivia.
+pub fn direct_tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
+    node.children_with_tokens()
+        .filter_map(|e| e.into_token())
+        .filter(|t| !t.kind().is_trivia())
+}
+
+/// Whether a token is the keyword `word`, in any case.
+pub fn is_keyword(t: &SyntaxToken, word: &str) -> bool {
+    t.kind() == K::Keyword && t.text().eq_ignore_ascii_case(word)
+}
+
 /// The range of `node` without leading and trailing trivia.
 pub fn trimmed_range(node: &SyntaxNode) -> TextRange {
     let range = node.text_range();

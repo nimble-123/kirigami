@@ -1,11 +1,12 @@
 //! `local_variable_names`: patterns for local variables, constants and
 //! field symbols in methods, forms and function modules.
 
+use crate::util::name_token;
 use crate::naming::{self, DeclShape, Pattern, PatternKind, Patterns};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode};
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -69,11 +70,6 @@ impl Default for LocalVariableNames {
 const DATA: usize = 0;
 const CONSTANT: usize = 1;
 const FS: usize = 2;
-
-/// The first name token directly in `node`.
-fn name_token(node: &SyntaxNode) -> Option<SyntaxToken> {
-    node.children_with_tokens().filter_map(|e| e.into_token()).find(|t| t.kind() == K::Ident)
-}
 
 impl LocalVariableNames {
     fn check(&self, block: &SyntaxNode, cx: &mut Context<'_>) {

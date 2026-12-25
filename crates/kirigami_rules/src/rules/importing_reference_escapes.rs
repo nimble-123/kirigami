@@ -2,7 +2,7 @@
 //! parameter passed by reference that leaves the method.
 
 use crate::flow::object_supported;
-use crate::util::{statement_span, with_file_typer};
+use crate::util::{method_name, statement_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -88,29 +88,6 @@ fn field_symbol_target(node: &SyntaxNode) -> Option<String> {
         [n] if n.starts_with('<') => Some(n.clone()),
         _ => None,
     }
-}
-
-fn method_name(block: &SyntaxNode) -> Option<(String, String)> {
-    let name = block
-        .children()
-        .find(|n| n.kind() == K::MethodStmt)?
-        .children()
-        .find(|n| n.kind() == K::Name)?
-        .text()
-        .to_string()
-        .trim()
-        .to_ascii_uppercase();
-    let class = block
-        .ancestors()
-        .find(|n| n.kind() == K::ClassImplementationBlock)?
-        .children()
-        .find(|n| n.kind() == K::ClassImplementationStmt)?
-        .children_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .find(|t| t.kind() == K::Ident)?
-        .text()
-        .to_ascii_uppercase();
-    Some((class, name))
 }
 
 impl Rule for ImportingReferenceEscapes {

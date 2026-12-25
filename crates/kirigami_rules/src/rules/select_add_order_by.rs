@@ -1,6 +1,6 @@
 //! `select_add_order_by`: `SELECT` into a table without `ORDER BY`.
 
-use crate::util::{concat_tokens, statement_span, with_file_typer};
+use crate::util::{compact_upper, concat_tokens, statement_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::NodeOrToken;
@@ -40,14 +40,6 @@ pub struct SelectAddOrderBy {
 }
 
 const AGGREGATES: &[&str] = &["COUNT", "SUM", "MIN", "MAX", "AVG"];
-
-fn text_upper(n: &SyntaxNode) -> String {
-    n.descendants_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia())
-        .map(|t| t.text().to_ascii_uppercase())
-        .collect()
-}
 
 impl Rule for SelectAddOrderBy {
     fn meta(&self) -> &'static Meta {
@@ -143,7 +135,7 @@ fn primary_key_allowed(ft: &kirigami_semantic::exprtype::FileTyper<'_, '_>, sele
     let Some(list) = select.children().find(|n| n.kind() == K::SqlFieldList) else {
         return false;
     };
-    let text = text_upper(&list);
+    let text = compact_upper(&list);
     if text == "*" || (text.ends_with("~*") && text[..text.len() - 2].chars().all(|c| c.is_ascii_alphanumeric() || c == '_')) {
         return true;
     }
@@ -154,7 +146,7 @@ fn primary_key_allowed(ft: &kirigami_semantic::exprtype::FileTyper<'_, '_>, sele
     if sources.len() != 1 || sources[0].descendants().any(|n| n.kind() == K::SqlJoin) {
         return false;
     }
-    let Some(table) = sources[0].children().find(|n| n.kind() == K::TypeName).map(|n| text_upper(&n)) else {
+    let Some(table) = sources[0].children().find(|n| n.kind() == K::TypeName).map(|n| compact_upper(&n)) else {
         return false;
     };
     let ddic = &ft.typer.ddic;
@@ -171,7 +163,7 @@ fn primary_key_allowed(ft: &kirigami_semantic::exprtype::FileTyper<'_, '_>, sele
             .children_with_tokens()
             .take_while(|e| !e.as_token().is_some_and(|t| t.text().eq_ignore_ascii_case("AS")))
             .filter_map(|e| match e {
-                NodeOrToken::Node(n) => Some(text_upper(&n)),
+                NodeOrToken::Node(n) => Some(compact_upper(&n)),
                 NodeOrToken::Token(t) if !t.kind().is_trivia() => Some(t.text().to_ascii_uppercase()),
                 _ => None,
             })
