@@ -149,6 +149,7 @@ impl<'c> Server<'c> {
     }
 
     fn notify(&self, method: &str, params: impl serde::Serialize) {
+        // korsai-ignore[silent-error]: the LSP types always serialize
         let params = serde_json::to_value(params).unwrap_or_default();
         let _ = self
             .connection

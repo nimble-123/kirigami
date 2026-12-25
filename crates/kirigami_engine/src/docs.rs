@@ -67,6 +67,7 @@ pub fn rule_doc(id: &str) -> Result<String, String> {
     doc.insert("rules".into(), rules.into());
     out.push_str(&format!(
         "\ndefault configuration:\n{}",
+        // korsai-ignore[silent-error]: plain tables always serialize
         indent(&toml::to_string(&doc).unwrap_or_default())
     ));
     out.push('\n');

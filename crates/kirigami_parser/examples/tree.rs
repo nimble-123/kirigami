@@ -7,17 +7,17 @@ use abap_syntax::SourceText;
 use kirigami_parser::{SyntaxError, abap, cds, debug_tree};
 use std::io::Read;
 
-fn main() {
+fn main() -> std::io::Result<()> {
     let path = std::env::args().nth(1).unwrap_or_else(|| "-".into());
     let mut bytes = Vec::new();
     if path == "-" {
-        let _ = std::io::stdin().read_to_end(&mut bytes);
+        std::io::stdin().read_to_end(&mut bytes)?;
     } else {
-        bytes = std::fs::read(&path).unwrap_or_default();
+        bytes = std::fs::read(&path)?;
     }
     let Ok(src) = SourceText::decode(&bytes) else {
         eprintln!("cannot decode {path}");
-        return;
+        return Ok(());
     };
     let dialect = [
         (".asddls", cds::Dialect::Ddls),
@@ -51,4 +51,5 @@ fn main() {
         let p = index.position(e.span.start);
         println!("error {}:{}: {}", p.line, p.column, e.message);
     }
+    Ok(())
 }

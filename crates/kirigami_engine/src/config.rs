@@ -60,6 +60,7 @@ impl Profile {
         }
         toml::from_str::<File>(source)
             .map(|f| f.rules)
+            // korsai-ignore[silent-error]: the built-in profiles are part of the binary and tested
             .unwrap_or_default()
     }
 }
@@ -247,6 +248,7 @@ pub struct Config {
 impl Config {
     /// The configuration without a file: profile `recommended`.
     pub fn default_for(root: impl Into<PathBuf>) -> Config {
+        // korsai-ignore[silent-error]: an empty configuration is always valid
         Config::from_toml("", root).unwrap_or_else(|_| Config::empty(PathBuf::new()))
     }
 
