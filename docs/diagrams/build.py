@@ -195,7 +195,7 @@ LAYERS = [
     ("L4", "Regeln", "kirigami_rules: eine Datei pro Regel", False),
     ("L3", "Semantik", "kirigami_semantic: Symbole, Typen, Objektbezüge", False),
     ("L2", "Parser", "kirigami_parser: verlustfreier CST für ABAP und CDS", True),
-    ("L1", "Syntax-Basis", "abap-syntax: Lexer, Tokens, Diagnosen", False),
+    ("L1", "Syntax-Basis", "abap-syntax: Lexer, Tokens, Diagnosen · auch in origami", False),
 ]
 
 
@@ -225,7 +225,7 @@ def bausteine(p):
     b += f'      <text x="40" y="{bottom + 16}" fill="{p["muted"]}" font-size="8" font-family="{MONO}" letter-spacing="0.18em">BASIS</text>\n'
     b += f'      <text x="{x0}" y="{bottom + 48}" fill="{p["muted"]}" font-size="8" font-family="{MONO}" letter-spacing="0.18em">FOKUS</text>\n'
     b += (f'      <text x="{x0 + 64}" y="{bottom + 48}" fill="{p["muted"]}" font-size="14" font-style="italic" '
-          f'font-family="\'Instrument Serif\', serif">Der Parser ist die größte neue Arbeit. abap-syntax teilt kirigami mit origami (ADR-0001).</text>\n')
+          f'font-family="\'Instrument Serif\', serif">Der Parser trägt die meiste Logik. origami nutzt abap-syntax über crates.io (ADR-0001).</text>\n')
     return b, 960, bottom + 72
 
 

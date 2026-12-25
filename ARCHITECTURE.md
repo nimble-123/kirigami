@@ -32,7 +32,7 @@ kirigami ist ein Linter für ABAP und die CDS-Familie, geschrieben in Rust. Er p
 - Rust (Edition 2024), Cargo-Workspace; MSRV 1.100 wie origami, festgehalten in `rust-toolchain.toml`.
 - Plattformen: macOS, Linux, Windows.
 - Eingabe ausschließlich im abapGit-Format; kein Zugriff auf SAP-Systeme.
-- Syntax-Grundlagen werden mit origami geteilt ([ADR-0001](docs/adr/0001-gemeinsame-syntax-basis-mit-origami.md)).
+- Syntax-Grundlagen werden mit origami geteilt: origami bindet `abap-syntax` von crates.io ein, das deshalb eine eigene Versionslinie hat ([ADR-0001](docs/adr/0001-gemeinsame-syntax-basis-mit-origami.md)).
 
 ### 2.2 Organisatorisch
 - Lizenz MIT.
@@ -95,7 +95,7 @@ Jede Schicht nutzt nur Schichten unter sich.
 
 | Crate | Verantwortung |
 |---|---|
-| `abap-syntax` | Quelltext und Zeilenindex, Lexer für ABAP und CDS, Tokens, Kommentare, Pragmas, Diagnose-Grundtypen. Geteilt mit origami. |
+| `abap-syntax` | Quelltext und Zeilenindex, Lexer für ABAP und CDS, Tokens, Kommentare, Pragmas, Diagnose-Grundtypen. Geteilt mit origami, das die Lexer über crates.io nutzt; eigene Version, API-Prüfung mit `cargo-semver-checks`. |
 | `kirigami_parser` | Fehlertoleranter Parser, verlustfreier Syntaxbaum (CST) für ABAP-Anweisungen, CDS-Quellen und BDEF |
 | `kirigami_semantic` | Objekt-Registry über alle Dateien und Abhängigkeiten, Symbole, Typen, Objektbezüge |
 | `kirigami_rules` | Alle Regeln, eine Datei pro Regel, mit Metadaten und optionalem Fix |
@@ -167,7 +167,7 @@ Standardobjekte kommen aus Git-Repos oder Ordnern, die in der Konfiguration steh
 Kein Abbruch wegen Eingabedaten. Interne Fehler einer Regel werden als eigener Befund gemeldet, die übrigen Regeln laufen weiter.
 
 ### 8.7 Tests
-Fixtures je Regel mit Snapshots, öffentlicher Korpus mit gepinnten Commits, Paritätstest gegen abaplint, Fuzzing, Benchmarks. Details in [DESIGN.md](DESIGN.md) Kap. 11.
+Fixtures je Regel mit Snapshots, öffentlicher Korpus mit gepinnten Commits, Paritätstest gegen abaplint, Fuzzing, Benchmarks, statische Prüfung des ganzen Workspaces mit korsai und API-Prüfung von `abap-syntax`. Details in [DESIGN.md](DESIGN.md) Kap. 11.
 
 ## 9. Architekturentscheidungen
 
@@ -204,7 +204,7 @@ Fixtures je Regel mit Snapshots, öffentlicher Korpus mit gepinnten Commits, Par
 | ABAP-Grammatik ist groß und kontextabhängig | Parser schrittweise nach Häufigkeit im Korpus, Fehlertoleranz von Anfang an, Korpus und Fuzzing in CI |
 | Parität hängt an abaplints Details und Eigenheiten | Gepinnte abaplint-Version, automatischer Vergleich, dokumentierte Abweichungen |
 | Semantik braucht Wissen über Standardobjekte | Abhängigkeiten wie bei abaplint, standardmäßig tolerant |
-| Gemeinsames Crate koppelt kirigami und origami | Eigene Versionierung von `abap-syntax`, Änderungen abgestimmt |
+| Gemeinsames Crate koppelt kirigami und origami | Eigene Versionslinie von `abap-syntax`, SemVer-Prüfung in der CI, Tokengrenzen nur mit einer Minor-Version ändern |
 
 ## 12. Glossar
 
