@@ -1,0 +1,68 @@
+name: Release abap-syntax
+
+# Startet mit dem Tag abap-syntax-vX.Y.Z, den release-please beim Merge eines
+# Release-PRs setzt, der abap-syntax hebt. abap-syntax hat eine eigene
+# Versionslinie, weil origami es von crates.io einbindet: es bekommt nur dann
+# eine neue Version, wenn sich das Crate selbst ändert. Veröffentlicht wird nur
+# dieses eine Crate; Binaries, Homebrew und VS Code bleiben beim Tag vX.Y.Z
+# (release.yml).
+
+on:
+  push:
+    tags: ["abap-syntax-v*.*.*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  crates:
+    name: Publish abap-syntax
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Shared with the crates job of release.yml, which also publishes
+    # abap-syntax when its version is missing from the index.
+    concurrency:
+      group: crates-io
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag matches the crate version
+        id: version
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#abap-syntax-v}"
+          version=$(cargo metadata --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.name == "abap-syntax") | .version')
+          echo "tag: $tag, crates/abap_syntax/Cargo.toml: $version"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the version of abap-syntax ($version)."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check that the crate can be published
+        run: cargo publish -p abap-syntax --dry-run --locked
+      - id: token
+        env:
+          HAVE_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN != '' }}
+        run: |
+          echo "enabled=$HAVE_TOKEN" >> "$GITHUB_OUTPUT"
+          [ "$HAVE_TOKEN" = true ] || echo "::notice::CARGO_REGISTRY_TOKEN is not set; abap-syntax is not published."
+      - name: Publish abap-syntax
+        if: steps.token.outputs.enabled == 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        # Skipped when release.yml already published this version.
+        run: |
+          if curl -fsS https://index.crates.io/ab/ap/abap-syntax \
+            | jq -e --arg v "$VERSION" 'select(.vers == $v)' >/dev/null; then
+            echo "abap-syntax $VERSION is already on crates.io."
+            exit 0
+          fi
+          cargo publish -p abap-syntax --locked --no-verify

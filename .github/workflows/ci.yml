@@ -64,6 +64,40 @@ jobs:
           tool: cargo-deny
       - run: cargo deny check
 
+  # Die öffentliche API von abap-syntax gegen die letzte Version auf
+  # crates.io (origami bindet das Crate von dort ein, ADR-0001). Im Release-PR
+  # zählen die dort gehobenen Versionen. Sonst ergibt der PR-Titel, welche
+  # Änderung erlaubt ist: `feat` und Titel mit `!` heben in 0.x die
+  # Minor-Version und dürfen die API brechen, alle anderen Typen heben nur die
+  # Patch-Version und dürfen es nicht.
+  semver:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: semver
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-semver-checks
+      - name: Check the API of abap-syntax
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$HEAD" == release-please--* ]]; then
+            echo "Release PR: the bumped version decides."
+          elif [[ "$TITLE" =~ ^[a-z]+(\([^\)]*\))?!: || "$TITLE" =~ ^feat(\(|:) ]]; then
+            echo "Minor bump: breaking changes are allowed in 0.x."
+            args=(--release-type minor)
+          else
+            args=(--release-type patch)
+          fi
+          cargo semver-checks --package abap-syntax "${args[@]}"
+
   # Der öffentliche Korpus (corpus/manifest.toml): jede Datei verlustfrei und
   # ohne Lexer- und Parser-Fehler, mit Profil `all` ohne internal_error; die
   # Zeiten und Befunde je Regel stehen im Log (NFR-01, noch ohne Schwelle);

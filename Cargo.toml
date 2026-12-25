@@ -25,7 +25,10 @@ keywords = ["abap", "cds", "linter", "sap", "rap"]
 categories = ["development-tools", "command-line-utilities"]
 
 [workspace.dependencies]
-abap-syntax = { path = "crates/abap_syntax", version = "0.7.0" } # x-release-please-version
+# abap-syntax has its own version line (release-please component
+# `abap-syntax`, tags `abap-syntax-vX.Y.Z`): origami depends on it from
+# crates.io, so it is only bumped when the crate itself changes.
+abap-syntax = { path = "crates/abap_syntax", version = "0.7.0" }
 kirigami-parser = { path = "crates/kirigami_parser", version = "0.7.0" } # x-release-please-version
 kirigami-semantic = { path = "crates/kirigami_semantic", version = "0.7.0" } # x-release-please-version
 kirigami-rules = { path = "crates/kirigami_rules", version = "0.7.0" } # x-release-please-version

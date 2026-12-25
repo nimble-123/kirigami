@@ -1,9 +1,12 @@
 name: Release
 
 # Startet mit einem Versions-Tag (vX.Y.Z), den release-please beim Merge seines
-# Release-PRs setzt. Alle Crates und die VS Code Extension tragen dieselbe
-# Version. Schritte mit Secrets (Signieren, Veröffentlichen) entfallen, wenn das
-# Secret fehlt; ein Probelauf erzeugt dann trotzdem die Release-Assets.
+# Release-PRs setzt. Alle Crates außer abap-syntax und die VS Code Extension
+# tragen dieselbe Version; abap-syntax hat eine eigene Versionslinie und einen
+# eigenen Workflow (release-abap-syntax.yml), wird hier aber mitveröffentlicht,
+# falls seine Version noch fehlt. Schritte mit Secrets (Signieren,
+# Veröffentlichen) entfallen, wenn das Secret fehlt; ein Probelauf erzeugt dann
+# trotzdem die Release-Assets.
 #
 # Jobs (jeder nur mit den Rechten, die er braucht; Secrets nur im einen
 # Schritt, der sie nutzt, nie in Build-Schritten):
@@ -475,6 +478,12 @@ jobs:
   crates:
     needs: release
     runs-on: ubuntu-latest
+    # Shared with release-abap-syntax.yml: a release PR that bumps both
+    # kirigami and abap-syntax starts both workflows, and only one of them
+    # may publish at a time (the second then skips what is already there).
+    concurrency:
+      group: crates-io
+      cancel-in-progress: false
     permissions:
       contents: read
     steps:
@@ -502,13 +511,14 @@ jobs:
         # a partial publish works, and a failure (crates.io limits new crates
         # per period, HTTP 429) is retried after 10 minutes, up to 3 times.
         run: |
-          meta=$(cargo metadata --no-deps --format-version 1)
-          names=$(echo "$meta" | jq -r '.packages[] | select(.publish == null) | .name')
-          version=$(echo "$meta" | jq -r '.packages[] | select(.name == "abap-kirigami") | .version')
-          total=$(echo "$names" | wc -w)
+          # abap-syntax has its own version line, so every crate is checked
+          # against its own version, not the one of abap-kirigami.
+          crates=$(cargo metadata --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.publish == null) | "\(.name) \(.version)"')
+          total=$(echo "$crates" | wc -l)
           for attempt in 1 2 3; do
             exclude=()
-            for name in $names; do
+            while read -r name version; do
               case ${#name} in
                 1) path="1/$name" ;;
                 2) path="2/$name" ;;
@@ -519,9 +529,9 @@ jobs:
                 | jq -e --arg v "$version" 'select(.vers == $v)' >/dev/null; then
                 exclude+=(--exclude "$name")
               fi
-            done
+            done <<< "$crates"
             if [ $(( ${#exclude[@]} / 2 )) -eq "$total" ]; then
-              echo "All $total crates are published at $version."
+              echo "All $total crates are published at their versions."
               exit 0
             fi
             cargo publish --workspace --locked --no-verify "${exclude[@]}" && exit 0

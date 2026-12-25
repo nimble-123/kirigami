@@ -3,28 +3,27 @@
 - Status: akzeptiert
 
 ## Kontext
-kirigami und origami verarbeiten beide ABAP und CDS. Ein gemeinsames Crate für die Syntax-Grundlagen ist der gewünschte Weg.
+kirigami (Linter) und origami (Formatter) lesen dieselben Sprachen: ABAP und die CDS-Familie (DDLS, DDLX, DCL, BDEF, SRVD). Beide brauchen dafür dieselben Grundlagen: Quelltext dekodieren, Zeilen und Spalten berechnen und die Quelle verlustfrei in Tokens und Kommentare zerlegen. Gerade der Lexer ist die kniffligste Stelle (Kommentarformen, String-Templates, Pragmas, opake Blöcke wie AMDP, `EXEC SQL` und Makros).
 
-origami 0.8.1 (Workspace, Rust 2024, MSRV 1.100):
-- `origami_syntax`: sprachneutrale Grundbausteine: `SourceText`, `LineIndex`, `Token`/`TokenStream`, `Trivia` (Kommentare), `Diagnostic`/`Severity`/`Code`, Token-Vergleich. Rund 1.000 Zeilen.
-- `origami_abap`: ABAP-Lexer, Strukturpass (Anweisungen, Klammern, Blockpaare, Fehler E002 bis E004) und Statement-Parser, die direkt Layout-Dokumente (`Doc`) erzeugen. Unbekannte Anweisungen fallen auf ein generisches Layout zurück (W003). Rund 10.500 Zeilen.
-- `origami_cds`: CDS-Familie (DDLS, DDLX, DCL, BDEF, SRVD). Rund 2.200 Zeilen.
-- Es gibt keinen vollständigen Syntaxbaum: Parsing und Layout sind verschränkt, und unvollständiges Verständnis ist ausdrücklich erlaubt.
+Darüber gehen die Werkzeuge getrennte Wege:
+- kirigami braucht für Ergebnisgleichheit mit abaplint (PRD G1) einen vollständigen, fehlertoleranten Syntaxbaum jeder Anweisung und eine semantische Analyse.
+- origami verschränkt Parsing und Layout, erlaubt unvollständiges Verständnis und markiert Tokens für den Drucker (zum Beispiel, ob ein Token neu geschrieben oder angeklebt werden darf).
 
-Ein Linter mit Ergebnisgleichheit zu abaplint (PRD G1) braucht dagegen einen vollständigen, fehlertoleranten Syntaxbaum jeder Anweisung und darauf eine semantische Analyse.
+Beide Lexer liefern auf dem öffentlichen Korpus (`corpus/manifest.toml`) dieselben Tokens und Kommentare.
 
 ## Entscheidung
-1. Lexer, Quelltext-, Token-, Trivia- und Diagnose-Primitive werden in ein eigenes, von beiden Projekten genutztes Crate überführt (Arbeitstitel `abap-syntax`). Ausgangspunkt sind `origami_syntax` und der Lexer aus `origami_abap`.
-   Das Crate lebt im **kirigami-Workspace** und wird auf crates.io veröffentlicht; origami bindet es von dort ein. Begründung: kirigami entwickelt den umfangreicheren Parser, dort ändert sich am meisten, und es muss kein drittes Repo gepflegt werden.
-2. kirigami baut darauf einen eigenen vollständigen Parser mit verlustfreiem Syntaxbaum (CST). Der origami-Parser wird nicht wiederverwendet, weil er an das Layout gekoppelt ist.
-3. Ob origami später ebenfalls auf den CST umsteigt, wird getrennt entschieden.
+1. Das Crate `abap-syntax` im kirigami-Workspace enthält die gemeinsamen Grundlagen: `SourceText`, `LineIndex`, `Span`, die Lexer `abap::lex` und `cds::lex` mit ihren Tokenarten, `pragma` und die Diagnose-Grundtypen. Es wird auf crates.io veröffentlicht, und origami bindet es von dort ein.
+2. `abap-syntax` hat eine eigene Versionslinie (release-please-Komponente `abap-syntax`, Tag `abap-syntax-vX.Y.Z`, eigener Workflow `release-abap-syntax.yml`). Es bekommt nur dann eine neue Version, wenn sich das Crate selbst ändert. Die Regeln für Stabilität stehen in DESIGN.md Kap. 2.2; der CI-Job `semver` prüft sie.
+3. Die API bleibt klein und werkzeugneutral. Was nur ein Werkzeug braucht, bleibt dort: origami behält sein eigenes Tokenmodell, seine Trivia-Liste und seine Diagnose-Codes und baut sie in einem Adapter aus `Lexed`. kirigami baut seinen Parser mit verlustfreiem Syntaxbaum (CST) in `kirigami-parser`.
+4. Ob origami später ebenfalls auf den CST umsteigt, wird getrennt entschieden.
 
 ## Alternativen
-- Gemeinsames Crate in eigenem Repo: sauber getrennt, aber jede Lexer-Änderung braucht erst ein eigenes Release.
-- Zunächst kopieren und später herauslösen: schneller Start, aber doppelte Pflege bis zur Zusammenführung.
-- kirigami hängt direkt von den origami-Crates ab: schnell, aber kirigami erbt den layoutgekoppelten Parser und die Release-Kopplung.
-- Komplett eigener Lexer: unabhängig, aber doppelte Arbeit an der kniffligsten Stelle (Kommentare, String-Templates, Pragmas).
+- Gemeinsames Crate in eigenem Repo: sauber getrennt, aber ein drittes Repo mit eigener CI und eigenem Release.
+- Auch `origami_syntax` (Diagnose, Trivia, Token-Markierungen des Formatters) übernehmen: größte Einsparung, aber Formatter-Details in der gemeinsamen API, sodass jede Änderung beide Werkzeuge trifft.
+- Kopien in beiden Repos mit einem Abgleich in der CI: keine Release-Kopplung, aber jeder Lexer-Fix muss doppelt landen.
+- kirigami hängt direkt von den origami-Crates ab: kirigami erbt den layoutgekoppelten Parser und die Release-Kopplung.
 
 ## Konsequenzen
-- origami hängt für die Syntax-Grundlagen von einem Release aus dem kirigami-Repo ab.
-- Änderungen am gemeinsamen Crate müssen mit beiden Projekten abgestimmt und versioniert werden.
+- origami hängt für die Syntax-Grundlagen von Releases aus dem kirigami-Repo ab. Ein Lexer-Fix für origami braucht ein Release von `abap-syntax`.
+- Ein Release-PR, der `abap-syntax` hebt, veröffentlicht es auf crates.io; eine veröffentlichte Version lässt sich nicht zurücknehmen.
+- Änderungen an `abap-syntax`, die Tokengrenzen verschieben, müssen mit origami abgestimmt werden, weil dessen Selbstprüfung auf den Tokens beruht.
