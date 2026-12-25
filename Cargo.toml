@@ -15,7 +15,7 @@ members = [
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "0.7.0" # x-release-please-version
+version = "0.7.1" # x-release-please-version
 edition = "2024"
 license = "MIT"
 rust-version = "1.100"
@@ -29,12 +29,12 @@ categories = ["development-tools", "command-line-utilities"]
 # `abap-syntax`, tags `abap-syntax-vX.Y.Z`): origami depends on it from
 # crates.io, so it is only bumped when the crate itself changes.
 abap-syntax = { path = "crates/abap_syntax", version = "0.7.0" }
-kirigami-parser = { path = "crates/kirigami_parser", version = "0.7.0" } # x-release-please-version
-kirigami-semantic = { path = "crates/kirigami_semantic", version = "0.7.0" } # x-release-please-version
-kirigami-rules = { path = "crates/kirigami_rules", version = "0.7.0" } # x-release-please-version
-kirigami-engine = { path = "crates/kirigami_engine", version = "0.7.0" } # x-release-please-version
-kirigami-mcp = { path = "crates/kirigami_mcp", version = "0.7.0" } # x-release-please-version
-kirigami-lsp = { path = "crates/kirigami_lsp", version = "0.7.0" } # x-release-please-version
+kirigami-parser = { path = "crates/kirigami_parser", version = "0.7.1" } # x-release-please-version
+kirigami-semantic = { path = "crates/kirigami_semantic", version = "0.7.1" } # x-release-please-version
+kirigami-rules = { path = "crates/kirigami_rules", version = "0.7.1" } # x-release-please-version
+kirigami-engine = { path = "crates/kirigami_engine", version = "0.7.1" } # x-release-please-version
+kirigami-mcp = { path = "crates/kirigami_mcp", version = "0.7.1" } # x-release-please-version
+kirigami-lsp = { path = "crates/kirigami_lsp", version = "0.7.1" } # x-release-please-version
 
 clap = { version = "4.6", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }

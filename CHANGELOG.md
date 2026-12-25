@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/nimble-123/kirigami/compare/v0.7.0...v0.7.1) (2026-12-25)
+
+
+### Fixes
+
+* **cli:** warn about an unusable cache folder and share rule helpers ([#169](https://github.com/nimble-123/kirigami/issues/169)) ([1576a9d](https://github.com/nimble-123/kirigami/commit/1576a9d0d63b2c304acd97ce959e3569effc46c3985288de3bd82b5ab2d1c76d))
+
 ## [0.7.0](https://github.com/nimble-123/kirigami/compare/v0.6.0...v0.7.0) (2026-12-18)
 
 
