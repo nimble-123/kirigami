@@ -4,7 +4,7 @@
 use crate::flow::{object_supported, plain_target};
 use crate::rules::prefer_inline::literal_type;
 use crate::rules::single_use_expression_temp::builtin_call;
-use crate::util::{token_span, with_file_typer};
+use crate::util::{parenthesized, token_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -34,15 +34,6 @@ static META: Meta = Meta {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct InlinePackedComputation {}
-
-fn parenthesized(node: &SyntaxNode) -> Option<SyntaxNode> {
-    if !matches!(node.kind(), K::RowExpr | K::ParenExpr) {
-        return None;
-    }
-    let mut inner = node.children();
-    let first = inner.next()?;
-    inner.next().is_none().then_some(first)
-}
 
 fn operators(node: &SyntaxNode) -> Vec<String> {
     node.children_with_tokens()

@@ -1,10 +1,10 @@
 //! `loop_target_misuse`: `LOOP` and `READ TABLE` targets used wrongly.
 
-use crate::util::{statement_span, write_targets};
+use crate::util::{all_tokens, is_component, is_word, significant, statement_span, write_targets};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
-use kirigami_parser::abap::{SyntaxElement, SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -70,22 +70,6 @@ fn is_boundary(stmt: &Statement) -> bool {
 
 fn is_starter(stmt: &Statement) -> bool {
     matches!(stmt.kind(), K::MethodStmt | K::FormStmt | K::FunctionStmt | K::ModuleStmt)
-}
-
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect()
-}
-
-fn is_word(e: &SyntaxElement, word: &str) -> bool {
-    e.as_token()
-        .is_some_and(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case(word))
-}
-
-fn all_tokens(node: &SyntaxNode) -> Vec<SyntaxToken> {
-    node.descendants_with_tokens()
-        .filter_map(|e| e.into_token())
-        .filter(|t| !t.kind().is_trivia())
-        .collect()
 }
 
 /// `LOOP AT` (not `LOOP AT SCREEN`, not the extract loop `LOOP.`).
@@ -160,10 +144,6 @@ fn fs_targets(stmt: &Statement) -> Vec<SyntaxNode> {
         }
     }
     out
-}
-
-fn is_component(tokens: &[SyntaxToken], i: usize) -> bool {
-    i > 0 && matches!(tokens[i - 1].kind(), K::Dash | K::Selector)
 }
 
 fn mentions(stmt: &Statement, name: &str) -> bool {

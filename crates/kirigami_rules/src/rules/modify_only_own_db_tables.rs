@@ -1,6 +1,8 @@
 //! `modify_only_own_db_tables`: database changes to tables of others.
 
-use crate::util::{is_plain_modify_from, node_span, statement_span, with_file_typer};
+use crate::util::{
+    is_plain_modify_from, statement_or_node_span, with_file_typer,
+};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::SyntaxKind as K;
@@ -80,7 +82,7 @@ impl Rule for ModifyOnlyOwnDbTables {
                 let Some(table) = table else { continue };
                 if table.children().any(|c| c.kind() == K::Dynamic) {
                     if self.report_dynamic {
-                        out.push(span_of(&node));
+                        out.push(statement_or_node_span(&node));
                     }
                     continue;
                 }
@@ -110,7 +112,7 @@ impl Rule for ModifyOnlyOwnDbTables {
                     continue;
                 }
                 if known || !ft.typer.ddic.in_error_namespace(&name) {
-                    out.push(span_of(&node));
+                    out.push(statement_or_node_span(&node));
                 }
             }
             out
@@ -119,10 +121,6 @@ impl Rule for ModifyOnlyOwnDbTables {
             cx.report(span, META.title.to_string());
         }
     }
-}
-
-fn span_of(node: &kirigami_parser::abap::SyntaxNode) -> Span {
-    kirigami_parser::abap::ast::Statement::cast(node.clone()).map_or_else(|| node_span(node), |s| statement_span(&s))
 }
 
 declare_rule!(ModifyOnlyOwnDbTables);

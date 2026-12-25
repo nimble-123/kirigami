@@ -59,7 +59,7 @@ impl Rule for MsagConsistency {
             return;
         }
         let text = cx.text();
-        let obj_name = name.object_name.clone();
+        let obj_name = &name.object_name;
         let mut out = Vec::new();
         let mut seen = HashSet::new();
         let mut previous: Option<String> = None;
@@ -93,7 +93,7 @@ impl Rule for MsagConsistency {
                     out.push(format!("Expected placeholder &{i} in message {n}"));
                 }
             }
-            if m.class != obj_name {
+            if m.class != *obj_name {
                 out.push(format!(
                     "Message class \"{}\" does not match filename \"{obj_name}\" for message {n}",
                     m.class

@@ -1,7 +1,7 @@
 //! `sequential_read_sorted`: reads of a sorted table whose condition does
 //! not fix the first key component, so every line is read.
 
-use crate::util::{node_span, with_file_typer};
+use crate::util::{direct_words, node_span, spaced_upper, with_file_typer};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -34,18 +34,6 @@ static META: Meta = Meta {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SequentialReadSorted {}
-
-fn words(node: &SyntaxNode) -> Vec<String> {
-    node.children_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia())
-        .map(|t| t.text().to_ascii_uppercase())
-        .collect()
-}
-
-fn compact(node: &SyntaxNode) -> String {
-    node.text().to_string().split_whitespace().collect::<Vec<_>>().join(" ").to_ascii_uppercase()
-}
 
 /// The text of tokens as abaplint concatenates them.
 fn concat(nodes: &[NodeOrToken<SyntaxNode, kirigami_parser::abap::SyntaxToken>]) -> String {
@@ -80,7 +68,7 @@ fn strip_not(node: &SyntaxNode) -> (SyntaxNode, usize) {
 /// `comp IS INITIAL` in a part joined by `AND`.
 fn has_key_compare(cond: &SyntaxNode, component: &str) -> bool {
     let parts: Vec<SyntaxNode> = if cond.kind() == K::LogicalExpr {
-        if words(cond).iter().any(|w| w == "OR") {
+        if direct_words(cond).iter().any(|w| w == "OR") {
             return false;
         }
         cond.children().collect()
@@ -94,7 +82,7 @@ fn has_key_compare(cond: &SyntaxNode, component: &str) -> bool {
         }
         match inner.kind() {
             K::ComparisonExpr => {
-                let text = compact(&inner);
+                let text = spaced_upper(&inner);
                 if text.starts_with(&format!("{component} = "))
                     || text.starts_with(&format!("{component} EQ "))
                     || text == format!("{component} IS INITIAL")
@@ -194,7 +182,7 @@ fn check_where(statement: &SyntaxNode, ft: &FileTyper<'_, '_>, out: &mut Vec<(Sp
         statement.children().find(|n| n.kind() == K::PathExpr)
     };
     let Some(table) = table.filter(|t| t.kind() == K::PathExpr) else { return };
-    let upper = words(statement);
+    let upper = direct_words(statement);
     if statement.kind() != K::ModifyInternalStmt && upper.iter().any(|w| w == "FROM" || w == "TO") {
         // an index range
         return;
@@ -211,7 +199,7 @@ fn check_read_table(statement: &SyntaxNode, ft: &FileTyper<'_, '_>, out: &mut Ve
         .children_with_tokens()
         .filter(|e| !e.kind().is_trivia())
         .collect();
-    let upper = words(statement);
+    let upper = direct_words(statement);
     let with_key = upper.windows(2).any(|w| w[0] == "WITH" && w[1] == "KEY");
     if !with_key || upper.iter().any(|w| w == "COMPONENTS" || w == "BINARY") {
         return;
@@ -236,7 +224,7 @@ fn check_read_table(statement: &SyntaxNode, ft: &FileTyper<'_, '_>, out: &mut Ve
                 if n.kind() == K::ParenExpr {
                     dynamic = true;
                 }
-                names.push(compact(n).replace(' ', ""));
+                names.push(spaced_upper(n).replace(' ', ""));
                 i += 2;
             }
             NodeOrToken::Token(t)
@@ -284,7 +272,7 @@ fn check_table_expressions(statement: &SyntaxNode, ft: &FileTyper<'_, '_>, out: 
         let names: Vec<String> = inner
             .iter()
             .filter_map(|n| n.children().next())
-            .map(|n| compact(&n).replace(' ', ""))
+            .map(|n| spaced_upper(&n).replace(' ', ""))
             .collect();
         if !dynamic && !names.contains(&first) {
             out.push((node_span(statement), message(&concat(&elements[..index]), &first)));

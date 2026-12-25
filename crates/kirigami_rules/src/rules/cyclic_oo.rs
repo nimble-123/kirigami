@@ -149,11 +149,11 @@ impl Rule for CyclicOo {
         }
         let registry = cx.registry;
         let info = registry.info(cx.file.id);
-        let object = name.object_name.clone();
+        let object = &name.object_name;
         let Some(span) = info
-            .class(&object)
+            .class(object)
             .map(|c| c.name.span)
-            .or_else(|| info.interface(&object).map(|i| i.name.span))
+            .or_else(|| info.interface(object).map(|i| i.name.span))
         else {
             return;
         };
@@ -164,7 +164,7 @@ impl Rule for CyclicOo {
             edges: HashMap::new(),
         };
         let mut previous = HashSet::from([object.clone()]);
-        if let Some(path) = graph.find_cycle(&object, &object, &mut previous) {
+        if let Some(path) = graph.find_cycle(object, object, &mut previous) {
             cx.report(span, format!("Cyclic definition/usage: {object} -> {path}"));
         }
     }

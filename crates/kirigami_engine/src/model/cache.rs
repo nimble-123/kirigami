@@ -12,7 +12,17 @@ use super::facts::Local;
 use crate::report::{VERSION, fnv1a};
 use crate::run::Parsed;
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+/// Creates the cache folder if needed and checks that files can be written
+/// there. The cache itself ignores such errors, since a run without it gives
+/// the same model; a caller can warn about them.
+pub fn prepare_dir(dir: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let probe = dir.join(format!("probe.{}.tmp", std::process::id()));
+    std::fs::write(&probe, b"")?;
+    std::fs::remove_file(&probe)
+}
 
 pub(crate) struct Cache {
     dir: PathBuf,

@@ -1,6 +1,6 @@
 //! `prefer_is_not`: `a IS NOT INITIAL` instead of `NOT a IS INITIAL`.
 
-use crate::util::{node_span, token_span};
+use crate::util::{node_span, significant, token_span};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
@@ -30,13 +30,8 @@ pub struct PreferIsNot {}
 
 const MESSAGE: &str = "Prefer IS NOT to NOT IS";
 
-/// The direct significant tokens and nodes of a node.
-fn parts(node: &SyntaxNode) -> Vec<kirigami_parser::abap::SyntaxElement> {
-    node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect()
-}
-
 fn fix(not: &SyntaxToken, comparison: &SyntaxNode) -> Option<Fix> {
-    let p = parts(comparison);
+    let p = significant(comparison);
     let op = p.get(1)?.as_token()?.clone();
     let upper = op.text().to_ascii_uppercase();
     let edit = match upper.as_str() {

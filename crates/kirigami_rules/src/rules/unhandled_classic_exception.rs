@@ -1,7 +1,7 @@
 //! `unhandled_classic_exception`: calls of methods and function modules
 //! with classic exceptions that do not handle them.
 
-use crate::util::{token_span, with_file_typer};
+use crate::util::{is_word, significant, token_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -81,17 +81,6 @@ struct ExceptionList {
     names: Vec<String>,
 }
 
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens()
-        .filter(|e| !e.kind().is_trivia())
-        .collect()
-}
-
-fn keyword(e: &SyntaxElement, word: &str) -> bool {
-    e.as_token()
-        .is_some_and(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case(word))
-}
-
 /// The name of a `NamedArg` (`name = value`), in upper case.
 fn arg_name(arg: &SyntaxNode) -> Option<String> {
     match significant(arg).first()? {
@@ -110,7 +99,7 @@ fn exception_list(node: &SyntaxNode) -> Option<ExceptionList> {
         }
     }
     let parts = significant(node);
-    let i = parts.iter().position(|e| keyword(e, "EXCEPTIONS"))?;
+    let i = parts.iter().position(|e| is_word(e, "EXCEPTIONS"))?;
     let keyword = parts[i].as_token()?.clone();
     let mut names = Vec::new();
     for e in &parts[i + 1..] {
@@ -124,7 +113,7 @@ fn exception_list(node: &SyntaxNode) -> Option<ExceptionList> {
 }
 
 fn has_word(node: &SyntaxNode, word: &str) -> bool {
-    significant(node).iter().any(|e| keyword(e, word))
+    significant(node).iter().any(|e| is_word(e, word))
         || node
             .children()
             .filter(|c| c.kind() == K::ParamGroup)

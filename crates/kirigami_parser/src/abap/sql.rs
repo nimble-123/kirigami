@@ -586,28 +586,7 @@ impl Matcher<'_> {
     // ---- conditions ----------------------------------------------------
 
     pub fn sql_cond(&mut self) -> bool {
-        self.nested(|p| p.sql_logical(&["OR"], |p| p.sql_logical(&["AND"], |p| p.sql_not())))
-    }
-
-    fn sql_logical(&mut self, ops: &[&str], next: impl Fn(&mut Self) -> bool) -> bool {
-        let m = self.start();
-        if !next(self) {
-            return false;
-        }
-        let mut n = 0;
-        while self.word(0).is_some_and(|w| one_of(w, ops)) && self.nth(1).is_some() {
-            self.bump(K::Keyword);
-            if !next(self) {
-                return false;
-            }
-            n += 1;
-        }
-        if n > 0 {
-            self.complete(m, K::LogicalExpr);
-        } else {
-            self.abandon(m);
-        }
-        true
+        self.nested(|p| p.logical(&["OR"], |p| p.logical(&["AND"], |p| p.sql_not())))
     }
 
     fn sql_not(&mut self) -> bool {

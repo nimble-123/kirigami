@@ -1,10 +1,13 @@
 //! `subrc_after_assign`: `sy-subrc` checked right after `ASSIGN`.
 
-use crate::util::{concat_tokens, ends_loop, starts_loop, statement_span, token_span};
+use crate::util::{
+    concat_tokens, ends_loop, field_symbol, field_symbol_targets, starts_loop, statement_span,
+    token_span,
+};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K};
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -43,42 +46,6 @@ fn is_boundary(stmt: &Statement) -> bool {
     )
 }
 
-/// The field symbol of a target node: `<fs>` or `FIELD-SYMBOL(<fs>)`.
-fn field_symbol(node: &SyntaxNode) -> Option<SyntaxToken> {
-    if !matches!(node.kind(), K::PathExpr | K::InlineDecl) {
-        return None;
-    }
-    node.descendants_with_tokens()
-        .filter_map(|e| e.into_token())
-        .find(|t| t.kind() == K::Ident && t.text().starts_with('<'))
-}
-
-/// The field-symbol targets of a statement: after `TO` of `ASSIGN`, after
-/// any `ASSIGNING`.
-fn targets(stmt: &Statement) -> Vec<SyntaxNode> {
-    let mut out = Vec::new();
-    let mut after = false;
-    for e in stmt.syntax().descendants_with_tokens() {
-        match e {
-            rowan::NodeOrToken::Token(t) if !t.kind().is_trivia() => {
-                let word = t.text();
-                let to = word.eq_ignore_ascii_case("TO")
-                    && stmt.kind() == K::AssignStmt
-                    && t.parent().is_some_and(|p| &p == stmt.syntax());
-                after = t.kind() == K::Keyword && (to || word.eq_ignore_ascii_case("ASSIGNING"));
-            }
-            rowan::NodeOrToken::Node(n) => {
-                if after {
-                    out.push(n);
-                }
-                after = false;
-            }
-            _ => {}
-        }
-    }
-    out
-}
-
 impl Rule for SubrcAfterAssign {
     fn meta(&self) -> &'static Meta {
         &META
@@ -107,9 +74,9 @@ impl Rule for SubrcAfterAssign {
             {
                 continue;
             }
-            let Some(target) = targets(stmt).into_iter().next() else { continue };
+            let Some(target) = field_symbol_targets(stmt).into_iter().next() else { continue };
             let Some(fs_token) = field_symbol(&target) else { continue };
-            let fs = fs_token.text().to_string();
+            let fs = fs_token.text();
             let upper = fs.to_uppercase();
             let Some(check) = next_check(&statements[i + 1..], &upper) else { continue };
             let mut message = format!("sy-subrc checked after ASSIGN, use {fs} IS [NOT] ASSIGNED");
@@ -124,7 +91,7 @@ impl Rule for SubrcAfterAssign {
                     " with UNASSIGN {fs} before the ASSIGN, {fs} is not declared in this method"
                 ));
             } else {
-                fix = build_fix(check, &fs);
+                fix = build_fix(check, fs);
             }
             out.push((statement_span(check), message, fix));
         }
@@ -183,7 +150,7 @@ fn bound_earlier(before: &[Statement], fs: &str) -> bool {
         .rev()
         .take_while(|s| !is_boundary(s))
         .any(|s| {
-            targets(s)
+            field_symbol_targets(s)
                 .iter()
                 .any(|t| field_symbol(t).is_some_and(|f| f.text().eq_ignore_ascii_case(fs)))
         })

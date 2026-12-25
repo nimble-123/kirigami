@@ -29,6 +29,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
+pub use cache::prepare_dir as prepare_cache_dir;
 pub use catalog::{Catalog, CatalogEntry};
 
 /// The version of the model's JSON schema.

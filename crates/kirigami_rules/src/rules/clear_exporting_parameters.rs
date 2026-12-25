@@ -2,12 +2,12 @@
 //! reference that are read before they are cleared or assigned.
 
 use crate::flow::{Kind, Procedure, object_supported};
-use crate::util::{token_span, with_file_typer};
+use crate::util::{method_name, token_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxToken};
 use kirigami_semantic::exprtype::place_of;
 use kirigami_semantic::info::{FmDirection, ParamDirection};
 use serde::{Deserialize, Serialize};
@@ -37,29 +37,6 @@ static META: Meta = Meta {
 #[serde(default, deny_unknown_fields)]
 pub struct ClearExportingParameters {
     pub skip_names: Vec<String>,
-}
-
-fn method_name(block: &SyntaxNode) -> Option<(String, String)> {
-    let name = block
-        .children()
-        .find(|n| n.kind() == K::MethodStmt)?
-        .children()
-        .find(|n| n.kind() == K::Name)?
-        .text()
-        .to_string()
-        .trim()
-        .to_ascii_uppercase();
-    let class = block
-        .ancestors()
-        .find(|n| n.kind() == K::ClassImplementationBlock)?
-        .children()
-        .find(|n| n.kind() == K::ClassImplementationStmt)?
-        .children_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .find(|t| t.kind() == K::Ident)?
-        .text()
-        .to_ascii_uppercase();
-    Some((class, name))
 }
 
 /// The token is the operand of `IS [NOT] SUPPLIED` or `IS [NOT] REQUESTED`.

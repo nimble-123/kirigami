@@ -1,7 +1,9 @@
 //! `boolean_flag_via_if`: a flag initialized to false and set to true in a
 //! single `IF`, better `xsdbool( )`.
 
-use crate::flow::{Kind, if_branches, if_structure, object_supported, plain_data, plain_move};
+use crate::flow::{
+    Kind, if_branches, if_structure, object_supported, plain_data, plain_move, single_field,
+};
 use crate::rules::constant_condition::{character_constant, constant_value, same_characters};
 use crate::util::{delete_statement, node_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
@@ -10,7 +12,6 @@ use kirigami_parser::abap::SyntaxKind as K;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
 use kirigami_semantic::exprtype::FileTyper;
 use kirigami_semantic::types::Type;
-use rowan::NodeOrToken;
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -60,19 +61,6 @@ fn initially_false(ft: &FileTyper<'_, '_>, inline: bool, declaration: &SyntaxNod
         || crate::flow::initial_value_declaration(declaration)
 }
 
-/// The single field token of a target.
-fn single_target(target: &SyntaxNode) -> Option<kirigami_parser::abap::SyntaxToken> {
-    if target.kind() != K::PathExpr {
-        return None;
-    }
-    let mut tokens = target
-        .descendants_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia());
-    let first = tokens.next()?;
-    (tokens.next().is_none() && first.kind() == K::Ident).then_some(first)
-}
-
 impl Rule for BooleanFlagViaIf {
     fn meta(&self) -> &'static Meta {
         &META
@@ -112,7 +100,7 @@ impl Rule for BooleanFlagViaIf {
                     };
                     if op != "="
                         || !char_value(ft, &source).is_some_and(|c| same_characters(&c, "X"))
-                        || single_target(&target).as_ref() != Some(&write.token)
+                        || single_field(&target).as_ref() != Some(&write.token)
                     {
                         continue;
                     }

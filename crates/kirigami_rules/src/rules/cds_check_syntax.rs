@@ -623,7 +623,7 @@ impl Checker<'_> {
                 }
                 let field = names[1].text();
                 if self.has_component(&source.found, field) == Some(false) {
-                    let entity = source.name.clone();
+                    let entity = &source.name;
                     self.report(&names[1], format!("CDS field \"{field}\" not found in \"{entity}\""));
                 }
                 continue;
@@ -633,7 +633,7 @@ impl Checker<'_> {
                 continue;
             }
             if self.has_component(&source.found, first_text) == Some(false) {
-                let entity = source.name.clone();
+                let entity = &source.name;
                 self.report(first, format!("CDS field \"{first_text}\" not found in \"{entity}\""));
             }
         }
@@ -836,8 +836,8 @@ impl CdsCheckSyntax {
         let Some(start) = text.find("<SOURCE_TYPE>") else { return };
         let value_start = start + "<SOURCE_TYPE>".len();
         let Some(len) = text[value_start..].find("</SOURCE_TYPE>") else { return };
-        let source_type = text[value_start..value_start + len].trim().to_string();
-        if !matches!(source_type.as_str(), "W" | "P" | "V") {
+        let source_type = text[value_start..value_start + len].trim();
+        if !matches!(source_type, "W" | "P" | "V") {
             return;
         }
         let Some((_, info)) = registry.files_of(object).find(|(_, i)| i.cds.is_some()) else { return };

@@ -61,9 +61,9 @@ impl Rule for ForbiddenKernelWrite {
             return;
         }
         let Some(object) = cx.registry.object_of(cx.file.id) else { return };
-        let name = cx.registry.object(object).name.clone();
+        let name = &cx.registry.object(object).name;
         let allow = self.compiled.0.get_or_init(|| self.allow.iter().filter_map(|a| Regex::new(a).ok()).collect());
-        if allow.iter().any(|a| a.is_match(&name)) {
+        if allow.iter().any(|a| a.is_match(name)) {
             return;
         }
         for stmt in file.syntax().descendants().filter_map(Statement::cast) {

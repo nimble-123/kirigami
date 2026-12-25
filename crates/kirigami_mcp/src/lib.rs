@@ -341,7 +341,7 @@ pub fn tools() -> Value {
             "title": "Model the project",
             "description": "The machine-readable model of the project as JSON (schema docs/schema/model.schema.json): objects with packages, sizes and parse statistics, per-procedure metrics, references (calls, inheritance, database access, RFC, dynamic), CDS and access-control facts, reachability from entry points and security facts.",
             "inputSchema": { "type": "object", "properties": {
-                "paths": target["paths"].clone(),
+                "paths": &target["paths"],
                 "statements": { "type": "boolean", "description": "Add the statement stream of every file." },
                 "root_package": { "type": "string", "description": "The name of the topmost package, for the names of subpackages." }
             } },

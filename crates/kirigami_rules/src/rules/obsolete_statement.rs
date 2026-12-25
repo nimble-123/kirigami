@@ -155,7 +155,7 @@ impl ObsoleteStatement {
         let span = statement_span(stmt);
         let text = cx.text();
         let first = first_token(stmt);
-        let first_text = first.as_ref().map_or("", |t| t.text()).to_string();
+        let first_text = first.as_ref().map_or("", |t| t.text());
         // most statements need no token list; build it on first use
         let tokens_cell = std::cell::OnceCell::new();
         let tokens = || tokens_cell.get_or_init(|| stmt.tokens());

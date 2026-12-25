@@ -1,7 +1,7 @@
 //! `uncaught_exception`: a class-based exception that is neither caught
 //! nor declared with `RAISING`.
 
-use crate::util::{statement_span, with_file_typer};
+use crate::util::{compact_upper, significant, statement_span, with_file_typer};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -62,20 +62,6 @@ struct Walk<'a, 't, 'r> {
     supers: HashMap<String, Option<String>>,
     sinked: Option<Vec<String>>,
     out: Vec<(Span, String)>,
-}
-
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens()
-        .filter(|e| !e.kind().is_trivia())
-        .collect()
-}
-
-fn text_upper(n: &SyntaxNode) -> String {
-    n.descendants_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| !t.kind().is_trivia())
-        .map(|t| t.text().to_ascii_uppercase())
-        .collect()
 }
 
 impl Walk<'_, '_, '_> {
@@ -278,7 +264,7 @@ impl Walk<'_, '_, '_> {
                     if !is_new {
                         continue;
                     }
-                    let Some(class) = n.children().find(|c| c.kind() == K::TypeName).map(|t| text_upper(&t)) else {
+                    let Some(class) = n.children().find(|c| c.kind() == K::TypeName).map(|t| compact_upper(&t)) else {
                         continue;
                     };
                     // `target = NEW #( … )`: the class of the target
@@ -304,7 +290,7 @@ impl Walk<'_, '_, '_> {
         }
         if node.kind() == K::CreateObjectStmt {
             let class = match node.children().find(|c| c.kind() == K::TypeName) {
-                Some(t) => Some(text_upper(&t)),
+                Some(t) => Some(compact_upper(&t)),
                 None => node.children().find(|c| c.kind() == K::PathExpr).and_then(|p| match self.ft.type_of(&p) {
                     Type::ObjectRef(c) => Some(c.to_string()),
                     _ => None,

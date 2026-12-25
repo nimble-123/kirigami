@@ -1,7 +1,7 @@
 //! `prefer_abap_bool_values`: `abap_true` and `abap_false` instead of `'X'`
 //! and `' '` for variables of type `abap_bool`.
 
-use crate::util::{concat_node, has_syntax_errors, token_span};
+use crate::util::{concat_node, has_syntax_errors, significant, token_span};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::ast::{AstNode, Declaration, SourceFile};
@@ -30,10 +30,6 @@ static META: Meta = Meta {
 pub struct PreferAbapBoolValues {}
 
 const VALID: &[&str] = &["ABAP_TRUE", "ABAP_FALSE", "ABAP_UNDEFINED"];
-
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect()
-}
 
 fn text_of(e: &SyntaxElement) -> String {
     match e {

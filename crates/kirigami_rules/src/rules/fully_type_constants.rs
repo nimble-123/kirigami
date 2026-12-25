@@ -1,11 +1,11 @@
 //! `fully_type_constants`: constants, data and types without a type.
 
-use crate::util::token_span;
+use crate::util::{direct_tokens, token_span};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
-use kirigami_parser::abap::{SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::SyntaxToken;
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -39,14 +39,6 @@ impl Default for FullyTypeConstants {
     }
 }
 
-/// The declaration's direct tokens without trivia.
-fn words(decl: &SyntaxNode) -> Vec<SyntaxToken> {
-    decl.children_with_tokens()
-        .filter_map(|e| e.into_token())
-        .filter(|t| !t.kind().is_trivia())
-        .collect()
-}
-
 fn is_keyword(t: Option<&SyntaxToken>, word: &str) -> bool {
     t.is_some_and(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case(word))
 }
@@ -77,7 +69,7 @@ impl Rule for FullyTypeConstants {
             let Some(decl) = stmt.syntax().children().find(|n| n.kind() == K::Declaration) else {
                 continue;
             };
-            let words = words(&decl);
+            let words: Vec<SyntaxToken> = direct_tokens(&decl).collect();
             let begin = is_keyword(words.first(), "BEGIN") && is_keyword(words.get(1), "OF");
             let end = is_keyword(words.first(), "END") && is_keyword(words.get(1), "OF");
             if begin || end {

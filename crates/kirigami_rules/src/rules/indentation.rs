@@ -5,7 +5,7 @@
 //! indented freely (and do not change the level), only the first part of a
 //! chained statement is checked, and `TRY` indents its body by four.
 
-use crate::util::{global_class, green_tokens, has_syntax_errors, is_exception_class};
+use crate::util::{global_class, green_tokens, has_syntax_errors, is_exception_class, is_keyword};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
@@ -121,10 +121,6 @@ fn items(file: &SourceFile) -> Vec<Item> {
     }
     keyed.sort_by_key(|(k, _)| *k);
     keyed.into_iter().map(|(_, i)| i).collect()
-}
-
-fn is_keyword(t: &SyntaxToken, word: &str) -> bool {
-    t.kind() == K::Keyword && t.text().eq_ignore_ascii_case(word)
 }
 
 /// `PUBLIC` in a class or interface definition that is not `CREATE PUBLIC`.

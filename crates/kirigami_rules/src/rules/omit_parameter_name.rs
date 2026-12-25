@@ -1,7 +1,7 @@
 //! `omit_parameter_name`: the name of the default parameter in a call with
 //! a single parameter (`meth( iv_name = x )`).
 
-use crate::util::{token_span, with_file_typer};
+use crate::util::{significant, token_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -36,12 +36,6 @@ static META: Meta = Meta {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct OmitParameterName {}
-
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens()
-        .filter(|e| !e.kind().is_trivia())
-        .collect()
-}
 
 /// The default importing parameter, as abaplint's getDefaultImporting.
 fn default_importing(m: &MethodDef) -> Option<String> {

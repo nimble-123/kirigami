@@ -1,6 +1,6 @@
 //! `unsecure_fae`: `FOR ALL ENTRIES` whose driver table may be empty.
 
-use crate::util::token_span;
+use crate::util::{spaced_upper, token_span};
 use crate::{Context, Group, Interests, Meta, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
@@ -34,15 +34,6 @@ static META: Meta = Meta {
 #[serde(default, deny_unknown_fields)]
 pub struct UnsecureFae {}
 
-fn normalize(node: &SyntaxNode) -> String {
-    node.text()
-        .to_string()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .to_ascii_uppercase()
-}
-
 fn parts(cond: &SyntaxNode) -> (Vec<SyntaxNode>, Vec<String>) {
     if cond.kind() != K::LogicalExpr {
         return (vec![cond.clone()], Vec::new());
@@ -73,8 +64,8 @@ fn implies_not_initial(cond: &SyntaxNode, name: &str) -> bool {
         format!("LINES( {name} ) GE 1"),
     ];
     parts.iter().any(|p| match p.kind() {
-        K::ComparisonExpr => accepted.contains(&normalize(p)),
-        K::NotExpr => p.children().next().is_some_and(|c| c.kind() == K::ComparisonExpr) && accepted.contains(&normalize(p)),
+        K::ComparisonExpr => accepted.contains(&spaced_upper(p)),
+        K::NotExpr => p.children().next().is_some_and(|c| c.kind() == K::ComparisonExpr) && accepted.contains(&spaced_upper(p)),
         K::ParenExpr => p.children().next().is_some_and(|c| implies_not_initial(&c, name)),
         K::LogicalExpr => implies_not_initial(p, name),
         _ => false,
@@ -98,7 +89,7 @@ fn negation_implies_not_initial(cond: &SyntaxNode, name: &str) -> bool {
     parts.iter().any(|p| {
         let compare = p.kind() == K::ComparisonExpr
             || (p.kind() == K::NotExpr && p.children().next().is_some_and(|c| c.kind() == K::ComparisonExpr));
-        compare && accepted.contains(&normalize(p))
+        compare && accepted.contains(&spaced_upper(p))
     })
 }
 

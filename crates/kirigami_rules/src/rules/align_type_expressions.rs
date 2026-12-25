@@ -1,11 +1,11 @@
 //! `align_type_expressions`: `TYPE` of method parameters, event
 //! parameters and structure components in one column.
 
-use crate::util::{global_class, is_exception_class};
+use crate::util::{direct_tokens, global_class, is_exception_class};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxToken};
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -41,13 +41,6 @@ impl Default for AlignTypeExpressions {
 struct Field {
     name_end: u32,
     after: u32,
-}
-
-fn direct_tokens(node: &SyntaxNode) -> Vec<SyntaxToken> {
-    node.children_with_tokens()
-        .filter_map(|e| e.into_token())
-        .filter(|t| !t.kind().is_trivia())
-        .collect()
 }
 
 fn is_type_keyword(t: &SyntaxToken) -> bool {
@@ -129,7 +122,7 @@ impl Rule for AlignTypeExpressions {
             match node.kind() {
                 K::TypesStmt => {
                     let Some(decl) = node.children().find(|n| n.kind() == K::Declaration) else { continue };
-                    let tokens = direct_tokens(&decl);
+                    let tokens: Vec<SyntaxToken> = direct_tokens(&decl).collect();
                     let word = |i: usize| tokens.get(i).map(|t| t.text().to_ascii_uppercase()).unwrap_or_default();
                     let of = word(1) == "OF";
                     match word(0).as_str() {
@@ -177,9 +170,9 @@ impl Rule for AlignTypeExpressions {
                     let mut fields: Vec<Field> = node
                         .children()
                         .filter(|n| n.kind() == K::Parameter)
-                        .filter_map(|p| field_of(&direct_tokens(&p)))
+                        .filter_map(|p| field_of(&direct_tokens(&p).collect::<Vec<_>>()))
                         .collect();
-                    let tokens = direct_tokens(node);
+                    let tokens: Vec<SyntaxToken> = direct_tokens(node).collect();
                     if let Some(r) = tokens.iter().position(|t| t.text().eq_ignore_ascii_case("RETURNING"))
                         && let Some(f) = field_of(&tokens[r..])
                     {

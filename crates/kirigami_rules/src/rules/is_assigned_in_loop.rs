@@ -1,7 +1,9 @@
 //! `is_assigned_in_loop`: `IS [NOT] ASSIGNED` after a failable binding in a
 //! loop.
 
-use crate::util::{concat_tokens, ends_loop, starts_loop, statement_span};
+use crate::util::{
+    concat_tokens, ends_loop, field_symbol, field_symbol_targets, starts_loop, statement_span,
+};
 use crate::{Context, Fix, Group, Interests, Meta, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
@@ -46,42 +48,8 @@ fn is_boundary(stmt: &Statement) -> bool {
     )
 }
 
-fn field_symbol(node: &SyntaxNode) -> Option<SyntaxToken> {
-    if !matches!(node.kind(), K::PathExpr | K::InlineDecl) {
-        return None;
-    }
-    node.descendants_with_tokens()
-        .filter_map(|e| e.into_token())
-        .find(|t| t.kind() == K::Ident && t.text().starts_with('<'))
-}
-
-/// The field-symbol targets: after `TO` of `ASSIGN`, after any `ASSIGNING`.
-fn targets(stmt: &Statement) -> Vec<SyntaxNode> {
-    let mut out = Vec::new();
-    let mut after = false;
-    for e in stmt.syntax().descendants_with_tokens() {
-        match e {
-            rowan::NodeOrToken::Token(t) if !t.kind().is_trivia() => {
-                let word = t.text();
-                let to = word.eq_ignore_ascii_case("TO")
-                    && stmt.kind() == K::AssignStmt
-                    && t.parent().is_some_and(|p| &p == stmt.syntax());
-                after = t.kind() == K::Keyword && (to || word.eq_ignore_ascii_case("ASSIGNING"));
-            }
-            rowan::NodeOrToken::Node(n) => {
-                if after {
-                    out.push(n);
-                }
-                after = false;
-            }
-            _ => {}
-        }
-    }
-    out
-}
-
 fn bound_field_symbol(stmt: &Statement) -> Option<SyntaxToken> {
-    targets(stmt).first().and_then(field_symbol)
+    field_symbol_targets(stmt).first().and_then(field_symbol)
 }
 
 /// The field symbol bound by `READ TABLE ... ASSIGNING` or an `ASSIGN`
@@ -142,7 +110,7 @@ fn mentions(stmt: &Statement, fs: &str) -> bool {
 }
 
 fn binds(stmt: &Statement, fs: &str) -> bool {
-    targets(stmt)
+    field_symbol_targets(stmt)
         .iter()
         .any(|t| field_symbol(t).is_some_and(|f| f.text().eq_ignore_ascii_case(fs)))
 }

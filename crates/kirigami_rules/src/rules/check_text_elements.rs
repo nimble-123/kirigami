@@ -1,10 +1,10 @@
 //! `check_text_elements`: text symbols that exist and match the code.
 
-use crate::util::{has_syntax_errors, token_span, write_targets};
+use crate::util::{all_tokens, has_syntax_errors, token_span, write_targets};
 use crate::{Context, Group, Interests, Meta, Rule, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K, SyntaxNode};
 use kirigami_semantic::{FileId, ObjectId, Registry};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -41,22 +41,15 @@ enum Found {
     String(Span, String, String),
 }
 
-fn significant(node: &SyntaxNode) -> Vec<SyntaxToken> {
-    node.descendants_with_tokens()
-        .filter_map(|e| e.into_token())
-        .filter(|t| !t.kind().is_trivia())
-        .collect()
-}
-
 fn text_element(node: &SyntaxNode) -> Option<Found> {
-    let tokens = significant(node);
+    let tokens = all_tokens(node);
     let [text, dash, key] = tokens.as_slice() else { return None };
     (text.text().eq_ignore_ascii_case("TEXT") && dash.kind() == K::Dash && is_key(key.text()))
         .then(|| Found::Element(token_span(key), key.text().to_uppercase()))
 }
 
 fn text_string(node: &SyntaxNode) -> Option<Found> {
-    let tokens = significant(node);
+    let tokens = all_tokens(node);
     let [lit, l, key, r] = tokens.as_slice() else { return None };
     (matches!(lit.kind(), K::CharLiteral | K::StringLiteral)
         && l.kind() == K::LParen
@@ -67,7 +60,7 @@ fn text_string(node: &SyntaxNode) -> Option<Found> {
 
 fn collect(stmt: &Statement, out: &mut Vec<Found>) {
     if stmt.kind() == K::SelectionScreenStmt {
-        for t in significant(stmt.syntax()) {
+        for t in all_tokens(stmt.syntax()) {
             let text = t.text();
             if text.len() == 8 && text[..5].eq_ignore_ascii_case("TEXT-") && is_key(&text[5..]) {
                 let span = token_span(&t);

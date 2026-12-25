@@ -1,7 +1,7 @@
 //! `unit_test_assertions`: assertions that cannot fail, and `ASSERT` in
 //! test classes.
 
-use crate::util::{has_syntax_errors, statement_span};
+use crate::util::{has_syntax_errors, significant, statement_span};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
@@ -52,10 +52,6 @@ const ASSERT_CLASSES: &[&str] = &["CL_ABAP_UNIT_ASSERT", "CL_AUNIT_ASSERT"];
 
 /// The elements of an actual parameter, after `=` or alone.
 type Operand = Vec<SyntaxElement>;
-
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect()
-}
 
 fn normalized(operand: &Operand) -> String {
     let mut words = Vec::new();

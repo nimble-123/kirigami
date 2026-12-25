@@ -1,12 +1,11 @@
 //! `sort_empty_key`: statements that use the empty primary key of a table.
 
 use crate::flow::plain_target;
-use crate::util::{statement_span, with_file_typer};
+use crate::util::{direct_keywords, statement_span, with_file_typer};
 use crate::{Context, Fix, Group, Interests, Meta, OptionDoc, Rule, Tag, TextEdit, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::NodeOrToken;
 use kirigami_parser::abap::SyntaxKind as K;
-use kirigami_parser::abap::SyntaxNode;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
 use kirigami_semantic::types::{TableKey, TableKind, Type};
 use serde::{Deserialize, Serialize};
@@ -44,14 +43,6 @@ impl Default for SortEmptyKey {
     }
 }
 
-fn words(node: &SyntaxNode) -> Vec<String> {
-    node.children_with_tokens()
-        .filter_map(NodeOrToken::into_token)
-        .filter(|t| t.kind() == K::Keyword)
-        .map(|t| t.text().to_ascii_uppercase())
-        .collect()
-}
-
 impl Rule for SortEmptyKey {
     fn meta(&self) -> &'static Meta {
         &META
@@ -79,7 +70,7 @@ impl Rule for SortEmptyKey {
                 ) {
                     continue;
                 }
-                let w = words(&node);
+                let w = direct_keywords(&node);
                 let has = |x: &str| w.iter().any(|y| y == x);
                 let table_key = matches!(kind, K::ReadTableStmt | K::DeleteInternalStmt | K::ModifyInternalStmt)
                     && has("TABLE")

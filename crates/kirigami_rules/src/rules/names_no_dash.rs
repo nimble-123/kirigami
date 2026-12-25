@@ -1,11 +1,12 @@
 //! `names_no_dash`: no dashes in the names of forms, data, parameters
 //! and select-options.
 
+use crate::util::name_token;
 use crate::naming;
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::{Severity, Span};
 use kirigami_parser::abap::ast::{AstNode, SourceFile};
-use kirigami_parser::abap::{SyntaxKind as K, SyntaxToken};
+use kirigami_parser::abap::{SyntaxKind as K};
 use serde::{Deserialize, Serialize};
 
 static META: Meta = Meta {
@@ -27,11 +28,6 @@ const MESSAGE: &str = "No dash allowed in FORM and DATA names";
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct NamesNoDash {}
-
-/// The first name token directly in `node`.
-fn name_token(node: &kirigami_parser::abap::SyntaxNode) -> Option<SyntaxToken> {
-    node.children_with_tokens().filter_map(|e| e.into_token()).find(|t| t.kind() == K::Ident)
-}
 
 impl Rule for NamesNoDash {
     fn meta(&self) -> &'static Meta {

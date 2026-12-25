@@ -1,7 +1,7 @@
 //! `stale_subrc`: `sy-subrc` checked directly after a method call, which
 //! does not set it.
 
-use crate::util::{StreamItem, statement_span};
+use crate::util::{StreamItem, all_tokens, statement_span};
 use crate::{Context, Group, Interests, Meta, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::SyntaxKind as K;
@@ -35,22 +35,15 @@ const MESSAGE: &str = "sy-subrc checked after a method call without EXCEPTIONS, 
 #[serde(default, deny_unknown_fields)]
 pub struct StaleSubrc {}
 
-fn significant_tokens(node: &SyntaxNode) -> Vec<kirigami_parser::abap::SyntaxToken> {
-    node.descendants_with_tokens()
-        .filter_map(|e| e.into_token())
-        .filter(|t| !t.kind().is_trivia())
-        .collect()
-}
-
 fn reads_subrc(stmt: &SyntaxNode) -> bool {
     stmt.descendants().filter(|n| n.kind() == K::PathExpr).any(|p| {
-        let text: String = significant_tokens(&p).iter().map(|t| t.text().to_ascii_uppercase()).collect();
+        let text: String = all_tokens(&p).iter().map(|t| t.text().to_ascii_uppercase()).collect();
         text == "SY-SUBRC"
     })
 }
 
 fn has_classic_exceptions(stmt: &SyntaxNode) -> bool {
-    significant_tokens(stmt).iter().any(|t| {
+    all_tokens(stmt).iter().any(|t| {
         let w = t.text().to_ascii_uppercase();
         w == "EXCEPTIONS" || w == "EXCEPTION-TABLE" || (w == "EXCEPTION" && t.kind() == K::Keyword)
     })
@@ -65,7 +58,7 @@ fn is_call_without_exceptions(stmt: &SyntaxNode) -> bool {
             }
             if stmt.descendants().any(|n| {
                 n.kind() == K::ConstructorExpr
-                    && significant_tokens(&n).first().is_some_and(|t| t.text().eq_ignore_ascii_case("NEW"))
+                    && all_tokens(&n).first().is_some_and(|t| t.text().eq_ignore_ascii_case("NEW"))
             }) {
                 return true;
             }

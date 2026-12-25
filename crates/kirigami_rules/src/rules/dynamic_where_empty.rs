@@ -1,7 +1,9 @@
 //! `dynamic_where_empty`: a dynamic `WHERE (lv)` whose variable can be
 //! empty when the statement is reached.
 
-use crate::util::{concat_node, has_syntax_errors, token_span, write_targets};
+use crate::util::{
+    concat_node, has_syntax_errors, is_component, is_word, significant, token_span, write_targets,
+};
 use crate::{Context, Group, Interests, Meta, OptionDoc, Rule, Tag, declare_rule};
 use abap_syntax::Severity;
 use kirigami_parser::abap::ast::{AstNode, SourceFile, Statement};
@@ -84,15 +86,6 @@ struct DynamicWhere {
     name: String,
     table: Option<String>,
     up_to: bool,
-}
-
-fn significant(node: &SyntaxNode) -> Vec<SyntaxElement> {
-    node.children_with_tokens().filter(|e| !e.kind().is_trivia()).collect()
-}
-
-fn is_word(e: &SyntaxElement, word: &str) -> bool {
-    e.as_token()
-        .is_some_and(|t| t.kind() == K::Keyword && t.text().eq_ignore_ascii_case(word))
 }
 
 /// The table of a `SqlSource`, `None` if dynamic.
@@ -257,11 +250,6 @@ fn items(body: &SyntaxNode) -> Vec<SyntaxNode> {
         }
     }
     out
-}
-
-/// Whether a token at `i` is a component name (after `-`, `->`, `=>`).
-fn is_component(tokens: &[SyntaxToken], i: usize) -> bool {
-    i > 0 && matches!(tokens[i - 1].kind(), K::Dash | K::Selector)
 }
 
 struct Analysis<'a> {
